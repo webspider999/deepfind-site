@@ -1,0 +1,238 @@
+"""The site around the record pages (Day 9): the build, its own check, and the lookup function.
+
+The build tests run on the real store at the commit pinned in site.lock (build.sh fetches it into _records); without it
+they are skipped, so CI runs build.sh first.
+"""
+from __future__ import annotations
+
+import http.client
+import json
+import random
+import shutil
+import sys
+import threading
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "api"))
+import build  # noqa: E402
+import check_site  # noqa: E402
+import lookup  # noqa: E402
+import render  # noqa: E402
+
+STORE = ROOT / "_records"
+needs_store = pytest.mark.skipif(not (STORE / "records").is_dir(), reason="run build.sh first: it fetches the store")
+
+
+def mod97(ten: str) -> str:
+    return ten + f"{98 - int(ten) * 100 % 97:02d}"
+
+
+# ---------- the lookup function ----------
+
+def test_the_look_in_the_function_is_the_pages_look():
+    s = (ROOT / "api" / "lookup.py").read_text(encoding="utf-8")
+    assert build.look_block() in s, "run python3 build.py --look"
+
+
+def test_check_digits_agree_with_the_format():
+    rng = random.Random(9)
+    for _ in range(3000):
+        df_id = "DF" + mod97(f"{rng.randrange(10**10):010d}")
+        assert lookup.valid(df_id) and render.nrr.id_valid(df_id)
+        bad = df_id[:-1] + str((int(df_id[-1]) + 1) % 10)
+        assert lookup.valid(bad) == render.nrr.id_valid(bad) is False
+
+
+@pytest.mark.parametrize("raw,norm,ext,verdict", [
+    ("DF000000000389", "DF000000000389", "", "ok"),
+    (" df 0000-0000-03 89 ", "DF000000000389", "", "ok"),
+    ("DF000000000389.json", "DF000000000389", "json", "ok"),
+    ("DF000000000389.HTML", "DF000000000389", "html", "ok"),
+    ("DF000000000388", "DF000000000388", "", "check"),
+    ("DF00000000038", "DF00000000038", "", "shape"),
+    ("NCT01739348", "NCT01739348", "", "shape"),
+    ("", "", "", "shape"),
+    ("DF" + mod97("9000000001"), "DF" + mod97("9000000001"), "", "draft"),
+    ("DF000000000195", "DF000000000195", "", "example"),
+    ("DF000000000292", "DF000000000292", "", "example"),
+])
+def test_judge(raw, norm, ext, verdict):
+    assert lookup.judge(raw) == (norm, ext, verdict)
+
+
+def test_examples_match_the_store_reservations():
+    reserved = json.loads((STORE / "ledger" / "reserved.json").read_text()) if STORE.is_dir() else None
+    if reserved:
+        assert set(lookup.EXAMPLES) == {r["id"] for r in reserved["reserved"]}
+    assert all(render.nrr.id_valid(x) for x in lookup.EXAMPLES)
+
+
+def get(path):
+    status, headers, body = lookup.answer(path)
+    return status, headers, body.decode("utf-8")
+
+
+def test_lookup_alone_is_the_form():
+    status, headers, body = get("/lookup")
+    assert status == 200 and '<form class="ask" action="/lookup"' in body
+    assert 'aria-current="page">Look up an ID' in body
+    assert '<link rel="canonical" href="https://deepfind.com/lookup">' in body
+
+
+def test_an_issued_id_goes_to_its_record():
+    assert get("/lookup?id=DF000000000389")[:2] == (302, {"Location": "/r/DF000000000389", "Cache-Control": "no-store"})
+    assert get("/lookup?id=df000000000389.json")[1]["Location"] == "/r/DF000000000389.json"
+    # a miswritten address under /r/ goes to the right one, through either form the platform may pass
+    assert get("/r/df000000000389")[1]["Location"] == "/r/DF000000000389"
+    assert get("/api/lookup?missing=1&id=df000000000389.txt")[1]["Location"] == "/r/DF000000000389.txt"
+    assert get("/r/DF000000000389.HTML")[1]["Location"] == "/r/DF000000000389"
+
+
+def test_a_well_formed_id_with_no_record_says_so_and_never_redirects():
+    rid = "DF" + mod97("0000999999")
+    status, headers, body = get(f"/r/{rid}")
+    assert status == 404 and "Location" not in headers and f"No record has the ID {rid} yet" in body
+    assert 'name="robots" content="noindex"' in body
+    status, _, body = get(f"/api/lookup?missing=1&id={rid}")
+    assert status == 404 and "not issued" in body
+    # through the form: sent to the address, which then answers as above (no loop: the address is canonical)
+    assert get(f"/lookup?id={rid}")[1]["Location"] == f"/r/{rid}"
+
+
+@pytest.mark.parametrize("raw,phrase,reason", [
+    ("DF000000000388", "fails the ID check", "fails_check_digits"),
+    ("DF" + mod97("9000000001"), "is a draft ID", "draft_id"),
+    ("DF000000000195", "has not been issued yet", "reserved_not_issued"),
+    ("hello", "That is not a DeepFind ID", "not_an_id"),
+])
+def test_every_miss_says_what_is_wrong_in_the_form_asked_for(raw, phrase, reason):
+    status, headers, body = get(f"/r/{raw}")
+    assert status == 404 and phrase in body and headers["Content-Type"].startswith("text/html")
+    status, headers, body = get(f"/r/{raw}.json")
+    data = json.loads(body)
+    assert status == 404 and headers["Content-Type"].startswith("application/json")
+    assert data["found"] is False and data["reason"] == reason and phrase in data["message"]
+    status, headers, body = get(f"/r/{raw}.txt")
+    assert status == 404 and headers["Content-Type"].startswith("text/plain") and body.startswith(lookup.message(*lookup.judge(raw)[::2])[0])
+    status, _, body = get(f"/lookup?id={raw}")
+    assert status == 200 and phrase in body and 'content="noindex"' in body
+
+
+def test_what_was_typed_is_escaped_back_into_the_form():
+    status, _, body = get('/lookup?id=%22%3E%3Cscript%3Ealert(1)%3C/script%3E')
+    assert "<script>" not in body and "&quot;&gt;&lt;script&gt;" in body
+
+
+def test_the_handler_over_http():
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), lookup.handler)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=5)
+        c.request("GET", "/lookup?id=DF000000000389")
+        r = c.getresponse(); r.read()
+        assert r.status == 302 and r.getheader("Location") == "/r/DF000000000389"
+        c.request("HEAD", "/r/DF000000000388.json")
+        r = c.getresponse(); r.read()
+        assert r.status == 404 and r.getheader("Content-Type").startswith("application/json")
+    finally:
+        srv.shutdown()
+
+
+# ---------- the build and its check ----------
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    if not (STORE / "records").is_dir():
+        pytest.skip("run build.sh first: it fetches the store")
+    out = tmp_path_factory.mktemp("site") / "public"
+    info = build.build(STORE, out)
+    return out, info
+
+
+@needs_store
+def test_the_built_site_passes_its_check(site):
+    out, info = site
+    assert check_site.check(STORE, out) == []
+    assert info["records"] == sum(1 for _ in (STORE / "records").rglob("*.json"))
+
+
+@needs_store
+def test_no_static_page_shadows_the_lookup(site):
+    out, _ = site
+    assert not (out / "lookup.html").exists() and not (out / "lookup").exists()
+
+
+def tampered(site, tmp_path):
+    out, _ = site
+    copy = tmp_path / "public"
+    shutil.copytree(out, copy)
+    return copy
+
+
+@needs_store
+@pytest.mark.parametrize("damage,expect", [
+    ("data_changed", "not the store's file byte for byte"),
+    ("page_removed", ".html missing"),
+    ("stray_file", "not an issued record"),
+    ("draft_id", "holds a draft ID"),
+    ("library_short", "library: lists"),
+    ("bulk_changed", "SHA-256 does not match"),
+    ("broken_link", "which is not on the site"),
+    ("count_wrong", "the store has"),
+    ("canonical_wrong", "canonical address"),
+    ("noindex", "kept out of search indexes"),
+])
+def test_the_check_catches_damage(site, tmp_path, damage, expect):
+    copy = tampered(site, tmp_path)
+    first = sorted((copy / "r").glob("DF*.json"))[0]
+    rid = first.stem
+    page = copy / "r" / f"{rid}.html"
+    if damage == "data_changed":
+        first.write_bytes(first.read_bytes().replace(b'"summary"', b'"summary" ', 1))
+    elif damage == "page_removed":
+        page.unlink()
+    elif damage == "stray_file":
+        (copy / "r" / "DF000000000195.html").write_text("x")
+    elif damage == "draft_id":
+        (copy / "index.html").write_text((copy / "index.html").read_text() + "DF" + mod97("9000000001"))
+    elif damage == "library_short":
+        lib = copy / "r" / "index.html"
+        lib.write_text(lib.read_text().replace(f'<a class="s" href="/r/{rid}">', "<a>", 1))
+    elif damage == "bulk_changed":
+        (copy / "bulk" / "deepfind-records.jsonl").write_bytes((copy / "bulk" / "deepfind-records.jsonl").read_bytes() + b"\n")
+    elif damage == "broken_link":
+        (copy / "index.html").write_text((copy / "index.html").read_text().replace('href="/bulk"', 'href="/bulk2"', 1))
+    elif damage == "count_wrong":
+        (copy / "index.html").write_text((copy / "index.html").read_text().replace(" so far", "1 so far", 1))
+    elif damage == "canonical_wrong":
+        page.write_text(page.read_text().replace(f'href="https://deepfind.com/r/{rid}"', 'href="https://deepfind.com/r/x"', 1))
+    elif damage == "noindex":
+        page.write_text(page.read_text().replace('name="robots" content="index', 'name="robots" content="noindex', 1))
+    errs = check_site.check(STORE, copy)
+    assert any(expect in e for e in errs), errs
+
+
+@needs_store
+def test_every_record_page_says_the_same_as_the_store(site):
+    out, _ = site
+    for p in (STORE / "records").rglob("*.json"):
+        r = json.loads(p.read_text())
+        assert (out / "r" / f"{r['id']}.json").read_bytes() == p.read_bytes()
+        assert r["id"][:3] != "DF9"
+
+
+def test_vercel_config():
+    v = json.loads((ROOT / "vercel.json").read_text())
+    assert v["outputDirectory"] == "public" and v["buildCommand"] == "sh build.sh"
+    assert v["cleanUrls"] is True and v["trailingSlash"] is False
+    src = {r["source"]: r["destination"] for r in v["rewrites"]}
+    assert src["/lookup"] == "/api/lookup"
+    assert src["/r/:id+"].startswith("/api/lookup?missing=1")
+    lock = dict(line.split("=", 1) for line in (ROOT / "site.lock").read_text().splitlines() if "=" in line and not line.startswith("#"))
+    assert len(lock["RECORDS_COMMIT"]) == 40 and len(lock["FORMAT_COMMIT"]) == 40

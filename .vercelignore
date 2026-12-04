@@ -1,0 +1,7 @@
+# Only what the lookup function and the build need goes up; the build fetches the rest at the pinned commits.
+/_records/
+/negative-result-record/
+/_pydeps/
+/public/
+/tests/
+__pycache__/

@@ -1,0 +1,809 @@
+#!/usr/bin/env python3
+"""Render one Negative Result Record as the three files DeepFind serves at its address.
+
+Usage:
+  python render.py RECORD.json OUTDIR [--example | --draft]
+
+For a record with ID DF000000000195 it writes:
+  OUTDIR/r/DF000000000195.html   the page, served at https://deepfind.com/r/DF000000000195
+  OUTDIR/r/DF000000000195.json   the record as data
+  OUTDIR/r/DF000000000195.txt    the record as plain text
+
+The record is checked with nrr.py first; an invalid record is not rendered.
+--example marks the page as an example (ID not issued) and keeps it out of search indexes.
+A draft (an ID from DF9..., never issued) is refused: drafts are not published. --draft writes a review copy that says
+it is a draft on every page and file, cannot be cited or reused yet, and is kept out of search indexes.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+for _p in (HERE, HERE / "negative-result-record", HERE.parent / "negative-result-record"):
+    if (_p / "nrr.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+import nrr  # noqa: E402
+
+SITE = "https://deepfind.com"
+# The site bar's links (design request 28). The design asks for Search, Library and Guide; until search and the guide are
+# built (Day 11) the bar links only pages that exist, so no link leads nowhere: the library of issued records and the ID
+# lookup (Day 9). The site sets this list; a link is (address, words).
+NAV = [("/r", "Library"), ("/lookup", "Look up an ID")]
+FORMAT_URL = "https://github.com/webspider999/negative-result-record"
+BULK_URL = SITE + "/bulk"
+LICENCES = {"CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")}
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+FAILURE_TYPE = {
+    "null_result": "No effect found",
+    "opposite_result": "Had the opposite effect or did harm",
+    "failed_replication": "Did not replicate",
+    "failed_reproduction": "Did not reproduce",
+    "stopped_early": "Stopped early",
+    "method_dead_end": "Method dead end",
+    "abandoned": "Dropped before a real test",
+}
+# The row is a plain question, so each value reads as its answer (Web, 29 Nov 2026: "We don't want vague titles").
+COUNTS = {
+    "yes": ("Yes", "the claim was tested and did not hold, or what was tested did harm"),
+    "no": ("No", "it ended for a reason that does not bear on whether the claim holds"),
+    "unclear": ("Unclear", "the source does not say enough to tell"),
+}
+SCOPE = {
+    "broad": ("Probably", "not tied to one setup"),
+    "setup_bound": ("Not necessarily: tied to this setup", "dose, model, protocol, equipment or software environment"),
+    "sample_bound": ("Not necessarily: tied to this sample", "this sample, population or dataset"),
+    "unknown": ("Not stated", "the source does not say"),
+}
+
+
+WHOSE = {"import": "in the source's words", "mined": "in the source's words", "deposit": "in the depositor's words",
+         "agent_log": "in the depositor's words"}
+
+
+def scope_judge(r) -> str | None:
+    """Scope is always the source's or the depositor's judgment, never evidence: the tier says how far it was checked."""
+    if r["transferability"]["scope"] == "unknown":
+        return None
+    return "as the depositor judges it" if r["origin"] in ("deposit", "agent_log") else "as the source judges it"
+# A stopped study's reasons say which way a "yes" went. A safety stop counts because of the harm. When the claim is
+# about something else (an efficacy outcome), that outcome may never have been measured, and the page says so; since
+# ClinicalTrials.gov mapper 0.7 a safety stop's claim is that the treatment can be used safely as tested (Day 7).
+YES_NEGATIVE = "stopped for lack of efficacy or futility"
+YES_SAFETY = "stopped for safety or side effects"
+YES_SAFETY_HARM = "stopped for safety or side effects: it counts because of the harm"
+YES_SAFETY_ONLY = YES_SAFETY_HARM + "; the outcome the claim is about may never have been measured"
+SAFETY_CLAIM = re.compile(r"\b(safe|safely|safety|tolerab\w*|harm\w*|adverse|side[- ]effects?|toxicit\w*)\b", re.I)
+TIERS = [
+    ("deposited", "Deposited", "one identified person or agent reports it; nobody else has checked"),
+    ("co_signed", "Co-signed", "a second identified researcher puts their name to it"),
+    ("registry", "Registry", "on file in an official registry or a curated database"),
+    ("published", "Published", "written up in a peer-reviewed paper"),
+    ("reproduced", "Reproduced", "the same failure was found again by an independent team"),
+]
+ORIGIN = {
+    "import": "Imported from a structured source",
+    "mined": "Pulled out of a paper by a model",
+    "deposit": "Entered by a person",
+    "agent_log": "Logged by an AI agent",
+}
+PERFORMED_BY = {"humans": "People", "ai_agent": "An AI agent", "mixed": "People and AI agents", "unknown": "Not stated"}
+DEPOSITOR_KIND = {"person": "person", "agent": "AI agent", "organisation": "organisation", "import": "import"}
+LINK_LABELS = [
+    ("tested_work", "Where the claim came from"),
+    ("report", "Where this result is written up"),
+    ("registration", "Registration"),
+    ("data", "Data"),
+    ("code", "Code"),
+]
+DEGREE = {
+    "contradicted": "Contradicted: the result went against the claim",
+    "partial": "Partial: the claim held only in part",
+    "inconclusive": "Inconclusive: the test could not tell either way",
+    "unstable": "Unstable: the result did not hold steady",
+    "artifact_driven": "Artifact: an earlier positive result came from an artifact",
+    "overclaimed": "Overclaimed: the claim was broader than the evidence",
+}
+# the deposit interview's words for the four actions (design request 35, 3 Dec 2026)
+ACTION = {"retry": "Try it again as it was", "change_method": "Change the method", "narrow_claim": "Narrow the claim",
+          "abandon_route": "Drop this route"}
+RISK = {"low_risk_omission": "Low: missing this costs little",
+        "medium_risk_drift": "Medium: ignoring it lets work drift",
+        "high_risk_false_progress": "High: ignoring it risks false progress"}
+RELATION = {"same_finding": "Same finding", "same_claim": "Same claim", "contradicts": "Contradicts", "supersedes": "Supersedes"}
+
+# The logo (claude/logo/deepfind-logo.svg, v140), inline so the page loads no second file; its letters take the text colour,
+# so it reads in dark mode too. "DeepFind" stays in the page as text for screen readers and crawlers (design request 16).
+LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false"><g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)"><g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round"><path d="M-39 96V138"></path><path d="M-13 96V152"></path><path d="M13 96V152"></path><path d="M39 96V138"></path></g><path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6"></path><ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff"></ellipse><ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff"></ellipse></g><g fill="none" stroke="currentColor" stroke-linecap="butt"><path d="M95 0V-150" stroke-width="10" stroke-linejoin="round"></path><circle cx="50" cy="-50" r="45" stroke-width="10"></circle><path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round"></path><path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round"></path><path d="M347 -100V96" stroke-width="10" stroke-linejoin="round"></path><circle cx="392" cy="-50" r="45" stroke-width="10"></circle><path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round"></path><path d="M460 -95H511" stroke-width="10" stroke-linejoin="round"></path><path d="M538 0V-100" stroke-width="10" stroke-linejoin="round"></path><path d="M568 0V-100" stroke-width="10" stroke-linejoin="round"></path><path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round"></path><path d="M772 0V-196" stroke-width="10" stroke-linejoin="round"></path><circle cx="727" cy="-50" r="45" stroke-width="10"></circle></g><circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3"></circle></svg>"""
+
+CSS = """
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
+.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
+.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
+.site nav a{display:inline;line-height:1.4;color:var(--muted)}
+.site nav a:hover{color:var(--fg)}
+.site nav a[aria-current]{color:var(--fg);font-weight:600}
+.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+article{overflow-wrap:anywhere}
+h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
+h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
+.note.withdrawn{border-left-color:var(--warn)}
+dl{margin:0}
+dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{margin:0}
+small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}
+.trust div{padding:.55rem 0 .6rem;min-width:0}
+.trust dt{font-size:.7rem}
+.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}
+.trust small{font-size:.78rem;line-height:1.35}
+.trust a{overflow-wrap:anywhere}
+.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}
+.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}
+.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.scale i.on{background:var(--fg)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}
+.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}
+.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}
+.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}
+.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}
+.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}
+.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}
+.rows{margin-top:.25rem}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows dt{padding-top:.2rem}
+.rows dt,.rows dd{min-width:0}
+blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}
+p{margin:.25rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1rem}
+ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}
+.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}
+.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}
+.tail h2{margin-top:1.5rem}
+.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
+.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+""".strip()
+
+
+# ---------- small helpers ----------
+
+def esc(v) -> str:
+    return html.escape(str(v), quote=True)
+
+
+def num(v) -> str:
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v)
+
+
+def nice_date(d: str) -> str:
+    parts = d.split("-")
+    if len(parts) == 3:
+        return f"{int(parts[2])} {MONTHS[int(parts[1]) - 1]} {parts[0]}"
+    if len(parts) == 2:
+        return f"{MONTHS[int(parts[1]) - 1]} {parts[0]}"
+    return parts[0]
+
+
+def time_tag(d: str) -> str:
+    return f'<time datetime="{esc(d)}">{esc(nice_date(d))}</time>'
+
+
+def a(url: str, text: str | None = None) -> str:
+    return f'<a href="{esc(url)}">{esc(text if text is not None else url)}</a>'
+
+
+def maybe_link(value: str) -> str:
+    return a(value) if value.startswith(("https://", "http://")) else esc(value)
+
+
+def tier_info(code: str) -> tuple[int, str, str]:
+    for i, (c, label, meaning) in enumerate(TIERS, start=1):
+        if c == code:
+            return i, label, meaning
+    raise ValueError(code)
+
+
+def effect_text(e: dict) -> str:
+    s = f"{e['measure']} {num(e['value'])}"
+    lo, hi, lvl = e.get("interval_low"), e.get("interval_high"), e.get("interval_level")
+    if lo is not None and hi is not None:
+        s += f" ({num(lvl)}% interval {num(lo)} to {num(hi)})" if lvl is not None else f" (interval {num(lo)} to {num(hi)})"
+    return s
+
+
+def sample_text(t: dict) -> str | None:
+    if t.get("sample_size") is None:
+        return None
+    n = t["sample_size"]
+    return f"{n:,} {t['sample_unit']}" if t.get("sample_unit") else f"{n:,}"
+
+
+def depositor_text(r: dict) -> str:
+    d = r["depositor"]
+    if d["kind"] == "import":
+        # check of v153, item 8: "DeepFind (import from FORRT Replication Database (FReD))" put brackets inside brackets
+        return f"{d.get('name') or 'DeepFind'}, imported from {r['source']['name']}"
+    kind = DEPOSITOR_KIND[d["kind"]]
+    return f"{d['name']} ({kind})" if d.get("name") else kind
+
+
+def label_value(v) -> str:
+    return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+
+
+def nav_html(current: str | None = None) -> str:
+    links = "".join(f'<a href="{esc(h)}"' + (' aria-current="page"' if h == current else "") + f">{esc(t)}</a>" for h, t in NAV)
+    return f'<nav aria-label="DeepFind">{links}</nav>' if links else ""
+
+
+def title_of(r: dict) -> str:
+    claim = r["claim"].rstrip(".")
+    return f"Claim tested: {claim} ({FAILURE_TYPE[r['failure_type']].lower()}) | DeepFind {r['id']}"
+
+
+def model_text(by: str) -> str:
+    """'model:name@version' (or 'rules:name@version') as words. The full name and version stay, so rule 1 holds."""
+    name, _, version = by.split(":", 1)[1].partition("@")
+    return f"{name} at version {version}" if version else name
+
+
+def given_by_text(by: str) -> str:
+    """Who judged a degree or gave advice. The format's rule 1 calls curated work 'a person at DeepFind'."""
+    if by == "source":
+        return "the source"
+    if by == "depositor":
+        return "the depositor"
+    if by == "curated":
+        return "a person at DeepFind"
+    if by.startswith("rules:"):
+        return f"DeepFind's fixed rules, {model_text(by)}"
+    return f"a model, {model_text(by)}"
+
+
+def stop_reasons_by_text(by: str) -> str:
+    if by == "source":
+        return "the source"
+    if by == "curated":
+        return "a person at DeepFind, from the source's text"
+    if by.startswith("rules:"):          # format 0.1 (Day 7): fixed rules that replace a classifier's misreading, named
+        return f"DeepFind's fixed rules, {model_text(by)}, from the source's text"
+    return f"a classifier, {model_text(by)}, from the source's text"
+
+
+def counts_text(r: dict) -> tuple[str, str, str]:
+    """The answer to "Does it count against the claim?", what it means for this record, and who worked it out."""
+    value = r["counts_against_claim"]
+    label, meaning = COUNTS[value]
+    reasons = r.get("stop_reasons") or []
+    if value == "yes" and reasons:
+        neg, safe = "Negative" in reasons, "Safety and Side Effects" in reasons
+        if neg and safe:
+            meaning = f"{YES_NEGATIVE}, and {YES_SAFETY}"
+        elif neg:
+            meaning = YES_NEGATIVE
+        elif safe:
+            meaning = YES_SAFETY_HARM if SAFETY_CLAIM.search(r["claim"]) else YES_SAFETY_ONLY
+    elif value == "yes" and r["failure_type"] != "opposite_result":
+        meaning = "the claim was tested and did not hold"      # harm is named only where the kind of failure allows it
+    if reasons:
+        how = "worked out from the stop reason" + ("s" if len(reasons) > 1 else "")
+    elif r["origin"] in ("deposit", "agent_log"):
+        how = "as the depositor reports it"
+    else:
+        how = "from the source's own result"
+    return label, meaning, how
+
+
+def credit(r: dict) -> str:
+    return f"DeepFind record {r['id']}, {r['url']}"
+
+
+def licence_scope(r: dict) -> str:
+    name, _ = LICENCES[r["record_licence"]]
+    return (f"{name} covers what DeepFind adds (summary sentence, classifications, structure). "
+            f"Content from {r['source']['name']} stays under its own terms: {r['source']['licence']}.")
+
+
+def is_draft(r: dict) -> bool:
+    return nrr.is_draft_id(r["id"])
+
+
+def draft_note(r: dict) -> str:
+    return (f"Made by DeepFind's first run on {r['source']['name']} and not yet reviewed by a person. "
+            "Its ID starts with DF9: draft IDs are never issued, so this address will never be live.")
+
+
+def draft_cite(r: dict) -> str:
+    src = r["source"]
+    return ("Not citable yet: no person has reviewed this draft and its ID will never be issued. Until it is issued, cite "
+            f"the source: {src['name']}, {src['record_id']}" + (f", {src['url']}" if src.get("url") else "") + ".")
+
+
+def draft_licence(r: dict) -> str:
+    return (f"Not released for reuse or for training AI models yet: no person has reviewed this draft. Once reviewed and "
+            f"issued it will be {LICENCES[r['record_licence']][0]}. Content from {r['source']['name']} stays under its "
+            f"own terms: {r['source']['licence']}.")
+
+
+def citation(r: dict) -> str:
+    year = r["dates"]["added"][:4]
+    return f"DeepFind ({year}). Record {r['id']}, version {r['version']}: {r['summary']} {r['url']}"
+
+
+def rows(items: list[tuple[str, str]], cls: str = "rows") -> str:
+    body = "".join(f"<div><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in items)
+    return f'<dl class="{cls}">{body}</dl>'
+
+
+# ---------- structured data for search engines and crawlers ----------
+
+def json_ld(r: dict) -> str:
+    src = r["source"]
+    based_on = {"@type": "CreativeWork", "name": src["name"], "license": src["licence"]}
+    if src.get("record_id"):
+        based_on["identifier"] = src["record_id"]
+    if src.get("url"):
+        based_on["url"] = src["url"]
+    dep = r["depositor"]
+    if dep["kind"] == "person":
+        creator = {"@type": "Person", "name": dep.get("name")}
+        if dep.get("id"):
+            creator["@id"] = dep["id"]
+    else:
+        creator = {"@type": "Organization", "name": dep.get("name") or "DeepFind"}
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "@id": r["url"],
+        "url": r["url"],
+        "identifier": r["id"],
+        "name": title_of(r).split(" | ")[0],
+        "description": r["summary"],
+        "version": r["version"],
+        "dateCreated": r["dates"]["added"],
+        "creator": creator,
+        "publisher": {"@type": "Organization", "name": "DeepFind", "url": SITE},
+        "isBasedOn": based_on,
+        "license": LICENCES[r["record_licence"]][1],
+        "creditText": credit(r),
+        "copyrightNotice": licence_scope(r),
+        "isAccessibleForFree": True,
+        "distribution": [
+            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": r["url"] + ".json"},
+            {"@type": "DataDownload", "encodingFormat": "text/plain", "contentUrl": r["url"] + ".txt"},
+        ],
+    }
+    if r["dates"].get("updated"):
+        data["dateModified"] = r["dates"]["updated"]
+    if r.get("tags"):
+        data["keywords"] = r["tags"]
+    if r.get("field"):
+        data["about"] = r["field"]
+    if (r.get("links") or {}).get("report"):
+        data["citation"] = r["links"]["report"]
+    if r["status"] == "withdrawn":
+        data["creativeWorkStatus"] = "Withdrawn"
+    # "</" would end the script element early; JSON allows the escaped slash.
+    return json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
+
+
+# ---------- the page ----------
+
+def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
+    rid, url = r["id"], r["url"]
+    draft = draft or is_draft(r)                 # a draft is marked as one however the page is asked for
+    t_no, t_label, t_meaning = tier_info(r["confidence_tier"])
+    src = r["source"]
+    links = r.get("links") or {}
+
+    scale = "".join('<i class="on"></i>' if i <= t_no else "<i></i>" for i in range(1, 6))
+    # The source's own ID on a line of its own, cut with an ellipsis when it is longer than the column; the whole ID is
+    # under "Where this record came from" and in the link's title (design request 18)
+    source_bits = esc(src["name"])
+    if src.get("record_id"):
+        source_bits += (f'<a class="sid" href="{esc(src["url"])}" title="{esc(src["record_id"])}">{esc(src["record_id"])}</a>'
+                        if src.get("url") else f'<code class="sid">{esc(src["record_id"])}</code>')
+    elif src.get("url"):
+        source_bits += f'<a class="sid" href="{esc(src["url"])}">link</a>'
+
+    trust = (
+        '<dl class="trust" aria-label="Who stands behind this record">'
+        f'<div><dt>Confidence</dt><dd>{esc(t_label)}<span class="scale" aria-hidden="true">{scale}</span>'
+        f'<small>tier {t_no} of 5: {esc(t_meaning)}</small></dd></div>'
+        f"<div><dt>Source</dt><dd>{source_bits}<small>{esc(src['licence'])}</small></dd></div>"
+        f"<div><dt>Added</dt><dd>{time_tag(r['dates']['added'])}"
+        + (f"<small>updated {time_tag(r['dates']['updated'])}</small>" if r["dates"].get("updated") else "")
+        + "</dd></div>"
+        f"<div><dt>Deposited by</dt><dd>{esc(depositor_text(r))}</dd></div>"
+        "</dl>"
+    )
+
+    counts_label, counts_meaning, counts_how = counts_text(r)
+    kind = esc(FAILURE_TYPE[r["failure_type"]])
+    if r.get("stop_reasons"):
+        label = "stop reason" if len(r["stop_reasons"]) == 1 else "stop reasons"
+        kind += f"<small>{label}: {esc('; '.join(r['stop_reasons']))}</small>"
+        kind += f"<small>assigned by: {esc(stop_reasons_by_text(r['stop_reasons_by']))}</small>"
+    scope_label, scope_meaning = SCOPE[r["transferability"]["scope"]]
+    judge = scope_judge(r)
+    scope = f"{esc(scope_label)}<small>{esc(scope_meaning + (', ' + judge if judge else ''))}</small>"
+    # The answers a reader came for, as plain questions, right under the trust strip (design rule 5).
+    answers = [
+        ("Does it count against the claim?", f"{esc(counts_label)}<small>{esc(counts_meaning)}</small>"
+         f"<small>{esc(counts_how)}</small>"),
+        ("Kind of failure", kind),
+        ("Would it fail elsewhere too?", scope),
+    ] + ([("How bad was the failure?", esc(DEGREE[r["failure_degree"]])
+           + f"<small>judged by: {esc(given_by_text(r['failure_degree_by']))}</small>")]
+         if r.get("failure_degree") else [])
+    key = rows(answers, "answers four" if len(answers) == 4 else "answers")
+    if r["transferability"].get("does_not_apply_when"):
+        # where the failure does not apply, in the source's or the depositor's words, as a strip across the foot of the
+        # tiles: inside a tile a long answer stretched all of them to its height (design request 18)
+        key = key[:-len("</dl>")] + (f'<div class="wide"><dt>Where it does not apply, {esc(WHOSE[r["origin"]])}</dt>'
+                                     f'<dd>{esc(r["transferability"]["does_not_apply_when"])}</dd></div></dl>')
+
+    parts = [f"<h1>{esc(r['summary'])}</h1>"]
+    if r["status"] == "withdrawn":
+        parts.append(f'<p class="note withdrawn"><strong>Withdrawn.</strong> {esc(r["withdrawal_reason"])}</p>')
+    if example:
+        parts.append('<p class="note"><strong>Example page.</strong> This ID is an example and has not been issued.</p>')
+    if draft:
+        parts.append(f'<p class="note"><strong>Draft record.</strong> {esc(draft_note(r))}</p>')
+    parts += [trust, key]
+
+    parts.append(f"<h2>The claim tested</h2><blockquote>{esc(r['claim'])}</blockquote>")
+
+    tested = [("What", esc(r["tested_on"]["description"]))]
+    if sample_text(r["tested_on"]):
+        tested.append(("Sample", esc(sample_text(r["tested_on"]))))
+    parts.append("<h2>Tested on</h2>" + rows(tested))
+
+    m = r.get("method") or {}
+    method = []
+    if m.get("description"):
+        method.append(("How", esc(m["description"])))
+    if m.get("design"):
+        method.append(("Design", esc(m["design"])))
+    if m.get("preregistered") is not None:
+        method.append(("Registered in advance", num(m["preregistered"])))
+    if method:
+        parts.append("<h2>Method</h2>" + rows(method))
+
+    o = r["outcome"]
+    outcome = [("Result", esc(o["description"]))]
+    if o.get("effect"):
+        outcome.append(("Effect", esc(effect_text(o["effect"]))))
+    if o.get("original_effect"):
+        outcome.append(("Original study's effect", esc(effect_text(o["original_effect"]))))
+    if o.get("p_value") is not None:
+        outcome.append(("p value", esc(num(o["p_value"]))))
+    if r["dates"].get("result"):
+        outcome.append(("Result date", time_tag(r["dates"]["result"])))
+    parts.append("<h2>What happened</h2>" + rows(outcome))
+
+    adv = r.get("advice")
+    if adv:
+        arows = []
+        if adv.get("recommended_action"):
+            arows.append(("Recommended", esc(ACTION[adv["recommended_action"]])))
+        if adv.get("recommended_alternative"):
+            arows.append(("Recommended instead", esc(adv["recommended_alternative"])))
+        if adv.get("risk"):
+            arows.append(("Risk of ignoring it", esc(RISK[adv["risk"]])))
+        if adv.get("evidence_location"):
+            arows.append(("Where in the source", esc(adv["evidence_location"])))
+        # who gave it is in the heading (design request 35): "Advice from the source", "Advice from the depositor"
+        parts.append(f"<h2>Advice from {esc(given_by_text(adv['by']))}</h2>" + rows(arows))
+
+    link_rows = [(label, a(links[k])) for k, label in LINK_LABELS if links.get(k)]
+    if link_rows:
+        parts.append("<h2>Links</h2>" + rows(link_rows))
+
+    subject = []
+    if r.get("field"):
+        subject.append(("Field", esc(r["field"])))
+    if r.get("tags"):
+        subject.append(("Keywords", '<ul class="tags">' + "".join(f"<li>{esc(t)}</li>" for t in r["tags"]) + "</ul>"))
+    for e in r.get("entities") or []:
+        val = esc(e["name"]) + (f" <small>{maybe_link(e['id'])}</small>" if e.get("id") else "")
+        subject.append((e["type"].capitalize(), val))
+    if subject:
+        parts.append("<h2>Subject</h2>" + rows(subject))
+
+    srows = [("Source", esc(src["name"]))]
+    if src.get("record_id"):
+        srows.append(("Source's own ID", f"<code>{esc(src['record_id'])}</code>"))
+    if src.get("url"):
+        srows.append(("Link", a(src["url"])))
+    srows += [
+        ("Source's terms", esc(src["licence"])),
+        ("Taken on", time_tag(src["retrieved"])),
+        ("What DeepFind changed", esc(src["changes"])),
+    ]
+    labels = src.get("original_labels") or {}
+    aim = labels.get("briefSummary")
+    if isinstance(aim, str) and aim.strip():
+        # loop run 1 (Web, 1 Dec 2026): the source's own account of what the study set out to do, for the reader and Kelp;
+        # the aim as registered, never a finding
+        srows.append(("What it set out to do, in the source's words", f"<blockquote>{esc(aim.strip())}</blockquote>"
+                      "<small>The aim as the source registered it, not a result.</small>"))
+        labels = {k: v for k, v in labels.items() if k != "briefSummary"}
+    if labels:
+        # Shown as values, never as headings, so the source's own spelling and case survive.
+        items = "".join(f"<li><code>{esc(k)}</code>: <code>{esc(label_value(v))}</code></li>" for k, v in labels.items())
+        srows.append(("The source's own codes", f"<ul>{items}</ul>"))
+    srows += [("How it got here", esc(ORIGIN[r["origin"]])), ("Work done by", esc(PERFORMED_BY[r["performed_by"]]))]
+    dep = r["depositor"]
+    if dep.get("id"):
+        srows.append(("Depositor ID", maybe_link(dep["id"])))
+    parts.append("<h2>Where this record came from</h2>" + rows(srows))
+
+    ex = r.get("extraction")
+    if ex:
+        xrows = [("Model", esc(ex["model"])), ("Prompt version", esc(ex["prompt_version"])),
+                 ("Where in the paper", esc(ex["evidence_location"]))]
+        if ex.get("evidence_quote"):
+            xrows.append(("Passage", f"<blockquote>{esc(ex['evidence_quote'])}</blockquote>"))
+        parts.append("<h2>How it was pulled out of the paper</h2>" + rows(xrows))
+
+    if r.get("related"):
+        rel = [(RELATION[x["relation"]], a(f"{SITE}/r/{x['id']}", x["id"])) for x in r["related"]]
+        parts.append("<h2>Related records</h2>" + rows(rel))
+
+    formats = " · ".join([a(url, "Page"), a(url + ".json", "Data (JSON)"), a(url + ".txt", "Plain text"),
+                          a(BULK_URL, "All records")])
+    # Everything for citing and reusing the record: all of it on the page and open (rule 4), set quieter after the content.
+    licence_row = (esc(draft_licence(r)) if draft else
+                   a(LICENCES[r["record_licence"]][1], LICENCES[r["record_licence"]][0])
+                   + f"<small>Credit: {esc(credit(r))}</small>"
+                   + f"<small>{esc(licence_scope(r).split('. ', 1)[1])}</small>")
+    tail = ['<section class="tail"><p class="tailh">For citing and reuse</p>', "<h2>This record</h2>" + rows([
+        ("ID", f"<code>{esc(rid)}</code>" + ("<small>a draft ID: never issued</small>" if draft else "")),
+        ("Address", f"<code>{esc(url)}</code><small>never live: drafts are not published</small>" if draft else a(url)),
+        ("Version", f"{r['version']} · {esc(r['status'])}"),
+        ("Licence", licence_row),
+        ("Format", a(FORMAT_URL, f"Negative Result Record {r['format_version']}")),
+        ("Content hash", f"<code>{esc(r['content_hash'])}</code>"
+         "<small>a fingerprint of the record's content, for spotting copies and changes</small>"),
+        ("Also available as", "None yet: a draft is not published" if draft else formats),
+    ]), f'<h2>Cite this record</h2><p class="cite">{esc(draft_cite(r) if draft else citation(r))}</p>', "</section>"]
+    parts.append("".join(tail))
+
+    robots = "noindex, nofollow" if draft else "noindex, follow" if example else "index, follow, max-snippet:-1"
+    head = f"""<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title_of(r))}</title>
+<meta name="description" content="{esc(r['summary'])}">
+<meta name="robots" content="{robots}">
+{"" if draft else f"""<link rel="canonical" href="{esc(url)}">
+<link rel="alternate" type="application/json" href="{esc(url)}.json" title="This record as data">
+<link rel="alternate" type="text/plain" href="{esc(url)}.txt" title="This record as plain text">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="DeepFind">
+<meta property="og:title" content="{esc(title_of(r).split(' | ')[0])}">
+<meta property="og:description" content="{esc(r['summary'])}">
+<meta property="og:url" content="{esc(url)}">
+<script type="application/ld+json">
+{json_ld(r)}
+</script>"""}
+<style>
+{CSS}
+</style>"""
+
+    body = "\n".join(parts)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+{head}
+</head>
+<body>
+<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>{LOGO}</a>{nav_html()}</header>
+<main>
+<article data-record-id="{esc(rid)}">
+{body}
+</article>
+</main>
+<footer>
+<p>DeepFind is the library of failed attempts. Each record reports what happened, not a verdict on the claim. One failed attempt does not settle a question.</p>
+<p>{"This draft is not released: no person has reviewed it, so it is not for citing, reuse or training AI models yet. Issued records are " + a(LICENCES[r["record_licence"]][1], LICENCES[r["record_licence"]][0]) + "." if draft else "Records are " + a(LICENCES[r["record_licence"]][1], LICENCES[r["record_licence"]][0]) + ": reuse them freely, including for training AI models, and credit each by its ID and link."} Content taken from a source stays under that source's terms.</p>
+<p>Written on the {a(FORMAT_URL, "Negative Result Record")} format {esc(r['format_version'])} (CC0).</p>
+</footer>
+</body>
+</html>
+"""
+
+
+# ---------- the text file ----------
+
+def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
+    draft = draft or is_draft(r)
+    t_no, _, t_meaning = tier_info(r["confidence_tier"])
+    src, links, o, m = r["source"], r.get("links") or {}, r["outcome"], r.get("method") or {}
+    L = [r["summary"], ""]
+    if example:
+        L += ["Example record: this ID is an example and has not been issued.", ""]
+    if draft:
+        L += ["Draft record: " + draft_note(r), ""]
+    if r["status"] == "withdrawn":
+        L += [f"Withdrawn: {r['withdrawal_reason']}", ""]
+    L += [f"Record {r['id']}, version {r['version']}, {r['status']}",
+          f"Address: {r['url']}",
+          f"Data: {r['url']}.json",
+          "",
+          f"Claim tested: {r['claim']}",
+          f"Tested on: {r['tested_on']['description']}"]
+    if r["tested_on"].get("sample_size") is not None:
+        L.append(f"Sample: {r['tested_on']['sample_size']}" + (f" {r['tested_on']['sample_unit']}" if r["tested_on"].get("sample_unit") else ""))
+    if m.get("description"):
+        L.append(f"Method: {m['description']}")
+    if m.get("design"):
+        L.append(f"Design: {m['design']}")
+    if m.get("preregistered") is not None:
+        L.append(f"Registered in advance: {num(m['preregistered'])}")
+    L.append(f"What happened: {o['description']}")
+    if o.get("effect"):
+        L.append(f"Effect: {effect_text(o['effect'])}")
+    if o.get("original_effect"):
+        L.append(f"Original study's effect: {effect_text(o['original_effect'])}")
+    if o.get("p_value") is not None:
+        L.append(f"p value: {num(o['p_value'])}")
+    if r["dates"].get("result"):
+        L.append(f"Result date: {r['dates']['result']}")
+    kind = r["failure_type"] + (f" (stop reasons: {'; '.join(r['stop_reasons'])}; assigned by "
+                                f"{r['stop_reasons_by']})" if r.get("stop_reasons") else "")
+    _, counts_meaning, counts_how = counts_text(r)
+    L += [f"Kind of failure: {kind}",
+          f"Does it count against the claim: {r['counts_against_claim']} ({counts_meaning}; {counts_how})",
+          f"Would it fail elsewhere too: {r['transferability']['scope']} ({SCOPE[r['transferability']['scope']][1]}"
+          + (f", {scope_judge(r)})" if scope_judge(r) else ")")]
+    if r["transferability"].get("does_not_apply_when"):
+        L.append(f"Where it does not apply, {WHOSE[r['origin']]}: {r['transferability']['does_not_apply_when']}")
+    if r.get("failure_degree"):
+        L.append(f"How bad was the failure: {r['failure_degree']} ({DEGREE[r['failure_degree']].split(': ', 1)[1]}; "
+                 f"judged by {r['failure_degree_by']})")
+    L += [f"Confidence tier: {r['confidence_tier']} (tier {t_no} of 5: {t_meaning})", ""]
+    adv = r.get("advice")
+    if adv:
+        L.append(f"Advice (given by {adv['by']}):")
+        if adv.get("recommended_action"):
+            L.append(f"- action: {adv['recommended_action']}")
+        if adv.get("recommended_alternative"):
+            L.append(f"- instead: {adv['recommended_alternative']}")
+        if adv.get("risk"):
+            L.append(f"- risk of ignoring it: {adv['risk']}")
+        if adv.get("evidence_location"):
+            L.append(f"- where in the source: {adv['evidence_location']}")
+        L.append("")
+
+    if r.get("field"):
+        L.append(f"Field: {r['field']}")
+    if r.get("tags"):
+        L.append("Keywords: " + "; ".join(r["tags"]))
+    for e in r.get("entities") or []:
+        L.append(f"Entity: {e['name']} ({e['type']}" + (f", {e['id']})" if e.get("id") else ")"))
+    present = [(k, label) for k, label in LINK_LABELS if links.get(k)]
+    if present:
+        L.append("Links:")
+        L += [f"- {label}: {links[k]}" for k, label in present]
+    L += ["", f"Source: {src['name']}"]
+    if src.get("record_id"):
+        L.append(f"- source's own ID: {src['record_id']}")
+    if src.get("url"):
+        L.append(f"- link: {src['url']}")
+    L += [f"- source's terms: {src['licence']}",
+          f"- taken on: {src['retrieved']}",
+          f"- what DeepFind changed: {src['changes']}"]
+    for k, v in (src.get("original_labels") or {}).items():
+        L.append(f"- source label {k}: {label_value(v)}")
+    L += [f"How it got here: {r['origin']} ({ORIGIN[r['origin']].lower()})",
+          f"Work done by: {r['performed_by']}",
+          f"Deposited by: {depositor_text(r)}" + (f", {r['depositor']['id']}" if r["depositor"].get("id") else "")]
+    ex = r.get("extraction")
+    if ex:
+        L += [f"Extraction model: {ex['model']}", f"Prompt version: {ex['prompt_version']}",
+              f"Where in the paper: {ex['evidence_location']}"]
+        if ex.get("evidence_quote"):
+            L.append(f"Passage: {ex['evidence_quote']}")
+    for x in r.get("related") or []:
+        L.append(f"Related ({x['relation']}): {SITE}/r/{x['id']}")
+    L += [f"Added: {r['dates']['added']}"]
+    if r["dates"].get("updated"):
+        L.append(f"Updated: {r['dates']['updated']}")
+    L += [f"Content hash: {r['content_hash']}"]
+    L += ([f"Licence: {draft_licence(r)}"] if draft else
+          [f"Licence: {r['record_licence']} ({LICENCES[r['record_licence']][1]}). {licence_scope(r)}", f"Credit: {credit(r)}"])
+    L += [f"Format: Negative Result Record {r['format_version']}, {FORMAT_URL}",
+          "",
+          draft_cite(r) if draft else f"Cite as: {citation(r)}",
+          "This record reports what happened, not a verdict on the claim.",
+          ""]
+    return "\n".join(L)
+
+
+DRAFT_DATA_NOTICE = ("A draft: no person has reviewed this record and its ID will never be issued. It is not released for "
+                     "reuse or for training AI models; its record_licence applies only once a reviewed version is issued.")
+
+
+def render_json(r: dict, draft: bool = False) -> str:
+    """Check of v153, item 1: a draft's own data said "record_licence": "CC-BY-4.0" while its page said it is not released.
+    A draft's data file wraps the record (unchanged, format 0.1) in a notice, so a copy of the data carries it."""
+    if draft or is_draft(r):
+        return json.dumps({"draft_notice": DRAFT_DATA_NOTICE, "record": r}, ensure_ascii=False, indent=2) + "\n"
+    return json.dumps(r, ensure_ascii=False, indent=2) + "\n"
+
+
+def with_breaks(page: str, r: dict) -> str:
+    """Check of v153, item 7: long judge names break after "/", "_" and "@", not in the middle of a word."""
+    head, sep, body = page.partition("<body")
+    for key in ("stop_reasons_by", "failure_degree_by", "scope_by"):
+        by = r.get(key) or ""
+        if ":" in by:
+            name = by.split(":", 1)[1].partition("@")[0]
+            body = body.replace(esc(name), re.sub(r"([/_@])", r"\1<wbr>", esc(name)))
+    return head + sep + body
+
+
+def render(record: dict, outdir: Path, example: bool = False, draft: bool = False) -> dict[str, Path]:
+    errors, _ = nrr.validate(record)
+    if errors:
+        raise ValueError("record is not valid, not rendered:\n  " + "\n  ".join(errors))
+    if is_draft(record) and not draft:
+        raise ValueError(f"{record['id']} is a draft ID (DF9...): drafts are never published. "
+                         "Use --draft for a review copy, which says it is a draft and is kept out of search indexes.")
+    folder = Path(outdir) / "r"
+    folder.mkdir(parents=True, exist_ok=True)
+    rid = record["id"]
+    out = {
+        "html": folder / f"{rid}.html",
+        "json": folder / f"{rid}.json",
+        "txt": folder / f"{rid}.txt",
+    }
+    out["html"].write_text(with_breaks(render_html(record, example, draft), record), encoding="utf-8")
+    out["json"].write_text(render_json(record, draft), encoding="utf-8")
+    out["txt"].write_text(render_txt(record, example, draft), encoding="utf-8")
+    return out
+
+
+def main(argv: list[str]) -> int:
+    args = [x for x in argv if not x.startswith("--")]
+    if len(args) != 2:
+        print(__doc__)
+        return 2
+    record = json.loads(Path(args[0]).read_text(encoding="utf-8"))
+    try:
+        out = render(record, Path(args[1]), example="--example" in argv, draft="--draft" in argv)
+    except ValueError as exc:
+        print(exc)
+        return 1
+    for p in out.values():
+        print(p)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
