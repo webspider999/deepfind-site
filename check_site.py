@@ -9,7 +9,7 @@ canonical address, title and first line are the record's own. For the site: no d
 every record exactly once and nothing else; the bulk file holds every record and matches its SHA-256; every link inside the
 site leads to a page that exists (or to /lookup, answered by api/lookup.py); every count on a page is the store's count; no
 page names a kind of record the store does not hold; the lookup function's issued numbers are exactly the store's; every
-redirect in vercel.json sends an old portal address to the same address on radar.deepfind.com and takes none of this site's.
+page and vercel.json leave the old portal (radar.deepfind.com) unnamed, and no redirect takes an address this site keeps.
 """
 from __future__ import annotations
 
@@ -26,10 +26,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 SITE = "https://deepfind.com"
-# The old research portal (Research Radar, tools, guides) moved to radar.deepfind.com on 3 Dec 2026 when deepfind.com came
-# to this site; vercel.json sends its old addresses there for good. Every redirect must go there, and none may take an
-# address this site serves.
-PORTAL = "https://radar.deepfind.com"
+# The old research portal (Research Radar, tools, guides) left deepfind.com on 3 Dec 2026 for radar.deepfind.com, which is
+# reached only by typing its address (Web: "no way to actually access it except for typing that link"): this site never
+# links or redirects there.
+PORTAL_HOST = "radar.deepfind.com"
 DRAFT = re.compile(r"\bDF9\d{11}\b")
 # The format's tiers, 1 to 5 (SPEC.md, "Confidence tier"); kept here, apart from render.py, so a changed mapping is caught
 TIER_NUMBER = {"deposited": 1, "co_signed": 2, "registry": 3, "published": 4, "reproduced": 5}
@@ -383,60 +383,59 @@ def check_text(store: Path, out: Path) -> list[str]:
         ["  " + x[:200] for x in diff[:20]]
 
 
-# Addresses this site has planned for its own pages (design requests 47 and 48, the plan's Days 10 and 11): no redirect to the
-# old portal may take them, even before the page exists. The portal's about, contact, privacy, search, support and terms
-# pages are therefore not redirected; they live on at radar.deepfind.com.
+# Addresses this site has planned for its own pages (design requests 47 and 48, the plan's Days 10 and 11): no redirect may
+# take them, even before the page exists.
 RESERVED = {"/library", "/guide", "/add", "/where-to-publish", "/search", "/privacy", "/about", "/terms", "/contact", "/support",
             "/api", "/llms.txt", "/sitemap.xml", "/changes.json", "/favicon.svg", "/favicon.ico", "/claim", "/report"}
 
 
 def redirect_pattern(source: str):
-    """The forms vercel.json's redirects may take: an exact path; "/<folder>/:page" (one page in a folder); or
-    "/<folder>/:path*" (the folder and all below). Returns the regex it matches, and the destination it must have: Vercel
-    strips ".html" (cleanUrls) before redirects run, so a page's source has no extension and its destination adds it."""
+    """The forms a redirect in vercel.json may take: an exact path; "/<folder>/:page" (one page in a folder); or
+    "/<folder>/:path*" (the folder and all below). Anything else the check cannot read, so it is refused."""
     seg = r"[A-Za-z0-9._-]+"
     if re.fullmatch(rf"(?:/{seg})+", source):
-        dest = PORTAL + source + ("" if "." in source.rsplit("/", 1)[1] else ".html")
-        return re.compile(re.escape(source) + r"\Z"), dest
+        return re.compile(re.escape(source) + r"\Z")
     m = re.fullmatch(rf"((?:/{seg})+)/:page", source)
     if m:
-        return re.compile(re.escape(m.group(1)) + r"/[^/]+\Z"), PORTAL + source + ".html"
+        return re.compile(re.escape(m.group(1)) + r"/[^/]+\Z")
     m = re.fullmatch(rf"((?:/{seg})+)/:path\*", source)
     if m:
-        return re.compile(re.escape(m.group(1)) + r"(?:/.*)?\Z"), PORTAL + source
-    return None, None
+        return re.compile(re.escape(m.group(1)) + r"(?:/.*)?\Z")
+    return None
 
 
 def check_redirects(out: Path) -> list[str]:
-    """Every redirect sends one of the old portal's addresses to its page on radar.deepfind.com, for good, and none takes an
-    address this site serves (a page, a record, a file, the lookup, an /r/ address the lookup answers) or has planned."""
+    """Nothing on this site leads to the old portal: vercel.json and every built file leave radar.deepfind.com unnamed. And
+    no redirect takes an address this site serves (a page, a record, a file, the lookup, an /r/ address the lookup answers)
+    or has reserved; Vercel strips ".html" before redirects run (cleanUrls, L-page-22), so a source naming it never runs."""
     errs: list[str] = []
-    v = json.loads((HERE / "vercel.json").read_text(encoding="utf-8"))
+    raw = (HERE / "vercel.json").read_text(encoding="utf-8")
+    if PORTAL_HOST in raw:
+        errs.append(f"vercel.json names {PORTAL_HOST}: the old portal is reached only by typing its address, never from this site")
+    v = json.loads(raw)
     served = {"/", "/lookup", "/api/lookup", "/r/DF000000000000", "/r/anything/v2"} | RESERVED
     for f in out.rglob("*"):
         if f.is_file():
             rel = "/" + f.relative_to(out).as_posix()
+            if PORTAL_HOST.encode() in f.read_bytes():
+                errs.append(f"{rel}: names {PORTAL_HOST}: the old portal is reached only by typing its address, never from this site")
             served.add(rel)
             if rel.endswith(".html"):
                 served.add(rel[:-5])
                 if rel.endswith("/index.html"):
                     served.add(rel[: -len("/index.html")] or "/")
     for r in v.get("redirects", []):
-        src, dst = r.get("source", ""), r.get("destination", "")
-        rx, want = redirect_pattern(src)
+        src = r.get("source", "")
+        rx = redirect_pattern(src)
         if rx is None:
             errs.append(f"vercel.json: redirect {src!r} is not an exact path, /<folder>/:page or /<folder>/:path*, so the check "
                         "cannot prove what it takes")
             continue
-        if dst != want:
-            errs.append(f"vercel.json: redirect {src!r} goes to {dst!r}, not to {want!r} on the old portal")
-        if r.get("permanent") is not True or set(r) - {"source", "destination", "permanent"}:
-            errs.append(f"vercel.json: redirect {src!r} must be permanent and unconditional")
         if src.endswith(".html"):
             errs.append(f"vercel.json: redirect {src!r} names .html, which Vercel strips before redirects run (cleanUrls)")
         for p in sorted(served):
             if rx.match(p):
-                errs.append(f"vercel.json: redirect {src!r} would send {p}, an address of this site, to the old portal")
+                errs.append(f"vercel.json: redirect {src!r} would take {p}, an address of this site")
     return errs
 
 

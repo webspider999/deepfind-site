@@ -382,43 +382,44 @@ def test_vercel_config():
     assert src["/r/:id+"].startswith("/api/lookup?missing=1")
     lock = dict(line.split("=", 1) for line in (ROOT / "site.lock").read_text().splitlines() if "=" in line and not line.startswith("#"))
     assert len(lock["RECORDS_COMMIT"]) == 40 and len(lock["FORMAT_COMMIT"]) == 40
-    # 3 Dec 2026: the old portal moved to radar.deepfind.com; its addresses go there, for good. Vercel strips ".html" first
-    # (cleanUrls), so the sources have no extension (seen on deployment a49312f: /radar.html came back 404).
-    reds = {r["source"]: r for r in v["redirects"]}
-    assert reds["/ads.txt"]["destination"] == "https://radar.deepfind.com/ads.txt"
-    assert reds["/radar"]["destination"] == "https://radar.deepfind.com/radar.html"
-    assert reds["/tools/:page"]["destination"] == "https://radar.deepfind.com/tools/:page.html"
-    assert reds["/assets/:path*"]["destination"] == "https://radar.deepfind.com/assets/:path*"
-    assert all(r["permanent"] is True and not r["source"].endswith(".html") for r in v["redirects"])
-    assert not {"/about", "/contact", "/privacy", "/search", "/support", "/terms"} & set(reds)
+    # 3 Dec 2026: the old portal is at radar.deepfind.com, reached only by typing its address; nothing here leads there
+    assert "radar.deepfind.com" not in (ROOT / "vercel.json").read_text()
+    assert not v.get("redirects")
 
 
 @needs_store
-def test_no_redirect_takes_an_address_of_this_site(site):
+def test_nothing_leads_to_the_old_portal_and_no_redirect_takes_this_sites_addresses(site):
     out, _ = site
     assert check_site.check_redirects(out) == []
 
 
 @needs_store
+def test_a_page_naming_the_old_portal_stops_the_build(site, tmp_path):
+    copy = tampered(site, tmp_path)
+    f = copy / "index.html"
+    f.write_text(f.read_text().replace("</main>", '<a href="https://radar.deepfind.com/">Radar</a></main>', 1))
+    assert any("names radar.deepfind.com" in e for e in check_site.check_redirects(copy))
+
+
+@needs_store
 @pytest.mark.parametrize("bad,expect", [
-    ({"source": "/r/:path*", "destination": "https://radar.deepfind.com/r/:path*", "permanent": True}, "an address of this site"),
-    ({"source": "/lookup", "destination": "https://radar.deepfind.com/lookup.html", "permanent": True}, "an address of this site"),
-    ({"source": "/bulk/:path*", "destination": "https://radar.deepfind.com/bulk/:path*", "permanent": True}, "an address of this site"),
-    ({"source": "/index", "destination": "https://radar.deepfind.com/index.html", "permanent": True}, "an address of this site"),
-    ({"source": "/privacy", "destination": "https://radar.deepfind.com/privacy.html", "permanent": True}, "an address of this site"),
-    ({"source": "/search", "destination": "https://radar.deepfind.com/search.html", "permanent": True}, "an address of this site"),
-    ({"source": "/radar", "destination": "https://example.com/radar.html", "permanent": True}, "not to"),
-    ({"source": "/radar", "destination": "https://radar.deepfind.com/radar", "permanent": True}, "not to"),
-    ({"source": "/radar", "destination": "https://radar.deepfind.com/radar.html", "permanent": False}, "must be permanent"),
-    ({"source": "/videos.html", "destination": "https://radar.deepfind.com/videos.html", "permanent": True}, "strips before redirects"),
-    ({"source": "/:page(radar|tools)", "destination": "https://radar.deepfind.com/:page.html", "permanent": True}, "cannot prove"),
+    ({"source": "/radar", "destination": "https://radar.deepfind.com/radar.html", "permanent": True}, "names radar.deepfind.com"),
+    ({"source": "/ads.txt", "destination": "https://radar.deepfind.com/ads.txt", "permanent": True}, "names radar.deepfind.com"),
+    ({"source": "/r/:path*", "destination": "https://example.org/r/:path*", "permanent": True}, "an address of this site"),
+    ({"source": "/lookup", "destination": "https://example.org/lookup", "permanent": True}, "an address of this site"),
+    ({"source": "/bulk/:path*", "destination": "https://example.org/bulk/:path*", "permanent": True}, "an address of this site"),
+    ({"source": "/index", "destination": "https://example.org/", "permanent": True}, "an address of this site"),
+    ({"source": "/privacy", "destination": "https://example.org/privacy", "permanent": True}, "an address of this site"),
+    ({"source": "/search", "destination": "https://example.org/search", "permanent": True}, "an address of this site"),
+    ({"source": "/videos.html", "destination": "https://example.org/videos.html", "permanent": True}, "strips before redirects"),
+    ({"source": "/:page(radar|tools)", "destination": "https://example.org/:page", "permanent": True}, "cannot prove"),
 ])
 def test_a_redirect_that_could_take_this_sites_addresses_stops_the_build(site, tmp_path, monkeypatch, bad, expect):
     out, _ = site
     fake = tmp_path / "here"
     fake.mkdir()
     v = json.loads((ROOT / "vercel.json").read_text())
-    v["redirects"] = v["redirects"] + [bad]
+    v["redirects"] = v.get("redirects", []) + [bad]
     (fake / "vercel.json").write_text(json.dumps(v))
     monkeypatch.setattr(check_site, "HERE", fake)
     assert any(expect in e for e in check_site.check_redirects(out))
