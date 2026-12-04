@@ -29,20 +29,29 @@ DRAFT = re.compile(r"\bDF9\d{11}\b")
 # the store did not hold; the re-check: synonyms, sources, origins and counts too). Checked on every page that is not a
 # record's own page, title and description included, and on the lookup function's own words.
 KIND_WORDS = {
-    "null_result": r"no effect|null[ -](?:results?|findings?)|found nothing|no difference",
-    "opposite_result": r"opposite effect|did harm|caused harm|harmful effect",
+    "null_result": r"no effect|zero effect|null[ -](?:results?|findings?)|found nothing|no (?:significant )?difference|"
+                   r"no significant (?:effect|result)|non-?significant",
+    "opposite_result": r"opposite effect|did harm|caused harm|harmful effect|harmed",
     "failed_replication": r"replicat|could not (?:be )?repeat|nobody could repeat",
     "failed_reproduction": r"reproduc",
-    "method_dead_end": r"dead[ -]ends?|methods? that (?:failed|hit)",
+    "method_dead_end": r"dead[ -]?ends?|methods? that (?:failed|hit)|went nowhere",
     "abandoned": r"dropped before|abandon",
     "stopped_early": r"stopped early|were stopped|terminated",
 }
 SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b", "FLoRA": r"\bFLoRA\b", "FORRT": r"\bFORRT\b",
                 "Null Registry": r"Null Registry", "PubMed": r"PubMed", "OSF": r"\bOSF\b", "arXiv": r"arXiv", "bioRxiv": r"bioRxiv",
-                "medRxiv": r"medRxiv", "Zenodo": r"Zenodo", "EU CTR": r"EU (?:CTR|Clinical Trials Register)", "ISRCTN": r"ISRCTN"}
-ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit", "agent_log": r"logged by (?:an )?AI agents?",
-                "mined": r"pulled out of (?:a )?papers?|mined from"}
-COUNT_WORDS = r"([\d,]+) (?:so far|issued records|records|clinical trials|trials|attempts|replications)\b"
+                "medRxiv": r"medRxiv", "Zenodo": r"Zenodo", "EU CTR": r"EU (?:CTR|Clinical Trials Register)|EudraCT",
+                "ISRCTN": r"ISRCTN", "Cochrane": r"Cochrane", "WHO ICTRP": r"ICTRP", "PMC": r"\b(?:Europe )?PMC\b",
+                "OpenAlex": r"OpenAlex", "Semantic Scholar": r"Semantic Scholar"}
+ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
+                "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
+TIER_WORDS = {"published": r"peer[- ]reviewed|published papers?|journal articles?", "co_signed": r"co-?signed",
+              "reproduced": r"independently reproduced|reproduced by an independent"}
+COUNT_WORDS = (r"([\d,]+) (?:so far|issued records|records|clinical trials|stopped trials|trials|attempts|replications)\b")
+VAGUE_COUNTS = r"[\d,]+\+|\b(?:hundreds?|thousands?|millions?|dozens?) of\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|" \
+               r"eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|million)[ -]?(?:hundred|thousand|million)? " \
+               r"(?:records|trials|attempts|replications)\b"
+BLOCK = r"</?(?:p|div|li|ul|ol|h\d|br|section|header|footer|main|nav|td|tr|table|dd|dt|dl|blockquote|title|form|label)\b[^>]*>"
 
 
 def visible(page: str) -> str:
@@ -50,6 +59,7 @@ def visible(page: str) -> str:
     nothing, so a phrase split by markup still reads whole."""
     page = re.sub(r"<(style|svg)\b.*?</\1>", " ", page, flags=re.S)
     page = re.sub(r'<meta name="description" content="([^"]*)">', r" \1 ", page)
+    page = re.sub(BLOCK, " ", page)
     page = re.sub(r"<[^>]+>", "", page)
     return re.sub(r"\s+", " ", html.unescape(page))
 ANY_ID = re.compile(r"\bDF\d{12}\b")
@@ -124,6 +134,7 @@ def check(store: Path, out: Path) -> list[str]:
     kinds = {r["failure_type"] for r in recs}
     sources = {r["source"]["name"] for r in recs}
     origins = {r["origin"] for r in recs}
+    tiers = {r["confidence_tier"] for r in recs}
     allowed = {n}
     for key in (lambda r: r["failure_type"], lambda r: r["source"]["name"], lambda r: (r["source"]["name"], r["failure_type"])):
         groups = {}
@@ -133,6 +144,13 @@ def check(store: Path, out: Path) -> list[str]:
     # the library's list is the records' own first lines (the record checks govern those), so it is left out here
     texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>', " ", f.read_text(encoding="utf-8"), flags=re.S))
              for f in out.rglob("*.html") if not re.fullmatch(r"DF\d{12}\.html", f.name)}
+    # a record's own page and text: only DeepFind's template words (the footer, the text's last line) are held to this;
+    # the rest is the record, which the record checks govern
+    for f in sorted((out / "r").glob("DF*.html")):
+        foot = re.search(r"<footer>.*?</footer>", f.read_text(encoding="utf-8"), re.S)
+        texts[f"/r/{f.name} footer"] = visible(foot.group(0) if foot else "")
+    for f in sorted((out / "r").glob("DF*.txt")):
+        texts[f"/r/{f.name} last line"] = f.read_text(encoding="utf-8").rstrip().splitlines()[-1]
     fn = HERE / "api" / "lookup.py"
     tree = ast.parse(fn.read_text(encoding="utf-8"))
     # the reserved examples are described as reserved, not as held: their descriptions are left out
@@ -152,7 +170,14 @@ def check(store: Path, out: Path) -> list[str]:
             m = re.search(words, text, re.I)
             if m and origin not in origins:
                 errs.append(f"{where}: says {m.group(0)!r}, and no record in the store came that way")
+        for tier, words in TIER_WORDS.items():
+            m = re.search(words, text, re.I)
+            if m and tier not in tiers:
+                errs.append(f"{where}: says {m.group(0)!r}, and no record in the store is at that tier")
         if where != "api/lookup.py":
+            m = re.search(VAGUE_COUNTS, text, re.I)
+            if m:
+                errs.append(f"{where}: says {m.group(0)!r}; a count on the site is the store's exact number")
             for m in re.finditer(COUNT_WORDS, text):
                 if int(m.group(1).replace(",", "")) not in allowed:
                     errs.append(f"{where}: says {m.group(0)!r}; the store's counts are {sorted(allowed)}")
@@ -177,6 +202,37 @@ def check(store: Path, out: Path) -> list[str]:
     reserved = {x["id"] for x in json.loads((store / "ledger" / "reserved.json").read_text(encoding="utf-8"))["reserved"]}
     if set(mod.EXAMPLES) != reserved:
         errs.append("api/lookup.py: EXAMPLES are not the store's reserved IDs")
+    # the values Python serves (a later assignment would win over the block), and what the function does with them
+    sys.path.insert(0, str(HERE))
+    try:
+        import build
+        for name, want in (("CSS", build.render.CSS + "\n" + build.EXTRA_CSS), ("LOGO", build.render.LOGO),
+                           ("NAV", build.render.nav_html("/lookup")), ("FOOTER", build.FOOTER), ("FORM", build.lookup_form())):
+            if getattr(mod, name, None) != want:
+                errs.append(f"api/lookup.py: {name} as served is not the pages' own; run build.py --function")
+        nrr = build.render.nrr
+    finally:
+        sys.path.remove(str(HERE))
+    issued_ids = sorted(stored)
+    import random
+    rng = random.Random(97)
+    probes = issued_ids + sorted(reserved) + ["DF" + f"{k:010d}" + f"{98 - k * 100 % 97:02d}" for k in
+                                              [0, max(numbers) + 1, max(numbers) + 2] + [rng.randrange(10**10) for _ in range(300)]]
+    probes += [x[:-1] + str((int(x[-1]) + 1) % 10) for x in probes[:50]]
+    for x in probes:
+        if mod.valid(x) != nrr.id_valid(x):
+            errs.append(f"api/lookup.py: valid({x}) disagrees with the format's id_valid")
+            break
+    for x in probes:
+        want = nrr.id_valid(x) and int(x[2:12]) in numbers
+        if mod.issued(x) != want if nrr.id_valid(x) else False:
+            errs.append(f"api/lookup.py: issued({x}) says {mod.issued(x)}; the store says {want}")
+            break
+    for x in issued_ids:
+        st, hd, _ = mod.answer(f"/lookup?id={x.lower()}")
+        if st != 302 or hd.get("Location") != f"/r/{x}":
+            errs.append(f"api/lookup.py: /lookup?id={x.lower()} does not go to /r/{x}")
+            break
 
     # bulk: every record, the same data, the digest right
     raw = (out / "bulk" / "deepfind-records.jsonl").read_bytes()

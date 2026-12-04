@@ -142,10 +142,11 @@ def page(title: str, inner: str, value: str = "", status_ok: bool = True) -> str
 """
 
 
-def reply(status: int, ext: str, head: str, text: str, reason: str, df_id: str | None, shown: str) -> tuple[int, dict, bytes]:
-    """One plain answer, as a page, .json or .txt."""
+def reply(status: int, ext: str, head: str, text: str, reason: str, df_id: str | None, shown: str,
+          found: bool = False) -> tuple[int, dict, bytes]:
+    """One plain answer, as a page, .json or .txt. found: the ID is issued (the record exists, this address is not it)."""
     if ext == "json":
-        body = json.dumps({"id": df_id, "found": False, "reason": reason, "message": f"{head}. {text}"}, ensure_ascii=False) + "\n"
+        body = json.dumps({"id": df_id, "found": found, "reason": reason, "message": f"{head}. {text}"}, ensure_ascii=False) + "\n"
         return status, {"Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*"}, body.encode()
     if ext == "txt":
         return status, {"Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*"}, \
@@ -155,7 +156,7 @@ def reply(status: int, ext: str, head: str, text: str, reason: str, df_id: str |
 
 
 HTML_HEAD = {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate"}
-VERSION = re.compile(r"^/r/([^/]+)/v(\d+)(?:\.(json|txt|html))?$", re.I)
+VERSION = re.compile(r"^/r/([^/]+)/v([0-9]{1,6})(?:\.(json|txt|html))?$", re.I)
 
 
 def answer(path_and_query: str) -> tuple[int, dict, bytes]:
@@ -165,36 +166,36 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     q = parse_qs(u.query)
     path = unquote(u.path)
     ids = q.get("id") or q.get("path") or []
-    if not path.startswith("/r/") and (q.get("missing") or [""])[0] == "1" and len(ids) == 1 and "/" in ids[0]:
-        path = "/r/" + ids[0]                          # the rewrite passed /r/<ID>/v<N> as id=<ID>/v<N>
+    if not path.startswith("/r/") and len(ids) == 1 and "/" in ids[0]:
+        path = "/r/" + ids[0].strip()                  # <ID>/v<N> asked for in the form, or passed on by the rewrite
     m = VERSION.match(path)
     if m:                                              # /r/<ID>/v<N>: every record is at version 1 so far (check_site)
-        df_id, _, verdict = judge(m.group(1))
-        ext, n = (m.group(3) or "").lower(), int(m.group(2))
+        df_id, id_ext, verdict = judge(m.group(1))
+        ext, n = (m.group(3) or id_ext or "").lower(), int(m.group(2))
         if verdict in ("ok", "example") and issued(df_id):
             if n == 1:
                 return 302, {"Location": f"/r/{df_id}" + (f".{ext}" if ext in ("json", "txt") else ""),
                              "Cache-Control": "no-store"}, b""
             return reply(404, ext, f"{df_id} has no version {n}", "Every DeepFind record is at version 1 so far; its "
-                         f"current version is at /r/{df_id}.", "no_such_version", df_id, df_id)
+                         f"current version is at /r/{df_id}.", "no_such_version", df_id, df_id, found=True)
         path = "/r/" + m.group(1)                      # not an issued ID: answer as for the ID itself
     if path.startswith("/r/"):                         # an address under /r/ that holds no file
-        raw, missing, as_asked = path[3:], True, u.path[3:]
+        raw, missing = path[3:], True
     else:
         missing = (q.get("missing") or [""])[0] == "1"
         if len({judge(x)[0] for x in ids}) > 1:        # two different IDs in one address: answer neither
             return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
                          "two_ids", None, "")
         raw = ids[0] if ids else ("" if missing else None)
-        as_asked = raw
     if raw is None:                                    # /lookup on its own: the form
         return 200, HTML_HEAD, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
     df_id, ext, verdict = judge(raw)
     if verdict in ("ok", "example") and issued(df_id):
         canonical = df_id + (f".{ext}" if ext in ("json", "txt") else "")
-        if missing and as_asked == canonical:          # the record's own address reached here: its file was not served
+        if u.path == f"/r/{canonical}":                # the record's own address reached here: its file was not served
             return reply(503, ext, f"{df_id} is issued, but its record did not load",
-                         "This is DeepFind's fault, not the ID's. Try again in a moment.", "not_served", df_id, df_id)
+                         "This is DeepFind's fault, not the ID's. Try again in a moment.", "not_served", df_id, df_id,
+                         found=True)
         return 302, {"Location": f"/r/{canonical}", "Cache-Control": "no-store"}, b""
     if verdict == "ok":
         verdict = "missing"

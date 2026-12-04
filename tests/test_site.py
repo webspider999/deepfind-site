@@ -257,6 +257,14 @@ def tampered(site, tmp_path):
     ("source_not_held", "no record from it"),
     ("origin_not_held", "no record in the store came that way"),
     ("count_unknown", "the store's counts are"),
+    ("kind_synonym_2", "the store holds no such record"),
+    ("kind_across_blocks", "the store holds no such record"),
+    ("source_cochrane", "no record from it"),
+    ("origin_sent_in", "no record in the store came that way"),
+    ("tier_claim", "no record in the store is at that tier"),
+    ("vague_count", "a count on the site is the store's exact number"),
+    ("record_footer", "the store holds no such record"),
+    ("txt_last_line", "no record from it"),
 ])
 def test_the_check_catches_damage(site, tmp_path, damage, expect):
     copy = tampered(site, tmp_path)
@@ -296,6 +304,20 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
              "origin_not_held": t.replace("</main>", "<p>Deposited by researchers and AI agents.</p></main>", 1),
              "count_unknown": t.replace("</main>", "<p>300 clinical trials stopped early.</p></main>", 1)}[damage]
         f.write_text(t)
+    elif damage in ("kind_synonym_2", "kind_across_blocks", "source_cochrane", "origin_sent_in", "tier_claim", "vague_count"):
+        f = copy / "index.html"
+        extra = {"kind_synonym_2": "<p>Trials with no significant effect.</p>",
+                 "kind_across_blocks": "<p>methods at a dead</p><p>end</p>",
+                 "source_cochrane": "<p>Reviews from Cochrane.</p>",
+                 "origin_sent_in": "<p>Sent in by researchers and AI agents.</p>",
+                 "tier_claim": "<p>Every record is from a peer-reviewed paper.</p>",
+                 "vague_count": "<p>1,000+ records.</p>"}[damage]
+        f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
+    elif damage == "record_footer":
+        page.write_text(page.read_text().replace("</footer>", "<p>Also failed replications.</p></footer>", 1))
+    elif damage == "txt_last_line":
+        t = copy / "r" / f"{rid}.txt"
+        t.write_text(t.read_text().rstrip() + "\nRecords from PubMed.\n")
     elif damage == "noindex":
         page.write_text(page.read_text().replace('name="robots" content="index', 'name="robots" content="noindex', 1))
     errs = check_site.check(STORE, copy)
@@ -366,9 +388,32 @@ def test_an_issued_example_goes_to_its_record(monkeypatch):
 
 
 def test_the_records_own_address_never_redirects_to_itself():
-    for path in ("/r/DF000000000389", "/r/DF000000000389.json", "/api/lookup?missing=1&id=DF000000000389.txt"):
+    for path in ("/r/DF000000000389", "/r/DF000000000389.json"):
         status, headers, body = get(path)
         assert status == 503 and "Location" not in headers and "is issued" in body and "not issued" not in body
+    status, _, body = get("/r/DF000000000389.json")
+    assert json.loads(body)["found"] is True
+
+
+# Third check of 3 Dec 2026: a direct call with an issued ID got a false 503 ("did not load", found: false).
+@pytest.mark.parametrize("path", ["/api/lookup?missing=1&id=DF000000000389", "/api/lookup?missing=1&id=DF000000000389.json",
+                                  "/api/lookup?missing=1&path=DF000000000389.txt"])
+def test_a_direct_call_with_an_issued_id_goes_to_the_record(path):
+    status, headers, _ = get(path)
+    assert status == 302 and headers["Location"].startswith("/r/DF000000000389")
+
+
+def test_a_huge_version_number_is_answered_not_crashed():
+    for path in ("/r/DF000000000389/v" + "9" * 5000, "/api/lookup?missing=1&id=DF000000000389/v" + "9" * 5000):
+        status, _, _ = get(path)
+        assert status in (200, 404)
+
+
+def test_versions_in_every_form():
+    assert get("/lookup?id=DF000000000389/v1")[1]["Location"] == "/r/DF000000000389"
+    assert get("/r/DF000000000389.json/v1")[1]["Location"] == "/r/DF000000000389.json"
+    status, _, body = get("/r/DF000000000389/v3.json")
+    assert status == 404 and json.loads(body)["found"] is True
 
 
 def test_two_ids_in_one_address_get_neither():
@@ -425,3 +470,21 @@ def test_check_site_checks_the_functions_footer_and_hint(site, tmp_path, monkeyp
     (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text().replace("every swap", "almost every swap", 1))
     monkeypatch.setattr(check_site, "HERE", fake)
     assert any("run build.py --function" in e for e in check_site.check(STORE, out))
+
+
+@needs_store
+@pytest.mark.parametrize("change,expect", [
+    ("FOOTER = \"<p>changed</p>\"", "FOOTER as served"),
+    ("def issued(df_id):\n    return True", "issued("),
+    ("def valid(df_id):\n    return df_id.startswith('DF')", "valid("),
+])
+def test_check_site_checks_the_function_as_python_serves_it(site, tmp_path, monkeypatch, change, expect):
+    out, _ = site
+    fake = tmp_path / "site"
+    (fake / "api").mkdir(parents=True)
+    (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text() + "\n" + change + "\n")
+    for f in ("build.py", "render.py"):
+        shutil.copy(ROOT / f, fake / f)
+    (fake / "negative-result-record").symlink_to(ROOT / "negative-result-record")
+    monkeypatch.setattr(check_site, "HERE", fake)
+    assert any(expect in e for e in check_site.check(STORE, out))
