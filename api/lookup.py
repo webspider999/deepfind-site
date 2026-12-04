@@ -183,11 +183,16 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     if path.startswith("/r/"):
         path = "/r/" + record_part(path[3:])           # other scripts' digits and marks, read as in the form
     elif ids:
-        if len({judge(record_part(x).split("/")[0])[0] for x in ids}) > 1:   # two different IDs: answer neither
+        parts = [record_part(x) for x in ids]
+        if len({judge(x.split("/")[0])[0] for x in parts}) > 1:   # two different IDs: answer neither
             return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
                          "two_ids", None, "")
-        if re.search(r"/v[0-9]", record_part(ids[0])):
-            path = "/r/" + record_part(ids[0])         # <ID>/v<N> asked for in the form
+        versioned = sorted({x for x in parts if re.search(r"/v[0-9]", x)})
+        if len(versioned) > 1:                         # one ID, two different versions: answer neither
+            return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
+                         "two_ids", None, "")
+        if versioned:
+            path = "/r/" + versioned[0]                # <ID>/v<N> asked for in the form, in either place
     m = VERSION.match(path)
     if m:                                              # /r/<ID>/v<N>: every record is at version 1 so far (check_site)
         df_id, id_ext, verdict = judge(m.group(1))

@@ -140,7 +140,10 @@ def test_issued_comes_from_the_store_numbers_only():
     assert lookup.ISSUED and all(isinstance(a, int) and a <= b for a, b in lookup.ISSUED)
     top = max(b for a, b in lookup.ISSUED)
     assert lookup.issued("DF000000000389") and lookup.issued(id_of(top))
-    assert not lookup.issued("DF000000000195") and not lookup.issued(id_of(top + 1))
+    assert not lookup.issued(id_of(top + 1))
+    numbers = {k for a, b in lookup.ISSUED for k in range(a, b + 1)}
+    for x in lookup.EXAMPLES:
+        assert lookup.issued(x) == (int(x[2:12]) in numbers)
 
 
 # Audit of 3 Dec 2026, finding 3: digits of other scripts crashed the old function or got a false "no record"; the format
@@ -183,10 +186,15 @@ def test_what_the_check_digits_promise_holds_for_every_issued_id():
 @pytest.mark.parametrize("raw,phrase,reason", [
     ("DF000000000388", "fails the ID check", "fails_check_digits"),
     ("DF" + mod97("9000000001"), "is a draft ID", "draft_id"),
-    ("DF000000000195", "has not been issued yet", "reserved_not_issued"),
+    ("RESERVED", "has not been issued yet", "reserved_not_issued"),
     ("hello", "That is not a DeepFind ID", "not_an_id"),
 ])
 def test_every_miss_says_what_is_wrong_in_the_form_asked_for(raw, phrase, reason):
+    if raw == "RESERVED":
+        waiting = [x for x in sorted(lookup.EXAMPLES) if not lookup.issued(x)]
+        if not waiting:
+            pytest.skip("both reserved examples are issued")
+        raw = waiting[0]
     status, headers, body = get(f"/r/{raw}")
     assert status == 404 and phrase in body and headers["Content-Type"].startswith("text/html")
     status, headers, body = get(f"/r/{raw}.json")
@@ -275,7 +283,7 @@ def tampered(site, tmp_path):
     ("kind_across_blocks", "the store holds no such record"),
     ("source_cochrane", "no record from it"),
     ("origin_sent_in", "no record in the store came that way"),
-    ("tier_claim", "no record in the store is at that tier"),
+    ("tier_claim", "differs from site-text.txt"),
     ("vague_count", "a count on the site is the store's exact number"),
     ("record_footer", "the store holds no such record"),
     ("txt_last_line", "no record from it"),
@@ -290,7 +298,8 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
     elif damage == "page_removed":
         page.unlink()
     elif damage == "stray_file":
-        (copy / "r" / "DF000000000195.html").write_text("x")
+        top = max(json.loads(x)["number"] for x in (STORE / "ledger" / "issued.jsonl").read_text().splitlines() if x.strip())
+        (copy / "r" / f"{id_of(top + 5)}.html").write_text("x")
     elif damage == "draft_id":
         (copy / "index.html").write_text((copy / "index.html").read_text() + "DF" + mod97("9000000001"))
     elif damage == "library_short":
@@ -334,7 +343,7 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
         t.write_text(t.read_text().rstrip() + "\nRecords from PubMed.\n")
     elif damage == "noindex":
         page.write_text(page.read_text().replace('name="robots" content="index', 'name="robots" content="noindex', 1))
-    errs = check_site.check(STORE, copy)
+    errs = check_site.check(STORE, copy) + check_site.check_text(STORE, copy)
     assert any(expect in e for e in errs), errs
 
 
@@ -539,8 +548,8 @@ def test_the_build_runs_the_tests_and_the_function_leaves_the_site_out():
 
 @needs_store
 @pytest.mark.parametrize("extra,expect", [
-    ("<p>Failed experiments in physics and chemistry.</p>", "in that field"),
-    ("<p>Every record is checked by medical experts.</p>", "how far a record is checked"),
+    ("<p>Failed experiments in physics and chemistry.</p>", "differs from site-text.txt"),
+    ("<p>Every record is checked by medical experts.</p>", "differs from site-text.txt"),
     ('<img alt="Null results from 12 registries">', "the store holds no such record"),
     ("<p>dead&shy;ends</p>", "the store holds no such record"),
     ("<p>Records from Retraction Watch.</p>", "no record from it"),
@@ -550,7 +559,7 @@ def test_the_check_reads_more_kinds_of_claim(site, tmp_path, extra, expect):
     copy = tampered(site, tmp_path)
     f = copy / "index.html"
     f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
-    assert any(expect in e for e in check_site.check(STORE, copy))
+    assert any(expect in e for e in check_site.check(STORE, copy) + check_site.check_text(STORE, copy))
 
 
 # Fifth check of 3 Dec 2026
@@ -586,16 +595,61 @@ def test_the_platforms_own_query_shape():
 
 
 @needs_store
-@pytest.mark.parametrize("extra,flagged", [
+@pytest.mark.parametrize("extra,false_by_words", [
     ("<p>Hosted with low environmental impact.</p>", False),
     ("<p>No record is reviewed by peers here.</p>", False),
-    ("<p>Every record is expert-checked.</p>", True),
+    ("<p>Every record is expert-checked.</p>", False),
     ('<meta property="og:title" content="Null results library">', True),
     ("<img alt='machine learning dead ends'>", True),
     ('<input placeholder="Search null results">', True),
 ])
-def test_the_check_reads_attributes_and_negation(site, tmp_path, extra, flagged):
+def test_the_check_reads_attributes_and_any_new_text_needs_approval(site, tmp_path, extra, false_by_words):
     copy = tampered(site, tmp_path)
     f = copy / "index.html"
     f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
-    assert bool(check_site.check(STORE, copy)) == flagged
+    assert bool(check_site.check(STORE, copy)) == false_by_words     # a claim the word lists can see is false
+    assert check_site.check_text(STORE, copy)                          # every new sentence waits for approval
+
+
+# Sixth check of 3 Dec 2026
+def test_the_reserved_examples_go_to_their_records_once_issued(monkeypatch):
+    monkeypatch.setattr(lookup, "ISSUED", [(1, 2)] + list(lookup.ISSUED))
+    for x in lookup.EXAMPLES:
+        assert get(f"/lookup?id={x}")[1]["Location"] == f"/r/{x}"
+
+
+def test_the_order_of_a_doubled_id_does_not_matter():
+    a = get("/lookup?id=DF000000000389&id=DF000000000389/v2")
+    b = get("/lookup?id=DF000000000389/v2&id=DF000000000389")
+    assert a[0] == b[0] == 404 and "has no version 2" in a[2] and "has no version 2" in b[2]
+    assert get("/lookup?id=DF000000000389/v1&id=DF000000000389/v2")[0] == 400
+
+
+@needs_store
+@pytest.mark.parametrize("extra", ["<p>Every record is checked by experts.</p>", "<p>Records from NIH and medical journals.</p>",
+                                   "<p>Not only is every record AI-checked.</p>", "<p>Robotics and astronomy too.</p>"])
+def test_any_new_sentence_fails_until_approved(site, tmp_path, extra):
+    copy = tampered(site, tmp_path)
+    f = copy / "index.html"
+    f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
+    errs = check_site.check_text(STORE, copy)
+    assert errs and "differs from site-text.txt" in errs[0] and any(extra[3:20] in e for e in errs)
+
+
+@needs_store
+@pytest.mark.parametrize("extra", ["<p>The format is on GitHub.</p>", "<p>Written for artificial intelligence models.</p>",
+                                   "<p>No record here is peer-reviewed yet.</p>"])
+def test_true_sentences_are_not_refused_by_word_lists(site, tmp_path, extra):
+    # they still need approving (above), but no word list calls them false
+    copy = tampered(site, tmp_path)
+    f = copy / "index.html"
+    f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
+    assert check_site.check(STORE, copy) == []
+
+
+@needs_store
+def test_the_approved_text_holds_for_any_store(site):
+    # numbers, IDs, digests and the line of what the library holds are placeholders, so a new issue changes nothing
+    out, _ = site
+    t = check_site.site_text(STORE, out)
+    assert "<HOLDINGS>" in t and "240" not in t and "DF0" not in t

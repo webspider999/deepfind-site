@@ -17,6 +17,7 @@ import hashlib
 import html
 import json
 import ast
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -43,20 +44,9 @@ SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b
                 "medRxiv": r"medRxiv", "Zenodo": r"Zenodo", "EU CTR": r"EU (?:CTR|Clinical Trials Register)|EudraCT",
                 "ISRCTN": r"ISRCTN", "Cochrane": r"Cochrane", "WHO ICTRP": r"ICTRP", "PMC": r"\b(?:Europe )?PMC\b",
                 "OpenAlex": r"OpenAlex", "Semantic Scholar": r"Semantic Scholar", "Retraction Watch": r"Retraction Watch",
-                "FDA": r"\bFDA\b", "EMA": r"\bEMA\b", "GitHub": r"\bGitHub\b"}
-# Fields: OpenAlex's 26 (the deposit interview's list) and their everyday names; a page naming one the store does not hold
-FIELD_WORDS = {"Medicine": r"medicine|medical|clinical", "Psychology": r"psycholog", "Physics": r"physics",
-               "Chemistry": r"chemistry", "Computer Science": r"computer science|software|machine learning|artificial intelligence", "Biology": r"biology|biological",
-               "Economics": r"economics", "Engineering": r"engineering", "Neuroscience": r"neuroscience",
-               "Agricultural and Biological Sciences": r"agricultur|ecology", "Social Sciences": r"social science",
-               "Mathematics": r"mathematic", "Materials Science": r"materials science|battery", "Environmental Science": r"environmental science"}
-CHECKED_WORDS = (r"(?:checked|verified|reviewed|vetted|confirmed) by (?:medical |independent |domain )?"
-                 r"(?:experts?|teams?|scientists|researchers|peers|doctors|clinicians|physicians)|expert[- ](?:checked|reviewed|verified)")
-NEGATED = r"\b(?:no|not|never|none|nobody|nothing)\b"
+                "FDA": r"\bFDA\b", "EMA": r"\bEMA\b", "NIH": r"\bNIH\b"}
 ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
                 "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
-TIER_WORDS = {"published": r"peer[- ]reviewed|published papers?|journal articles?", "co_signed": r"co-?signed",
-              "reproduced": r"independently reproduced|reproduced by an independent"}
 COUNT_WORDS = (r"([\d,]+) (?:so far|issued records|records|clinical trials|stopped trials|trials|attempts|replications|"
                r"registries|sources|databases|fields)\b")
 VAGUE_COUNTS = r"[\d,]+\+|\b(?:hundreds?|thousands?|millions?|dozens?) of\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|" \
@@ -146,7 +136,6 @@ def check(store: Path, out: Path) -> list[str]:
     kinds = {r["failure_type"] for r in recs}
     sources = {r["source"]["name"] for r in recs}
     origins = {r["origin"] for r in recs}
-    tiers = {r["confidence_tier"] for r in recs}
     fields = {r.get("field") for r in recs}
     allowed = {n, len(sources), len(fields - {None})}
     for key in (lambda r: r["failure_type"], lambda r: r["source"]["name"], lambda r: (r["source"]["name"], r["failure_type"])):
@@ -183,19 +172,6 @@ def check(store: Path, out: Path) -> list[str]:
             m = re.search(words, text, re.I)
             if m and origin not in origins:
                 errs.append(f"{where}: says {m.group(0)!r}, and no record in the store came that way")
-        for field, words in FIELD_WORDS.items():
-            m = re.search(words, text, re.I)
-            if m and field not in fields and where != "api/lookup.py":
-                errs.append(f"{where}: names {m.group(0)!r} ({field}), and the store holds no record in that field")
-        for m in re.finditer(CHECKED_WORDS, text, re.I):
-            sentence = re.split(r"[.!?] ", text[: m.start()])[-1] + m.group(0)
-            if not re.search(NEGATED, sentence, re.I):
-                errs.append(f"{where}: says {m.group(0)!r}; how far a record is checked is its tier, said record by record")
-                break
-        for tier, words in TIER_WORDS.items():
-            m = re.search(words, text, re.I)
-            if m and tier not in tiers:
-                errs.append(f"{where}: says {m.group(0)!r}, and no record in the store is at that tier")
         if where != "api/lookup.py":
             m = re.search(VAGUE_COUNTS, text, re.I)
             if m:
@@ -297,12 +273,85 @@ def check(store: Path, out: Path) -> list[str]:
     return errs
 
 
+# ------------------------------------------------------------------------------------------------ the approved site text
+# Every sentence DeepFind itself writes on the site (the pages around the records, the lookup's answers), with numbers, IDs,
+# digests and the generated line of what the library holds put as placeholders, must be in site-text.txt. A new or changed
+# sentence fails the build until site-text.txt is updated in the same commit, where the change shows as a diff to review
+# and to read blind (sixth check, 3 Dec 2026: word lists can neither catch every claim nor let every true sentence through).
+APPROVED = HERE / "site-text.txt"
+
+
+def site_text(store: Path, out: Path) -> str:
+    sys.path.insert(0, str(HERE))
+    try:
+        import build
+        recs = [json.loads(p.read_text(encoding="utf-8")) for p in (store / "records").rglob("*.json")]
+        held = build.holdings(recs)
+    finally:
+        sys.path.remove(str(HERE))
+    spec = importlib.util.spec_from_file_location("deepfind_lookup_text", HERE / "api" / "lookup.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    def norm(t: str) -> str:
+        t = t.replace(held, "<HOLDINGS>")
+        t = re.sub(r"\bDF\d{12}\b", "<ID>", t)
+        t = re.sub(r"\b[0-9a-f]{16,64}\b", "<HEX>", t)
+        t = re.sub(r"\d[\d,.]*", "<N>", t)
+        t = re.sub(r"\s+", " ", t).strip()
+        return "\n".join(x for x in re.split(r"(?<=[.!?:;])\s+", t) if x)     # one sentence a line, so a diff shows it
+
+    parts = []
+    for page in ("index.html", "r/index.html", "bulk/index.html", "404.html"):
+        raw = re.sub(r'<ol class="hits">.*?</ol>', " ", (out / page).read_text(encoding="utf-8"), flags=re.S)
+        parts.append(f"## /{page}\n" + norm(visible(raw)))
+    parts.append("## lookup form\n" + norm(visible(mod.page("Look up a DeepFind ID | DeepFind", ""))))
+    probe = {"shape": "", "check": "DF000000000388", "draft": "DF900000000150", "zero": "DF000000000098",
+             "example": sorted(mod.EXAMPLES)[0] if mod.EXAMPLES else "", "missing": "DF000099999920"}
+    for verdict, x in probe.items():
+        if verdict == "example" and not x:
+            continue
+        head, text = mod.message(x, verdict)
+        parts.append(f"## lookup answer: {verdict}\n" + norm(f"{head}. {text}"))
+    for name, (head, text) in {"two ids": ("This address carries two different IDs", "Look up one ID at a time."),
+                               "no version": ("", ""), "not served": ("", "")}.items():
+        if head:
+            parts.append(f"## lookup answer: {name}\n" + norm(f"{head}. {text}"))
+    src = (HERE / "api" / "lookup.py").read_text(encoding="utf-8")
+    for name, pat in (("no version", r'has no version \{shown_n\}", "([^"]+)"\s*\n?\s*f?"([^"]+)"'),
+                      ("not served", r'is issued, but its record did not load",\s*\n?\s*"([^"]+)"')):
+        m = re.search(pat, src)
+        parts.append(f"## lookup answer: {name}\n" + norm(" ".join(m.groups()) if m else "(missing)"))
+    if mod.EXAMPLES:
+        parts.append("## reserved examples\n" + "\n".join(norm(v) for _, v in sorted(mod.EXAMPLES.items())))
+    return "\n\n".join(parts) + "\n"
+
+
+def check_text(store: Path, out: Path) -> list[str]:
+    now = site_text(store, out)
+    if not APPROVED.is_file():
+        return ["site-text.txt is missing: write it with check_site.py --approve-text and review it"]
+    was = APPROVED.read_text(encoding="utf-8")
+    if now == was:
+        return []
+    import difflib
+    diff = [x for x in difflib.unified_diff(was.splitlines(), now.splitlines(), "site-text.txt", "this build", lineterm="", n=0)
+            if x.startswith(("+", "-")) and not x.startswith(("+++", "---"))]
+    return ["the site's own text differs from site-text.txt (approve a reviewed change with check_site.py --approve-text):"] + \
+        ["  " + x[:200] for x in diff[:20]]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--records", required=True)
     ap.add_argument("--out", default="public")
+    ap.add_argument("--approve-text", action="store_true", help="write site-text.txt from this build (after review)")
     a = ap.parse_args()
-    errs = check(Path(a.records), Path(a.out))
+    if a.approve_text:
+        APPROVED.write_text(site_text(Path(a.records), Path(a.out)), encoding="utf-8")
+        print("site-text.txt written: commit it with the change it approves")
+        return 0
+    errs = check(Path(a.records), Path(a.out)) + check_text(Path(a.records), Path(a.out))
     for e in errs:
         print(e, file=sys.stderr)
     print(f"check_site: {len(errs)} problem(s)")

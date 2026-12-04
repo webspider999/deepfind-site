@@ -1,0 +1,152 @@
+## /index.html
+width=device-width, initial-scale=<N> DeepFind, the library of failed attempts DeepFind is a library of failed attempts, each a record with a permanent ID.
+So far it holds <HOLDINGS>.
+index, follow DeepFind, home DeepFind DeepFind LibraryLook up an ID The library of failed attempts DeepFind is a library of attempts that failed:
+what was tried, what happened, and where the source records it.
+Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.
+So far it holds <HOLDINGS>.
+Look up a DeepFind ID <ID> Look up An ID is DF and <N> digits.
+The last two are check digits:
+they catch every single wrong digit and every swap of two neighbouring digits.
+The libraryEvery issued record, <N> so far, each line its first sentence.
+Every record at onceOne file, one record per line, for programs and AI models.
+DeepFind is the library of failed attempts.
+Each record reports one attempt:
+what was tried and what happened.
+Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
+one failed attempt does not settle a question.
+Records are CC BY <N>:
+reuse them freely, including for training AI models, and credit each by its ID and link.
+Content taken from a source stays under that source's terms.
+For programs:
+every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
+every record at once at /bulk.
+Written on the Negative Result Record format <N> (CC<N>).
+
+## /r/index.html
+width=device-width, initial-scale=<N> The library:
+<N> records | DeepFind, the library of failed attempts Every record DeepFind has issued:
+<N> so far.
+index, follow DeepFind, home DeepFind DeepFind LibraryLook up an ID The library Every record DeepFind has issued:
+<HOLDINGS>.
+Each line is the record's first sentence;
+open it for the whole record, its source and how to cite it.
+The stars are the record's confidence tier, from <N> (one person reports it, nobody else has checked) to <N> (an independent team found the same failure again):
+how far the record is backed, not how well anything tested worked.
+DeepFind is the library of failed attempts.
+Each record reports one attempt:
+what was tried and what happened.
+Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
+one failed attempt does not settle a question.
+Records are CC BY <N>:
+reuse them freely, including for training AI models, and credit each by its ID and link.
+Content taken from a source stays under that source's terms.
+For programs:
+every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
+every record at once at /bulk.
+Written on the Negative Result Record format <N> (CC<N>).
+
+## /bulk/index.html
+width=device-width, initial-scale=<N> Every record at once | DeepFind All <N> issued DeepFind records in one file.
+index, follow DeepFind, home DeepFind DeepFind LibraryLook up an ID Every record at once All <N> issued records in one file, one record per line (JSON Lines):
+each holding the same data as the record's own address.
+deepfind-records.jsonl<N> MB, <N> records SHA-<HEX>… Records are CC BY <N>:
+credit each by its ID and link.
+Content taken from a source stays under that source's terms, given in each record's source.licence.
+DeepFind is the library of failed attempts.
+Each record reports one attempt:
+what was tried and what happened.
+Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
+one failed attempt does not settle a question.
+Records are CC BY <N>:
+reuse them freely, including for training AI models, and credit each by its ID and link.
+Content taken from a source stays under that source's terms.
+For programs:
+every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
+every record at once at /bulk.
+Written on the Negative Result Record format <N> (CC<N>).
+
+## /404.html
+width=device-width, initial-scale=<N> Nothing at this address | DeepFind Nothing at this address.
+noindex DeepFind, home DeepFind DeepFind LibraryLook up an ID Nothing at this address DeepFind has no page here.
+A record's address is /r/ and its ID.
+Look up a DeepFind ID <ID> Look up An ID is DF and <N> digits.
+The last two are check digits:
+they catch every single wrong digit and every swap of two neighbouring digits.
+DeepFind is the library of failed attempts.
+Each record reports one attempt:
+what was tried and what happened.
+Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
+one failed attempt does not settle a question.
+Records are CC BY <N>:
+reuse them freely, including for training AI models, and credit each by its ID and link.
+Content taken from a source stays under that source's terms.
+For programs:
+every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
+every record at once at /bulk.
+Written on the Negative Result Record format <N> (CC<N>).
+
+## lookup form
+width=device-width, initial-scale=<N> Look up a DeepFind ID | DeepFind Check a DeepFind ID and open its record.
+index, follow DeepFind, home DeepFind DeepFind LibraryLook up an ID Look up an ID Look up a DeepFind ID <ID> Look up An ID is DF and <N> digits.
+The last two are check digits:
+they catch every single wrong digit and every swap of two neighbouring digits.
+The libraryEvery issued record.
+DeepFind is the library of failed attempts.
+Each record reports one attempt:
+what was tried and what happened.
+Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
+one failed attempt does not settle a question.
+Records are CC BY <N>:
+reuse them freely, including for training AI models, and credit each by its ID and link.
+Content taken from a source stays under that source's terms.
+For programs:
+every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
+every record at once at /bulk.
+Written on the Negative Result Record format <N> (CC<N>).
+
+## lookup answer: shape
+That is not a DeepFind ID.
+A DeepFind ID is DF followed by <N> digits, for example <ID>.
+
+## lookup answer: check
+<ID> fails the ID check.
+Its last two digits do not match the ten before them, so it was mistyped or made up.
+The check catches every single wrong digit and every swap of two neighbouring digits.
+Copy the ID again from where you found it.
+
+## lookup answer: draft
+<ID> is a draft ID.
+IDs starting DF<N> belong to drafts, which are never published or cited.
+A draft that passes review is issued under a new ID;
+the record store's ledger (ledger/issued.jsonl at github.com/webspider<N>/deepfind-records) says which draft each issued ID came from.
+
+## lookup answer: zero
+<ID> is never issued.
+Its running number is <N> which DeepFind never issues.
+Check the digits.
+
+## lookup answer: example
+<ID> has not been issued yet.
+It is kept for the format's worked example of a stopped trial (EPOCH, verubecestat, NCT<N>), and will be issued only to that record, once it clears every check.
+
+## lookup answer: missing
+No record has the ID <ID> yet.
+The ID is well formed, but DeepFind has not issued it.
+Check the digits, or find the record in the library.
+
+## lookup answer: two ids
+This address carries two different IDs.
+Look up one ID at a time.
+
+## lookup answer: no version
+Every DeepFind record is at version <N> so far;
+its current version is at /r/{df_id}.
+
+## lookup answer: not served
+This is DeepFind's fault, not the ID's.
+Try again in a moment.
+
+## reserved examples
+the format's worked example of a stopped trial (EPOCH, verubecestat, NCT<N>)
+the format's worked example of a software dead end (Null Registry)
