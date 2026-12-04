@@ -5,9 +5,11 @@ they are skipped, so CI runs build.sh first.
 """
 from __future__ import annotations
 
+import html
 import http.client
 import json
 import random
+import re
 import shutil
 import sys
 import threading
@@ -33,6 +35,10 @@ def mod97(ten: str) -> str:
     return ten + f"{98 - int(ten) * 100 % 97:02d}"
 
 
+def id_of(number: int) -> str:
+    return "DF" + mod97(f"{number:010d}")
+
+
 # ---------- the lookup function ----------
 
 @needs_store
@@ -41,8 +47,13 @@ def test_the_function_carries_the_pages_look_and_the_stores_numbers():
     assert build.function_block(STORE) in s, "run python3 build.py --function --records _records"
 
 
-def test_issued_ranges():
-    assert build.issued_ranges(STORE) == [(3, 242)] if (STORE / "records").is_dir() else True
+@needs_store
+def test_issued_ranges_are_the_ledgers_numbers():
+    numbers = {json.loads(x)["number"] for x in (STORE / "ledger" / "issued.jsonl").read_text().splitlines() if x.strip()}
+    ranges = build.issued_ranges(STORE)
+    assert {k for a, b in ranges for k in range(a, b + 1)} == numbers
+    assert all(b + 1 < ranges[i + 1][0] for i, (a, b) in enumerate(ranges[:-1]))      # merged as far as they go
+    assert build.issued_ranges.__doc__
 
 
 def test_check_digits_agree_with_the_format():
@@ -115,9 +126,11 @@ def test_a_well_formed_id_with_no_record_says_so_and_never_redirects():
 # record was not issued. Whether an ID is issued now comes only from ISSUED, written from the store.
 @pytest.mark.parametrize("path", ["/api/lookup?missing=1&id=DF000000000389", "/api/lookup?missing=1&id=DF000000000389.json",
                                   "/r/DF000000000389", "/r/%44F000000000389", "/r/DF000000000389%2Ejson",
-                                  "/api/lookup?missing=1&path=DF000000000389", "/lookup?id=DF000000024251"])
+                                  "/api/lookup?missing=1&path=DF000000000389", "LAST"])
 def test_an_issued_id_is_never_called_unissued(path):
     # a redirect to the record, or, where the record's own address reached the function, "issued, but did not load"
+    if path == "LAST":
+        path = f"/lookup?id={id_of(max(b for a, b in lookup.ISSUED))}"
     status, headers, body = get(path)
     assert (status == 302 and headers["Location"].startswith("/r/DF0000000")) or (status == 503 and "is issued" in body)
     assert "not issued" not in body and "has not issued" not in body
@@ -125,8 +138,9 @@ def test_an_issued_id_is_never_called_unissued(path):
 
 def test_issued_comes_from_the_store_numbers_only():
     assert lookup.ISSUED and all(isinstance(a, int) and a <= b for a, b in lookup.ISSUED)
-    assert lookup.issued("DF000000000389") and lookup.issued("DF000000024251")
-    assert not lookup.issued("DF000000000195") and not lookup.issued("DF" + mod97("0000000243"))
+    top = max(b for a, b in lookup.ISSUED)
+    assert lookup.issued("DF000000000389") and lookup.issued(id_of(top))
+    assert not lookup.issued("DF000000000195") and not lookup.issued(id_of(top + 1))
 
 
 # Audit of 3 Dec 2026, finding 3: digits of other scripts crashed the old function or got a false "no record"; the format
@@ -358,7 +372,8 @@ def test_a_stale_issued_list_stops_the_build(site, tmp_path, monkeypatch):
     out, _ = site
     fake = tmp_path / "site"
     (fake / "api").mkdir(parents=True)
-    src = (ROOT / "api" / "lookup.py").read_text().replace("ISSUED = [(3, 242)]", "ISSUED = [(3, 241)]")
+    src, k = re.subn(r"^ISSUED = .*$", "ISSUED = [(3, 4)]", (ROOT / "api" / "lookup.py").read_text(), flags=re.M)
+    assert k == 1
     (fake / "api" / "lookup.py").write_text(src)
     monkeypatch.setattr(check_site, "HERE", fake)
     assert any("ISSUED holds" in e for e in check_site.check(STORE, out))
@@ -368,7 +383,8 @@ def test_a_stale_issued_list_stops_the_build(site, tmp_path, monkeypatch):
 def test_the_home_page_says_what_the_store_holds(site):
     out, _ = site
     s = (out / "index.html").read_text()
-    assert "240 clinical trials stopped early, all from ClinicalTrials.gov" in s
+    recs = [json.loads(p.read_text()) for p in (STORE / "records").rglob("*.json")]
+    assert f"So far it holds {html.escape(build.holdings(recs))}." in s
     for gone in ("found no effect", "nobody could repeat", "dead end"):
         assert gone not in s.split("<main>")[1].split("</main>")[0]
 
@@ -454,7 +470,7 @@ def test_check_site_reads_the_value_python_uses(site, tmp_path, monkeypatch):
     out, _ = site
     fake = tmp_path / "site"
     (fake / "api").mkdir(parents=True)
-    (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text() + "\nISSUED = [(3, 241)]\n")
+    (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text() + "\nISSUED = [(3, 4)]\n")
     shutil.copy(ROOT / "build.py", fake / "build.py")
     shutil.copy(ROOT / "render.py", fake / "render.py")
     monkeypatch.setattr(check_site, "HERE", fake)
@@ -513,18 +529,6 @@ def test_the_same_id_with_and_without_a_version_is_one_id():
     assert get("/lookup?id=DF000000000389/v1&id=DF000000000389")[0] != 400
 
 
-def test_the_handler_says_which_address_it_was_handed():
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), lookup.handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    try:
-        c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=5)
-        c.request("GET", "/api/lookup?missing=1&id=DF000099999920")
-        r = c.getresponse(); r.read()
-        assert r.getheader("X-DeepFind-Asked") == "/api/lookup?missing=1&id=DF000099999920"
-    finally:
-        srv.shutdown()
-
-
 def test_the_build_runs_the_tests_and_the_function_leaves_the_site_out():
     sh = (ROOT / "build.sh").read_text()
     assert "pytest" in sh and sh.index("check_site.py") < sh.index("-m pytest")
@@ -547,3 +551,51 @@ def test_the_check_reads_more_kinds_of_claim(site, tmp_path, extra, expect):
     f = copy / "index.html"
     f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
     assert any(expect in e for e in check_site.check(STORE, copy))
+
+
+# Fifth check of 3 Dec 2026
+def test_no_test_names_the_current_stores_numbers():
+    # build.sh runs these tests on every deploy, so a test bound to today's store would block the next issue
+    src = (ROOT / "tests" / "test_site.py").read_text()
+    banned = ["[(3, 2" + "42)]", "24" + "0 clinical", "(3, 2" + "41)", "DF0000000" + "24251", "00000002" + "43"]
+    assert not any(b in src for b in banned)
+
+
+def test_the_build_pins_pytest():
+    assert re.search(r"pytest==\d", (ROOT / "build.sh").read_text())
+
+
+@pytest.mark.parametrize("raw", ["https://deepfind.com/r/DF000000000389?utm=x", "https://deepfind.com/r/DF000000000389#cite"])
+def test_a_shared_link_with_a_query_or_fragment(raw):
+    assert get("/lookup?id=" + quote(raw))[1]["Location"] == "/r/DF000000000389"
+
+
+def test_versions_with_the_id_twice_and_other_digits():
+    assert get("/lookup?id=DF000000000389/v1&id=DF000000000389")[1]["Location"] == "/r/DF000000000389"
+    status, _, body = get("/lookup?id=DF000000000389/v2&id=DF000000000389")
+    assert status == 404 and "has no version 2" in body
+    assert get("/r/DF000000000389/v\u0661")[1]["Location"] == "/r/DF000000000389"
+
+
+def test_the_platforms_own_query_shape():
+    # seen on the deployment: the original path, with the rewrite's query merged in and a space added
+    assert get("/r/DF000099999920.txt?missing=1&id=DF000099999920.txt%20")[0] == 404
+    assert get("/r/df000000000389?missing=1&id=df000000000389%20")[1]["Location"] == "/r/DF000000000389"
+    assert get("/r/DF000000000389?missing=1&id=DF000000000389%20")[0] == 503
+    assert get("/r/DF000099999920?missing=1&id=DF000000000389")[0] == 404          # the path decides, not the query
+
+
+@needs_store
+@pytest.mark.parametrize("extra,flagged", [
+    ("<p>Hosted with low environmental impact.</p>", False),
+    ("<p>No record is reviewed by peers here.</p>", False),
+    ("<p>Every record is expert-checked.</p>", True),
+    ('<meta property="og:title" content="Null results library">', True),
+    ("<img alt='machine learning dead ends'>", True),
+    ('<input placeholder="Search null results">', True),
+])
+def test_the_check_reads_attributes_and_negation(site, tmp_path, extra, flagged):
+    copy = tampered(site, tmp_path)
+    f = copy / "index.html"
+    f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
+    assert bool(check_site.check(STORE, copy)) == flagged

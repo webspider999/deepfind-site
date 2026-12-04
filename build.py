@@ -107,10 +107,18 @@ def shell(title: str, desc: str, body: str, current: str | None = None, robots: 
 """
 
 
+EXAMPLE = {"id": "DF000000000389"}   # set from the store by build() and function_block(): its first issued ID
+
+
+def first_issued(store: Path) -> str:
+    lines = [json.loads(x) for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    return min(lines, key=lambda x: x["number"])["id"]
+
+
 def lookup_form(value: str = "") -> str:
     return ('<label class="asklabel" for="id">Look up a DeepFind ID</label>'
             '<form class="ask" action="/lookup" method="get" role="search">'
-            f'<input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="DF000000000389" value="{esc(value)}">'
+            f'<input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="{EXAMPLE["id"]}" value="{esc(value)}">'
             '<button type="submit">Look up</button></form>'
             '<p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and '
             "every swap of two neighbouring digits.</p>")
@@ -161,6 +169,7 @@ def build(store: Path, out: Path) -> dict:
     if out.exists():
         shutil.rmtree(out)
     (out / "r").mkdir(parents=True)
+    EXAMPLE["id"] = first_issued(store)
     pairs = load_records(store)
     records = [r for _, r in pairs]
     for p, r in pairs:
@@ -242,6 +251,7 @@ def issued_ranges(store: Path) -> list[tuple[int, int]]:
 
 
 def function_block(store: Path) -> str:
+    EXAMPLE["id"] = first_issued(store)
     return "\n".join([FUNCTION_START,
                       f"CSS = {json.dumps(render.CSS + chr(10) + EXTRA_CSS)}",
                       f"LOGO = {json.dumps(render.LOGO)}",
@@ -249,6 +259,7 @@ def function_block(store: Path) -> str:
                       f"FOOTER = {json.dumps(FOOTER)}",
                       f"FORM = {json.dumps(lookup_form())}",
                       f"ISSUED = {issued_ranges(store)!r}",
+                      f"EXAMPLE_ID = {EXAMPLE['id']!r}",
                       FUNCTION_END])
 
 

@@ -43,14 +43,16 @@ SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b
                 "medRxiv": r"medRxiv", "Zenodo": r"Zenodo", "EU CTR": r"EU (?:CTR|Clinical Trials Register)|EudraCT",
                 "ISRCTN": r"ISRCTN", "Cochrane": r"Cochrane", "WHO ICTRP": r"ICTRP", "PMC": r"\b(?:Europe )?PMC\b",
                 "OpenAlex": r"OpenAlex", "Semantic Scholar": r"Semantic Scholar", "Retraction Watch": r"Retraction Watch",
-                "FDA": r"\bFDA\b", "EMA": r"\bEMA\b"}
+                "FDA": r"\bFDA\b", "EMA": r"\bEMA\b", "GitHub": r"\bGitHub\b"}
 # Fields: OpenAlex's 26 (the deposit interview's list) and their everyday names; a page naming one the store does not hold
 FIELD_WORDS = {"Medicine": r"medicine|medical|clinical", "Psychology": r"psycholog", "Physics": r"physics",
-               "Chemistry": r"chemistry", "Computer Science": r"computer science|software", "Biology": r"biology|biological",
+               "Chemistry": r"chemistry", "Computer Science": r"computer science|software|machine learning|artificial intelligence", "Biology": r"biology|biological",
                "Economics": r"economics", "Engineering": r"engineering", "Neuroscience": r"neuroscience",
                "Agricultural and Biological Sciences": r"agricultur|ecology", "Social Sciences": r"social science",
-               "Mathematics": r"mathematic", "Materials Science": r"materials science", "Environmental Science": r"environmental"}
-CHECKED_WORDS = r"(?:checked|verified|reviewed|vetted|confirmed) by (?:medical |independent |domain )?(?:experts?|teams?|scientists|researchers|peers)"
+               "Mathematics": r"mathematic", "Materials Science": r"materials science|battery", "Environmental Science": r"environmental science"}
+CHECKED_WORDS = (r"(?:checked|verified|reviewed|vetted|confirmed) by (?:medical |independent |domain )?"
+                 r"(?:experts?|teams?|scientists|researchers|peers|doctors|clinicians|physicians)|expert[- ](?:checked|reviewed|verified)")
+NEGATED = r"\b(?:no|not|never|none|nobody|nothing)\b"
 ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
                 "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
 TIER_WORDS = {"published": r"peer[- ]reviewed|published papers?|journal articles?", "co_signed": r"co-?signed",
@@ -67,8 +69,8 @@ def visible(page: str) -> str:
     """A page's words as a reader or a model gets them: title and description kept, styles and drawings dropped, tags as
     nothing, so a phrase split by markup still reads whole."""
     page = re.sub(r"<(style|svg)\b.*?</\1>", " ", page, flags=re.S)
-    page = re.sub(r'<meta (?:name="description"|property="og:description") content="([^"]*)">', r" \1 ", page)
-    page = re.sub(r'\s(?:alt|aria-label|title)="([^"]*)"', r"> \1 <x", page)
+    page = re.sub(r'<meta [^>]*content=(["\'])(.*?)\1[^>]*>', r" \2 ", page)         # every meta: description, og, twitter
+    page = re.sub(r'\s(?:alt|aria-label|title|placeholder)=(["\'])(.*?)\1', r"> \2 <x", page)
     page = re.sub(BLOCK, " ", page)
     page = re.sub(r"<[^>]+>", "", page)
     return re.sub(r"\s+", " ", html.unescape(page).replace("\u00ad", ""))
@@ -185,9 +187,11 @@ def check(store: Path, out: Path) -> list[str]:
             m = re.search(words, text, re.I)
             if m and field not in fields and where != "api/lookup.py":
                 errs.append(f"{where}: names {m.group(0)!r} ({field}), and the store holds no record in that field")
-        m = re.search(CHECKED_WORDS, text, re.I)
-        if m:
-            errs.append(f"{where}: says {m.group(0)!r}; how far a record is checked is its tier, said record by record")
+        for m in re.finditer(CHECKED_WORDS, text, re.I):
+            sentence = re.split(r"[.!?] ", text[: m.start()])[-1] + m.group(0)
+            if not re.search(NEGATED, sentence, re.I):
+                errs.append(f"{where}: says {m.group(0)!r}; how far a record is checked is its tier, said record by record")
+                break
         for tier, words in TIER_WORDS.items():
             m = re.search(words, text, re.I)
             if m and tier not in tiers:
@@ -224,7 +228,9 @@ def check(store: Path, out: Path) -> list[str]:
     sys.path.insert(0, str(HERE))
     try:
         import build
+        build.EXAMPLE["id"] = build.first_issued(store)
         for name, want in (("CSS", build.render.CSS + "\n" + build.EXTRA_CSS), ("LOGO", build.render.LOGO),
+                           ("EXAMPLE_ID", build.EXAMPLE["id"]),
                            ("NAV", build.render.nav_html("/lookup")), ("FOOTER", build.FOOTER), ("FORM", build.lookup_form())):
             if getattr(mod, name, None) != want:
                 errs.append(f"api/lookup.py: {name} as served is not the pages' own; run build.py --function")

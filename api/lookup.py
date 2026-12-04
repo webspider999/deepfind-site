@@ -31,6 +31,7 @@ NAV = "<nav aria-label=\"DeepFind\"><a href=\"/r\">Library</a><a href=\"/lookup\
 FOOTER = "<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p>\n<p>Records are <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p>\n<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href=\"/bulk\">/bulk</a>. Written on the <a href=\"https://github.com/webspider999/negative-result-record\">Negative Result Record</a> format 0.1 (CC0).</p>"
 FORM = "<label class=\"asklabel\" for=\"id\">Look up a DeepFind ID</label><form class=\"ask\" action=\"/lookup\" method=\"get\" role=\"search\"><input id=\"id\" name=\"id\" type=\"text\" inputmode=\"text\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"DF000000000389\" value=\"\"><button type=\"submit\">Look up</button></form><p class=\"hint\">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.</p>"
 ISSUED = [(3, 242)]
+EXAMPLE_ID = 'DF000000000389'
 # --- end of look ---
 
 # The store's ledger/reserved.json: running numbers 1 and 2, kept for the format's two worked examples.
@@ -72,6 +73,7 @@ def record_part(raw: str) -> str:
     """The ID part of what was typed or pasted: a record's address (https://deepfind.com/r/<ID>, deepfind.com/r/<ID>,
     /r/<ID>) gives its ID, with any ending; a slash at the end is dropped."""
     s = PASTED.sub("", ascii_form(raw).strip(), count=1)
+    s = re.split(r"[?#]", s, maxsplit=1)[0]            # a shared link's query or fragment (?utm=..., #cite)
     return s.rstrip("/").strip()
 
 
@@ -101,7 +103,7 @@ def message(df_id: str, verdict: str) -> tuple[str, str]:
     """(headline, explanation) in plain words. verdict "missing": well formed, passes the check, not issued."""
     if verdict == "shape":
         return ("That is not a DeepFind ID",
-                "A DeepFind ID is DF followed by 12 digits, for example DF000000000389.")
+                f"A DeepFind ID is DF followed by 12 digits, for example {EXAMPLE_ID}.")
     if verdict == "check":
         return (f"{df_id} fails the ID check",
                 "Its last two digits do not match the ten before them, so it was mistyped or made up. The check catches every "
@@ -171,13 +173,21 @@ VERSION = re.compile(r"^/r/([^/]+)/v([0-9]+)(?:\.(json|txt|html))?$", re.I)
 
 def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     """(status, headers, body) for one request. Works whether the platform hands over the address the reader asked for
-    (/r/<x>, /lookup?id=<x>) or the rewritten one (/api/lookup?id=<x>&missing=1)."""
+    (/r/<x>, /lookup?id=<x>) or the rewritten one (/api/lookup?id=<x>&missing=1). On Vercel it is the first, with the
+    rewrite's query merged in (seen on the deployment, 3 Dec: /r/DF000099999920.txt?missing=1&id=DF000099999920.txt%20),
+    so the path decides."""
     u = urlparse(path_and_query)
     q = parse_qs(u.query)
     path = unquote(u.path)
     ids = q.get("id") or q.get("path") or []
-    if not path.startswith("/r/") and len(ids) == 1 and re.search(r"/v[0-9]", record_part(ids[0])):
-        path = "/r/" + record_part(ids[0])             # <ID>/v<N> asked for in the form, or passed on by the rewrite
+    if path.startswith("/r/"):
+        path = "/r/" + record_part(path[3:])           # other scripts' digits and marks, read as in the form
+    elif ids:
+        if len({judge(record_part(x).split("/")[0])[0] for x in ids}) > 1:   # two different IDs: answer neither
+            return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
+                         "two_ids", None, "")
+        if re.search(r"/v[0-9]", record_part(ids[0])):
+            path = "/r/" + record_part(ids[0])         # <ID>/v<N> asked for in the form
     m = VERSION.match(path)
     if m:                                              # /r/<ID>/v<N>: every record is at version 1 so far (check_site)
         df_id, id_ext, verdict = judge(m.group(1))
@@ -194,9 +204,6 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
         raw, missing = path[3:], True
     else:
         missing = (q.get("missing") or [""])[0] == "1"
-        if len({judge(record_part(x).split("/")[0])[0] for x in ids}) > 1:   # two different IDs: answer neither
-            return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
-                         "two_ids", None, "")
         raw = ids[0] if ids else ("" if missing else None)
     if raw is None:                                    # /lookup on its own: the form
         return 200, HTML_HEAD, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
@@ -219,7 +226,6 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
 class handler(BaseHTTPRequestHandler):
     def _send(self, with_body: bool) -> None:
         status, headers, body = answer(self.path)
-        headers = dict(headers, **{"X-DeepFind-Asked": self.path.encode("ascii", "replace").decode()[:200]})
         self.send_response(status)
         for k, v in headers.items():
             self.send_header(k, v)
