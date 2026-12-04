@@ -132,7 +132,8 @@ def test_an_issued_id_is_never_called_unissued(path):
     if path == "LAST":
         path = f"/lookup?id={id_of(max(b for a, b in lookup.ISSUED))}"
     status, headers, body = get(path)
-    assert (status == 302 and headers["Location"].startswith("/r/DF0000000")) or (status == 503 and "is issued" in body)
+    assert (status == 302 and re.fullmatch(r"/r/DF\d{12}(\.json|\.txt)?", headers["Location"])
+            and lookup.issued(headers["Location"][3:17])) or (status == 503 and "is issued" in body)
     assert "not issued" not in body and "has not issued" not in body
 
 
@@ -584,7 +585,8 @@ def names_only_held(text: str) -> bool:
 def test_no_test_names_the_current_stores_numbers():
     # build.sh runs these tests on every deploy, so a test bound to today's store would block the next issue
     src = (ROOT / "tests" / "test_site.py").read_text()
-    banned = ["[(3, 2" + "42)]", "24" + "0 clinical", "(3, 2" + "41)", "DF0000000" + "24251", "00000002" + "43"]
+    banned = ["[(3, 2" + "42)]", "24" + "0 clinical", "(3, 2" + "41)", "DF0000000" + "24251", "00000002" + "43",
+              'startswith("/r/DF0' + '000000")']
     assert not any(b in src for b in banned)
 
 
@@ -670,8 +672,9 @@ def test_true_sentences_are_not_refused_by_word_lists(site, tmp_path, extra):
 def test_the_approved_text_holds_for_any_store(site):
     # numbers, IDs, digests and the line of what the library holds are placeholders, so a new issue changes nothing
     out, _ = site
-    t = check_site.site_text(STORE, out)
-    assert "<HOLDINGS>" in t and "240" not in t and "DF0" not in t
+    t = check_site.site_text(STORE, out).split("## render.py's words")[0]      # the code's own strings are code, not store
+    n = sum(1 for _ in (STORE / "records").rglob("*.json"))
+    assert "<HOLDINGS>" in t and f" {n} " not in t and f">{n} " not in t and not re.search(r"\bDF0\d{11}\b", t)
 
 
 # Seventh check of 3 Dec 2026: fixed numbers, generated words, templates and every string are approved
@@ -737,3 +740,38 @@ def test_two_versions_of_one_id_and_a_wanted_format():
     status, _, body = get("/lookup?id=DF000000000389/v1&id=DF000000000389/v2")
     assert status == 400 and "two different versions" in body
     assert get("/lookup?id=DF000000000389.json&id=DF000000000389/v1")[1]["Location"] == "/r/DF000000000389.json"
+
+
+# Eighth check of 3 Dec 2026
+@needs_store
+@pytest.mark.parametrize("source,old,new", [
+    ("render.py", '("registry", "Registry", "on file in an official registry', '("registry", "Registry", "checked by doctors and on file in an official registry'),
+    ("render.py", 'YES_SAFETY = "stopped for safety or side effects"', 'YES_SAFETY = "stopped because the drug is unsafe"'),
+    ("build.py", 'UNIT.get(src, ("attempt", "attempts"))', 'UNIT.get(src, ("peer-reviewed attempt", "peer-reviewed attempts"))'),
+    ("build.py", "f\"{c:,} {one if c == 1 else many} {KIND[kind]}, from {src}\"", "f\"{c:,} {one if c == 1 else many} {KIND[kind]}, verified, from {src}\""),
+])
+def test_every_template_string_needs_approval(tmp_path, monkeypatch, source, old, new):
+    fake = tmp_path / "site"
+    fake.mkdir()
+    for f in ("build.py", "render.py", "site-text.txt"):
+        shutil.copy(ROOT / f, fake / f)
+    (fake / "api").mkdir()
+    shutil.copy(ROOT / "api" / "lookup.py", fake / "api" / "lookup.py")
+    (fake / "negative-result-record").symlink_to(ROOT / "negative-result-record")
+    (fake / "static").symlink_to(ROOT / "static")
+    t = (fake / source).read_text()
+    assert old in t, old
+    (fake / source).write_text(t.replace(old, new, 1))
+    monkeypatch.setattr(check_site, "HERE", fake)
+    monkeypatch.setattr(check_site, "APPROVED", fake / "site-text.txt")
+    for m in ("build", "render"):
+        sys.modules.pop(m, None)
+    monkeypatch.syspath_prepend(str(fake))
+    try:
+        import build as fake_build
+        out = tmp_path / "public"
+        fake_build.build(STORE, out)
+        assert check_site.check_text(STORE, out)
+    finally:
+        for m in ("build", "render"):
+            sys.modules.pop(m, None)

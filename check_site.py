@@ -319,7 +319,7 @@ def site_text(store: Path, out: Path) -> str:
 
     parts = []
     built = sorted(f for f in out.rglob("*") if f.is_file() and not re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name)
-                   and f.suffix not in (".woff2", ".jsonl") and f.name != "OFL.txt")
+                   and f.suffix not in (".woff2", ".jsonl"))
     parts.append("## files\n" + "\n".join(sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file()
                                                     and not re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name))))
     for f in built:
@@ -335,6 +335,13 @@ def site_text(store: Path, out: Path) -> str:
     strings = sorted({x.value for x in ast.walk(tree) if isinstance(x, ast.Constant) and isinstance(x.value, str)
                       and id(x) not in block and x.value.strip()})
     parts.append("## the lookup function's words\n" + "\n".join(norm(x, store_values=False).replace("\n", " ") for x in strings))
+    # every string the builder and the record template hold, on every path a record can take (eighth check, 3 Dec: one
+    # worked example shows one path; the live records take others: the registry tier, a classifier, safety stops)
+    for name in ("render.py", "build.py"):
+        tree = ast.parse((HERE / name).read_text(encoding="utf-8"))
+        strings = sorted({x.value for x in ast.walk(tree) if isinstance(x, ast.Constant) and isinstance(x.value, str)
+                          and x.value.strip()})
+        parts.append(f"## {name}'s words\n" + "\n".join(re.sub(r"\s+", " ", x).strip() for x in strings))
     return "\n\n".join(parts) + "\n"
 
 

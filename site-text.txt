@@ -388,6 +388,83 @@ main{overflow-wrap:anywhere}
 </body>
 </html>
 
+## /fonts/OFL.txt
+Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
 ## /index.html
 <!doctype html>
 <html lang="en">
@@ -1452,3 +1529,684 @@ zero
 ­​‌‍⁠﻿‎‏‪‫‬‭‮⁦⁧⁨⁩
 ‐‑‒–—―−﹣－
 …
+
+## render.py's words
+</article> </main> <footer> <p>
+</head> <body> <header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+</script>
+</style>
+<style>
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap} :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc} @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}} *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} .site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem} .site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem} .site a{display:block;color:var(--fg);text-decoration:none;line-height:0} .site .logo{display:block;height:2.6rem;width:auto;overflow:visible} .site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem} .site nav a{display:inline;line-height:1.4;color:var(--muted)} .site nav a:hover{color:var(--fg)} .site nav a[aria-current]{color:var(--fg);font-weight:600} .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} article{overflow-wrap:anywhere} h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem} h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem} a{color:var(--accent)} .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem} .note.withdrawn{border-left-color:var(--warn)} dl{margin:0} dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} dd{margin:0} small{display:block;color:var(--muted);font-size:.86rem;font-weight:400} .trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0} .trust div{padding:.55rem 0 .6rem;min-width:0} .trust dt{font-size:.7rem} .trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem} .trust small{font-size:.78rem;line-height:1.35} .trust a{overflow-wrap:anywhere} .trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500} .scale{display:flex;gap:2px;margin:.22rem 0 .12rem} .scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .scale i.on{background:var(--fg)} .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0} .answers.four{grid-template-columns:repeat(2,minmax(0,1fr))} .answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere} .answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)} .answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650} .answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4} .answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem} .answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400} .rows{margin-top:.25rem} .rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)} .rows dt{padding-top:.2rem} .rows dt,.rows dd{min-width:0} blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem} p{margin:.25rem 0} code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere} ul{margin:0;padding-left:1.1rem} ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem} ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem} .tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem} .tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650} .tail h2{margin-top:1.5rem} .tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0} .cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px} footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem} @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}} @media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+(
+(CC0).</p> </footer> </body> </html>
+(interval
+(stop reasons:
+(tier
+<small>
+Content taken from a source stays under that source's terms.</p> <p>Written on the
+and not yet reviewed by a person. Its ID starts with DF9: draft IDs are never issued, so this address will never be live.
+aria-current="page"
+at version
+covers what DeepFind adds (summary sentence, classifications, structure). Content from
+format
+is a draft ID (DF9...): drafts are never published. Use --draft for a review copy, which says it is a draft and is kept out of search indexes.
+of 5:
+stays under its own terms:
+to
+|
+| DeepFind
+·
+"
+" title="
+">
+">
+"> <link rel="alternate" type="application/json" href="
+"> <meta name="robots" content="
+"> <meta property="og:description" content="
+"> <meta property="og:url" content="
+"> <script type="application/ld+json">
+">link</a>
+% interval
+'model:name@version' (or 'rules:name@version') as words. The full name and version stay, so rule 1 holds.
+([/_@])
+)
+).
+). Record
+):
+):
+,
+,
+, and
+, from the source's text
+, imported from
+, version
+-
+-
+- action:
+- instead:
+- link:
+- risk of ignoring it:
+- source label
+- source's own ID:
+- source's terms:
+- taken on:
+- what DeepFind changed:
+- where in the source:
+--
+--draft
+--example
+.
+.
+. Claim tested:
+. Content from
+.html
+.json
+.json" title="This record as data"> <link rel="alternate" type="text/plain" href="
+.txt
+.txt" title="This record as plain text"> <meta property="og:type" content="article"> <meta property="og:site_name" content="DeepFind"> <meta property="og:title" content="
+/bulk
+/lookup
+/r
+/r/
+:
+:
+: reuse them freely, including for training AI models, and credit each by its ID and link.
+;
+; assigned by
+; judged by
+; the outcome the claim is about may never have been measured
+<!doctype html> <html lang="en"> <head>
+</
+</a>
+</blockquote>
+</blockquote><small>The aim as the source registered it, not a result.</small>
+</code>
+</code>: <code>
+</code></li>
+</code><small>a fingerprint of the record's content, for spotting copies and changes</small>
+</code><small>never live: drafts are not published</small>
+</dd></div>
+</dd></div></dl>
+</dd></div><div><dt>Deposited by</dt><dd>
+</dl>
+</dt><dd>
+</h1>
+</h2>
+</header> <main> <article data-record-id="
+</li>
+</nav>
+</p>
+</p> <p>
+</section>
+</small>
+</small></dd></div><div><dt>Added</dt><dd>
+</small></dd></div><div><dt>Source</dt><dd>
+</small><small>
+</span><small>tier
+</time>
+</title> <meta name="description" content="
+</ul>
+<\/
+<a class="sid" href="
+<a href="
+<blockquote>
+<body
+<code class="sid">
+<code>
+<div class="wide"><dt>Where it does not apply,
+<div><dt>
+<dl class="
+<dl class="trust" aria-label="Who stands behind this record"><div><dt>Confidence</dt><dd>
+<h1>
+<h2>Advice from
+<h2>Cite this record</h2><p class="cite">
+<h2>How it was pulled out of the paper</h2>
+<h2>Links</h2>
+<h2>Method</h2>
+<h2>Related records</h2>
+<h2>Subject</h2>
+<h2>Tested on</h2>
+<h2>The claim tested</h2><blockquote>
+<h2>This record</h2>
+<h2>What happened</h2>
+<h2>Where this record came from</h2>
+<i class="on"></i>
+<i></i>
+<li>
+<li><code>
+<link rel="canonical" href="
+<meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
+<nav aria-label="DeepFind">
+<p class="note withdrawn"><strong>Withdrawn.</strong>
+<p class="note"><strong>Draft record.</strong>
+<p class="note"><strong>Example page.</strong> This ID is an example and has not been issued.</p>
+<section class="tail"><p class="tailh">For citing and reuse</p>
+<small>
+<small>Credit:
+<small>a draft ID: never issued</small>
+<small>assigned by:
+<small>judged by:
+<small>updated
+<span class="scale" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false"><g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)"><g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round"><path d="M-39 96V138"></path><path d="M-13 96V152"></path><path d="M13 96V152"></path><path d="M39 96V138"></path></g><path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6"></path><ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff"></ellipse><ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff"></ellipse></g><g fill="none" stroke="currentColor" stroke-linecap="butt"><path d="M95 0V-150" stroke-width="10" stroke-linejoin="round"></path><circle cx="50" cy="-50" r="45" stroke-width="10"></circle><path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round"></path><path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round"></path><path d="M347 -100V96" stroke-width="10" stroke-linejoin="round"></path><circle cx="392" cy="-50" r="45" stroke-width="10"></circle><path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round"></path><path d="M460 -95H511" stroke-width="10" stroke-linejoin="round"></path><path d="M538 0V-100" stroke-width="10" stroke-linejoin="round"></path><path d="M568 0V-100" stroke-width="10" stroke-linejoin="round"></path><path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round"></path><path d="M772 0V-196" stroke-width="10" stroke-linejoin="round"></path><circle cx="727" cy="-50" r="45" stroke-width="10"></circle></g><circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3"></circle></svg>
+<time datetime="
+<ul class="tags">
+<ul>
+>
+@
+@context
+@id
+@type
+A draft: no person has reviewed this record and its ID will never be issued. It is not released for reuse or for training AI models; its record_licence applies only once a reviewed version is issued.
+AI agent
+Added:
+Address
+Address:
+Advice (given by
+All records
+Also available as
+An AI agent
+Artifact: an earlier positive result came from an artifact
+CC BY 4.0
+CC-BY-4.0
+Change the method
+Check of v153, item 1: a draft's own data said "record_licence": "CC-BY-4.0" while its page said it is not released. A draft's data file wraps the record (unchanged, format 0.1) in a notice, so a copy of the data carries it.
+Check of v153, item 7: long judge names break after "/", "_" and "@", not in the middle of a word.
+Cite as:
+Claim tested:
+Co-signed
+Code
+Confidence tier:
+Content hash
+Content hash:
+Contradicted: the result went against the claim
+Contradicts
+CreativeWork
+Credit:
+Data
+Data (JSON)
+Data:
+DataDownload
+Dataset
+DeepFind
+DeepFind (
+DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+DeepFind record
+DeepFind's fixed rules,
+Deposited
+Deposited by:
+Depositor ID
+Design
+Design:
+Did not replicate
+Did not reproduce
+Does it count against the claim:
+Does it count against the claim?
+Draft record:
+Drop this route
+Dropped before a real test
+Effect
+Effect:
+Entered by a person
+Entity:
+Example record: this ID is an example and has not been issued.
+Extraction model:
+Field
+Field:
+Format
+Format: Negative Result Record
+Had the opposite effect or did harm
+High: ignoring it risks false progress
+How
+How bad was the failure:
+How bad was the failure?
+How it got here
+How it got here:
+ID
+Imported from a structured source
+Inconclusive: the test could not tell either way
+Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
+Keywords
+Keywords:
+Kind of failure
+Kind of failure:
+Library
+Licence
+Licence:
+Link
+Links:
+Logged by an AI agent
+Look up an ID
+Low: missing this costs little
+Made by DeepFind's first run on
+Medium: ignoring it lets work drift
+Method dead end
+Method:
+Model
+Narrow the claim
+Negative
+Negative Result Record
+Negative Result Record
+No
+No effect found
+None yet: a draft is not published
+Not citable yet: no person has reviewed this draft and its ID will never be issued. Until it is issued, cite the source:
+Not necessarily: tied to this sample
+Not necessarily: tied to this setup
+Not released for reuse or for training AI models yet: no person has reviewed this draft. Once reviewed and issued it will be
+Not stated
+Organization
+Original study's effect
+Original study's effect:
+Overclaimed: the claim was broader than the evidence
+Page
+Partial: the claim held only in part
+Passage
+Passage:
+People
+People and AI agents
+Person
+Plain text
+Probably
+Prompt version
+Prompt version:
+Published
+Pulled out of a paper by a model
+Recommended
+Recommended instead
+Record
+Records are
+Registered in advance
+Registered in advance:
+Registration
+Registry
+Related (
+Render one Negative Result Record as the three files DeepFind serves at its address. Usage: python render.py RECORD.json OUTDIR [--example | --draft] For a record with ID DF000000000195 it writes: OUTDIR/r/DF000000000195.html the page, served at https://deepfind.com/r/DF000000000195 OUTDIR/r/DF000000000195.json the record as data OUTDIR/r/DF000000000195.txt the record as plain text The record is checked with nrr.py first; an invalid record is not rendered. --example marks the page as an example (ID not issued) and keeps it out of search indexes. A draft (an ID from DF9..., never issued) is refused: drafts are not published. --draft writes a review copy that says it is a draft on every page and file, cannot be cited or reused yet, and is kept out of search indexes.
+Reproduced
+Result
+Result date
+Result date:
+Risk of ignoring it
+Safety and Side Effects
+Same claim
+Same finding
+Sample
+Sample:
+Scope is always the source's or the depositor's judgment, never evidence: the tier says how far it was checked.
+Source
+Source's own ID
+Source's terms
+Source:
+Stopped early
+Supersedes
+Taken on
+Tested on:
+The answer to "Does it count against the claim?", what it means for this record, and who worked it out.
+The source's own codes
+This draft is not released: no person has reviewed it, so it is not for citing, reuse or training AI models yet. Issued records are
+This record reports one attempt. Whether it counts against the claim is about this attempt alone, not a verdict on the claim.
+Try it again as it was
+Unclear
+Unstable: the result did not hold steady
+Updated:
+Version
+What
+What DeepFind changed
+What happened first, then the claim, marked as tested (P-page-2: a result never shows the claim as a finding). Audit of 3 Dec: with the kind last, a title cut short in a preview lost what happened.
+What happened:
+What it set out to do, in the source's words
+Where in the paper
+Where in the paper:
+Where in the source
+Where it does not apply,
+Where the claim came from
+Where this result is written up
+Who judged a degree or gave advice. The format's rule 1 calls curated work 'a person at DeepFind'.
+Withdrawn
+Withdrawn:
+Work done by
+Work done by:
+Would it fail elsewhere too:
+Would it fail elsewhere too?
+Yes
+\1<wbr>
+\b(safe|safely|safety|tolerab\w*|harm\w*|adverse|side[- ]effects?|toxicit\w*)\b
+__main__
+a classifier,
+a model,
+a person at DeepFind
+a person at DeepFind, from the source's text
+a second identified researcher puts their name to it
+abandon_route
+abandoned
+about
+added
+advice
+agent
+agent_log
+ai_agent
+answers
+answers four
+application/json
+artifact_driven
+as the depositor judges it
+as the depositor reports it
+as the source judges it
+briefSummary
+broad
+by
+change_method
+changes
+citation
+claim
+co_signed
+code
+confidence_tier
+contentUrl
+content_hash
+contradicted
+contradicts
+copyrightNotice
+counts_against_claim
+creativeWorkStatus
+creator
+creditText
+curated
+data
+dateCreated
+dateModified
+dates
+deposit
+deposited
+depositor
+description
+design
+distribution
+does_not_apply_when
+dose, model, protocol, equipment or software environment
+draft_notice
+effect
+encodingFormat
+entities
+evidence_location
+evidence_quote
+extraction
+failed_replication
+failed_reproduction
+failure_degree
+failure_degree_by
+failure_type
+field
+format_version
+from the source's own result
+high_risk_false_progress
+html
+http://
+https://
+https://creativecommons.org/licenses/by/4.0/
+https://deepfind.com
+https://github.com/webspider999/negative-result-record
+https://schema.org
+humans
+id
+identifier
+import
+in the depositor's words
+in the source's words
+inconclusive
+index, follow, max-snippet:-1
+interval_high
+interval_level
+interval_low
+isAccessibleForFree
+isBasedOn
+it ended for a reason that does not bear on whether the claim holds
+json
+keywords
+kind
+licence
+license
+links
+low_risk_omission
+measure
+medium_risk_drift
+method
+method_dead_end
+mined
+mixed
+model
+name
+narrow_claim
+negative-result-record
+no
+noindex, follow
+noindex, nofollow
+not tied to one setup
+nrr.py
+null_result
+on file in an official registry or a curated database
+one identified person or agent reports it; nobody else has checked
+opposite_result
+organisation
+origin
+original_effect
+original_labels
+outcome
+overclaimed
+p value
+p value:
+p_value
+partial
+performed_by
+person
+preregistered
+prompt_version
+published
+publisher
+r
+recommended_action
+recommended_alternative
+record
+record is not valid, not rendered:
+record_id
+record_licence
+registration
+registry
+related
+relation
+report
+reproduced
+result
+retrieved
+retry
+risk
+rows
+rules:
+s
+same_claim
+same_finding
+sample_bound
+sample_size
+sample_unit
+scope
+scope_by
+setup_bound
+source
+status
+stop reason
+stop reasons
+stop_reasons
+stop_reasons_by
+stopped for lack of efficacy or futility
+stopped for safety or side effects
+stopped for safety or side effects: it counts because of the harm
+stopped_early
+summary
+supersedes
+tags
+tested_on
+tested_work
+text/plain
+the claim was tested and did not hold
+the claim was tested and did not hold, or what was tested did harm
+the depositor
+the same failure was found again by an independent team
+the source
+the source does not say
+the source does not say enough to tell
+this sample, population or dataset
+transferability
+txt
+type
+unclear
+unknown
+unstable
+updated
+url
+utf-8
+value
+version
+withdrawal_reason
+withdrawn
+worked out from the stop reason
+written up in a peer-reviewed paper
+yes
+
+## build.py's words
+.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+</footer> </body> </html>
+</main> <footer>
+</style> </head> <body> <header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<link rel="canonical" href="
+<style>
+deepfind-records.jsonl
+MB,
+issued DeepFind records in one file.
+issued records in one file, one record per line (JSON Lines): each holding the same data as the record's own address.</p><ul class="doors"><li><a href="/bulk/deepfind-records.jsonl"><b>deepfind-records.jsonl</b><span>
+of 5:
+records built; bulk sha256
+records | DeepFind, the library of failed attempts
+records</span></a></li><li><a href="/bulk/deepfind-records.jsonl.sha256"><b>SHA-256</b><span><code>
+so far, each line its first sentence.</span></a></li><li><a href="/bulk"><b>Every record at once</b><span>One file, one record per line, for programs and AI models.</span></a></li></ul>
+so far.
+· <code>
+" value="
+">
+"> <meta name="robots" content="
+"><button type="submit">Look up</button></form><p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.</p>
+">Negative Result Record</a> format 0.1 (CC0).</p>
+# --- end of look ---
+# --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
+'240 clinical trials stopped early, all from ClinicalTrials.gov' or, for a mixed library, one group per source and kind.
+*.json
+,
+, all from
+, from
+--function
+--out
+--records
+.
+. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one person reports it, nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.</p><ol class="hits">
+.1f
+.</p>
+/
+/bulk
+/lookup
+/r
+404.html
+:
+: the data written differs from the store's file
+;
+<!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
+</a>
+</a><p class="meta">
+</code></span>
+</header> <main>
+</ol>
+</p> <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p> <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>. Written on the <a href="
+</p></li>
+</span>
+</span><span class="t">Tier
+</title> <meta name="description" content="
+<h1 class="big">Every record at once</h1><p class="lede">All
+<h1 class="big">Nothing at this address</h1><p class="lede">DeepFind has no page here. A record's address is <code>/r/</code> and its ID.</p>
+<h1 class="big">The library of failed attempts</h1><p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.</p><p class="lede">So far it holds
+<h1 class="big">The library</h1><p class="lede">Every record DeepFind has issued:
+<i class="on"></i>
+<i></i>
+<label class="asklabel" for="id">Look up a DeepFind ID</label><form class="ask" action="/lookup" method="get" role="search"><input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="
+<li><a class="s" href="/r/
+<p>
+<span class="k">
+<span class="stars" aria-hidden="true">
+<span>
+<ul class="doors"><li><a href="/r"><b>The library</b><span>Every issued record,
+All
+Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk every issued record in one file (JSON Lines), with its SHA-256 /404.html the page for any address that holds nothing /robots.txt every crawler welcome /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
+CSS =
+ClinicalTrials.gov
+DF000000000389
+DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds
+DeepFind, the library of failed attempts
+EXAMPLE_ID =
+Every record DeepFind has issued:
+Every record at once | DeepFind
+FOOTER =
+FORM =
+ISSUED =
+LOGO =
+NAV =
+Nothing at this address | DeepFind
+Nothing at this address.
+The library:
+The lookup function carries the pages' look and the issued numbers in itself (no imports: Vercel loads it alone).
+The store's issued running numbers (its ledger) as closed ranges: [(3, 242)] for the first issue.
+User-agent: * Allow: /
+__main__
+abandoned
+api
+attempt
+attempts
+bulk
+bulk_sha256
+clinical trial
+clinical trials
+confidence_tier
+deepfind-records.jsonl
+deepfind-records.jsonl.sha256
+dropped before a real test
+failed_replication
+failed_reproduction
+failure_type
+field
+fonts
+id
+index, follow
+index.html
+issued.jsonl
+json
+ledger
+lookup.py
+method_dead_end
+name
+noindex
+null_result
+number
+opposite_result
+public
+r
+records
+robots.txt
+source
+static
+stopped early
+stopped_early
+store_true
+summary
+that did not replicate
+that did not reproduce
+that found no effect
+that had the opposite effect or did harm
+that hit a dead end
+utf-8
+…</code></span></a></li></ul><p class="hint">Records are CC BY 4.0: credit each by its ID and link. Content taken from a source stays under that source's terms, given in each record's <code>source.licence</code>.</p>
