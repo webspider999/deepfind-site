@@ -117,8 +117,9 @@ def test_a_well_formed_id_with_no_record_says_so_and_never_redirects():
                                   "/r/DF000000000389", "/r/%44F000000000389", "/r/DF000000000389%2Ejson",
                                   "/api/lookup?missing=1&path=DF000000000389", "/lookup?id=DF000000024251"])
 def test_an_issued_id_is_never_called_unissued(path):
+    # a redirect to the record, or, where the record's own address reached the function, "issued, but did not load"
     status, headers, body = get(path)
-    assert status == 302 and headers["Location"].startswith("/r/DF0000000")
+    assert (status == 302 and headers["Location"].startswith("/r/DF0000000")) or (status == 503 and "is issued" in body)
     assert "not issued" not in body and "has not issued" not in body
 
 
@@ -245,10 +246,17 @@ def tampered(site, tmp_path):
     ("library_short", "library: lists"),
     ("bulk_changed", "SHA-256 does not match"),
     ("broken_link", "which is not on the site"),
-    ("count_wrong", "the store has"),
+    ("count_wrong", "the store's counts are"),
     ("canonical_wrong", "canonical address"),
     ("noindex", "kept out of search indexes"),
     ("kind_not_held", "the store holds no such record"),
+    ("kind_synonym", "the store holds no such record"),
+    ("kind_split_by_markup", "the store holds no such record"),
+    ("kind_in_title", "the store holds no such record"),
+    ("kind_on_404", "the store holds no such record"),
+    ("source_not_held", "no record from it"),
+    ("origin_not_held", "no record in the store came that way"),
+    ("count_unknown", "the store's counts are"),
 ])
 def test_the_check_catches_damage(site, tmp_path, damage, expect):
     copy = tampered(site, tmp_path)
@@ -276,6 +284,18 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
         page.write_text(page.read_text().replace(f'href="https://deepfind.com/r/{rid}"', 'href="https://deepfind.com/r/x"', 1))
     elif damage == "kind_not_held":
         (copy / "index.html").write_text((copy / "index.html").read_text().replace("</main>", "<p>results nobody could repeat</p></main>", 1))
+    elif damage in ("kind_synonym", "kind_split_by_markup", "kind_in_title", "kind_on_404", "source_not_held",
+                    "origin_not_held", "count_unknown"):
+        f = copy / ("404.html" if damage == "kind_on_404" else "index.html")
+        t = f.read_text()
+        t = {"kind_synonym": t.replace("</main>", "<p>Null findings and dead-end methods.</p></main>", 1),
+             "kind_split_by_markup": t.replace("</main>", "<p>methods that hit a dead <em>end</em></p></main>", 1),
+             "kind_in_title": t.replace("<title>", "<title>Failed replications | ", 1),
+             "kind_on_404": t.replace("</main>", "<p>results nobody could repeat</p></main>", 1),
+             "source_not_held": t.replace("</main>", "<p>Records from PubMed and OSF.</p></main>", 1),
+             "origin_not_held": t.replace("</main>", "<p>Deposited by researchers and AI agents.</p></main>", 1),
+             "count_unknown": t.replace("</main>", "<p>300 clinical trials stopped early.</p></main>", 1)}[damage]
+        f.write_text(t)
     elif damage == "noindex":
         page.write_text(page.read_text().replace('name="robots" content="index', 'name="robots" content="noindex', 1))
     errs = check_site.check(STORE, copy)
@@ -335,3 +355,73 @@ def test_holdings_for_a_mixed_library():
     rs = [{"source": {"name": "ClinicalTrials.gov"}, "failure_type": "stopped_early"}] * 3 + \
          [{"source": {"name": "FReD"}, "failure_type": "failed_replication"}]
     assert build.holdings(rs) == "3 clinical trials stopped early, from ClinicalTrials.gov; 1 attempt that did not replicate, from FReD"
+
+
+# The re-check of 3 Dec 2026 (after ab28c16)
+def test_an_issued_example_goes_to_its_record(monkeypatch):
+    monkeypatch.setattr(lookup, "ISSUED", [(1, 242)])
+    for x in ("DF000000000195", "df000000000195.json", "DF000000000292"):
+        status, headers, _ = get(f"/lookup?id={x}")
+        assert status == 302 and headers["Location"].startswith("/r/DF0000000001") or headers["Location"].startswith("/r/DF0000000002")
+
+
+def test_the_records_own_address_never_redirects_to_itself():
+    for path in ("/r/DF000000000389", "/r/DF000000000389.json", "/api/lookup?missing=1&id=DF000000000389.txt"):
+        status, headers, body = get(path)
+        assert status == 503 and "Location" not in headers and "is issued" in body and "not issued" not in body
+
+
+def test_two_ids_in_one_address_get_neither():
+    status, headers, _ = get("/api/lookup?missing=1&id=DF000000000389&id=DF000000000486")
+    assert status == 400 and "Location" not in headers
+    assert get("/lookup?id=DF000000000389&id=df000000000389")[0] == 302      # the same ID twice is one ID
+
+
+@pytest.mark.parametrize("raw", ["\u200fDF000000000389\u200e", "\u202bDF000000000389\u202c", "\u2067DF000000000389\u2069",
+                                 "DF\u2010000000000389", "DF\u2013000\u2011000\u2212000389", "DF\u00a0000000000389"])
+def test_direction_marks_and_dashes_in_a_pasted_id(raw):
+    assert lookup.judge(raw)[::2] == ("DF000000000389", "ok")
+
+
+def test_the_hint_promises_only_what_the_check_catches():
+    assert build.lookup_form().endswith("every swap of two neighbouring digits.</p>")
+    assert "another record" not in build.lookup_form()
+
+
+def test_versions():
+    assert get("/r/DF000000000389/v1")[1]["Location"] == "/r/DF000000000389"
+    assert get("/r/DF000000000389/v1.json")[1]["Location"] == "/r/DF000000000389.json"
+    assert get("/api/lookup?missing=1&id=DF000000000389/v1.txt")[1]["Location"] == "/r/DF000000000389.txt"
+    status, _, body = get("/r/DF000000000389/v2.json")
+    assert status == 404 and json.loads(body)["reason"] == "no_such_version"
+    status, _, body = get("/r/DF000000000388/v1")
+    assert status == 404 and "fails the ID check" in body
+
+
+def test_running_number_zero_is_never_issued():
+    rid = "DF" + mod97("0000000000")
+    status, _, body = get(f"/r/{rid}.json")
+    assert status == 404 and json.loads(body)["reason"] == "never_issued"
+
+
+@needs_store
+def test_check_site_reads_the_value_python_uses(site, tmp_path, monkeypatch):
+    out, _ = site
+    fake = tmp_path / "site"
+    (fake / "api").mkdir(parents=True)
+    (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text() + "\nISSUED = [(3, 241)]\n")
+    shutil.copy(ROOT / "build.py", fake / "build.py")
+    shutil.copy(ROOT / "render.py", fake / "render.py")
+    monkeypatch.setattr(check_site, "HERE", fake)
+    errs = check_site.check(STORE, out)
+    assert any("ISSUED holds" in e for e in errs)
+
+
+@needs_store
+def test_check_site_checks_the_functions_footer_and_hint(site, tmp_path, monkeypatch):
+    out, _ = site
+    fake = tmp_path / "site"
+    (fake / "api").mkdir(parents=True)
+    (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text().replace("every swap", "almost every swap", 1))
+    monkeypatch.setattr(check_site, "HERE", fake)
+    assert any("run build.py --function" in e for e in check_site.check(STORE, out))

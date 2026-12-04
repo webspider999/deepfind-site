@@ -29,7 +29,7 @@ CSS = "@font-face{font-family:\"DeepFind Sans\";src:url(\"/fonts/DeepFindSans.wo
 LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-193.04 -210 984.04 320\" class=\"logo\" aria-hidden=\"true\" focusable=\"false\"><g transform=\"translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)\"><g fill=\"none\" stroke=\"#3558d6\" stroke-width=\"18\" stroke-linecap=\"round\"><path d=\"M-39 96V138\"></path><path d=\"M-13 96V152\"></path><path d=\"M13 96V152\"></path><path d=\"M39 96V138\"></path></g><path d=\"M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z\" fill=\"#3558d6\"></path><ellipse cx=\"-18\" cy=\"61.92\" rx=\"9.5\" ry=\"12.5\" fill=\"#ffffff\"></ellipse><ellipse cx=\"18\" cy=\"61.92\" rx=\"9.5\" ry=\"12.5\" fill=\"#ffffff\"></ellipse></g><g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"butt\"><path d=\"M95 0V-150\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><circle cx=\"50\" cy=\"-50\" r=\"45\" stroke-width=\"10\"></circle><path d=\"M121 -50H211A45 45 0 1 0 200.47 -21.07\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M233 -50H323A45 45 0 1 0 312.47 -21.07\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M347 -100V96\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><circle cx=\"392\" cy=\"-50\" r=\"45\" stroke-width=\"10\"></circle><path d=\"M481 0V-119A26 26 0 0 1 507 -145H511\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M460 -95H511\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M538 0V-100\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M568 0V-100\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M568 -50A45 45 0 0 1 658 -50V0\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M772 0V-196\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><circle cx=\"727\" cy=\"-50\" r=\"45\" stroke-width=\"10\"></circle></g><circle cx=\"538\" cy=\"-122.2\" r=\"12.3\" fill=\"none\" stroke=\"#3558d6\" stroke-width=\"6.3\"></circle></svg>"
 NAV = "<nav aria-label=\"DeepFind\"><a href=\"/r\">Library</a><a href=\"/lookup\" aria-current=\"page\">Look up an ID</a></nav>"
 FOOTER = "<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p>\n<p>Records are <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p>\n<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href=\"/bulk\">/bulk</a>. Written on the <a href=\"https://github.com/webspider999/negative-result-record\">Negative Result Record</a> format 0.1 (CC0).</p>"
-FORM = "<label class=\"asklabel\" for=\"id\">Look up a DeepFind ID</label><form class=\"ask\" action=\"/lookup\" method=\"get\" role=\"search\"><input id=\"id\" name=\"id\" type=\"text\" inputmode=\"text\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"DF000000000389\" value=\"\"><button type=\"submit\">Look up</button></form><p class=\"hint\">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits, so a mistyped ID is turned away rather than sent to another record.</p>"
+FORM = "<label class=\"asklabel\" for=\"id\">Look up a DeepFind ID</label><form class=\"ask\" action=\"/lookup\" method=\"get\" role=\"search\"><input id=\"id\" name=\"id\" type=\"text\" inputmode=\"text\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"DF000000000389\" value=\"\"><button type=\"submit\">Look up</button></form><p class=\"hint\">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.</p>"
 ISSUED = [(3, 242)]
 # --- end of look ---
 
@@ -51,18 +51,23 @@ def issued(df_id: str) -> bool:
     return any(a <= n <= b for a, b in ISSUED)
 
 
-INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
+# Dropped from a pasted ID: soft hyphen, zero-width characters, word joiner, BOM, direction marks, embeddings and isolates.
+INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff\u200e\u200f"
+                                   "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"))
+# Read as a plain hyphen (and then dropped with it): typographic dashes and the minus sign.
+DASHES = dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe63\uff0d"), "-")
 
 
 def ascii_form(raw: str) -> str:
     """What was typed or pasted, as plain ASCII where it can be: fullwidth letters and digits (NFKC), digits of any script
     (Arabic-Indic, Devanagari, ...) as 0-9, invisible characters dropped. Anything else is left as it is."""
-    s = unicodedata.normalize("NFKC", raw or "").translate(INVISIBLE)
+    s = unicodedata.normalize("NFKC", raw or "").translate(INVISIBLE).translate(DASHES)
     return "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in s)
 
 
 def judge(raw: str) -> tuple[str, str, str]:
-    """(normalised ID, extension, verdict). Verdict: ok, shape, check, draft, example."""
+    """(normalised ID, extension, verdict). Verdict: ok, shape, check, draft, zero, example. Whether an ok or example ID
+    is issued is answer()'s question, from ISSUED."""
     s = ascii_form(raw).strip()
     ext = ""
     m = re.search(r"\.(json|txt|html)$", s, re.I)
@@ -75,6 +80,8 @@ def judge(raw: str) -> tuple[str, str, str]:
         return s, ext, "check"
     if s.startswith("DF9"):
         return s, ext, "draft"
+    if int(s[2:12]) == 0:
+        return s, ext, "zero"
     if s in EXAMPLES:
         return s, ext, "example"
     return s, ext, "ok"
@@ -94,6 +101,8 @@ def message(df_id: str, verdict: str) -> tuple[str, str]:
                 "IDs starting DF9 belong to drafts, which are never published or cited. A draft that passes review is issued "
                 "under a new ID; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) "
                 "says which draft each issued ID came from.")
+    if verdict == "zero":
+        return (f"{df_id} is never issued", "Its running number is 0, which DeepFind never issues. Check the digits.")
     if verdict == "example":
         return (f"{df_id} has not been issued yet",
                 f"It is kept for {EXAMPLES[df_id]}, and will be issued only to that record, once it clears every check.")
@@ -133,40 +142,66 @@ def page(title: str, inner: str, value: str = "", status_ok: bool = True) -> str
 """
 
 
+def reply(status: int, ext: str, head: str, text: str, reason: str, df_id: str | None, shown: str) -> tuple[int, dict, bytes]:
+    """One plain answer, as a page, .json or .txt."""
+    if ext == "json":
+        body = json.dumps({"id": df_id, "found": False, "reason": reason, "message": f"{head}. {text}"}, ensure_ascii=False) + "\n"
+        return status, {"Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*"}, body.encode()
+    if ext == "txt":
+        return status, {"Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*"}, \
+            f"{head}.\n{text}\n".encode("utf-8")
+    inner = f'<div class="answer" role="status"><b>{html.escape(head)}</b><p>{html.escape(text)}</p></div>\n'
+    return status, HTML_HEAD, page(f"{head} | DeepFind", inner, shown, status_ok=False).encode("utf-8")
+
+
+HTML_HEAD = {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate"}
+VERSION = re.compile(r"^/r/([^/]+)/v(\d+)(?:\.(json|txt|html))?$", re.I)
+
+
 def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     """(status, headers, body) for one request. Works whether the platform hands over the address the reader asked for
     (/r/<x>, /lookup?id=<x>) or the rewritten one (/api/lookup?id=<x>&missing=1)."""
     u = urlparse(path_and_query)
     q = parse_qs(u.query)
     path = unquote(u.path)
+    ids = q.get("id") or q.get("path") or []
+    if not path.startswith("/r/") and (q.get("missing") or [""])[0] == "1" and len(ids) == 1 and "/" in ids[0]:
+        path = "/r/" + ids[0]                          # the rewrite passed /r/<ID>/v<N> as id=<ID>/v<N>
+    m = VERSION.match(path)
+    if m:                                              # /r/<ID>/v<N>: every record is at version 1 so far (check_site)
+        df_id, _, verdict = judge(m.group(1))
+        ext, n = (m.group(3) or "").lower(), int(m.group(2))
+        if verdict in ("ok", "example") and issued(df_id):
+            if n == 1:
+                return 302, {"Location": f"/r/{df_id}" + (f".{ext}" if ext in ("json", "txt") else ""),
+                             "Cache-Control": "no-store"}, b""
+            return reply(404, ext, f"{df_id} has no version {n}", "Every DeepFind record is at version 1 so far; its "
+                         f"current version is at /r/{df_id}.", "no_such_version", df_id, df_id)
+        path = "/r/" + m.group(1)                      # not an issued ID: answer as for the ID itself
     if path.startswith("/r/"):                         # an address under /r/ that holds no file
-        raw, missing = path[3:], True
+        raw, missing, as_asked = path[3:], True, u.path[3:]
     else:
         missing = (q.get("missing") or [""])[0] == "1"
-        raw = (q.get("id") or q.get("path") or ([""] if missing else [None]))[0]
-    html_head = {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate"}
+        if len({judge(x)[0] for x in ids}) > 1:        # two different IDs in one address: answer neither
+            return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
+                         "two_ids", None, "")
+        raw = ids[0] if ids else ("" if missing else None)
+        as_asked = raw
     if raw is None:                                    # /lookup on its own: the form
-        return 200, html_head, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
+        return 200, HTML_HEAD, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
     df_id, ext, verdict = judge(raw)
-    if verdict == "ok" and issued(df_id):
-        target = f"/r/{df_id}" + (f".{ext}" if ext in ("json", "txt") else "")
-        return 302, {"Location": target, "Cache-Control": "no-store"}, b""
+    if verdict in ("ok", "example") and issued(df_id):
+        canonical = df_id + (f".{ext}" if ext in ("json", "txt") else "")
+        if missing and as_asked == canonical:          # the record's own address reached here: its file was not served
+            return reply(503, ext, f"{df_id} is issued, but its record did not load",
+                         "This is DeepFind's fault, not the ID's. Try again in a moment.", "not_served", df_id, df_id)
+        return 302, {"Location": f"/r/{canonical}", "Cache-Control": "no-store"}, b""
     if verdict == "ok":
         verdict = "missing"
     head, text = message(df_id, verdict)
-    status = 404 if missing else 200
-    reason = {"shape": "not_an_id", "check": "fails_check_digits", "draft": "draft_id", "example": "reserved_not_issued",
-              "missing": "not_issued"}[verdict]
-    if ext == "json":
-        body = json.dumps({"id": df_id if verdict != "shape" else None, "found": False, "reason": reason, "message": f"{head}. {text}"},
-                          ensure_ascii=False) + "\n"
-        return status, {"Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*"}, body.encode()
-    if ext == "txt":
-        return status, {"Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*"}, \
-            f"{head}.\n{text}\n".encode("utf-8")
-    inner = f'<div class="answer" role="status"><b>{html.escape(head)}</b><p>{html.escape(text)}</p></div>\n'
-    shown = raw.strip()
-    return status, html_head, page(f"{head} | DeepFind", inner, shown, status_ok=False).encode("utf-8")
+    reason = {"shape": "not_an_id", "check": "fails_check_digits", "draft": "draft_id", "zero": "never_issued",
+              "example": "reserved_not_issued", "missing": "not_issued"}[verdict]
+    return reply(404 if missing else 200, ext, head, text, reason, df_id if verdict != "shape" else None, raw.strip())
 
 
 class handler(BaseHTTPRequestHandler):

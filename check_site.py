@@ -25,16 +25,33 @@ HERE = Path(__file__).resolve().parent
 
 SITE = "https://deepfind.com"
 DRAFT = re.compile(r"\bDF9\d{11}\b")
-# Words a page would use for each kind of record (audit of 3 Dec: the home page promised kinds the store did not hold).
+# What a site page may say about the library must hold of the store (audit of 3 Dec: the home page promised kinds of record
+# the store did not hold; the re-check: synonyms, sources, origins and counts too). Checked on every page that is not a
+# record's own page, title and description included, and on the lookup function's own words.
 KIND_WORDS = {
-    "null_result": r"no effect|null result|found nothing",
-    "opposite_result": r"opposite effect|did harm",
-    "failed_replication": r"replicat|nobody could repeat|could not be repeated",
+    "null_result": r"no effect|null[ -](?:results?|findings?)|found nothing|no difference",
+    "opposite_result": r"opposite effect|did harm|caused harm|harmful effect",
+    "failed_replication": r"replicat|could not (?:be )?repeat|nobody could repeat",
     "failed_reproduction": r"reproduc",
-    "method_dead_end": r"dead end",
-    "abandoned": r"dropped before",
-    "stopped_early": r"stopped early|were stopped",
+    "method_dead_end": r"dead[ -]ends?|methods? that (?:failed|hit)",
+    "abandoned": r"dropped before|abandon",
+    "stopped_early": r"stopped early|were stopped|terminated",
 }
+SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b", "FLoRA": r"\bFLoRA\b", "FORRT": r"\bFORRT\b",
+                "Null Registry": r"Null Registry", "PubMed": r"PubMed", "OSF": r"\bOSF\b", "arXiv": r"arXiv", "bioRxiv": r"bioRxiv",
+                "medRxiv": r"medRxiv", "Zenodo": r"Zenodo", "EU CTR": r"EU (?:CTR|Clinical Trials Register)", "ISRCTN": r"ISRCTN"}
+ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit", "agent_log": r"logged by (?:an )?AI agents?",
+                "mined": r"pulled out of (?:a )?papers?|mined from"}
+COUNT_WORDS = r"([\d,]+) (?:so far|issued records|records|clinical trials|trials|attempts|replications)\b"
+
+
+def visible(page: str) -> str:
+    """A page's words as a reader or a model gets them: title and description kept, styles and drawings dropped, tags as
+    nothing, so a phrase split by markup still reads whole."""
+    page = re.sub(r"<(style|svg)\b.*?</\1>", " ", page, flags=re.S)
+    page = re.sub(r'<meta name="description" content="([^"]*)">', r" \1 ", page)
+    page = re.sub(r"<[^>]+>", "", page)
+    return re.sub(r"\s+", " ", html.unescape(page))
 ANY_ID = re.compile(r"\bDF\d{12}\b")
 
 
@@ -101,29 +118,65 @@ def check(store: Path, out: Path) -> list[str]:
     listed = re.findall(r'<a class="s" href="/r/(DF\d{12})">', lib)
     if listed != sorted(stored):
         errs.append(f"library: lists {len(listed)} records ({len(set(listed))} distinct); the store has {n}")
-    for page in ("index.html", "r/index.html", "bulk/index.html"):
-        s = html.unescape((out / page).read_text(encoding="utf-8"))
-        for m in re.finditer(r"([\d,]+) (?:so far|issued records|records)\b", s):
-            if int(m.group(1).replace(",", "")) != n:
-                errs.append(f"/{page}: says {m.group(0)!r}; the store has {n}")
 
-    # no page names a kind of record the store does not hold (the footers' general line about the library excepted)
-    kinds = {r["failure_type"] for _, r in stored.values()}
-    for page in ("index.html", "r/index.html", "bulk/index.html"):
-        main = re.search(r"<main>(.*?)</main>", (out / page).read_text(encoding="utf-8"), re.S).group(1)
+    # what site pages, and the lookup function's own words, say about the library holds of the store
+    recs = [r for _, r in stored.values()]
+    kinds = {r["failure_type"] for r in recs}
+    sources = {r["source"]["name"] for r in recs}
+    origins = {r["origin"] for r in recs}
+    allowed = {n}
+    for key in (lambda r: r["failure_type"], lambda r: r["source"]["name"], lambda r: (r["source"]["name"], r["failure_type"])):
+        groups = {}
+        for r in recs:
+            groups[key(r)] = groups.get(key(r), 0) + 1
+        allowed |= set(groups.values())
+    # the library's list is the records' own first lines (the record checks govern those), so it is left out here
+    texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>', " ", f.read_text(encoding="utf-8"), flags=re.S))
+             for f in out.rglob("*.html") if not re.fullmatch(r"DF\d{12}\.html", f.name)}
+    fn = HERE / "api" / "lookup.py"
+    tree = ast.parse(fn.read_text(encoding="utf-8"))
+    # the reserved examples are described as reserved, not as held: their descriptions are left out
+    examples = {id(x) for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                and any(getattr(t, "id", "") == "EXAMPLES" for t in node.targets) for x in ast.walk(node.value)}
+    texts["api/lookup.py"] = " ".join(x.value for x in ast.walk(tree) if isinstance(x, ast.Constant)
+                                      and isinstance(x.value, str) and id(x) not in examples)
+    for where, text in texts.items():
         for kind, words in KIND_WORDS.items():
-            m = re.search(words, re.sub(r"<[^>]+>", " ", main), re.I)
+            m = re.search(words, text, re.I)
             if m and kind not in kinds:
-                errs.append(f"/{page}: names {m.group(0)!r} ({kind}), and the store holds no such record")
+                errs.append(f"{where}: names {m.group(0)!r} ({kind}), and the store holds no such record")
+        for src, words in SOURCE_WORDS.items():
+            if re.search(words, text) and src not in sources:
+                errs.append(f"{where}: names {src} as a source, and the store holds no record from it")
+        for origin, words in ORIGIN_WORDS.items():
+            m = re.search(words, text, re.I)
+            if m and origin not in origins:
+                errs.append(f"{where}: says {m.group(0)!r}, and no record in the store came that way")
+        if where != "api/lookup.py":
+            for m in re.finditer(COUNT_WORDS, text):
+                if int(m.group(1).replace(",", "")) not in allowed:
+                    errs.append(f"{where}: says {m.group(0)!r}; the store's counts are {sorted(allowed)}")
 
-    # the lookup function decides "issued" from its own list: it must be exactly the store's numbers
+    # the lookup function carries the block build.py writes from this store, and Python sees the store's numbers in it
+    import importlib.util
+    sys.path.insert(0, str(HERE))
+    try:
+        import build
+        if build.function_block(store) not in fn.read_text(encoding="utf-8"):
+            errs.append("api/lookup.py: its look and issued numbers are not the ones this store and these pages give; "
+                        "run build.py --function")
+    finally:
+        sys.path.remove(str(HERE))
+    spec = importlib.util.spec_from_file_location("deepfind_lookup_checked", fn)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
     numbers = {x["number"] for x in ledger}
-    src = (HERE / "api" / "lookup.py").read_text(encoding="utf-8")
-    m = re.search(r"^ISSUED = (.*)$", src, re.M)
-    ranges = ast.literal_eval(m.group(1)) if m else []
-    listed = {k for a, b in ranges for k in range(a, b + 1)}
+    listed = {k for a, b in mod.ISSUED for k in range(a, b + 1)}
     if listed != numbers:
         errs.append(f"api/lookup.py: ISSUED holds {len(listed)} numbers, the store {len(numbers)}; run build.py --function")
+    reserved = {x["id"] for x in json.loads((store / "ledger" / "reserved.json").read_text(encoding="utf-8"))["reserved"]}
+    if set(mod.EXAMPLES) != reserved:
+        errs.append("api/lookup.py: EXAMPLES are not the store's reserved IDs")
 
     # bulk: every record, the same data, the digest right
     raw = (out / "bulk" / "deepfind-records.jsonl").read_bytes()

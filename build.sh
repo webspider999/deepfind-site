@@ -19,5 +19,8 @@ export PYTHONPATH="$PWD/_pydeps"
 
 # The store checks itself first: every record valid, every ledger line matching its file.
 python3 _records/tools/check_store.py --format "$PWD/negative-result-record"
+# Locally, when site.lock has moved: WRITE_FUNCTION=1 sh build.sh writes the store's issued numbers and the pages' look into
+# api/lookup.py first (commit it with site.lock). Vercel never sets it, so a stale function fails check_site below.
+if [ "${WRITE_FUNCTION:-0}" = "1" ]; then python3 build.py --function --records _records; fi
 python3 build.py --records _records --out public
 python3 check_site.py --records _records --out public

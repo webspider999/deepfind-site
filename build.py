@@ -113,7 +113,7 @@ def lookup_form(value: str = "") -> str:
             f'<input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="DF000000000389" value="{esc(value)}">'
             '<button type="submit">Look up</button></form>'
             '<p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and '
-            "every swap of two neighbouring digits, so a mistyped ID is turned away rather than sent to another record.</p>")
+            "every swap of two neighbouring digits.</p>")
 
 
 def row(r: dict) -> str:
