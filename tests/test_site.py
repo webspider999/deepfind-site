@@ -382,6 +382,39 @@ def test_vercel_config():
     assert src["/r/:id+"].startswith("/api/lookup?missing=1")
     lock = dict(line.split("=", 1) for line in (ROOT / "site.lock").read_text().splitlines() if "=" in line and not line.startswith("#"))
     assert len(lock["RECORDS_COMMIT"]) == 40 and len(lock["FORMAT_COMMIT"]) == 40
+    # 3 Dec 2026: the old portal moved to radar.deepfind.com; its addresses go there, for good
+    reds = {r["source"]: r for r in v["redirects"]}
+    assert reds["/ads.txt"]["destination"] == "https://radar.deepfind.com/ads.txt"
+    assert reds["/radar.html"]["destination"] == "https://radar.deepfind.com/radar.html"
+    assert reds["/tools/:path*"]["destination"] == "https://radar.deepfind.com/tools/:path*"
+    assert all(r["permanent"] is True for r in v["redirects"])
+
+
+@needs_store
+def test_no_redirect_takes_an_address_of_this_site(site):
+    out, _ = site
+    assert check_site.check_redirects(out) == []
+
+
+@needs_store
+@pytest.mark.parametrize("bad,expect", [
+    ({"source": "/r/:path*", "destination": "https://radar.deepfind.com/r/:path*", "permanent": True}, "an address of this site"),
+    ({"source": "/lookup", "destination": "https://radar.deepfind.com/lookup", "permanent": True}, "an address of this site"),
+    ({"source": "/bulk/:path*", "destination": "https://radar.deepfind.com/bulk/:path*", "permanent": True}, "an address of this site"),
+    ({"source": "/index.html", "destination": "https://radar.deepfind.com/index.html", "permanent": True}, "an address of this site"),
+    ({"source": "/radar.html", "destination": "https://example.com/radar.html", "permanent": True}, "not to the same address"),
+    ({"source": "/radar.html", "destination": "https://radar.deepfind.com/radar.html", "permanent": False}, "must be permanent"),
+    ({"source": "/:page(radar|tools).html", "destination": "https://radar.deepfind.com/:page.html", "permanent": True}, "cannot prove"),
+])
+def test_a_redirect_that_could_take_this_sites_addresses_stops_the_build(site, tmp_path, monkeypatch, bad, expect):
+    out, _ = site
+    fake = tmp_path / "here"
+    fake.mkdir()
+    v = json.loads((ROOT / "vercel.json").read_text())
+    v["redirects"] = v["redirects"] + [bad]
+    (fake / "vercel.json").write_text(json.dumps(v))
+    monkeypatch.setattr(check_site, "HERE", fake)
+    assert any(expect in e for e in check_site.check_redirects(out))
 
 
 @needs_store

@@ -8,7 +8,8 @@ Checks, for every issued record: its page, data and text exist; the data is the 
 canonical address, title and first line are the record's own. For the site: no draft ID (DF9...) anywhere; the library lists
 every record exactly once and nothing else; the bulk file holds every record and matches its SHA-256; every link inside the
 site leads to a page that exists (or to /lookup, answered by api/lookup.py); every count on a page is the store's count; no
-page names a kind of record the store does not hold; the lookup function's issued numbers are exactly the store's.
+page names a kind of record the store does not hold; the lookup function's issued numbers are exactly the store's; every
+redirect in vercel.json sends an old portal address to the same address on radar.deepfind.com and takes none of this site's.
 """
 from __future__ import annotations
 
@@ -25,6 +26,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 SITE = "https://deepfind.com"
+# The old research portal (Research Radar, tools, guides) moved to radar.deepfind.com on 3 Dec 2026 when deepfind.com came
+# to this site; vercel.json sends its old addresses there for good. Every redirect must go there, and none may take an
+# address this site serves.
+PORTAL = "https://radar.deepfind.com"
 DRAFT = re.compile(r"\bDF9\d{11}\b")
 # The format's tiers, 1 to 5 (SPEC.md, "Confidence tier"); kept here, apart from render.py, so a changed mapping is caught
 TIER_NUMBER = {"deposited": 1, "co_signed": 2, "registry": 3, "published": 4, "reproduced": 5}
@@ -378,6 +383,44 @@ def check_text(store: Path, out: Path) -> list[str]:
         ["  " + x[:200] for x in diff[:20]]
 
 
+def redirect_pattern(source: str):
+    """The only two forms vercel.json's redirects may take: an exact path, or "/<folder>/:path*" (the folder and all below)."""
+    if re.fullmatch(r"(?:/[A-Za-z0-9._-]+)+", source):
+        return re.compile(re.escape(source) + r"\Z")
+    m = re.fullmatch(r"((?:/[A-Za-z0-9._-]+)+)/:path\*", source)
+    return re.compile(re.escape(m.group(1)) + r"(?:/.*)?\Z") if m else None
+
+
+def check_redirects(out: Path) -> list[str]:
+    """Every redirect sends one of the old portal's addresses to the same address on radar.deepfind.com, for good, and none
+    takes an address this site serves: a page, a record, a file, the lookup, or an /r/ address the lookup answers."""
+    errs: list[str] = []
+    v = json.loads((HERE / "vercel.json").read_text(encoding="utf-8"))
+    served = {"/", "/lookup", "/api/lookup", "/r/DF000000000000", "/r/anything/v2"}
+    for f in out.rglob("*"):
+        if f.is_file():
+            rel = "/" + f.relative_to(out).as_posix()
+            served.add(rel)
+            if rel.endswith(".html"):
+                served.add(rel[:-5])
+                if rel.endswith("/index.html"):
+                    served.add(rel[: -len("/index.html")] or "/")
+    for r in v.get("redirects", []):
+        src, dst = r.get("source", ""), r.get("destination", "")
+        rx = redirect_pattern(src)
+        if rx is None:
+            errs.append(f"vercel.json: redirect {src!r} is not an exact path or /<folder>/:path*, so the check cannot prove what it takes")
+            continue
+        if dst != PORTAL + src:
+            errs.append(f"vercel.json: redirect {src!r} goes to {dst!r}, not to the same address on {PORTAL}")
+        if r.get("permanent") is not True or set(r) - {"source", "destination", "permanent"}:
+            errs.append(f"vercel.json: redirect {src!r} must be permanent and unconditional")
+        for p in sorted(served):
+            if rx.match(p):
+                errs.append(f"vercel.json: redirect {src!r} would send {p}, an address of this site, to the old portal")
+    return errs
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--records", required=True)
@@ -388,7 +431,7 @@ def main() -> int:
         APPROVED.write_text(site_text(Path(a.records), Path(a.out)), encoding="utf-8")
         print("site-text.txt written: commit it with the change it approves")
         return 0
-    errs = check(Path(a.records), Path(a.out)) + check_text(Path(a.records), Path(a.out))
+    errs = check(Path(a.records), Path(a.out)) + check_text(Path(a.records), Path(a.out)) + check_redirects(Path(a.out))
     for e in errs:
         print(e, file=sys.stderr)
     print(f"check_site: {len(errs)} problem(s)")
