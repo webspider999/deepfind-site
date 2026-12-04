@@ -442,7 +442,7 @@ def test_the_sites_line_opens_the_footer_and_the_bar_links_only_pages_that_exist
     # design request 25 (revised 3 Dec 2026): the line opens the footer; request 28: the bar's links, here the pages built on
     # Day 9 (the library of issued records and the ID lookup) until search and the guide exist
     foot = out["html"].split("<footer>", 1)[1]
-    assert foot.lstrip().startswith("<p>DeepFind is the library of failed attempts. Each record reports what happened, not a verdict on the claim.")
+    assert foot.lstrip().startswith(f"<p>{html.escape(render.SITE_LINE)}</p>")
     assert ".site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;" in out["html"]
     assert 'href="/" aria-label="DeepFind, home"' in out["html"]
     assert render.nav_html("/r").count('aria-current="page"') == 1
@@ -451,3 +451,18 @@ def test_the_sites_line_opens_the_footer_and_the_bar_links_only_pages_that_exist
 def test_the_four_actions_read_as_in_the_deposit_interview():
     assert render.ACTION == {"retry": "Try it again as it was", "change_method": "Change the method",
                              "narrow_claim": "Narrow the claim", "abandon_route": "Drop this route"}
+
+
+# Audit of 3 Dec 2026, finding 6: with the kind last, a title cut short in a preview lost what happened.
+def test_the_title_says_what_happened_first_and_marks_the_claim_as_tested(out):
+    title = html.unescape(re.search(r"<title>(.*?)</title>", out["html"]).group(1))
+    kind = render.FAILURE_TYPE[TRIAL["failure_type"]]
+    assert title == f"{kind}. Claim tested: {TRIAL['claim'].rstrip('.')} | DeepFind {TRIAL['id']}"
+    assert f'<meta property="og:title" content="{html.escape(title.split(" | ")[0])}">' in out["html"]
+
+
+# Audit of 3 Dec 2026, finding 5: "not a verdict on the claim" beside "Does it count against the claim? Yes" read as a
+# contradiction; the site's line says what the Yes is about, on the page and at the end of the text.
+def test_the_sites_line_says_what_counts_against_is_about(out):
+    assert "about that attempt alone, not a verdict on the claim" in render.SITE_LINE
+    assert out["txt"].rstrip().endswith("Whether it counts against the claim is about this attempt alone, not a verdict on the claim.")

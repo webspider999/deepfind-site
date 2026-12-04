@@ -15,6 +15,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -34,9 +35,14 @@ def mod97(ten: str) -> str:
 
 # ---------- the lookup function ----------
 
-def test_the_look_in_the_function_is_the_pages_look():
+@needs_store
+def test_the_function_carries_the_pages_look_and_the_stores_numbers():
     s = (ROOT / "api" / "lookup.py").read_text(encoding="utf-8")
-    assert build.look_block() in s, "run python3 build.py --look"
+    assert build.function_block(STORE) in s, "run python3 build.py --function --records _records"
+
+
+def test_issued_ranges():
+    assert build.issued_ranges(STORE) == [(3, 242)] if (STORE / "records").is_dir() else True
 
 
 def test_check_digits_agree_with_the_format():
@@ -100,8 +106,63 @@ def test_a_well_formed_id_with_no_record_says_so_and_never_redirects():
     assert 'name="robots" content="noindex"' in body
     status, _, body = get(f"/api/lookup?missing=1&id={rid}")
     assert status == 404 and "not issued" in body
-    # through the form: sent to the address, which then answers as above (no loop: the address is canonical)
-    assert get(f"/lookup?id={rid}")[1]["Location"] == f"/r/{rid}"
+    # through the form: answered there, never sent on
+    status, headers, body = get(f"/lookup?id={rid}")
+    assert status == 200 and "Location" not in headers and "has not issued it" in body
+
+
+# Audit of 3 Dec 2026, finding 2: a direct call (/api/lookup?missing=1&id=<issued>) made the old function say an issued
+# record was not issued. Whether an ID is issued now comes only from ISSUED, written from the store.
+@pytest.mark.parametrize("path", ["/api/lookup?missing=1&id=DF000000000389", "/api/lookup?missing=1&id=DF000000000389.json",
+                                  "/r/DF000000000389", "/r/%44F000000000389", "/r/DF000000000389%2Ejson",
+                                  "/api/lookup?missing=1&path=DF000000000389", "/lookup?id=DF000000024251"])
+def test_an_issued_id_is_never_called_unissued(path):
+    status, headers, body = get(path)
+    assert status == 302 and headers["Location"].startswith("/r/DF0000000")
+    assert "not issued" not in body and "has not issued" not in body
+
+
+def test_issued_comes_from_the_store_numbers_only():
+    assert lookup.ISSUED and all(isinstance(a, int) and a <= b for a, b in lookup.ISSUED)
+    assert lookup.issued("DF000000000389") and lookup.issued("DF000000024251")
+    assert not lookup.issued("DF000000000195") and not lookup.issued("DF" + mod97("0000000243"))
+
+
+# Audit of 3 Dec 2026, finding 3: digits of other scripts crashed the old function or got a false "no record"; the format
+# takes ASCII digits only. Zero-width characters in a pasted ID (finding 9) are dropped.
+@pytest.mark.parametrize("raw", ["DF\uff10\uff10\uff10\uff10\uff10\uff10\uff10\uff10\uff10\uff13\uff18\uff19",   # fullwidth
+                                 "DF\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0663\u0668\u0669",   # Arabic-Indic
+                                 "\uff24\uff26000000000389", "DF000000\u200b000389", "\ufeffDF000000000389\u2060"])
+def test_other_scripts_and_invisible_characters_read_as_the_id(raw):
+    assert lookup.judge(raw)[::2] == ("DF000000000389", "ok")
+    status, headers, _ = get("/lookup?id=" + quote(raw))
+    assert status == 302 and headers["Location"] == "/r/DF000000000389"
+    headers["Location"].encode("ascii")
+
+
+def test_a_draft_in_other_digits_is_still_a_draft():
+    d = "DF" + mod97("9000000001")
+    other = "DF" + "".join(chr(0x0660 + int(c)) for c in d[2:])
+    assert lookup.judge(other)[2] == "draft"
+
+
+def test_not_an_id_gives_no_id_in_the_data():
+    status, _, body = get("/r/hello.json")
+    assert status == 404 and json.loads(body)["id"] is None
+
+
+# Audit of 3 Dec 2026, finding 4: the check catches every single wrong digit and every swap of neighbours, not every error.
+def test_what_the_check_digits_promise_holds_for_every_issued_id():
+    ids = [json.loads(x)["id"] for x in (STORE / "ledger" / "issued.jsonl").read_text().splitlines()] if STORE.is_dir() else ["DF000000000389"]
+    for df_id in ids:
+        d = df_id[2:]
+        for i in range(12):
+            for c in "0123456789":
+                if c != d[i]:
+                    assert not lookup.valid("DF" + d[:i] + c + d[i + 1:])
+            if i < 11 and d[i] != d[i + 1]:
+                assert not lookup.valid("DF" + d[:i] + d[i + 1] + d[i] + d[i + 2:])
+    assert "never leads" not in build.lookup_form() and "never leads" not in lookup.message("DF000000000388", "check")[1]
 
 
 @pytest.mark.parametrize("raw,phrase,reason", [
@@ -187,6 +248,7 @@ def tampered(site, tmp_path):
     ("count_wrong", "the store has"),
     ("canonical_wrong", "canonical address"),
     ("noindex", "kept out of search indexes"),
+    ("kind_not_held", "the store holds no such record"),
 ])
 def test_the_check_catches_damage(site, tmp_path, damage, expect):
     copy = tampered(site, tmp_path)
@@ -212,6 +274,8 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
         (copy / "index.html").write_text((copy / "index.html").read_text().replace(" so far", "1 so far", 1))
     elif damage == "canonical_wrong":
         page.write_text(page.read_text().replace(f'href="https://deepfind.com/r/{rid}"', 'href="https://deepfind.com/r/x"', 1))
+    elif damage == "kind_not_held":
+        (copy / "index.html").write_text((copy / "index.html").read_text().replace("</main>", "<p>results nobody could repeat</p></main>", 1))
     elif damage == "noindex":
         page.write_text(page.read_text().replace('name="robots" content="index', 'name="robots" content="noindex', 1))
     errs = check_site.check(STORE, copy)
@@ -227,6 +291,15 @@ def test_every_record_page_says_the_same_as_the_store(site):
         assert r["id"][:3] != "DF9"
 
 
+@needs_store
+def test_a_store_with_earlier_versions_stops_the_build(site, tmp_path):
+    out, _ = site
+    store = tmp_path / "store"
+    shutil.copytree(STORE, store, ignore=shutil.ignore_patterns(".git"))
+    (store / "versions").mkdir()
+    assert any("earlier version" in e for e in check_site.check(store, out))
+
+
 def test_vercel_config():
     v = json.loads((ROOT / "vercel.json").read_text())
     assert v["outputDirectory"] == "public" and v["buildCommand"] == "sh build.sh"
@@ -236,3 +309,29 @@ def test_vercel_config():
     assert src["/r/:id+"].startswith("/api/lookup?missing=1")
     lock = dict(line.split("=", 1) for line in (ROOT / "site.lock").read_text().splitlines() if "=" in line and not line.startswith("#"))
     assert len(lock["RECORDS_COMMIT"]) == 40 and len(lock["FORMAT_COMMIT"]) == 40
+
+
+@needs_store
+def test_a_stale_issued_list_stops_the_build(site, tmp_path, monkeypatch):
+    out, _ = site
+    fake = tmp_path / "site"
+    (fake / "api").mkdir(parents=True)
+    src = (ROOT / "api" / "lookup.py").read_text().replace("ISSUED = [(3, 242)]", "ISSUED = [(3, 241)]")
+    (fake / "api" / "lookup.py").write_text(src)
+    monkeypatch.setattr(check_site, "HERE", fake)
+    assert any("ISSUED holds" in e for e in check_site.check(STORE, out))
+
+
+@needs_store
+def test_the_home_page_says_what_the_store_holds(site):
+    out, _ = site
+    s = (out / "index.html").read_text()
+    assert "240 clinical trials stopped early, all from ClinicalTrials.gov" in s
+    for gone in ("found no effect", "nobody could repeat", "dead end"):
+        assert gone not in s.split("<main>")[1].split("</main>")[0]
+
+
+def test_holdings_for_a_mixed_library():
+    rs = [{"source": {"name": "ClinicalTrials.gov"}, "failure_type": "stopped_early"}] * 3 + \
+         [{"source": {"name": "FReD"}, "failure_type": "failed_replication"}]
+    assert build.holdings(rs) == "3 clinical trials stopped early, from ClinicalTrials.gov; 1 attempt that did not replicate, from FReD"

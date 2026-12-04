@@ -34,6 +34,11 @@ SITE = "https://deepfind.com"
 # built (Day 11) the bar links only pages that exist, so no link leads nowhere: the library of issued records and the ID
 # lookup (Day 9). The site sets this list; a link is (address, words).
 NAV = [("/r", "Library"), ("/lookup", "Look up an ID")]
+# The site's line, first in every footer (design request 25, as revised 3 Dec). Audit of 3 Dec: "not a verdict on the claim"
+# beside "Does it count against the claim? Yes" read as a contradiction to a model; the line now says what the Yes is about.
+SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. "
+             "Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt "
+             "does not settle a question.")
 FORMAT_URL = "https://github.com/webspider999/negative-result-record"
 BULK_URL = SITE + "/bulk"
 LICENCES = {"CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")}
@@ -261,8 +266,10 @@ def nav_html(current: str | None = None) -> str:
 
 
 def title_of(r: dict) -> str:
+    """What happened first, then the claim, marked as tested (P-page-2: a result never shows the claim as a finding). Audit of
+    3 Dec: with the kind last, a title cut short in a preview lost what happened."""
     claim = r["claim"].rstrip(".")
-    return f"Claim tested: {claim} ({FAILURE_TYPE[r['failure_type']].lower()}) | DeepFind {r['id']}"
+    return f"{FAILURE_TYPE[r['failure_type']]}. Claim tested: {claim} | DeepFind {r['id']}"
 
 
 def model_text(by: str) -> str:
@@ -629,7 +636,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
 </article>
 </main>
 <footer>
-<p>DeepFind is the library of failed attempts. Each record reports what happened, not a verdict on the claim. One failed attempt does not settle a question.</p>
+<p>{esc(SITE_LINE)}</p>
 <p>{"This draft is not released: no person has reviewed it, so it is not for citing, reuse or training AI models yet. Issued records are " + a(LICENCES[r["record_licence"]][1], LICENCES[r["record_licence"]][0]) + "." if draft else "Records are " + a(LICENCES[r["record_licence"]][1], LICENCES[r["record_licence"]][0]) + ": reuse them freely, including for training AI models, and credit each by its ID and link."} Content taken from a source stays under that source's terms.</p>
 <p>Written on the {a(FORMAT_URL, "Negative Result Record")} format {esc(r['format_version'])} (CC0).</p>
 </footer>
@@ -740,7 +747,7 @@ def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
     L += [f"Format: Negative Result Record {r['format_version']}, {FORMAT_URL}",
           "",
           draft_cite(r) if draft else f"Cite as: {citation(r)}",
-          "This record reports what happened, not a verdict on the claim.",
+          "This record reports one attempt. Whether it counts against the claim is about this attempt alone, not a verdict on the claim.",
           ""]
     return "\n".join(L)
 

@@ -4,27 +4,33 @@ An issued ID goes straight to its record. A miswritten form of one (lower case, 
 the right address. Anything else gets a plain answer saying exactly what is wrong, in the form the address asked for (a
 page, .json or .txt), so neither a person nor a program is left guessing:
   not an ID at all          "DF and 12 digits"
-  fails the check digits    mistyped or made up (the check exists so a wrong ID never leads to another record)
+  fails the check digits    mistyped or made up
   a draft ID (DF9...)       drafts are never issued
   one of the two examples   kept for the format's worked examples, issued only to those records
   well formed, not issued   no record has this ID yet
-Standard library only and no imports of its own: Vercel loads this file alone. Its look is written into it by
-build.py --look from the pages' own look.
+Whether an ID is issued is decided only by ISSUED, the store's running numbers written in by build.py --function from the
+store this site is built from (check_site.py fails the build if they differ), never by which address was asked for: an
+issued ID always goes to its record (audit of 3 Dec: a direct call could make the old function say an issued record was
+not issued).
+Standard library only and no imports of its own: Vercel loads this file alone. Its look and ISSUED are written into it by
+build.py --function.
 """
 from __future__ import annotations
 
 import html
 import json
 import re
+import unicodedata
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlparse
 
-# --- look: written by build.py --look from render.py and build.py; tests/test_site.py checks it is current ---
+# --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
 CSS = "@font-face{font-family:\"DeepFind Sans\";src:url(\"/fonts/DeepFindSans.woff2\") format(\"woff2\");font-weight:100 800;font-style:normal;font-display:swap}\n:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}\n@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 \"DeepFind Sans\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}\n.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}\n.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}\n.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}\n.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}\n.site nav a{display:inline;line-height:1.4;color:var(--muted)}\n.site nav a:hover{color:var(--fg)}\n.site nav a[aria-current]{color:var(--fg);font-weight:600}\n.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\narticle{overflow-wrap:anywhere}\nh1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}\nh2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}\na{color:var(--accent)}\n.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}\n.note.withdrawn{border-left-color:var(--warn)}\ndl{margin:0}\ndt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}\ndd{margin:0}\nsmall{display:block;color:var(--muted);font-size:.86rem;font-weight:400}\n.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}\n.trust div{padding:.55rem 0 .6rem;min-width:0}\n.trust dt{font-size:.7rem}\n.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}\n.trust small{font-size:.78rem;line-height:1.35}\n.trust a{overflow-wrap:anywhere}\n.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}\n.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}\n.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}\n.scale i.on{background:var(--fg)}\n.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}\n.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}\n.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}\n.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}\n.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}\n.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}\n.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}\n.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}\n.rows{margin-top:.25rem}\n.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}\n.rows dt{padding-top:.2rem}\n.rows dt,.rows dd{min-width:0}\nblockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}\np{margin:.25rem 0}\ncode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}\nul{margin:0;padding-left:1.1rem}\nul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}\nul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}\n.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}\n.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}\n.tail h2{margin-top:1.5rem}\n.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}\n.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}\nfooter{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}\n@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}\n@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}\n.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}\n.lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}\n.ask{display:flex;gap:.5rem;margin:1.2rem 0 0}\n.ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem}\n.ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}\n.ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap}\n.ask button:hover{background:#2a47b3}\n.asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem}\n.asklabel+.ask{margin-top:.55rem}\n.hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)}\n.answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)}\n.answer b{display:block;font-size:1.05rem}\n.doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}\n.doors a:hover{border-color:#3558d6}\n.doors b{display:block;font-weight:650;color:var(--accent)}\n.doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}\n.hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}\n.hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)}\n.hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5}\n.hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}\n.meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}\n.meta .k{color:var(--fg);font-weight:600}\n.meta .t{display:inline-flex;align-items:center;gap:.3rem}\n.meta code{font-size:.8rem}\n.stars{display:inline-flex;gap:1px}\n.stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}\n.stars i.on{background:var(--fg)}\nmain{overflow-wrap:anywhere}\n@media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}\n@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}"
 LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-193.04 -210 984.04 320\" class=\"logo\" aria-hidden=\"true\" focusable=\"false\"><g transform=\"translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)\"><g fill=\"none\" stroke=\"#3558d6\" stroke-width=\"18\" stroke-linecap=\"round\"><path d=\"M-39 96V138\"></path><path d=\"M-13 96V152\"></path><path d=\"M13 96V152\"></path><path d=\"M39 96V138\"></path></g><path d=\"M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z\" fill=\"#3558d6\"></path><ellipse cx=\"-18\" cy=\"61.92\" rx=\"9.5\" ry=\"12.5\" fill=\"#ffffff\"></ellipse><ellipse cx=\"18\" cy=\"61.92\" rx=\"9.5\" ry=\"12.5\" fill=\"#ffffff\"></ellipse></g><g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"butt\"><path d=\"M95 0V-150\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><circle cx=\"50\" cy=\"-50\" r=\"45\" stroke-width=\"10\"></circle><path d=\"M121 -50H211A45 45 0 1 0 200.47 -21.07\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M233 -50H323A45 45 0 1 0 312.47 -21.07\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M347 -100V96\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><circle cx=\"392\" cy=\"-50\" r=\"45\" stroke-width=\"10\"></circle><path d=\"M481 0V-119A26 26 0 0 1 507 -145H511\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M460 -95H511\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M538 0V-100\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M568 0V-100\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M568 -50A45 45 0 0 1 658 -50V0\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><path d=\"M772 0V-196\" stroke-width=\"10\" stroke-linejoin=\"round\"></path><circle cx=\"727\" cy=\"-50\" r=\"45\" stroke-width=\"10\"></circle></g><circle cx=\"538\" cy=\"-122.2\" r=\"12.3\" fill=\"none\" stroke=\"#3558d6\" stroke-width=\"6.3\"></circle></svg>"
 NAV = "<nav aria-label=\"DeepFind\"><a href=\"/r\">Library</a><a href=\"/lookup\" aria-current=\"page\">Look up an ID</a></nav>"
-FOOTER = "<p>DeepFind is the library of failed attempts. Each record reports what happened, not a verdict on the claim. One failed attempt does not settle a question.</p>\n<p>Records are <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p>\n<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href=\"/bulk\">/bulk</a>. Written on the <a href=\"https://github.com/webspider999/negative-result-record\">Negative Result Record</a> format 0.1 (CC0).</p>"
-FORM = "<label class=\"asklabel\" for=\"id\">Look up a DeepFind ID</label><form class=\"ask\" action=\"/lookup\" method=\"get\" role=\"search\"><input id=\"id\" name=\"id\" type=\"text\" inputmode=\"text\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"DF000000000389\" value=\"\"><button type=\"submit\">Look up</button></form><p class=\"hint\">An ID is DF and 12 digits. The last two are check digits, so a mistyped or made-up ID is caught instead of leading to another record.</p>"
+FOOTER = "<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p>\n<p>Records are <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p>\n<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href=\"/bulk\">/bulk</a>. Written on the <a href=\"https://github.com/webspider999/negative-result-record\">Negative Result Record</a> format 0.1 (CC0).</p>"
+FORM = "<label class=\"asklabel\" for=\"id\">Look up a DeepFind ID</label><form class=\"ask\" action=\"/lookup\" method=\"get\" role=\"search\"><input id=\"id\" name=\"id\" type=\"text\" inputmode=\"text\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"DF000000000389\" value=\"\"><button type=\"submit\">Look up</button></form><p class=\"hint\">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits, so a mistyped ID is turned away rather than sent to another record.</p>"
+ISSUED = [(3, 242)]
 # --- end of look ---
 
 # The store's ledger/reserved.json: running numbers 1 and 2, kept for the format's two worked examples.
@@ -35,19 +41,35 @@ EXAMPLES = {
 
 
 def valid(df_id: str) -> bool:
-    """ISO 7064 MOD 97-10, as nrr.id_valid: the 12 digits read as one number leave remainder 1 when divided by 97."""
-    return bool(re.fullmatch(r"DF\d{12}", df_id)) and int(df_id[2:]) % 97 == 1
+    """ISO 7064 MOD 97-10, as nrr.id_valid: the 12 digits read as one number leave remainder 1 when divided by 97.
+    ASCII digits only, as nrr.ID_RE."""
+    return bool(re.fullmatch(r"DF[0-9]{12}", df_id)) and int(df_id[2:]) % 97 == 1
+
+
+def issued(df_id: str) -> bool:
+    n = int(df_id[2:12])
+    return any(a <= n <= b for a, b in ISSUED)
+
+
+INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
+
+
+def ascii_form(raw: str) -> str:
+    """What was typed or pasted, as plain ASCII where it can be: fullwidth letters and digits (NFKC), digits of any script
+    (Arabic-Indic, Devanagari, ...) as 0-9, invisible characters dropped. Anything else is left as it is."""
+    s = unicodedata.normalize("NFKC", raw or "").translate(INVISIBLE)
+    return "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in s)
 
 
 def judge(raw: str) -> tuple[str, str, str]:
     """(normalised ID, extension, verdict). Verdict: ok, shape, check, draft, example."""
-    s = (raw or "").strip()
+    s = ascii_form(raw).strip()
     ext = ""
     m = re.search(r"\.(json|txt|html)$", s, re.I)
     if m:
         ext, s = m.group(1).lower(), s[: m.start()]
     s = re.sub(r"[\s\-]", "", s).upper()
-    if not re.fullmatch(r"DF\d{12}", s):
+    if not re.fullmatch(r"DF[0-9]{12}", s):
         return s, ext, "shape"
     if not valid(s):
         return s, ext, "check"
@@ -65,11 +87,13 @@ def message(df_id: str, verdict: str) -> tuple[str, str]:
                 "A DeepFind ID is DF followed by 12 digits, for example DF000000000389.")
     if verdict == "check":
         return (f"{df_id} fails the ID check",
-                "Its last two digits do not match the ten before them, so it was mistyped or made up. The check is there so "
-                "that a wrong ID never leads to another record. Copy the ID again from where you found it.")
+                "Its last two digits do not match the ten before them, so it was mistyped or made up. The check catches every "
+                "single wrong digit and every swap of two neighbouring digits. Copy the ID again from where you found it.")
     if verdict == "draft":
         return (f"{df_id} is a draft ID",
-                "IDs starting DF9 belong to drafts, which are never issued or published. Cite the draft's source instead.")
+                "IDs starting DF9 belong to drafts, which are never published or cited. A draft that passes review is issued "
+                "under a new ID; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) "
+                "says which draft each issued ID came from.")
     if verdict == "example":
         return (f"{df_id} has not been issued yet",
                 f"It is kept for {EXAMPLES[df_id]}, and will be issued only to that record, once it clears every check.")
@@ -124,9 +148,9 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     if raw is None:                                    # /lookup on its own: the form
         return 200, html_head, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
     df_id, ext, verdict = judge(raw)
-    canonical = df_id + (f".{ext}" if ext in ("json", "txt") else "")
-    if verdict == "ok" and not (missing and raw == canonical):
-        return 302, {"Location": f"/r/{canonical}", "Cache-Control": "no-store"}, b""
+    if verdict == "ok" and issued(df_id):
+        target = f"/r/{df_id}" + (f".{ext}" if ext in ("json", "txt") else "")
+        return 302, {"Location": target, "Cache-Control": "no-store"}, b""
     if verdict == "ok":
         verdict = "missing"
     head, text = message(df_id, verdict)
@@ -134,7 +158,7 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     reason = {"shape": "not_an_id", "check": "fails_check_digits", "draft": "draft_id", "example": "reserved_not_issued",
               "missing": "not_issued"}[verdict]
     if ext == "json":
-        body = json.dumps({"id": df_id or None, "found": False, "reason": reason, "message": f"{head}. {text}"},
+        body = json.dumps({"id": df_id if verdict != "shape" else None, "found": False, "reason": reason, "message": f"{head}. {text}"},
                           ensure_ascii=False) + "\n"
         return status, {"Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*"}, body.encode()
     if ext == "txt":

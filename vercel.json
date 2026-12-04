@@ -7,28 +7,75 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/lookup", "destination": "/api/lookup" },
-    { "source": "/r/:id+", "destination": "/api/lookup?missing=1&id=:id+" }
+    {
+      "source": "/lookup",
+      "destination": "/api/lookup"
+    },
+    {
+      "source": "/r/:id+",
+      "destination": "/api/lookup?missing=1&id=:id+"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
       ]
     },
     {
       "source": "/r/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/bulk/deepfind-records.jsonl",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/jsonl; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/bulk/deepfind-records.jsonl.sha256",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
     },
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "(?<sub>.*)\\.vercel\\.app" }],
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<sub>.*)\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "functions": {
-    "api/lookup.py": { "maxDuration": 10 }
+    "api/lookup.py": {
+      "maxDuration": 10
+    }
   }
 }

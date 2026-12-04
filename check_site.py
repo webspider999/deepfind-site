@@ -7,7 +7,8 @@ build, so Vercel keeps serving the last good version).
 Checks, for every issued record: its page, data and text exist; the data is the store's file byte for byte; the page's
 canonical address, title and first line are the record's own. For the site: no draft ID (DF9...) anywhere; the library lists
 every record exactly once and nothing else; the bulk file holds every record and matches its SHA-256; every link inside the
-site leads to a page that exists (or to /lookup, answered by api/lookup.py); every count on a page is the store's count.
+site leads to a page that exists (or to /lookup, answered by api/lookup.py); every count on a page is the store's count; no
+page names a kind of record the store does not hold; the lookup function's issued numbers are exactly the store's.
 """
 from __future__ import annotations
 
@@ -15,12 +16,25 @@ import argparse
 import hashlib
 import html
 import json
+import ast
 import re
 import sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+
 SITE = "https://deepfind.com"
 DRAFT = re.compile(r"\bDF9\d{11}\b")
+# Words a page would use for each kind of record (audit of 3 Dec: the home page promised kinds the store did not hold).
+KIND_WORDS = {
+    "null_result": r"no effect|null result|found nothing",
+    "opposite_result": r"opposite effect|did harm",
+    "failed_replication": r"replicat|nobody could repeat|could not be repeated",
+    "failed_reproduction": r"reproduc",
+    "method_dead_end": r"dead end",
+    "abandoned": r"dropped before",
+    "stopped_early": r"stopped early|were stopped",
+}
 ANY_ID = re.compile(r"\bDF\d{12}\b")
 
 
@@ -37,6 +51,10 @@ def check(store: Path, out: Path) -> list[str]:
     n = len(stored)
     if n == 0:
         errs.append("store: no records")
+    # Earlier versions (plan, Day 8) are to be served at /r/<ID>/v<N>; the site does not build them yet, so a store that has
+    # one stops the build rather than leave a cited version unreachable.
+    if (store / "versions").exists() or any(r.get("version", 1) != 1 for _, r in stored.values()):
+        errs.append("store: holds a record's earlier version or a version above 1; serving /r/<ID>/v<N> is not built yet")
 
     # every record's three files
     for rid, (p, r) in sorted(stored.items()):
@@ -88,6 +106,24 @@ def check(store: Path, out: Path) -> list[str]:
         for m in re.finditer(r"([\d,]+) (?:so far|issued records|records)\b", s):
             if int(m.group(1).replace(",", "")) != n:
                 errs.append(f"/{page}: says {m.group(0)!r}; the store has {n}")
+
+    # no page names a kind of record the store does not hold (the footers' general line about the library excepted)
+    kinds = {r["failure_type"] for _, r in stored.values()}
+    for page in ("index.html", "r/index.html", "bulk/index.html"):
+        main = re.search(r"<main>(.*?)</main>", (out / page).read_text(encoding="utf-8"), re.S).group(1)
+        for kind, words in KIND_WORDS.items():
+            m = re.search(words, re.sub(r"<[^>]+>", " ", main), re.I)
+            if m and kind not in kinds:
+                errs.append(f"/{page}: names {m.group(0)!r} ({kind}), and the store holds no such record")
+
+    # the lookup function decides "issued" from its own list: it must be exactly the store's numbers
+    numbers = {x["number"] for x in ledger}
+    src = (HERE / "api" / "lookup.py").read_text(encoding="utf-8")
+    m = re.search(r"^ISSUED = (.*)$", src, re.M)
+    ranges = ast.literal_eval(m.group(1)) if m else []
+    listed = {k for a, b in ranges for k in range(a, b + 1)}
+    if listed != numbers:
+        errs.append(f"api/lookup.py: ISSUED holds {len(listed)} numbers, the store {len(numbers)}; run build.py --function")
 
     # bulk: every record, the same data, the digest right
     raw = (out / "bulk" / "deepfind-records.jsonl").read_bytes()
