@@ -488,3 +488,62 @@ def test_check_site_checks_the_function_as_python_serves_it(site, tmp_path, monk
     (fake / "negative-result-record").symlink_to(ROOT / "negative-result-record")
     monkeypatch.setattr(check_site, "HERE", fake)
     assert any(expect in e for e in check_site.check(STORE, out))
+
+
+# Fourth check of 3 Dec 2026
+@pytest.mark.parametrize("raw", ["https://deepfind.com/r/DF000000000389", "deepfind.com/r/DF000000000389", "/r/DF000000000389",
+                                 "DF000000000389/", "http://www.deepfind.com/r/df000000000389.json", " r/DF000000000389 "])
+def test_a_pasted_address_reads_as_its_id(raw):
+    status, headers, _ = get("/lookup?id=" + quote(raw))
+    assert status == 302 and headers["Location"].startswith("/r/DF000000000389")
+
+
+def test_the_form_answers_anything_with_a_slash():
+    status, _, body = get("/lookup?id=" + quote("<script>x</script>"))
+    assert status == 200 and "That is not a DeepFind ID" in body and "<script>" not in body
+
+
+def test_any_version_number_is_answered_as_a_version():
+    status, _, body = get("/r/DF000000000389/v1000000.json")
+    assert status == 404 and json.loads(body)["reason"] == "no_such_version"
+    assert get("/r/DF000000000389/v0001")[1]["Location"] == "/r/DF000000000389"
+
+
+def test_the_same_id_with_and_without_a_version_is_one_id():
+    assert get("/lookup?id=DF000000000389/v1&id=DF000000000389")[0] != 400
+
+
+def test_the_handler_says_which_address_it_was_handed():
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), lookup.handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=5)
+        c.request("GET", "/api/lookup?missing=1&id=DF000099999920")
+        r = c.getresponse(); r.read()
+        assert r.getheader("X-DeepFind-Asked") == "/api/lookup?missing=1&id=DF000099999920"
+    finally:
+        srv.shutdown()
+
+
+def test_the_build_runs_the_tests_and_the_function_leaves_the_site_out():
+    sh = (ROOT / "build.sh").read_text()
+    assert "pytest" in sh and sh.index("check_site.py") < sh.index("-m pytest")
+    assert "/tests/" not in (ROOT / ".vercelignore").read_text()
+    v = json.loads((ROOT / "vercel.json").read_text())
+    assert "public" in v["functions"]["api/lookup.py"]["excludeFiles"]
+
+
+@needs_store
+@pytest.mark.parametrize("extra,expect", [
+    ("<p>Failed experiments in physics and chemistry.</p>", "in that field"),
+    ("<p>Every record is checked by medical experts.</p>", "how far a record is checked"),
+    ('<img alt="Null results from 12 registries">', "the store holds no such record"),
+    ("<p>dead&shy;ends</p>", "the store holds no such record"),
+    ("<p>Records from Retraction Watch.</p>", "no record from it"),
+    ("<p>from 12 registries</p>", "the store's counts are"),
+])
+def test_the_check_reads_more_kinds_of_claim(site, tmp_path, extra, expect):
+    copy = tampered(site, tmp_path)
+    f = copy / "index.html"
+    f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
+    assert any(expect in e for e in check_site.check(STORE, copy))

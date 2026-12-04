@@ -65,10 +65,20 @@ def ascii_form(raw: str) -> str:
     return "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in s)
 
 
+PASTED = re.compile(r"^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*r/", re.I)
+
+
+def record_part(raw: str) -> str:
+    """The ID part of what was typed or pasted: a record's address (https://deepfind.com/r/<ID>, deepfind.com/r/<ID>,
+    /r/<ID>) gives its ID, with any ending; a slash at the end is dropped."""
+    s = PASTED.sub("", ascii_form(raw).strip(), count=1)
+    return s.rstrip("/").strip()
+
+
 def judge(raw: str) -> tuple[str, str, str]:
     """(normalised ID, extension, verdict). Verdict: ok, shape, check, draft, zero, example. Whether an ok or example ID
     is issued is answer()'s question, from ISSUED."""
-    s = ascii_form(raw).strip()
+    s = record_part(raw)
     ext = ""
     m = re.search(r"\.(json|txt|html)$", s, re.I)
     if m:
@@ -156,7 +166,7 @@ def reply(status: int, ext: str, head: str, text: str, reason: str, df_id: str |
 
 
 HTML_HEAD = {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate"}
-VERSION = re.compile(r"^/r/([^/]+)/v([0-9]{1,6})(?:\.(json|txt|html))?$", re.I)
+VERSION = re.compile(r"^/r/([^/]+)/v([0-9]+)(?:\.(json|txt|html))?$", re.I)
 
 
 def answer(path_and_query: str) -> tuple[int, dict, bytes]:
@@ -166,24 +176,25 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     q = parse_qs(u.query)
     path = unquote(u.path)
     ids = q.get("id") or q.get("path") or []
-    if not path.startswith("/r/") and len(ids) == 1 and "/" in ids[0]:
-        path = "/r/" + ids[0].strip()                  # <ID>/v<N> asked for in the form, or passed on by the rewrite
+    if not path.startswith("/r/") and len(ids) == 1 and re.search(r"/v[0-9]", record_part(ids[0])):
+        path = "/r/" + record_part(ids[0])             # <ID>/v<N> asked for in the form, or passed on by the rewrite
     m = VERSION.match(path)
     if m:                                              # /r/<ID>/v<N>: every record is at version 1 so far (check_site)
         df_id, id_ext, verdict = judge(m.group(1))
-        ext, n = (m.group(3) or id_ext or "").lower(), int(m.group(2))
+        ext, n = (m.group(3) or id_ext or "").lower(), m.group(2).lstrip("0") or "0"   # a string: any length, no int()
         if verdict in ("ok", "example") and issued(df_id):
-            if n == 1:
+            if n == "1":
                 return 302, {"Location": f"/r/{df_id}" + (f".{ext}" if ext in ("json", "txt") else ""),
                              "Cache-Control": "no-store"}, b""
-            return reply(404, ext, f"{df_id} has no version {n}", "Every DeepFind record is at version 1 so far; its "
+            shown_n = n if len(n) <= 12 else n[:12] + "…"
+            return reply(404, ext, f"{df_id} has no version {shown_n}", "Every DeepFind record is at version 1 so far; its "
                          f"current version is at /r/{df_id}.", "no_such_version", df_id, df_id, found=True)
         path = "/r/" + m.group(1)                      # not an issued ID: answer as for the ID itself
     if path.startswith("/r/"):                         # an address under /r/ that holds no file
         raw, missing = path[3:], True
     else:
         missing = (q.get("missing") or [""])[0] == "1"
-        if len({judge(x)[0] for x in ids}) > 1:        # two different IDs in one address: answer neither
+        if len({judge(record_part(x).split("/")[0])[0] for x in ids}) > 1:   # two different IDs: answer neither
             return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
                          "two_ids", None, "")
         raw = ids[0] if ids else ("" if missing else None)
@@ -208,6 +219,7 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
 class handler(BaseHTTPRequestHandler):
     def _send(self, with_body: bool) -> None:
         status, headers, body = answer(self.path)
+        headers = dict(headers, **{"X-DeepFind-Asked": self.path.encode("ascii", "replace").decode()[:200]})
         self.send_response(status)
         for k, v in headers.items():
             self.send_header(k, v)

@@ -75,7 +75,8 @@
   ],
   "functions": {
     "api/lookup.py": {
-      "maxDuration": 10
+      "maxDuration": 10,
+      "excludeFiles": "{public,_records,_pydeps,negative-result-record,tests,static}/**"
     }
   }
 }

@@ -24,3 +24,6 @@ python3 _records/tools/check_store.py --format "$PWD/negative-result-record"
 if [ "${WRITE_FUNCTION:-0}" = "1" ]; then python3 build.py --function --records _records; fi
 python3 build.py --records _records --out public
 python3 check_site.py --records _records --out public
+# The tests, on every build: Vercel runs this script, so a change the tests catch never goes live (fourth check, 3 Dec).
+python3 -m pip install -q --disable-pip-version-check --target _pydeps pytest
+python3 -m pytest -q -p no:cacheprovider tests
