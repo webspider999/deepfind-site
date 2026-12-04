@@ -13,113 +13,83 @@
       "permanent": true
     },
     {
-      "source": "/about.html",
-      "destination": "https://radar.deepfind.com/about.html",
-      "permanent": true
-    },
-    {
-      "source": "/advertise.html",
+      "source": "/advertise",
       "destination": "https://radar.deepfind.com/advertise.html",
       "permanent": true
     },
     {
-      "source": "/careers.html",
+      "source": "/careers",
       "destination": "https://radar.deepfind.com/careers.html",
       "permanent": true
     },
     {
-      "source": "/contact.html",
-      "destination": "https://radar.deepfind.com/contact.html",
-      "permanent": true
-    },
-    {
-      "source": "/contests.html",
+      "source": "/contests",
       "destination": "https://radar.deepfind.com/contests.html",
       "permanent": true
     },
     {
-      "source": "/directory.html",
+      "source": "/directory",
       "destination": "https://radar.deepfind.com/directory.html",
       "permanent": true
     },
     {
-      "source": "/disclaimer.html",
+      "source": "/disclaimer",
       "destination": "https://radar.deepfind.com/disclaimer.html",
       "permanent": true
     },
     {
-      "source": "/editorial-policy.html",
+      "source": "/editorial-policy",
       "destination": "https://radar.deepfind.com/editorial-policy.html",
       "permanent": true
     },
     {
-      "source": "/glossary.html",
+      "source": "/glossary",
       "destination": "https://radar.deepfind.com/glossary.html",
       "permanent": true
     },
     {
-      "source": "/guides.html",
+      "source": "/guides",
       "destination": "https://radar.deepfind.com/guides.html",
       "permanent": true
     },
     {
-      "source": "/privacy.html",
-      "destination": "https://radar.deepfind.com/privacy.html",
-      "permanent": true
-    },
-    {
-      "source": "/quantum.html",
+      "source": "/quantum",
       "destination": "https://radar.deepfind.com/quantum.html",
       "permanent": true
     },
     {
-      "source": "/radar.html",
+      "source": "/radar",
       "destination": "https://radar.deepfind.com/radar.html",
       "permanent": true
     },
     {
-      "source": "/search.html",
-      "destination": "https://radar.deepfind.com/search.html",
-      "permanent": true
-    },
-    {
-      "source": "/services.html",
+      "source": "/services",
       "destination": "https://radar.deepfind.com/services.html",
       "permanent": true
     },
     {
-      "source": "/support.html",
-      "destination": "https://radar.deepfind.com/support.html",
-      "permanent": true
-    },
-    {
-      "source": "/terms.html",
-      "destination": "https://radar.deepfind.com/terms.html",
-      "permanent": true
-    },
-    {
-      "source": "/tools.html",
+      "source": "/tools",
       "destination": "https://radar.deepfind.com/tools.html",
       "permanent": true
     },
     {
-      "source": "/trademark.html",
+      "source": "/trademark",
       "destination": "https://radar.deepfind.com/trademark.html",
       "permanent": true
     },
     {
-      "source": "/videos.html",
+      "source": "/videos",
       "destination": "https://radar.deepfind.com/videos.html",
       "permanent": true
     },
     {
-      "source": "/guides/:path*",
-      "destination": "https://radar.deepfind.com/guides/:path*",
+      "source": "/guides/:page",
+      "destination": "https://radar.deepfind.com/guides/:page.html",
       "permanent": true
     },
     {
-      "source": "/tools/:path*",
-      "destination": "https://radar.deepfind.com/tools/:path*",
+      "source": "/tools/:page",
+      "destination": "https://radar.deepfind.com/tools/:page.html",
       "permanent": true
     },
     {
