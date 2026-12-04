@@ -282,48 +282,59 @@ APPROVED = HERE / "site-text.txt"
 
 
 def site_text(store: Path, out: Path) -> str:
+    """Everything DeepFind itself writes on the site, as one text to approve: every built file that is not a record (its
+    whole markup, styles and drawings included), the lookup function's every string, the vocabulary the holdings line is
+    made from, and the format's worked example rendered as a record page and text (the record template, every code path
+    it takes). Only what the store decides is a placeholder: the counts, the bulk file's size, IDs, digests, the holdings
+    line itself and the library's rows (one row of the worked example stands for them). Seventh check, 3 Dec 2026: every
+    number had been a wildcard and generated words went unapproved."""
     sys.path.insert(0, str(HERE))
     try:
         import build
         recs = [json.loads(p.read_text(encoding="utf-8")) for p in (store / "records").rglob("*.json")]
         held = build.holdings(recs)
+        example = json.loads((HERE / "negative-result-record" / "examples" / "stopped-trial.json").read_text(encoding="utf-8"))
+        build.EXAMPLE["id"] = build.first_issued(store)
+        row = build.row(example)
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            files = build.render.render(example, Path(tmp), example=True)
+            example_page, example_txt = files["html"].read_text(encoding="utf-8"), files["txt"].read_text(encoding="utf-8")
+        vocab = {"UNIT": build.UNIT, "KIND": build.KIND}
     finally:
         sys.path.remove(str(HERE))
-    spec = importlib.util.spec_from_file_location("deepfind_lookup_text", HERE / "api" / "lookup.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
 
-    def norm(t: str) -> str:
-        t = t.replace(held, "<HOLDINGS>")
+    def norm(t: str, store_values: bool = True) -> str:
+        if store_values:
+            t = t.replace(html.escape(held), "<HOLDINGS>").replace(held, "<HOLDINGS>")
+            t = re.sub(r'<ol class="hits">.*?</ol>', "<ROWS>", t, flags=re.S)
+            # a count only where it counts something (check() holds those numbers to the store's)
+            t = re.sub(r"(?<![\w.,])[\d,]+(?= (?:so far|issued records|issued DeepFind records|records|clinical trials|"
+                       r"stopped trials|trials|attempts|replications)\b)", "<N>", t)
+            t = re.sub(r"\b\d+\.\d MB\b", "<SIZE> MB", t)
         t = re.sub(r"\bDF\d{12}\b", "<ID>", t)
-        t = re.sub(r"\b[0-9a-f]{16,64}\b", "<HEX>", t)
-        t = re.sub(r"\d[\d,.]*", "<N>", t)
-        t = re.sub(r"\s+", " ", t).strip()
-        return "\n".join(x for x in re.split(r"(?<=[.!?:;])\s+", t) if x)     # one sentence a line, so a diff shows it
+        t = re.sub(r"\b[0-9a-f]{40,64}\b", "<HEX>", t)
+        t = re.sub(r"\b[0-9a-f]{16}…", "<HEX>…", t)
+        return "\n".join(x.strip() for x in re.split(r"(?=<(?!/?(?:a|b|i|em|code|span|small|wbr)\b))|\n", t) if x.strip())
 
     parts = []
-    for page in ("index.html", "r/index.html", "bulk/index.html", "404.html"):
-        raw = re.sub(r'<ol class="hits">.*?</ol>', " ", (out / page).read_text(encoding="utf-8"), flags=re.S)
-        parts.append(f"## /{page}\n" + norm(visible(raw)))
-    parts.append("## lookup form\n" + norm(visible(mod.page("Look up a DeepFind ID | DeepFind", ""))))
-    probe = {"shape": "", "check": "DF000000000388", "draft": "DF900000000150", "zero": "DF000000000098",
-             "example": sorted(mod.EXAMPLES)[0] if mod.EXAMPLES else "", "missing": "DF000099999920"}
-    for verdict, x in probe.items():
-        if verdict == "example" and not x:
-            continue
-        head, text = mod.message(x, verdict)
-        parts.append(f"## lookup answer: {verdict}\n" + norm(f"{head}. {text}"))
-    for name, (head, text) in {"two ids": ("This address carries two different IDs", "Look up one ID at a time."),
-                               "no version": ("", ""), "not served": ("", "")}.items():
-        if head:
-            parts.append(f"## lookup answer: {name}\n" + norm(f"{head}. {text}"))
-    src = (HERE / "api" / "lookup.py").read_text(encoding="utf-8")
-    for name, pat in (("no version", r'has no version \{shown_n\}", "([^"]+)"\s*\n?\s*f?"([^"]+)"'),
-                      ("not served", r'is issued, but its record did not load",\s*\n?\s*"([^"]+)"')):
-        m = re.search(pat, src)
-        parts.append(f"## lookup answer: {name}\n" + norm(" ".join(m.groups()) if m else "(missing)"))
-    if mod.EXAMPLES:
-        parts.append("## reserved examples\n" + "\n".join(norm(v) for _, v in sorted(mod.EXAMPLES.items())))
+    built = sorted(f for f in out.rglob("*") if f.is_file() and not re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name)
+                   and f.suffix not in (".woff2", ".jsonl") and f.name != "OFL.txt")
+    parts.append("## files\n" + "\n".join(sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file()
+                                                    and not re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name))))
+    for f in built:
+        parts.append(f"## /{f.relative_to(out)}\n" + norm(f.read_text(encoding="utf-8")))
+    parts.append("## a library row (the worked example)\n" + norm(row, store_values=False))
+    parts.append("## the holdings line's words\n" + json.dumps(vocab, indent=1, ensure_ascii=False))
+    parts.append("## a record page (the worked example)\n" + norm(example_page, store_values=False))
+    parts.append("## a record's text (the worked example)\n" + norm(example_txt, store_values=False))
+    tree = ast.parse((HERE / "api" / "lookup.py").read_text(encoding="utf-8"))
+    block = {id(x) for node in ast.walk(tree) if isinstance(node, ast.Assign)
+             and any(getattr(t, "id", "") in ("CSS", "LOGO", "NAV", "FOOTER", "FORM", "ISSUED", "EXAMPLE_ID") for t in node.targets)
+             for x in ast.walk(node.value)}
+    strings = sorted({x.value for x in ast.walk(tree) if isinstance(x, ast.Constant) and isinstance(x.value, str)
+                      and id(x) not in block and x.value.strip()})
+    parts.append("## the lookup function's words\n" + "\n".join(norm(x, store_values=False).replace("\n", " ") for x in strings))
     return "\n\n".join(parts) + "\n"
 
 

@@ -187,12 +187,14 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
         if len({judge(x.split("/")[0])[0] for x in parts}) > 1:   # two different IDs: answer neither
             return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
                          "two_ids", None, "")
-        versioned = sorted({x for x in parts if re.search(r"/v[0-9]", x)})
-        if len(versioned) > 1:                         # one ID, two different versions: answer neither
-            return reply(400, "", "This address carries two different IDs", "Look up one ID at a time.",
-                         "two_ids", None, "")
+        versioned = sorted({re.sub(r"(/v[0-9]+(?:\.(?:json|txt|html))?).*$", r"\1", x, flags=re.I) for x in parts if re.search(r"/v[0-9]", x)},
+                           key=lambda x: x.split("/v")[1].lstrip("0"))
+        if len({re.match(r"[0-9]+", x.split("/v")[1]).group(0).lstrip("0") or "0" for x in versioned}) > 1:   # two versions
+            return reply(400, "", "This address asks for two different versions", "Ask for one version at a time.",
+                         "two_versions", None, "")
         if versioned:
-            path = "/r/" + versioned[0]                # <ID>/v<N> asked for in the form, in either place
+            wanted = next((judge(x.split("/")[0])[1] for x in parts if judge(x.split("/")[0])[1] in ("json", "txt")), "")
+            path = "/r/" + versioned[0] + (f".{wanted}" if wanted and not re.search(r"\.(json|txt|html)$", versioned[0]) else "")
     m = VERSION.match(path)
     if m:                                              # /r/<ID>/v<N>: every record is at version 1 so far (check_site)
         df_id, id_ext, verdict = judge(m.group(1))

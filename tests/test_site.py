@@ -344,6 +344,13 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
     elif damage == "noindex":
         page.write_text(page.read_text().replace('name="robots" content="index', 'name="robots" content="noindex', 1))
     errs = check_site.check(STORE, copy) + check_site.check_text(STORE, copy)
+    # a kind the store comes to hold is no longer false; the sentence still waits for approval (seventh check)
+    kind = {"kind_not_held": "failed_replication", "kind_on_404": "failed_replication", "kind_in_title": "failed_replication",
+            "kind_synonym": "null_result", "kind_split_by_markup": "method_dead_end", "kind_across_blocks": "method_dead_end",
+            "kind_synonym_2": "null_result", "record_footer": "failed_replication"}.get(damage)
+    held = {json.loads(p.read_text())["failure_type"] for p in (STORE / "records").rglob("*.json")}
+    if kind in held:
+        expect = "differs from site-text.txt" if damage != "record_footer" else expect
     assert any(expect in e for e in errs), errs
 
 
@@ -394,8 +401,11 @@ def test_the_home_page_says_what_the_store_holds(site):
     s = (out / "index.html").read_text()
     recs = [json.loads(p.read_text()) for p in (STORE / "records").rglob("*.json")]
     assert f"So far it holds {html.escape(build.holdings(recs))}." in s
-    for gone in ("found no effect", "nobody could repeat", "dead end"):
-        assert gone not in s.split("<main>")[1].split("</main>")[0]
+    held = {r["failure_type"] for r in recs}
+    main = s.split("<main>")[1].split("</main>")[0]
+    for kind, words in check_site.KIND_WORDS.items():
+        if kind not in held:
+            assert not re.search(words, check_site.visible(main), re.I), kind
 
 
 def test_holdings_for_a_mixed_library():
@@ -559,7 +569,15 @@ def test_the_check_reads_more_kinds_of_claim(site, tmp_path, extra, expect):
     copy = tampered(site, tmp_path)
     f = copy / "index.html"
     f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
-    assert any(expect in e for e in check_site.check(STORE, copy) + check_site.check_text(STORE, copy))
+    errs = check_site.check(STORE, copy) + check_site.check_text(STORE, copy)
+    assert any(expect in e for e in errs) or (names_only_held(extra) and any("differs from site-text.txt" in e for e in errs))
+
+
+def names_only_held(text: str) -> bool:
+    """True if every kind of record the text names is one the store holds (then only the approval check can object)."""
+    held = {json.loads(p.read_text())["failure_type"] for p in (STORE / "records").rglob("*.json")}
+    named = {k for k, w in check_site.KIND_WORDS.items() if re.search(w, check_site.visible(text), re.I)}
+    return bool(named) and named <= held
 
 
 # Fifth check of 3 Dec 2026
@@ -607,7 +625,8 @@ def test_the_check_reads_attributes_and_any_new_text_needs_approval(site, tmp_pa
     copy = tampered(site, tmp_path)
     f = copy / "index.html"
     f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
-    assert bool(check_site.check(STORE, copy)) == false_by_words     # a claim the word lists can see is false
+    if not names_only_held(extra):
+        assert bool(check_site.check(STORE, copy)) == false_by_words # a claim the word lists can see is false
     assert check_site.check_text(STORE, copy)                          # every new sentence waits for approval
 
 
@@ -653,3 +672,68 @@ def test_the_approved_text_holds_for_any_store(site):
     out, _ = site
     t = check_site.site_text(STORE, out)
     assert "<HOLDINGS>" in t and "240" not in t and "DF0" not in t
+
+
+# Seventh check of 3 Dec 2026: fixed numbers, generated words, templates and every string are approved
+@needs_store
+@pytest.mark.parametrize("where,old,new", [
+    ("index.html", "DF and 12 digits", "DF and 10 digits"),
+    ("index.html", "CC BY 4.0", "CC BY 2.0"),
+    ("r/index.html", "from 1 (one person", "from 1 (one checked person"),
+    ("index.html", "</svg>", "<text>peer-reviewed</text></svg>"),
+    ("index.html", "</main>", "<!-- reviewed by doctors --></main>"),
+    ("robots.txt", "Allow: /", "Disallow: /"),
+])
+def test_any_change_to_what_the_site_says_needs_approval(site, tmp_path, where, old, new):
+    copy = tampered(site, tmp_path)
+    f = copy / where
+    assert old in f.read_text()
+    f.write_text(f.read_text().replace(old, new, 1))
+    assert check_site.check_text(STORE, copy)
+
+
+@needs_store
+def test_a_new_file_needs_approval(site, tmp_path):
+    copy = tampered(site, tmp_path)
+    (copy / "about.html").write_text("<p>About</p>")
+    assert check_site.check_text(STORE, copy)
+
+
+@needs_store
+@pytest.mark.parametrize("source,old,new", [
+    ("build.py", '"stopped_early": "stopped early"', '"stopped_early": "stopped early and checked by doctors"'),
+    ("build.py", "'<span class=\"t\">Tier ", "'<span class=\"t\">Verified, tier "),
+    ("render.py", "Whether it counts against the claim is about that attempt alone", "Every record is peer-reviewed"),
+    ("api/lookup.py", "Look up one ID at a time.", "Every record is peer-reviewed."),
+])
+def test_generated_and_template_words_need_approval(site, tmp_path, monkeypatch, source, old, new):
+    out, _ = site
+    fake = tmp_path / "site"
+    for f in ("build.py", "render.py", "check_site.py", "site-text.txt"):
+        shutil.copy(ROOT / f, fake / f) if (fake / f).parent.exists() else (fake.mkdir(exist_ok=True), shutil.copy(ROOT / f, fake / f))
+    (fake / "api").mkdir(exist_ok=True)
+    shutil.copy(ROOT / "api" / "lookup.py", fake / "api" / "lookup.py")
+    (fake / "negative-result-record").symlink_to(ROOT / "negative-result-record")
+    (fake / "static").symlink_to(ROOT / "static")
+    t = (fake / source).read_text()
+    assert old in t, old
+    (fake / source).write_text(t.replace(old, new, 1))
+    for m in ("build", "render"):
+        sys.modules.pop(m, None)
+    monkeypatch.setattr(check_site, "HERE", fake)
+    monkeypatch.setattr(check_site, "APPROVED", fake / "site-text.txt")
+    monkeypatch.syspath_prepend(str(fake))
+    import build as fake_build
+    rebuilt = tmp_path / "public"
+    fake_build.build(STORE, rebuilt)
+    try:
+        assert check_site.check_text(STORE, rebuilt)
+    finally:
+        for m in ("build", "render"):
+            sys.modules.pop(m, None)
+
+
+def test_two_versions_of_one_id_and_a_wanted_format():
+    status, _, body = get("/lookup?id=DF000000000389/v1&id=DF000000000389/v2")
+    assert status == 400 and "two different versions" in body
+    assert get("/lookup?id=DF000000000389.json&id=DF000000000389/v1")[1]["Location"] == "/r/DF000000000389.json"

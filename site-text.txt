@@ -1,152 +1,1454 @@
-## /index.html
-width=device-width, initial-scale=<N> DeepFind, the library of failed attempts DeepFind is a library of failed attempts, each a record with a permanent ID.
-So far it holds <HOLDINGS>.
-index, follow DeepFind, home DeepFind DeepFind LibraryLook up an ID The library of failed attempts DeepFind is a library of attempts that failed:
-what was tried, what happened, and where the source records it.
-Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.
-So far it holds <HOLDINGS>.
-Look up a DeepFind ID <ID> Look up An ID is DF and <N> digits.
-The last two are check digits:
-they catch every single wrong digit and every swap of two neighbouring digits.
-The libraryEvery issued record, <N> so far, each line its first sentence.
-Every record at onceOne file, one record per line, for programs and AI models.
-DeepFind is the library of failed attempts.
-Each record reports one attempt:
-what was tried and what happened.
-Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
-one failed attempt does not settle a question.
-Records are CC BY <N>:
-reuse them freely, including for training AI models, and credit each by its ID and link.
-Content taken from a source stays under that source's terms.
-For programs:
-every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
-every record at once at /bulk.
-Written on the Negative Result Record format <N> (CC<N>).
-
-## /r/index.html
-width=device-width, initial-scale=<N> The library:
-<N> records | DeepFind, the library of failed attempts Every record DeepFind has issued:
-<N> so far.
-index, follow DeepFind, home DeepFind DeepFind LibraryLook up an ID The library Every record DeepFind has issued:
-<HOLDINGS>.
-Each line is the record's first sentence;
-open it for the whole record, its source and how to cite it.
-The stars are the record's confidence tier, from <N> (one person reports it, nobody else has checked) to <N> (an independent team found the same failure again):
-how far the record is backed, not how well anything tested worked.
-DeepFind is the library of failed attempts.
-Each record reports one attempt:
-what was tried and what happened.
-Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
-one failed attempt does not settle a question.
-Records are CC BY <N>:
-reuse them freely, including for training AI models, and credit each by its ID and link.
-Content taken from a source stays under that source's terms.
-For programs:
-every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
-every record at once at /bulk.
-Written on the Negative Result Record format <N> (CC<N>).
-
-## /bulk/index.html
-width=device-width, initial-scale=<N> Every record at once | DeepFind All <N> issued DeepFind records in one file.
-index, follow DeepFind, home DeepFind DeepFind LibraryLook up an ID Every record at once All <N> issued records in one file, one record per line (JSON Lines):
-each holding the same data as the record's own address.
-deepfind-records.jsonl<N> MB, <N> records SHA-<HEX>… Records are CC BY <N>:
-credit each by its ID and link.
-Content taken from a source stays under that source's terms, given in each record's source.licence.
-DeepFind is the library of failed attempts.
-Each record reports one attempt:
-what was tried and what happened.
-Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
-one failed attempt does not settle a question.
-Records are CC BY <N>:
-reuse them freely, including for training AI models, and credit each by its ID and link.
-Content taken from a source stays under that source's terms.
-For programs:
-every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
-every record at once at /bulk.
-Written on the Negative Result Record format <N> (CC<N>).
+## files
+404.html
+bulk/deepfind-records.jsonl
+bulk/deepfind-records.jsonl.sha256
+bulk/index.html
+fonts/DeepFindSans.woff2
+fonts/OFL.txt
+index.html
+r/index.html
+robots.txt
 
 ## /404.html
-width=device-width, initial-scale=<N> Nothing at this address | DeepFind Nothing at this address.
-noindex DeepFind, home DeepFind DeepFind LibraryLook up an ID Nothing at this address DeepFind has no page here.
-A record's address is /r/ and its ID.
-Look up a DeepFind ID <ID> Look up An ID is DF and <N> digits.
-The last two are check digits:
-they catch every single wrong digit and every swap of two neighbouring digits.
-DeepFind is the library of failed attempts.
-Each record reports one attempt:
-what was tried and what happened.
-Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
-one failed attempt does not settle a question.
-Records are CC BY <N>:
-reuse them freely, including for training AI models, and credit each by its ID and link.
-Content taken from a source stays under that source's terms.
-For programs:
-every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
-every record at once at /bulk.
-Written on the Negative Result Record format <N> (CC<N>).
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nothing at this address | DeepFind
+</title>
+<meta name="description" content="Nothing at this address.">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
+.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
+.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
+.site nav a{display:inline;line-height:1.4;color:var(--muted)}
+.site nav a:hover{color:var(--fg)}
+.site nav a[aria-current]{color:var(--fg);font-weight:600}
+.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+article{overflow-wrap:anywhere}
+h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
+h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
+.note.withdrawn{border-left-color:var(--warn)}
+dl{margin:0}
+dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{margin:0}
+small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}
+.trust div{padding:.55rem 0 .6rem;min-width:0}
+.trust dt{font-size:.7rem}
+.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}
+.trust small{font-size:.78rem;line-height:1.35}
+.trust a{overflow-wrap:anywhere}
+.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}
+.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}
+.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.scale i.on{background:var(--fg)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}
+.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}
+.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}
+.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}
+.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}
+.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}
+.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}
+.rows{margin-top:.25rem}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows dt{padding-top:.2rem}
+.rows dt,.rows dd{min-width:0}
+blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}
+p{margin:.25rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1rem}
+ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}
+.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}
+.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}
+.tail h2{margin-top:1.5rem}
+.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
+.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
+.ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
+.ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem}
+.ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}
+.ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap}
+.ask button:hover{background:#2a47b3}
+.asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem}
+.asklabel+.ask{margin-top:.55rem}
+.hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)}
+.answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.answer b{display:block;font-size:1.05rem}
+.doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}
+.doors a:hover{border-color:#3558d6}
+.doors b{display:block;font-weight:650;color:var(--accent)}
+.doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}
+.hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}
+.hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)}
+.hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5}
+.hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
+.meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
+.meta .k{color:var(--fg);font-weight:600}
+.meta .t{display:inline-flex;align-items:center;gap:.3rem}
+.meta code{font-size:.8rem}
+.stars{display:inline-flex;gap:1px}
+.stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.stars i.on{background:var(--fg)}
+main{overflow-wrap:anywhere}
+@media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+</style>
+</head>
+<body>
+<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
+<g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
+<g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
+<path d="M-39 96V138">
+</path>
+<path d="M-13 96V152">
+</path>
+<path d="M13 96V152">
+</path>
+<path d="M39 96V138">
+</path>
+</g>
+<path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6">
+</path>
+<ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+<ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="butt">
+<path d="M95 0V-150" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="50" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M347 -100V96" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="392" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M460 -95H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M538 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M772 0V-196" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="727" cy="-50" r="45" stroke-width="10">
+</circle>
+</g>
+<circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
+</circle>
+</svg></a>
+<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
+</nav>
+</header>
+<main>
+<h1 class="big">Nothing at this address
+</h1>
+<p class="lede">DeepFind has no page here. A record's address is <code>/r/</code> and its ID.
+</p>
+<label class="asklabel" for="id">Look up a DeepFind ID
+</label>
+<form class="ask" action="/lookup" method="get" role="search">
+<input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="
+<ID>" value="">
+<button type="submit">Look up
+</button>
+</form>
+<p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.
+</p>
+</main>
+<footer>
+<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
+</p>
+<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
+</p>
+</footer>
+</body>
+</html>
 
-## lookup form
-width=device-width, initial-scale=<N> Look up a DeepFind ID | DeepFind Check a DeepFind ID and open its record.
-index, follow DeepFind, home DeepFind DeepFind LibraryLook up an ID Look up an ID Look up a DeepFind ID <ID> Look up An ID is DF and <N> digits.
-The last two are check digits:
-they catch every single wrong digit and every swap of two neighbouring digits.
-The libraryEvery issued record.
-DeepFind is the library of failed attempts.
-Each record reports one attempt:
-what was tried and what happened.
-Whether it counts against the claim is about that attempt alone, not a verdict on the claim;
-one failed attempt does not settle a question.
-Records are CC BY <N>:
-reuse them freely, including for training AI models, and credit each by its ID and link.
-Content taken from a source stays under that source's terms.
-For programs:
-every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt;
-every record at once at /bulk.
-Written on the Negative Result Record format <N> (CC<N>).
+## /bulk/deepfind-records.jsonl.sha256
+<HEX>  deepfind-records.jsonl
 
-## lookup answer: shape
-That is not a DeepFind ID.
-A DeepFind ID is DF followed by <N> digits, for example <ID>.
+## /bulk/index.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every record at once | DeepFind
+</title>
+<meta name="description" content="All
+<N> issued DeepFind records in one file.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://deepfind.com/bulk">
+<style>
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
+.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
+.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
+.site nav a{display:inline;line-height:1.4;color:var(--muted)}
+.site nav a:hover{color:var(--fg)}
+.site nav a[aria-current]{color:var(--fg);font-weight:600}
+.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+article{overflow-wrap:anywhere}
+h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
+h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
+.note.withdrawn{border-left-color:var(--warn)}
+dl{margin:0}
+dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{margin:0}
+small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}
+.trust div{padding:.55rem 0 .6rem;min-width:0}
+.trust dt{font-size:.7rem}
+.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}
+.trust small{font-size:.78rem;line-height:1.35}
+.trust a{overflow-wrap:anywhere}
+.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}
+.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}
+.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.scale i.on{background:var(--fg)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}
+.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}
+.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}
+.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}
+.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}
+.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}
+.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}
+.rows{margin-top:.25rem}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows dt{padding-top:.2rem}
+.rows dt,.rows dd{min-width:0}
+blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}
+p{margin:.25rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1rem}
+ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}
+.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}
+.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}
+.tail h2{margin-top:1.5rem}
+.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
+.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
+.ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
+.ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem}
+.ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}
+.ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap}
+.ask button:hover{background:#2a47b3}
+.asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem}
+.asklabel+.ask{margin-top:.55rem}
+.hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)}
+.answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.answer b{display:block;font-size:1.05rem}
+.doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}
+.doors a:hover{border-color:#3558d6}
+.doors b{display:block;font-weight:650;color:var(--accent)}
+.doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}
+.hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}
+.hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)}
+.hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5}
+.hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
+.meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
+.meta .k{color:var(--fg);font-weight:600}
+.meta .t{display:inline-flex;align-items:center;gap:.3rem}
+.meta code{font-size:.8rem}
+.stars{display:inline-flex;gap:1px}
+.stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.stars i.on{background:var(--fg)}
+main{overflow-wrap:anywhere}
+@media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+</style>
+</head>
+<body>
+<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
+<g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
+<g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
+<path d="M-39 96V138">
+</path>
+<path d="M-13 96V152">
+</path>
+<path d="M13 96V152">
+</path>
+<path d="M39 96V138">
+</path>
+</g>
+<path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6">
+</path>
+<ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+<ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="butt">
+<path d="M95 0V-150" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="50" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M347 -100V96" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="392" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M460 -95H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M538 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M772 0V-196" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="727" cy="-50" r="45" stroke-width="10">
+</circle>
+</g>
+<circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
+</circle>
+</svg></a>
+<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
+</nav>
+</header>
+<main>
+<h1 class="big">Every record at once
+</h1>
+<p class="lede">All
+<N> issued records in one file, one record per line (JSON Lines): each holding the same data as the record's own address.
+</p>
+<ul class="doors">
+<li><a href="/bulk/deepfind-records.jsonl"><b>deepfind-records.jsonl</b><span>
+<SIZE> MB,
+<N> records</span></a>
+</li>
+<li><a href="/bulk/deepfind-records.jsonl.sha256"><b>SHA-256</b><span><code>
+<HEX>…</code></span></a>
+</li>
+</ul>
+<p class="hint">Records are CC BY 4.0: credit each by its ID and link. Content taken from a source stays under that source's terms, given in each record's <code>source.licence</code>.
+</p>
+</main>
+<footer>
+<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
+</p>
+<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
+</p>
+</footer>
+</body>
+</html>
 
-## lookup answer: check
-<ID> fails the ID check.
-Its last two digits do not match the ten before them, so it was mistyped or made up.
-The check catches every single wrong digit and every swap of two neighbouring digits.
-Copy the ID again from where you found it.
+## /index.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepFind, the library of failed attempts
+</title>
+<meta name="description" content="DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds
+<HOLDINGS>.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://deepfind.com/">
+<style>
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
+.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
+.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
+.site nav a{display:inline;line-height:1.4;color:var(--muted)}
+.site nav a:hover{color:var(--fg)}
+.site nav a[aria-current]{color:var(--fg);font-weight:600}
+.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+article{overflow-wrap:anywhere}
+h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
+h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
+.note.withdrawn{border-left-color:var(--warn)}
+dl{margin:0}
+dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{margin:0}
+small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}
+.trust div{padding:.55rem 0 .6rem;min-width:0}
+.trust dt{font-size:.7rem}
+.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}
+.trust small{font-size:.78rem;line-height:1.35}
+.trust a{overflow-wrap:anywhere}
+.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}
+.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}
+.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.scale i.on{background:var(--fg)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}
+.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}
+.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}
+.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}
+.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}
+.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}
+.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}
+.rows{margin-top:.25rem}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows dt{padding-top:.2rem}
+.rows dt,.rows dd{min-width:0}
+blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}
+p{margin:.25rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1rem}
+ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}
+.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}
+.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}
+.tail h2{margin-top:1.5rem}
+.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
+.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
+.ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
+.ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem}
+.ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}
+.ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap}
+.ask button:hover{background:#2a47b3}
+.asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem}
+.asklabel+.ask{margin-top:.55rem}
+.hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)}
+.answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.answer b{display:block;font-size:1.05rem}
+.doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}
+.doors a:hover{border-color:#3558d6}
+.doors b{display:block;font-weight:650;color:var(--accent)}
+.doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}
+.hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}
+.hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)}
+.hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5}
+.hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
+.meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
+.meta .k{color:var(--fg);font-weight:600}
+.meta .t{display:inline-flex;align-items:center;gap:.3rem}
+.meta code{font-size:.8rem}
+.stars{display:inline-flex;gap:1px}
+.stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.stars i.on{background:var(--fg)}
+main{overflow-wrap:anywhere}
+@media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+</style>
+</head>
+<body>
+<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
+<g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
+<g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
+<path d="M-39 96V138">
+</path>
+<path d="M-13 96V152">
+</path>
+<path d="M13 96V152">
+</path>
+<path d="M39 96V138">
+</path>
+</g>
+<path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6">
+</path>
+<ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+<ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="butt">
+<path d="M95 0V-150" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="50" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M347 -100V96" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="392" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M460 -95H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M538 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M772 0V-196" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="727" cy="-50" r="45" stroke-width="10">
+</circle>
+</g>
+<circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
+</circle>
+</svg></a>
+<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
+</nav>
+</header>
+<main>
+<h1 class="big">The library of failed attempts
+</h1>
+<p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.
+</p>
+<p class="lede">So far it holds
+<HOLDINGS>.
+</p>
+<label class="asklabel" for="id">Look up a DeepFind ID
+</label>
+<form class="ask" action="/lookup" method="get" role="search">
+<input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="
+<ID>" value="">
+<button type="submit">Look up
+</button>
+</form>
+<p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.
+</p>
+<ul class="doors">
+<li><a href="/r"><b>The library</b><span>Every issued record,
+<N> so far, each line its first sentence.</span></a>
+</li>
+<li><a href="/bulk"><b>Every record at once</b><span>One file, one record per line, for programs and AI models.</span></a>
+</li>
+</ul>
+</main>
+<footer>
+<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
+</p>
+<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
+</p>
+</footer>
+</body>
+</html>
 
-## lookup answer: draft
-<ID> is a draft ID.
-IDs starting DF<N> belong to drafts, which are never published or cited.
-A draft that passes review is issued under a new ID;
-the record store's ledger (ledger/issued.jsonl at github.com/webspider<N>/deepfind-records) says which draft each issued ID came from.
+## /r/index.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The library:
+<N> records | DeepFind, the library of failed attempts
+</title>
+<meta name="description" content="Every record DeepFind has issued:
+<N> so far.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://deepfind.com/r">
+<style>
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
+.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
+.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
+.site nav a{display:inline;line-height:1.4;color:var(--muted)}
+.site nav a:hover{color:var(--fg)}
+.site nav a[aria-current]{color:var(--fg);font-weight:600}
+.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+article{overflow-wrap:anywhere}
+h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
+h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
+.note.withdrawn{border-left-color:var(--warn)}
+dl{margin:0}
+dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{margin:0}
+small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}
+.trust div{padding:.55rem 0 .6rem;min-width:0}
+.trust dt{font-size:.7rem}
+.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}
+.trust small{font-size:.78rem;line-height:1.35}
+.trust a{overflow-wrap:anywhere}
+.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}
+.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}
+.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.scale i.on{background:var(--fg)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}
+.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}
+.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}
+.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}
+.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}
+.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}
+.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}
+.rows{margin-top:.25rem}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows dt{padding-top:.2rem}
+.rows dt,.rows dd{min-width:0}
+blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}
+p{margin:.25rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1rem}
+ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}
+.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}
+.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}
+.tail h2{margin-top:1.5rem}
+.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
+.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
+.ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
+.ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem}
+.ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}
+.ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap}
+.ask button:hover{background:#2a47b3}
+.asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem}
+.asklabel+.ask{margin-top:.55rem}
+.hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)}
+.answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.answer b{display:block;font-size:1.05rem}
+.doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}
+.doors a:hover{border-color:#3558d6}
+.doors b{display:block;font-weight:650;color:var(--accent)}
+.doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}
+.hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}
+.hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)}
+.hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5}
+.hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
+.meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
+.meta .k{color:var(--fg);font-weight:600}
+.meta .t{display:inline-flex;align-items:center;gap:.3rem}
+.meta code{font-size:.8rem}
+.stars{display:inline-flex;gap:1px}
+.stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.stars i.on{background:var(--fg)}
+main{overflow-wrap:anywhere}
+@media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+</style>
+</head>
+<body>
+<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
+<g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
+<g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
+<path d="M-39 96V138">
+</path>
+<path d="M-13 96V152">
+</path>
+<path d="M13 96V152">
+</path>
+<path d="M39 96V138">
+</path>
+</g>
+<path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6">
+</path>
+<ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+<ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="butt">
+<path d="M95 0V-150" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="50" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M347 -100V96" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="392" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M460 -95H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M538 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M772 0V-196" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="727" cy="-50" r="45" stroke-width="10">
+</circle>
+</g>
+<circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
+</circle>
+</svg></a>
+<nav aria-label="DeepFind"><a href="/r" aria-current="page">Library</a><a href="/lookup">Look up an ID</a>
+</nav>
+</header>
+<main>
+<h1 class="big">The library
+</h1>
+<p class="lede">Every record DeepFind has issued:
+<HOLDINGS>. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one person reports it, nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
+</p>
+<ROWS>
+</main>
+<footer>
+<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
+</p>
+<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
+</p>
+</footer>
+</body>
+</html>
 
-## lookup answer: zero
-<ID> is never issued.
-Its running number is <N> which DeepFind never issues.
-Check the digits.
+## /robots.txt
+User-agent: *
+Allow: /
 
-## lookup answer: example
-<ID> has not been issued yet.
-It is kept for the format's worked example of a stopped trial (EPOCH, verubecestat, NCT<N>), and will be issued only to that record, once it clears every check.
+## a library row (the worked example)
+<li><a class="s" href="/r/
+<ID>">The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer&#x27;s disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).</a>
+<p class="meta"><span class="k">Stopped early</span><span class="t">Tier 4 of 5: published <span class="stars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span><span>Medicine</span><span>ClinicalTrials.gov · <code>
+<ID></code></span>
+</p>
+</li>
 
-## lookup answer: missing
-No record has the ID <ID> yet.
-The ID is well formed, but DeepFind has not issued it.
-Check the digits, or find the record in the library.
+## the holdings line's words
+{
+ "UNIT": {
+  "ClinicalTrials.gov": [
+   "clinical trial",
+   "clinical trials"
+  ]
+ },
+ "KIND": {
+  "stopped_early": "stopped early",
+  "null_result": "that found no effect",
+  "opposite_result": "that had the opposite effect or did harm",
+  "failed_replication": "that did not replicate",
+  "failed_reproduction": "that did not reproduce",
+  "method_dead_end": "that hit a dead end",
+  "abandoned": "dropped before a real test"
+ }
+}
 
-## lookup answer: two ids
-This address carries two different IDs.
+## a record page (the worked example)
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopped early. Claim tested: Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer&#x27;s disease | DeepFind
+<ID>
+</title>
+<meta name="description" content="The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer&#x27;s disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://deepfind.com/r/
+<ID>">
+<link rel="alternate" type="application/json" href="https://deepfind.com/r/
+<ID>.json" title="This record as data">
+<link rel="alternate" type="text/plain" href="https://deepfind.com/r/
+<ID>.txt" title="This record as plain text">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="DeepFind">
+<meta property="og:title" content="Stopped early. Claim tested: Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer&#x27;s disease">
+<meta property="og:description" content="The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer&#x27;s disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).">
+<meta property="og:url" content="https://deepfind.com/r/
+<ID>">
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@type": "Dataset",
+"@id": "https://deepfind.com/r/
+<ID>",
+"url": "https://deepfind.com/r/
+<ID>",
+"identifier": "
+<ID>",
+"name": "Stopped early. Claim tested: Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer's disease",
+"description": "The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).",
+"version": 1,
+"dateCreated": "2026-11-29",
+"creator": {
+"@type": "Organization",
+"name": "DeepFind"
+},
+"publisher": {
+"@type": "Organization",
+"name": "DeepFind",
+"url": "https://deepfind.com"
+},
+"isBasedOn": {
+"@type": "CreativeWork",
+"name": "ClinicalTrials.gov",
+"license": "ClinicalTrials.gov terms and conditions",
+"identifier": "NCT01739348",
+"url": "https://clinicaltrials.gov/study/NCT01739348"
+},
+"license": "https://creativecommons.org/licenses/by/4.0/",
+"creditText": "DeepFind record
+<ID>, https://deepfind.com/r/
+<ID>",
+"copyrightNotice": "CC BY 4.0 covers what DeepFind adds (summary sentence, classifications, structure). Content from ClinicalTrials.gov stays under its own terms: ClinicalTrials.gov terms and conditions.",
+"isAccessibleForFree": true,
+"distribution": [
+{
+"@type": "DataDownload",
+"encodingFormat": "application/json",
+"contentUrl": "https://deepfind.com/r/
+<ID>.json"
+},
+{
+"@type": "DataDownload",
+"encodingFormat": "text/plain",
+"contentUrl": "https://deepfind.com/r/
+<ID>.txt"
+}
+],
+"keywords": [
+"Alzheimer's disease",
+"verubecestat",
+"BACE1 inhibitor"
+],
+"about": "Medicine",
+"citation": "https://pubmed.ncbi.nlm.nih.gov/29719179/"
+}
+</script>
+<style>
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
+.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
+.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
+.site nav a{display:inline;line-height:1.4;color:var(--muted)}
+.site nav a:hover{color:var(--fg)}
+.site nav a[aria-current]{color:var(--fg);font-weight:600}
+.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+article{overflow-wrap:anywhere}
+h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
+h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
+.note.withdrawn{border-left-color:var(--warn)}
+dl{margin:0}
+dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{margin:0}
+small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}
+.trust div{padding:.55rem 0 .6rem;min-width:0}
+.trust dt{font-size:.7rem}
+.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}
+.trust small{font-size:.78rem;line-height:1.35}
+.trust a{overflow-wrap:anywhere}
+.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}
+.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}
+.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.scale i.on{background:var(--fg)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}
+.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}
+.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}
+.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}
+.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}
+.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}
+.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}
+.rows{margin-top:.25rem}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows dt{padding-top:.2rem}
+.rows dt,.rows dd{min-width:0}
+blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}
+p{margin:.25rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1rem}
+ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}
+.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}
+.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}
+.tail h2{margin-top:1.5rem}
+.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
+.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+</style>
+</head>
+<body>
+<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
+<g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
+<g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
+<path d="M-39 96V138">
+</path>
+<path d="M-13 96V152">
+</path>
+<path d="M13 96V152">
+</path>
+<path d="M39 96V138">
+</path>
+</g>
+<path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6">
+</path>
+<ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+<ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="butt">
+<path d="M95 0V-150" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="50" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M347 -100V96" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="392" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M460 -95H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M538 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M772 0V-196" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="727" cy="-50" r="45" stroke-width="10">
+</circle>
+</g>
+<circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
+</circle>
+</svg></a>
+<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
+</nav>
+</header>
+<main>
+<article data-record-id="
+<ID>">
+<h1>The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer&#x27;s disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).
+</h1>
+<p class="note">
+<strong>Example page.
+</strong> This ID is an example and has not been issued.
+</p>
+<dl class="trust" aria-label="Who stands behind this record">
+<div>
+<dt>Confidence
+</dt>
+<dd>Published<span class="scale" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><small>tier 4 of 5: written up in a peer-reviewed paper</small>
+</dd>
+</div>
+<div>
+<dt>Source
+</dt>
+<dd>ClinicalTrials.gov<a class="sid" href="https://clinicaltrials.gov/study/NCT01739348" title="NCT01739348">NCT01739348</a><small>ClinicalTrials.gov terms and conditions</small>
+</dd>
+</div>
+<div>
+<dt>Added
+</dt>
+<dd>
+<time datetime="2026-11-29">29 Nov 2026
+</time>
+</dd>
+</div>
+<div>
+<dt>Deposited by
+</dt>
+<dd>DeepFind, imported from ClinicalTrials.gov
+</dd>
+</div>
+</dl>
+<dl class="answers">
+<div>
+<dt>Does it count against the claim?
+</dt>
+<dd>Yes<small>stopped for lack of efficacy or futility</small><small>worked out from the stop reason</small>
+</dd>
+</div>
+<div>
+<dt>Kind of failure
+</dt>
+<dd>Stopped early<small>stop reason: Negative</small><small>assigned by: a person at DeepFind, from the source&#x27;s text</small>
+</dd>
+</div>
+<div>
+<dt>Would it fail elsewhere too?
+</dt>
+<dd>Not stated<small>the source does not say</small>
+</dd>
+</div>
+</dl>
+<h2>The claim tested
+</h2>
+<blockquote>Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer&#x27;s disease.
+</blockquote>
+<h2>Tested on
+</h2>
+<dl class="rows">
+<div>
+<dt>What
+</dt>
+<dd>Adults aged 55 to 85 with mild-to-moderate Alzheimer&#x27;s disease
+</dd>
+</div>
+<div>
+<dt>Sample
+</dt>
+<dd>1,958 patients
+</dd>
+</div>
+</dl>
+<h2>Method
+</h2>
+<dl class="rows">
+<div>
+<dt>How
+</dt>
+<dd>Randomised, double-blind, placebo-controlled phase 3 trial over 78 weeks; 12 mg or 40 mg a day against placebo
+</dd>
+</div>
+<div>
+<dt>Design
+</dt>
+<dd>randomised controlled trial
+</dd>
+</div>
+<div>
+<dt>Registered in advance
+</dt>
+<dd>yes
+</dd>
+</div>
+</dl>
+<h2>What happened
+</h2>
+<dl class="rows">
+<div>
+<dt>Result
+</dt>
+<dd>Stopped early for futility, within 5 months of its scheduled end. No reduction in cognitive or functional decline; adverse events were more common on the drug.
+</dd>
+</div>
+</dl>
+<h2>Links
+</h2>
+<dl class="rows">
+<div>
+<dt>Where this result is written up
+</dt>
+<dd><a href="https://pubmed.ncbi.nlm.nih.gov/29719179/">https://pubmed.ncbi.nlm.nih.gov/29719179/</a>
+</dd>
+</div>
+<div>
+<dt>Registration
+</dt>
+<dd><a href="https://clinicaltrials.gov/study/NCT01739348">https://clinicaltrials.gov/study/NCT01739348</a>
+</dd>
+</div>
+</dl>
+<h2>Subject
+</h2>
+<dl class="rows">
+<div>
+<dt>Field
+</dt>
+<dd>Medicine
+</dd>
+</div>
+<div>
+<dt>Keywords
+</dt>
+<dd>
+<ul class="tags">
+<li>Alzheimer&#x27;s disease
+</li>
+<li>verubecestat
+</li>
+<li>BACE1 inhibitor
+</li>
+</ul>
+</dd>
+</div>
+</dl>
+<h2>Where this record came from
+</h2>
+<dl class="rows">
+<div>
+<dt>Source
+</dt>
+<dd>ClinicalTrials.gov
+</dd>
+</div>
+<div>
+<dt>Source&#x27;s own ID
+</dt>
+<dd><code>NCT01739348</code>
+</dd>
+</div>
+<div>
+<dt>Link
+</dt>
+<dd><a href="https://clinicaltrials.gov/study/NCT01739348">https://clinicaltrials.gov/study/NCT01739348</a>
+</dd>
+</div>
+<div>
+<dt>Source&#x27;s terms
+</dt>
+<dd>ClinicalTrials.gov terms and conditions
+</dd>
+</div>
+<div>
+<dt>Taken on
+</dt>
+<dd>
+<time datetime="2026-11-29">29 Nov 2026
+</time>
+</dd>
+</div>
+<div>
+<dt>What DeepFind changed
+</dt>
+<dd>Rewritten by hand into this format as a worked example; summary sentence and stop reason added by DeepFind.
+</dd>
+</div>
+<div>
+<dt>The source&#x27;s own codes
+</dt>
+<dd>
+<ul>
+<li><code>overallStatus</code>: <code>TERMINATED</code>
+</li>
+</ul>
+</dd>
+</div>
+<div>
+<dt>How it got here
+</dt>
+<dd>Imported from a structured source
+</dd>
+</div>
+<div>
+<dt>Work done by
+</dt>
+<dd>People
+</dd>
+</div>
+</dl>
+<section class="tail">
+<p class="tailh">For citing and reuse
+</p>
+<h2>This record
+</h2>
+<dl class="rows">
+<div>
+<dt>ID
+</dt>
+<dd><code>
+<ID></code>
+</dd>
+</div>
+<div>
+<dt>Address
+</dt>
+<dd><a href="https://deepfind.com/r/
+<ID>">https://deepfind.com/r/
+<ID></a>
+</dd>
+</div>
+<div>
+<dt>Version
+</dt>
+<dd>1 · active
+</dd>
+</div>
+<div>
+<dt>Licence
+</dt>
+<dd><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><small>Credit: DeepFind record
+<ID>, https://deepfind.com/r/
+<ID></small><small>Content from ClinicalTrials.gov stays under its own terms: ClinicalTrials.gov terms and conditions.</small>
+</dd>
+</div>
+<div>
+<dt>Format
+</dt>
+<dd><a href="https://github.com/webspider999/negative-result-record">Negative Result Record 0.1</a>
+</dd>
+</div>
+<div>
+<dt>Content hash
+</dt>
+<dd><code>sha256:
+<HEX></code><small>a fingerprint of the record's content, for spotting copies and changes</small>
+</dd>
+</div>
+<div>
+<dt>Also available as
+</dt>
+<dd><a href="https://deepfind.com/r/
+<ID>">Page</a> · <a href="https://deepfind.com/r/
+<ID>.json">Data (JSON)</a> · <a href="https://deepfind.com/r/
+<ID>.txt">Plain text</a> · <a href="https://deepfind.com/bulk">All records</a>
+</dd>
+</div>
+</dl>
+<h2>Cite this record
+</h2>
+<p class="cite">DeepFind (2026). Record
+<ID>, version 1: The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer&#x27;s disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed). https://deepfind.com/r/
+<ID>
+</p>
+</section>
+</article>
+</main>
+<footer>
+<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
+</p>
+<p>Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
+</p>
+</footer>
+</body>
+</html>
+
+## a record's text (the worked example)
+The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).
+Example record: this ID is an example and has not been issued.
+Record
+<ID>, version 1, active
+Address: https://deepfind.com/r/
+<ID>
+Data: https://deepfind.com/r/
+<ID>.json
+Claim tested: Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer's disease.
+Tested on: Adults aged 55 to 85 with mild-to-moderate Alzheimer's disease
+Sample: 1958 patients
+Method: Randomised, double-blind, placebo-controlled phase 3 trial over 78 weeks; 12 mg or 40 mg a day against placebo
+Design: randomised controlled trial
+Registered in advance: yes
+What happened: Stopped early for futility, within 5 months of its scheduled end. No reduction in cognitive or functional decline; adverse events were more common on the drug.
+Kind of failure: stopped_early (stop reasons: Negative; assigned by curated)
+Does it count against the claim: yes (stopped for lack of efficacy or futility; worked out from the stop reason)
+Would it fail elsewhere too: unknown (the source does not say)
+Confidence tier: published (tier 4 of 5: written up in a peer-reviewed paper)
+Field: Medicine
+Keywords: Alzheimer's disease; verubecestat; BACE1 inhibitor
+Links:
+- Where this result is written up: https://pubmed.ncbi.nlm.nih.gov/29719179/
+- Registration: https://clinicaltrials.gov/study/NCT01739348
+Source: ClinicalTrials.gov
+- source's own ID: NCT01739348
+- link: https://clinicaltrials.gov/study/NCT01739348
+- source's terms: ClinicalTrials.gov terms and conditions
+- taken on: 2026-11-29
+- what DeepFind changed: Rewritten by hand into this format as a worked example; summary sentence and stop reason added by DeepFind.
+- source label overallStatus: TERMINATED
+How it got here: import (imported from a structured source)
+Work done by: humans
+Deposited by: DeepFind, imported from ClinicalTrials.gov
+Added: 2026-11-29
+Content hash: sha256:
+<HEX>
+Licence: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). CC BY 4.0 covers what DeepFind adds (summary sentence, classifications, structure). Content from ClinicalTrials.gov stays under its own terms: ClinicalTrials.gov terms and conditions.
+Credit: DeepFind record
+<ID>, https://deepfind.com/r/
+<ID>
+Format: Negative Result Record 0.1, https://github.com/webspider999/negative-result-record
+Cite as: DeepFind (2026). Record
+<ID>, version 1: The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed). https://deepfind.com/r/
+<ID>
+This record reports one attempt. Whether it counts against the claim is about this attempt alone, not a verdict on the claim.
+
+## the lookup function's words
+</footer> </body> </html>
+</style> </head> <body> <header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<link rel="canonical" href="https://deepfind.com/lookup">
+<style>
+<ul class="doors"> <li><a href="/r"><b>The library</b><span>Every issued record.</span></a> </li> </ul> </main> <footer>
+fails the ID check
+has no version
+has not been issued yet
+is a draft ID
+is issued, but its record did not load
+is never issued
+yet
+| DeepFind
+"
+">
+(/v[0-9]+(?:\.(?:json|txt|html))?).*$
+(headline, explanation) in plain words. verdict "missing": well formed, passes the check, not issued.
+(normalised ID, extension, verdict). Verdict: ok, shape, check, draft, zero, example. Whether an ok or example ID is issued is answer()'s question, from ISSUED.
+(status, headers, body) for one request. Works whether the platform hands over the address the reader asked for (/r/ <x>, /lookup?id= <x>) or the rewritten one (/api/lookup?id= <x>&missing=1). On Vercel it is the first, with the rewrite's query merged in (seen on the deployment, 3 Dec: /r/ <ID>.txt?missing=1&id= <ID>.txt%20), so the path decides.
+*
+, and will be issued only to that record, once it clears every check.
+-
+.
+.
+.
+/
+/r/
+/v
+/v[0-9]
+0
+1
+<!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
+</a>
+</b> <p>
+</header> <main> <h1 class="big">Look up an ID </h1>
+</p> </div>
+</title> <meta name="description" content="Check a DeepFind ID and open its record."> <meta name="robots" content="
+<div class="answer" role="status"><b>
+A DeepFind ID is DF followed by 12 digits, for example
+Access-Control-Allow-Origin
+Answers /lookup (the form, and /lookup?id=...) and any /r/ <address> that holds no record (Day 9, 3 Dec 2026). An issued ID goes straight to its record. A miswritten form of one (lower case, spaces, dashes, a trailing .html) goes to the right address. Anything else gets a plain answer saying exactly what is wrong, in the form the address asked for (a page, .json or .txt), so neither a person nor a program is left guessing: not an ID at all          "DF and 12 digits" fails the check digits    mistyped or made up a draft ID (DF9...)       drafts are never issued one of the two examples   kept for the format's worked examples, issued only to those records well formed, not issued   no record has this ID yet Whether an ID is issued is decided only by ISSUED, the store's running numbers written in by build.py --function from the store this site is built from (check_site.py fails the build if they differ), never by which address was asked for: an issued ID always goes to its record (audit of 3 Dec: a direct call could make the old function say an issued record was not issued). Standard library only and no imports of its own: Vercel loads this file alone. Its look and ISSUED are written into it by build.py --function.
+Ask for one version at a time.
+Cache-Control
+Content-Length
+Content-Type
+<ID>
+<ID>
+DF9
+DF[0-9]{12}
+Every DeepFind record is at version 1 so far; its current version is at /r/
+IDs starting DF9 belong to drafts, which are never published or cited. A draft that passes review is issued under a new ID; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) says which draft each issued ID came from.
+ISO 7064 MOD 97-10, as nrr.id_valid: the 12 digits read as one number leave remainder 1 when divided by 97. ASCII digits only, as nrr.ID_RE.
+It is kept for
+Its last two digits do not match the ten before them, so it was mistyped or made up. The check catches every single wrong digit and every swap of two neighbouring digits. Copy the ID again from where you found it.
+Its running number is 0, which DeepFind never issues. Check the digits.
+Location
+Look up a DeepFind ID | DeepFind
 Look up one ID at a time.
-
-## lookup answer: no version
-Every DeepFind record is at version <N> so far;
-its current version is at /r/{df_id}.
-
-## lookup answer: not served
-This is DeepFind's fault, not the ID's.
-Try again in a moment.
-
-## reserved examples
-the format's worked example of a stopped trial (EPOCH, verubecestat, NCT<N>)
+NFKC
+No record has the ID
+One plain answer, as a page, .json or .txt. found: the ID is issued (the record exists, this address is not it).
+That is not a DeepFind ID
+The ID is well formed, but DeepFind has not issued it. Check the digits, or find the record in the library.
+The ID part of what was typed or pasted: a record's address (https://deepfind.com/r/ <ID>, deepfind.com/r/ <ID>, /r/ <ID>) gives its ID, with any ending; a slash at the end is dropped.
+This address asks for two different versions
+This address carries two different IDs
+This is DeepFind's fault, not the ID's. Try again in a moment.
+What was typed or pasted, as plain ASCII where it can be: fullwidth letters and digits (NFKC), digits of any script (Arabic-Indic, Devanagari, ...) as 0-9, invisible characters dropped. Anything else is left as it is.
+[0-9]+
+[?#]
+[\s\-]
+\.(json|txt|html)$
+\1
+^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*r/
+^/r/([^/]+)/v([0-9]+)(?:\.(json|txt|html))?$
+application/json; charset=utf-8
+check
+draft
+draft_id
+example
+fails_check_digits
+found
+id
+index, follow
+json
+message
+missing
+never_issued
+no-store
+no_such_version
+noindex
+not_an_id
+not_issued
+not_served
+ok
+path
+public, max-age=0, must-revalidate
+reason
+reserved_not_issued
+shape
+text/html; charset=utf-8
+text/plain; charset=utf-8
 the format's worked example of a software dead end (Null Registry)
+the format's worked example of a stopped trial (EPOCH, verubecestat, NCT01739348)
+two_ids
+two_versions
+txt
+utf-8
+value="
+value=""
+zero
+­​‌‍⁠﻿‎‏‪‫‬‭‮⁦⁧⁨⁩
+‐‑‒–—―−﹣－
+…
