@@ -26,6 +26,8 @@ HERE = Path(__file__).resolve().parent
 
 SITE = "https://deepfind.com"
 DRAFT = re.compile(r"\bDF9\d{11}\b")
+# The format's tiers, 1 to 5 (SPEC.md, "Confidence tier"); kept here, apart from render.py, so a changed mapping is caught
+TIER_NUMBER = {"deposited": 1, "co_signed": 2, "registry": 3, "published": 4, "reproduced": 5}
 # What a site page may say about the library must hold of the store (audit of 3 Dec: the home page promised kinds of record
 # the store did not hold; the re-check: synonyms, sources, origins and counts too). Checked on every page that is not a
 # record's own page, title and description included, and on the lookup function's own words.
@@ -108,6 +110,23 @@ def check(store: Path, out: Path) -> list[str]:
             errs.append(f"{rid}: the text's first line is not the record's summary")
         if 'name="robots" content="index' not in h:
             errs.append(f"{rid}: an issued record's page is kept out of search indexes")
+
+    # every record shows its own tier, as the format numbers them, in words and in stars (ninth check, 3 Dec: a changed
+    # mapping adds no new words, so the approved text cannot see it)
+    lib = (out / "r" / "index.html").read_text(encoding="utf-8")
+    for rid, (_, r) in sorted(stored.items()):
+        tn = TIER_NUMBER[r["confidence_tier"]]
+        m = re.search(rf'<li><a class="s" href="/r/{rid}">.*?<span class="t">Tier (\d) of 5: (\w+) <span class="stars"[^>]*>(.*?)</span>',
+                      lib, re.S)
+        if not m or int(m.group(1)) != tn or m.group(2) != r["confidence_tier"].replace("_", " ") \
+                or m.group(3).count('class="on"') != tn or m.group(3).count("<i") != 5:
+            errs.append(f"{rid}: the library does not show tier {tn} of 5 ({r['confidence_tier']}) with {tn} stars")
+        txt = (out / "r" / f"{rid}.txt").read_text(encoding="utf-8") if (out / "r" / f"{rid}.txt").is_file() else ""
+        if f"Confidence tier: {r['confidence_tier']} (tier {tn} of 5:" not in txt:
+            errs.append(f"{rid}: its text does not give tier {tn} of 5")
+        page = (out / "r" / f"{rid}.html").read_text(encoding="utf-8") if (out / "r" / f"{rid}.html").is_file() else ""
+        if f"tier {tn} of 5" not in page or len(set(re.findall(r"tier (\d) of 5", page))) != 1:
+            errs.append(f"{rid}: its page does not give tier {tn} of 5 alone")
 
     # nothing else under /r/ but the library
     expected = {f"{rid}.{e}" for rid in stored for e in ("html", "json", "txt")} | {"index.html"}

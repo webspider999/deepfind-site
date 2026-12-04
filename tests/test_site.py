@@ -775,3 +775,20 @@ def test_every_template_string_needs_approval(tmp_path, monkeypatch, source, old
     finally:
         for m in ("build", "render"):
             sys.modules.pop(m, None)
+
+
+# Ninth check of 3 Dec 2026: which record gets which stars is checked against the format's numbering, not only the words
+@needs_store
+@pytest.mark.parametrize("old,new", [('<i class="on"></i>', '<i class="on"></i><i class="on"></i>'), ("Tier 3 of 5", "Tier 5 of 5")])
+def test_every_record_shows_its_own_tier(site, tmp_path, old, new):
+    copy = tampered(site, tmp_path)
+    lib = copy / "r" / "index.html"
+    lib.write_text(lib.read_text().replace(old, new, 1))
+    assert any("does not show tier" in e for e in check_site.check(STORE, copy))
+
+
+def test_check_sites_tiers_are_the_formats():
+    spec = (ROOT / "negative-result-record" / "SPEC.md").read_text()
+    for tier, n in check_site.TIER_NUMBER.items():
+        assert f"`{tier}`" in spec
+    assert [t[0] for t in render.TIERS] == sorted(check_site.TIER_NUMBER, key=check_site.TIER_NUMBER.get)
