@@ -208,7 +208,7 @@ def message(df_id: str, verdict: str) -> tuple[str, str]:
         return (f"{df_id} is never issued", "Its running number is 0, which DeepFind never issues. Check the digits.")
     if verdict == "example":
         return (f"{df_id} is never issued",
-                f"It is the ID of {EXAMPLES[df_id]}, which is never issued: no real record carries it. DeepFind's record of "
+                f"It is the ID of {EXAMPLES[df_id]}: no real record carries it. DeepFind's record of "
                 "that study, if there is one, has an ordinary ID.")
     return (f"No record has the ID {df_id} yet",
             "The ID is well formed, but DeepFind has not issued it. Check the digits, or find the record in the library.")

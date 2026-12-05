@@ -2308,7 +2308,6 @@ yet
 (status, headers, body) for one request. Works whether the platform hands over the address the reader asked for (/r/ <x>, /lookup?id= <x>) or the rewritten one (/api/lookup?id= <x>&missing=1). On Vercel it is the first, with the rewrite's query merged in (seen on the deployment, 3 Dec: /r/ <ID>.txt?missing=1&id= <ID>.txt%20), so the path decides. Every answer keeps the form asked for (.json, .txt or a page) and its place: a miss is HTTP 200 at /lookup and 404 under /r/; two IDs or two versions are 400 in both (A-83, A-84).
 ), as data (.json) or as plain text (.txt).
 *
-, which is never issued: no real record carries it. DeepFind's record of that study, if there is one, has an ordinary ID.
 -
 .
 .
@@ -2319,6 +2318,7 @@ yet
 0
 1
 : cite that ID, at https://deepfind.com/r/
+: no real record carries it. DeepFind's record of that study, if there is one, has an ordinary ID.
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
 </a>
 </b> <p>
