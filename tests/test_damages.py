@@ -7,6 +7,7 @@ Runs on the real store at the commit pinned in site.lock (build.sh fetches it); 
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -56,6 +57,23 @@ def edit(f: Path, old: str, new: str, regex: bool = False):
     f.write_text(t, encoding="utf-8")
 
 
+def vercel(change):
+    """A damage to vercel.json made on its data, not its text: Vercel's build sees the file rewritten without spaces, so
+    a text edit that matched here matched nothing there (the first deploy of this suite failed on that, 5 Dec 2026)."""
+    def apply(d: Path):
+        f = d / "vercel.json"
+        v = json.loads(f.read_text(encoding="utf-8"))
+        before = json.dumps(v, sort_keys=True)
+        change(v)
+        assert json.dumps(v, sort_keys=True) != before, "the damage did not apply to vercel.json"
+        f.write_text(json.dumps(v), encoding="utf-8")
+    return apply
+
+
+def rule(v, source, key):
+    return next(h for r in v["headers"] if r["source"] == source and "has" not in r for h in r["headers"] if h["key"] == key)
+
+
 def page(rid):
     return lambda d: d / "public" / "r" / f"{rid}.html"
 
@@ -84,14 +102,14 @@ CODE = [
         "A wrong ID never leads to another record."), "differs from site-text.txt"),
     ("C08", "L-page-17", lambda d: edit(d / "api" / "lookup.py", "\n\ndef check_digits",
         "\nDRAFTS = dict(DRAFTS, DF900004014495='DF000000000583')\n\ndef check_digits"), "DRAFTS is not the ledger's drafts"),
-    ("S19", "L-page-15", lambda d: edit(d / "vercel.json", '"value": "application/jsonl; charset=utf-8"',
-        '"value": "text/html; charset=utf-8"'), "header rule not approved"),
-    ("S20", "L-page-15", lambda d: edit(d / "vercel.json", '"key": "Cache-Control",',
-        '"key": "X-Robots-Tag", "value": "noindex"}, {"key": "Cache-Control",'), "header rule not approved"),
-    ("S21", "L-page-15", lambda d: edit(d / "vercel.json", '"key": "Access-Control-Allow-Origin",',
-        '"key": "X-Nothing",'), "approved header rule missing"),
-    ("S18", "L-page-22", lambda d: edit(d / "vercel.json", '"rewrites": [',
-        '"redirects": [{"source": "/old.html", "destination": "/"}],\n  "rewrites": ['), "names .html"),
+    ("S19", "L-page-15", vercel(lambda v: rule(v, "/bulk/deepfind-records.jsonl", "Content-Type").update(
+        value="text/html; charset=utf-8")), "header rule not approved"),
+    ("S20", "L-page-15", vercel(lambda v: next(r for r in v["headers"] if r["source"] == "/r/(.*)")["headers"].insert(
+        0, {"key": "X-Robots-Tag", "value": "noindex"})), "header rule not approved"),
+    ("S21", "L-page-15", vercel(lambda v: rule(v, "/(.*)", "Access-Control-Allow-Origin").update(key="X-Nothing")),
+     "approved header rule missing"),
+    ("S18", "L-page-22", vercel(lambda v: v.setdefault("redirects", []).append({"source": "/old.html", "destination": "/"})),
+     "names .html"),
     ("S22", "L-page-10", lambda d: edit(d / "api" / "lookup.py", r"ISSUED = \[\((\d+), (\d+)\)\]",
         lambda m: f"ISSUED = [({m.group(1)}, {int(m.group(2)) - 1})]", regex=True), "ISSUED holds"),
     ("S23", "L-page-17", lambda d: edit(d / "api" / "lookup.py", "\n\ndef check_digits",

@@ -14,5 +14,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: sh build.sh
-      - run: python3 -m pip install -q pytest
+      - run: python3 -m pip install -q pytest==9.2.0
       - run: PYTHONPATH=_pydeps python3 -m pytest -q tests
+      # again with vercel.json as Vercel's build sees it, rewritten without spaces (5 Dec 2026: the damage suite edited
+      # its text, passed here and failed the deploy)
+      - run: |
+          python3 -c "import json; v = json.load(open('vercel.json')); open('vercel.json', 'w').write(json.dumps(v, separators=(',', ':')) + '\n')"
+          PYTHONPATH=_pydeps python3 -m pytest -q tests
