@@ -835,3 +835,110 @@ def test_check_sites_tiers_are_the_formats():
     for tier, n in check_site.TIER_NUMBER.items():
         assert f"`{tier}`" in spec
     assert [t[0] for t in render.TIERS] == sorted(check_site.TIER_NUMBER, key=check_site.TIER_NUMBER.get)
+
+
+# ---------- the machine files (Day 10, 4 Dec 2026) ----------
+
+def first_id(out):
+    return sorted((out / "r").glob("DF*.json"))[0].stem
+
+
+@needs_store
+@pytest.mark.parametrize("damage,expect", [
+    ("sitemap_drops_a_record", "sitemap.xml: lists"),
+    ("sitemap_adds_an_address", "sitemap.xml: lists"),
+    ("sitemap_names_an_address_not_served", "not an address this site serves"),
+    ("sitemap_wrong_lastmod", "lastmod is not the record's own date"),
+    ("sitemap_broken", "not well-formed XML"),
+    ("sitemap_missing", "sitemap.xml: missing"),
+    ("robots_without_sitemap", "does not name the sitemap"),
+    ("robots_disallows", "does not welcome every crawler"),
+    ("llms_dead_link", "which is not on the site"),
+    ("llms_off_site_link", "not one of DeepFind's public repos"),
+    ("llms_no_h1", "its one H1"),
+    ("llms_no_summary", "blockquote summary"),
+    ("llms_kind_not_held", "the store holds no such record"),
+    ("llms_source_not_held", "no record from it"),
+    ("llms_count_wrong", "the store's counts are"),
+    ("llms_draft_id", "holds a draft ID"),
+    ("llms_unissued_id", "which is not issued"),
+    ("api_misses_a_reason", "api.html: lists the lookup's reasons"),
+    ("api_invents_a_reason", "api.html: lists the lookup's reasons"),
+    ("api_missing", "api.html: missing"),
+])
+def test_the_check_catches_damage_to_the_machine_files(site, tmp_path, damage, expect):
+    copy = tampered(site, tmp_path)
+    rid = first_id(copy)
+    sm, robots, llms, api = copy / "sitemap.xml", copy / "robots.txt", copy / "llms.txt", copy / "api.html"
+    if damage == "sitemap_drops_a_record":
+        sm.write_text(re.sub(rf"<url><loc>[^<]*/r/{rid}</loc>.*?</url>\n", "", sm.read_text()))
+    elif damage == "sitemap_adds_an_address":
+        sm.write_text(sm.read_text().replace("</urlset>", "<url><loc>https://deepfind.com/about</loc></url>\n</urlset>"))
+    elif damage == "sitemap_names_an_address_not_served":
+        sm.write_text(sm.read_text().replace("https://deepfind.com/bulk<", "https://deepfind.com/bulky<"))
+    elif damage == "sitemap_wrong_lastmod":
+        sm.write_text(re.sub(rf"(/r/{rid}</loc><lastmod>)[^<]*", r"\g<1>2001-01-01", sm.read_text()))
+    elif damage == "sitemap_broken":
+        sm.write_text(sm.read_text().replace("</urlset>", ""))
+    elif damage == "sitemap_missing":
+        sm.unlink()
+    elif damage == "robots_without_sitemap":
+        robots.write_text("User-agent: *\nAllow: /\n")
+    elif damage == "robots_disallows":
+        robots.write_text(robots.read_text() + "Disallow: /r/\n")
+    elif damage == "llms_dead_link":
+        llms.write_text(llms.read_text() + "\n- [Search](https://deepfind.com/search): search records\n")
+    elif damage == "llms_off_site_link":
+        llms.write_text(llms.read_text() + "\n- [Mirror](https://example.org/deepfind): a copy\n")
+    elif damage == "llms_no_h1":
+        llms.write_text(llms.read_text().replace("# DeepFind\n", "DeepFind\n", 1))
+    elif damage == "llms_no_summary":
+        llms.write_text(re.sub(r"(?m)^> ", "", llms.read_text(), count=1))
+    elif damage == "llms_kind_not_held":
+        llms.write_text(llms.read_text() + "\nIt also holds replications that failed.\n")
+    elif damage == "llms_source_not_held":
+        llms.write_text(llms.read_text() + "\nRecords also come from PubMed.\n")
+    elif damage == "llms_count_wrong":
+        llms.write_text(llms.read_text() + "\nIt holds 1,000,000 records.\n")
+    elif damage == "llms_draft_id":
+        llms.write_text(llms.read_text() + "\nFor example DF900036630163.\n")
+    elif damage == "llms_unissued_id":
+        llms.write_text(llms.read_text() + f"\nFor example {id_of(999999)}.\n")
+    elif damage == "api_misses_a_reason":
+        api.write_text(re.sub(r"<div><dt><code>two_versions</code></dt>.*?</div>", "", api.read_text(), flags=re.S))
+    elif damage == "api_invents_a_reason":
+        api.write_text(api.read_text().replace("<dt><code>two_ids</code></dt>", "<dt><code>rate_limited</code></dt>"))
+    elif damage == "api_missing":
+        api.unlink()
+    errs = check_site.check(STORE, copy)
+    assert any(expect in e for e in errs), errs
+
+
+def test_the_lookup_gives_no_reason_its_page_leaves_out():
+    seen = set()
+    for q in ["/lookup?id=hello.json", "/lookup?id=DF000000000388.json", "/lookup?id=DF900036630163.json",
+              f"/lookup?id={id_of(0)}.json", "/lookup?id=DF000000000195.json", f"/lookup?id={id_of(10**9)}.json",
+              f"/r/{id_of(3)}/v2.json", f"/lookup?id={id_of(3)}&id={id_of(4)}", f"/r/{id_of(3)}.json",
+              f"/lookup?id={id_of(3)}/v2&id={id_of(3)}/v3"]:
+        st, hd, body = lookup.answer(q)
+        if body and "json" in hd.get("Content-Type", ""):
+            seen.add(json.loads(body)["reason"])
+        elif st == 400:
+            seen.add("two_versions" if b"two different versions" in body else "two_ids")
+    assert seen <= check_site.lookup_reasons() == {k for k, _, _ in build.REASONS}
+    assert {"not_an_id", "fails_check_digits", "draft_id", "never_issued", "reserved_not_issued", "not_issued",
+            "no_such_version", "two_ids", "two_versions"} <= seen
+
+
+@needs_store
+def test_the_machine_files_say_only_what_the_site_serves(site):
+    out, _ = site
+    s = (out / "llms.txt").read_text()
+    assert s.startswith("# DeepFind\n\n> ") and "## " in s
+    assert "Sitemap: https://deepfind.com/sitemap.xml" in (out / "robots.txt").read_text()
+    n = sum(1 for _ in (STORE / "records").rglob("*.json"))
+    assert (out / "sitemap.xml").read_text().count("<url>") == n + len(check_site.SITE_PAGES)
+    assert check_site.check_machine_files(out, {p.stem: (p, json.loads(p.read_text())) for p in (STORE / "records").rglob("*.json")}) == []
+    # nothing on the page for programs promises what is not built: no search API, no key, no snapshot yet
+    api = (out / "api.html").read_text()
+    assert "There is no search for programs yet" in api and "snapshot" not in api.lower() and "DOI" not in api

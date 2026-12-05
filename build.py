@@ -11,7 +11,10 @@ byte for byte as stored, the plain text), and the pages around them:
   /r            the library: every issued record, newest number last
   /bulk         every issued record in one file (JSON Lines), with its SHA-256
   /404.html     the page for any address that holds nothing
-  /robots.txt   every crawler welcome
+  /robots.txt   every crawler welcome, and where the sitemap is
+  /sitemap.xml  every page's address (Day 10)
+  /llms.txt     how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout)
+  /api          every address a program uses, and every answer the ID lookup gives (Day 10)
 /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json).
 Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
 """
@@ -67,7 +70,8 @@ FOOTER = (f"<p>{render.SITE_LINE}</p>\n"
           '<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for '
           "training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p>\n"
           "<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; "
-          'every record at once at <a href="/bulk">/bulk</a>. Written on the '
+          'every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, '
+          'for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the '
           f'<a href="{render.FORMAT_URL}">Negative Result Record</a> format 0.1 (CC0).</p>')
 
 
@@ -200,6 +204,7 @@ def build(store: Path, out: Path) -> dict:
             + '<ul class="doors">'
             f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
             f'<li><a href="/bulk"><b>Every record at once</b><span>One file, one record per line, for programs and AI models.</span></a></li>'
+            f'<li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li>'
             "</ul>")
     (out / "index.html").write_text(shell("DeepFind, the library of failed attempts",
                                           f"DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds {held}.",
@@ -227,10 +232,130 @@ def build(store: Path, out: Path) -> dict:
     (out / "bulk" / "index.html").write_text(shell("Every record at once | DeepFind", f"All {n:,} issued DeepFind records in one file.",
                                                    body, canonical=render.SITE + "/bulk"), encoding="utf-8")
 
-    # the font and its licence; robots
+    # the font and its licence; the machine files (Day 10)
     shutil.copytree(HERE / "static" / "fonts", out / "fonts")
-    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+    machine_files(out, records, held, n, len(lines), digest)
     return {"records": n, "bulk_sha256": digest}
+
+
+# Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason". check_site.py holds
+# this list to the function's own reasons, so the page cannot fall behind it.
+REASONS = [
+    ("not_an_id", "404 under /r/, 200 at /lookup", "Not shaped like an ID at all: an ID is DF and 12 digits."),
+    ("fails_check_digits", "404 under /r/, 200 at /lookup", "The check digits fail: the ID was mistyped or made up."),
+    ("draft_id", "404 under /r/, 200 at /lookup", "An ID starting DF9: drafts are never issued or cited."),
+    ("never_issued", "404 under /r/, 200 at /lookup", "Running number 0, which is never issued."),
+    ("reserved_not_issued", "404 under /r/, 200 at /lookup",
+     "Kept for one of the format's two worked examples and issued only to that record, once it clears every check."),
+    ("not_issued", "404 under /r/, 200 at /lookup", "Well formed, but no record has this ID yet."),
+    ("no_such_version", "404", "The ID is issued (found is true), but the record has no such version."),
+    ("not_served", "503", "The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's."),
+    ("two_ids", "400", "The address carries two different IDs: ask for one at a time."),
+    ("two_versions", "400", "The address asks for two different versions: ask for one at a time."),
+]
+
+
+def machine_files(out: Path, records: list, held: str, n: int, size: int, digest: str) -> None:
+    """robots.txt, sitemap.xml, llms.txt and the page for programs (/api): what crawlers, models and programs read first.
+    Each says only what the build itself serves; check_site.py holds them to the built files and to the store."""
+    ex = EXAMPLE["id"]
+    site = render.SITE
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n", encoding="utf-8")
+
+    # sitemap: the site's pages, then every issued record's page, newest number last; lastmod only where a record says it
+    urls = [f"<url><loc>{site}{p}</loc></url>" for p in ("/", "/r", "/bulk", "/api")]
+    for r in records:
+        when = r["dates"].get("updated") or r["dates"]["added"]
+        urls.append(f"<url><loc>{site}/r/{r['id']}</loc><lastmod>{when}</lastmod></url>")
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + "\n".join(urls) + "\n</urlset>\n", encoding="utf-8")
+
+    # llms.txt: the llmstxt.org layout (an H1, a blockquote, then sections of links), every link absolute
+    llms = f"""# DeepFind
+
+> DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds {held}.
+
+Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`), and the field after it says who judged that and how. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+
+A DeepFind ID is DF and 12 digits; the last two are check digits, which catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup below says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
+
+Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind {ex}, {site}/r/{ex}". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
+
+There is no search for programs yet: to find records on a topic, read the library or the file of every record.
+
+## A record
+
+- [A record as data]({site}/r/{ex}.json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it
+- [A record as plain text]({site}/r/{ex}.txt): `/r/<ID>.txt`
+- [A record's page]({site}/r/{ex}): `/r/<ID>`, for people
+- [The library]({site}/r): every issued record, its first line and its ID
+
+## Checking an ID
+
+- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong, with `found`, `reason` and `message` when the ID ends in `.json`.
+- [Every answer the lookup gives]({site}/api): the page for programs
+
+## Everything at once
+
+- [Every record, one per line]({site}/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
+- [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
+- [The sitemap]({site}/sitemap.xml): every page's address
+
+## The format and the record store
+
+- [The Negative Result Record format]({render.FORMAT_URL}): the spec, the JSON Schema and the validator (CC0)
+- [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
+"""
+    (out / "llms.txt").write_text(llms, encoding="utf-8")
+
+    # /api: the same, for a person writing a program, with every answer the lookup gives
+    reasons = "".join(f"<div><dt><code>{esc(k)}</code></dt><dd>{esc(t)} <small>HTTP {esc(s)}</small></dd></div>" for k, s, t in REASONS)
+    body = ('<h1 class="big">For programs and AI models</h1>'
+            '<p class="lede">Every DeepFind record has a permanent address, where it is a page for people, data for programs '
+            "and plain text. No key or account is needed, and any web page may fetch them "
+            "(<code>Access-Control-Allow-Origin: *</code>).</p>"
+            "<h2>A record</h2><dl class=\"rows\">"
+            f'<div><dt><code>/r/&lt;ID&gt;</code></dt><dd>The record\'s page, for people. <a href="/r/{ex}">Example</a></dd></div>'
+            f'<div><dt><code>/r/&lt;ID&gt;.json</code></dt><dd>The record as data (<code>application/json</code>), on the '
+            f'<a href="{render.FORMAT_URL}">Negative Result Record</a> format 0.1: exactly the file the record store holds. '
+            f'<a href="/r/{ex}.json">Example</a></dd></div>'
+            f'<div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/{ex}.txt">Example</a></dd></div>'
+            "<div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record\'s first version, sent to the record itself: every record is still at its first version.</dd></div>"
+            '<div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl>'
+            "<h2>Check an ID</h2>"
+            "<p>An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of "
+            "two neighbouring digits. An ID that passes the check is only well formed; only the lookup says whether a record "
+            "has it.</p>"
+            '<dl class="rows">'
+            f'<div><dt><code>/lookup?id=&lt;ID&gt;</code></dt><dd>An issued ID is sent to its record (302). Add <code>.json</code> '
+            f'or <code>.txt</code> to the ID to be sent to the record\'s data or text. <a href="/lookup?id={ex}.json">Example</a></dd></div>'
+            "<div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or "
+            "<code>.txt</code>, data or text. The data holds <code>id</code>, <code>found</code>, <code>reason</code> and "
+            "<code>message</code>. The same answers come from any address under <code>/r/</code> that holds no record.</dd></div></dl>"
+            f'<p class="hint">Every <code>reason</code>:</p><dl class="rows">{reasons}</dl>'
+            "<h2>Every record at once</h2><dl class=\"rows\">"
+            '<div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, '
+            f"<code>application/jsonl</code>), the same data as each record's own address: {n:,} records, {size / 1e6:.1f} MB.</dd></div>"
+            f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
+            '<div><dt><code>/sitemap.xml</code></dt><dd>Every page\'s address.</dd></div>'
+            '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div></dl>'
+            "<p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p>"
+            "<h2>Using the records</h2>"
+            "<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts "
+            "against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>), and the field "
+            "after it says who judged that and how. Whether a record counts against its claim is about that one attempt alone, "
+            "not a verdict on the claim; one failed attempt does not settle a question.</p>"
+            f"<p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for "
+            f"example <code>DeepFind {ex}, {site}/r/{ex}</code>. What a record takes from its source stays under the source's own "
+            "terms, given in the record's <code>source.licence</code>. Cite an ID exactly as it is; never shorten, renumber or "
+            "invent one. IDs starting DF9 are drafts and are never issued.</p>"
+            '<p>Every issued record, and the ledger of the checks each passed, is in the '
+            '<a href="https://github.com/webspider999/deepfind-records">record store</a>; its AGENTS.md gives the terms in plain '
+            "words.</p>")
+    (out / "api.html").write_text(shell("For programs and AI models | DeepFind",
+                                        "Every address a program uses to read DeepFind's records, and every answer its ID lookup gives.",
+                                        body, canonical=site + "/api"), encoding="utf-8")
 
 
 FUNCTION_START = "# --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---"

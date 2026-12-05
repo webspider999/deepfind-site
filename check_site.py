@@ -9,7 +9,10 @@ canonical address, title and first line are the record's own. For the site: no d
 every record exactly once and nothing else; the bulk file holds every record and matches its SHA-256; every link inside the
 site leads to a page that exists (or to /lookup, answered by api/lookup.py); every count on a page is the store's count; no
 page names a kind of record the store does not hold; the lookup function's issued numbers are exactly the store's; every
-page and vercel.json leave the old portal's addresses unnamed, and no redirect takes an address this site keeps.
+page and vercel.json leave the old portal's addresses unnamed, and no redirect takes an address this site keeps. The machine
+files (Day 10): the sitemap lists exactly the site's pages and every issued record's page; robots.txt names the sitemap;
+llms.txt keeps the llmstxt.org layout and every link in it leads somewhere; the page for programs lists every answer the
+lookup gives; and what these files say about the library holds of the store, as for every page.
 """
 from __future__ import annotations
 
@@ -142,7 +145,7 @@ def check(store: Path, out: Path) -> list[str]:
 
     # no draft ID anywhere; every ID shown on a site page is issued (or one of the two reserved examples, in the lookup only)
     for f in out.rglob("*"):
-        if f.is_file() and f.suffix in (".html", ".json", ".txt", ".jsonl"):
+        if f.is_file() and f.suffix in (".html", ".json", ".txt", ".jsonl", ".xml"):
             s = f.read_text(encoding="utf-8")
             if DRAFT.search(s):
                 errs.append(f"{f.relative_to(out)}: holds a draft ID ({DRAFT.search(s).group(0)})")
@@ -178,6 +181,10 @@ def check(store: Path, out: Path) -> list[str]:
         texts[f"/r/{f.name} footer"] = visible(foot.group(0) if foot else "")
     for f in sorted((out / "r").glob("DF*.txt")):
         texts[f"/r/{f.name} last line"] = f.read_text(encoding="utf-8").rstrip().splitlines()[-1]
+    # the machine files a model or crawler reads first are held to the same (Day 10; L-page-17: a check as wide as its lesson)
+    for f in sorted(out.glob("*")):
+        if f.is_file() and f.suffix in (".txt", ".xml", ".md"):
+            texts[f"/{f.name}"] = f.read_text(encoding="utf-8")
     fn = HERE / "api" / "lookup.py"
     tree = ast.parse(fn.read_text(encoding="utf-8"))
     # the reserved examples are described as reserved, not as held: their descriptions are left out
@@ -278,6 +285,8 @@ def check(store: Path, out: Path) -> list[str]:
     if hashlib.sha256(raw).hexdigest() != want:
         errs.append("bulk: SHA-256 does not match the file")
 
+    errs += check_machine_files(out, stored)
+
     # every link inside the site leads somewhere
     def exists(path: str) -> bool:
         path = path.split("#")[0].split("?")[0]
@@ -296,6 +305,116 @@ def check(store: Path, out: Path) -> list[str]:
             if local.startswith("/") and not local.startswith("//") and not exists(local):
                 errs.append(f"{f.relative_to(out)}: links to {href}, which is not on the site")
     return errs
+
+
+# ------------------------------------------------------------------------------------------------ the machine files (Day 10)
+SITE_PAGES = ("/", "/r", "/bulk", "/api")
+
+
+def lookup_reasons() -> set:
+    """Every reason api/lookup.py can give: the fifth argument of each reply() and the values of its verdict table."""
+    tree = ast.parse((HERE / "api" / "lookup.py").read_text(encoding="utf-8"))
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "reply" and len(node.args) >= 5 \
+                and isinstance(node.args[4], ast.Constant):
+            out.add(node.args[4].value)
+        if isinstance(node, ast.Dict) and any(isinstance(k, ast.Constant) and k.value == "shape" for k in node.keys):
+            out |= {v.value for v in node.values if isinstance(v, ast.Constant)}
+    return out
+
+
+def check_machine_files(out: Path, stored: dict) -> list[str]:
+    errs = []
+
+    def exists(path: str) -> bool:
+        path = path.split("#")[0].split("?")[0]
+        if path == "/lookup":
+            return True
+        if path == "/":
+            return (out / "index.html").is_file()
+        p = out / path.lstrip("/")
+        return p.is_file() or (p.with_suffix(".html").is_file() if not p.suffix else False) or (p / "index.html").is_file()
+
+    # robots.txt welcomes every crawler and names the sitemap
+    robots = (out / "robots.txt").read_text(encoding="utf-8") if (out / "robots.txt").is_file() else ""
+    if not re.search(r"(?m)^User-agent: \*\nAllow: /$", robots) or re.search(r"(?mi)^Disallow:\s*\S", robots):
+        errs.append("robots.txt: does not welcome every crawler")
+    if f"Sitemap: {SITE}/sitemap.xml" not in robots.splitlines():
+        errs.append("robots.txt: does not name the sitemap")
+
+    # the sitemap: exactly the site's pages and every issued record's page, each an address the site serves
+    sm = out / "sitemap.xml"
+    if not sm.is_file():
+        errs.append("sitemap.xml: missing")
+    else:
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.fromstring(sm.read_bytes())
+        except ET.ParseError as e:
+            return errs + [f"sitemap.xml: not well-formed XML ({e})"]
+        ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        if root.tag != ns + "urlset":
+            errs.append("sitemap.xml: its root is not a sitemaps.org urlset")
+        locs = [u.findtext(ns + "loc") or "" for u in root.findall(ns + "url")]
+        want = [SITE + p for p in SITE_PAGES] + [f"{SITE}/r/{rid}" for rid in sorted(stored)]
+        if locs != want:
+            extra, gone = sorted(set(locs) - set(want)), sorted(set(want) - set(locs))
+            errs.append(f"sitemap.xml: lists {len(locs)} addresses; want {len(want)} (extra {extra[:3]}, missing {gone[:3]})")
+        for u in root.findall(ns + "url"):
+            loc, mod = u.findtext(ns + "loc") or "", u.findtext(ns + "lastmod")
+            if not loc.startswith(SITE + "/") or not exists(loc[len(SITE):] or "/"):
+                errs.append(f"sitemap.xml: {loc} is not an address this site serves")
+            m = re.fullmatch(re.escape(SITE) + r"/r/(DF\d{12})", loc)
+            if m and m.group(1) in stored:
+                d = stored[m.group(1)][1]["dates"]
+                if mod != (d.get("updated") or d["added"]):
+                    errs.append(f"sitemap.xml: {m.group(1)}'s lastmod is not the record's own date")
+            elif mod is not None:
+                errs.append(f"sitemap.xml: {loc} gives a lastmod no record decides")
+
+    # llms.txt: the llmstxt.org layout, and every link either this site's (and served) or one of the two public repos
+    lt = out / "llms.txt"
+    if not lt.is_file():
+        errs.append("llms.txt: missing")
+    else:
+        s = lt.read_text(encoding="utf-8")
+        lines = s.splitlines()
+        if not lines or lines[0] != "# DeepFind" or sum(1 for x in lines if re.match(r"# ", x)) != 1:
+            errs.append("llms.txt: its first line is not its one H1, '# DeepFind'")
+        first = next((x for x in lines[1:] if x.strip()), "")
+        if not first.startswith("> "):
+            errs.append("llms.txt: the H1 is not followed by its blockquote summary")
+        allowed_off_site = {render_format_url(), "https://github.com/webspider999/deepfind-records"}
+        for name, url in re.findall(r"\[([^\]]+)\]\(([^)\s]+)\)", s):
+            if url.startswith(SITE):
+                if not exists(url[len(SITE):] or "/"):
+                    errs.append(f"llms.txt: links to {url}, which is not on the site")
+            elif url not in allowed_off_site:
+                errs.append(f"llms.txt: links to {url}, off this site and not one of DeepFind's public repos")
+        sections = re.findall(r"(?m)^## (.+)$", s)
+        if not sections:
+            errs.append("llms.txt: no sections of links")
+
+    # the page for programs lists every answer the lookup gives, and nothing it does not
+    api = out / "api.html"
+    if not api.is_file():
+        errs.append("api.html: missing (the page for programs, /api)")
+    else:
+        shown = set(re.findall(r"<dt><code>([a-z_]+)</code></dt>", api.read_text(encoding="utf-8")))
+        real = lookup_reasons()
+        if shown != real:
+            errs.append(f"api.html: lists the lookup's reasons {sorted(shown)}; the function gives {sorted(real)}")
+    return errs
+
+
+def render_format_url() -> str:
+    sys.path.insert(0, str(HERE))
+    try:
+        import render
+        return render.FORMAT_URL
+    finally:
+        sys.path.remove(str(HERE))
 
 
 # ------------------------------------------------------------------------------------------------ the approved site text
@@ -333,6 +452,9 @@ def site_text(store: Path, out: Path) -> str:
         if store_values:
             t = t.replace(html.escape(held), "<HOLDINGS>").replace(held, "<HOLDINGS>")
             t = re.sub(r'<ol class="hits">.*?</ol>', "<ROWS>", t, flags=re.S)
+            # the sitemap's one line per record: the records decide them (check_machine_files holds each to the store)
+            t = re.sub(r"(?:<url><loc>https://deepfind\.com/r/DF\d{12}</loc><lastmod>[0-9-]+</lastmod></url>\n?)+",
+                       "<RECORD-URLS>\n", t)
             # a count only where it counts something (check() holds those numbers to the store's)
             t = re.sub(r"(?<![\w.,])[\d,]+(?= (?:so far|issued records|issued DeepFind records|records|clinical trials|"
                        r"stopped trials|trials|attempts|replications)\b)", "<N>", t)
