@@ -434,7 +434,7 @@ main{overflow-wrap:anywhere}
 <div>
 <dt>Any other ID
 </dt>
-<dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. The data holds <code>id</code> (null for <code>not_an_id</code>, <code>two_ids</code> and <code>two_versions</code>), <code>found</code> (true only when the ID is issued but the version asked for does not exist or its record did not load), <code>reason</code> and <code>message</code>. At <code>/lookup</code> such an answer comes with HTTP 200, so read <code>reason</code>, not the status. The same answers come from any address under <code>/r/</code> that holds no record, with HTTP 404.
+<dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. The data holds <code>id</code>, <code>found</code>, <code>reason</code> and <code>message</code>. <code>id</code> is the ID as read from what was asked, not proof a record has it (null for <code>not_an_id</code>, <code>two_ids</code> and <code>two_versions</code>); <code>found</code> is true only when the ID is issued but the version asked for does not exist or its record did not load. At <code>/lookup</code> an answer about the ID itself (<code>not_an_id</code>, <code>fails_check_digits</code>, <code>draft_id</code>, <code>never_issued</code>, <code>reserved_not_issued</code>, <code>not_issued</code>) comes with HTTP 200, so read <code>reason</code>, not the status; at an address under <code>/r/</code> that holds no record the same answers come with HTTP 404. The others: <code>no_such_version</code>, HTTP 404; <code>not_served</code>, HTTP 503 under /r/; <code>two_ids</code>, HTTP 400; <code>two_versions</code>, HTTP 400.
 </dd>
 </div>
 </dl>
@@ -492,13 +492,13 @@ main{overflow-wrap:anywhere}
 <div>
 <dt><code>two_ids</code>
 </dt>
-<dd>The address carries two different IDs: ask for one at a time. Its id is null. <small>HTTP 400 at /lookup</small>
+<dd>The address carries two different IDs: ask for one at a time. Its id is null. <small>HTTP 400</small>
 </dd>
 </div>
 <div>
 <dt><code>two_versions</code>
 </dt>
-<dd>The address asks for two different versions: ask for one at a time. Its id is null. <small>HTTP 400 at /lookup</small>
+<dd>The address asks for two different versions: ask for one at a time. Its id is null. <small>HTTP 400</small>
 </dd>
 </div>
 </dl>
@@ -543,11 +543,11 @@ main{overflow-wrap:anywhere}
 </p>
 <h2>Using the records
 </h2>
-<p>These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried.
+<p>These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason.
 </p>
-<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>, and <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>, names who assigned them from the registry&#x27;s stop reason: in every record so far, a model, named with its version, which can misread a stop reason. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>. Who assigned those from the registry&#x27;s stop reason is named in <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>: in every record so far, a model, named with its version, which can misread a stop reason. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
-<p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
+<p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
 <ID>, https://deepfind.com/r/
 <ID></code>. What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
 </p>
@@ -752,9 +752,9 @@ main{overflow-wrap:anywhere}
 <dt>What it holds
 </dt>
 <dd>
-<HOLDINGS>: every record issued so far,
+<HOLDINGS>: every record issued so far, running numbers 3 to 242 (
 <ID> to
-<ID>.
+<ID>). Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason.
 </dd>
 </div>
 <div>
@@ -781,9 +781,9 @@ main{overflow-wrap:anywhere}
 </p>
 <h2>A snapshot to cite, every month
 </h2>
-<p>On the first of each month, if any record was issued, corrected or withdrawn since the last snapshot, the record store makes a snapshot: the file as it stood that day, its SHA-256, and a list of what it holds by source, kind of failure, confidence tier and status. Once the record store is linked to Zenodo, Zenodo keeps each snapshot for good with a DOI of its own, so a paper, a dataset or a model's notes can say exactly which records were used.
+<p>On the first of each month (UTC), if any record was issued, corrected or withdrawn since the last snapshot, the record store makes a snapshot: the file of every record issued by that day, its SHA-256, and a list of what it holds (counts by source, kind of failure, confidence tier, status and version, and its first and last ID). Zenodo keeps the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which records were used.
 </p>
-<p><b>No snapshot has been made yet: the first comes once the record store is linked to Zenodo.</b>
+<p><b>No snapshot has been made yet: the record store is linked to Zenodo, and the first is made on the first of next month.</b>
 </p>
 <p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.
 </p>
@@ -811,11 +811,11 @@ records = [json.loads(line) for line in f]</code>
 </pre>
 <p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.
 </p>
-<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>, and <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>, names who assigned them from the registry&#x27;s stop reason: in every record so far, a model, named with its version, which can misread a stop reason. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>. Who assigned those from the registry&#x27;s stop reason is named in <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>: in every record so far, a model, named with its version, which can misread a stop reason. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
 <h2>Use it, and credit it
 </h2>
-<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
 <ID>, https://deepfind.com/r/
 <ID></code>. Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.
 </p>
@@ -1098,7 +1098,7 @@ main{overflow-wrap:anywhere}
 <p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.
 </p>
 <p class="lede">So far it holds
-<HOLDINGS>.
+<HOLDINGS>. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason.
 </p>
 <label class="asklabel" for="id">Look up a DeepFind ID
 </label>
@@ -1135,11 +1135,11 @@ main{overflow-wrap:anywhere}
 # DeepFind
 > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds
 <HOLDINGS>.
-These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried.
-Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`, and `stop_reasons_by`, the field just before `counts_against_claim`, names who assigned them from the registry's stop reason: in every record so far, a model, named with its version, which can misread a stop reason. The registry's own words are kept in `source.original_labels.whyStopped`. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason.
+Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far, a model, named with its version, which can misread a stop reason. The registry's own words are kept in `source.original_labels.whyStopped`. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 <ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
-Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind
+Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record
 <ID>, https://deepfind.com/r/
 <ID>". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 There is no search for programs yet: to find records on a topic, read the library or the file of every record.
@@ -1157,7 +1157,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 ## Checking an ID
 - [Look up an ID](https://deepfind.com/lookup?id=
 <ID>.json): `/lookup?id=
-<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong; when the ID ends in `.json`, data with `id` (null for `not_an_id`, `two_ids` and `two_versions`), `found` (true only when the ID is issued but the version asked for does not exist or its record did not load), `reason` and `message`. At `/lookup` such an answer comes with HTTP 200, so read `reason`, not the status; at an address under `/r/` that holds no record it comes with HTTP 404.
+<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong; when the ID ends in `.json`, data with `id`, `found`, `reason` and `message`. `id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id`, `two_ids` and `two_versions`); `found` is true only when the ID is issued but the version asked for does not exist or its record did not load. At `/lookup` an answer about the ID itself (`not_an_id`, `fails_check_digits`, `draft_id`, `never_issued`, `reserved_not_issued`, `not_issued`) comes with HTTP 200, so read `reason`, not the status; at an address under `/r/` that holds no record the same answers come with HTTP 404. The others: `no_such_version`, HTTP 404; `not_served`, HTTP 503 under /r/; `two_ids`, HTTP 400; `two_versions`, HTTP 400.
 - [Every answer the lookup gives](https://deepfind.com/api): the page for programs, with every `reason` and its HTTP status
 ## Download everything
 - [Download everything](https://deepfind.com/bulk): the page for the file: how to check your copy, read it and credit it
@@ -1343,7 +1343,7 @@ main{overflow-wrap:anywhere}
 <h1 class="big">The library
 </h1>
 <p class="lede">Every record DeepFind has issued:
-<HOLDINGS>. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one person reports it, nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
+<HOLDINGS>. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
 </p>
 <ROWS>
 </main>
@@ -1380,6 +1380,10 @@ Sitemap: https://deepfind.com/sitemap.xml
 </url>
 <url>
 <loc>https://deepfind.com/api
+</loc>
+</url>
+<url>
+<loc>https://deepfind.com/lookup
 </loc>
 </url>
 <RECORD-URLS>
@@ -1707,7 +1711,7 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 <div>
 <dt>Registered in advance
 </dt>
-<dd>yes
+<dd>yes<small>first submitted to the registry before the study started, by the registry&#x27;s dates</small>
 </dd>
 </div>
 </dl>
@@ -1917,7 +1921,7 @@ Tested on: Adults aged 55 to 85 with mild-to-moderate Alzheimer's disease
 Sample: 1958 patients
 Method: Randomised, double-blind, placebo-controlled phase 3 trial over 78 weeks; 12 mg or 40 mg a day against placebo
 Design: randomised controlled trial
-Registered in advance: yes
+Registered in advance: yes (first submitted to the registry before the study started, by the registry's dates)
 What happened: Stopped early for futility, within 5 months of its scheduled end. No reduction in cognitive or functional decline; adverse events were more common on the drug.
 Kind of failure: stopped_early (stop reasons: Negative; assigned by curated)
 Does it count against the claim: yes (stopped for lack of efficacy or futility; worked out from the stop reason)
@@ -1957,6 +1961,7 @@ This record reports one attempt. Whether it counts against the claim is about th
 <link rel="canonical" href="https://deepfind.com/lookup">
 <style>
 <ul class="doors"> <li><a href="/r"><b>The library</b><span>Every issued record.</span></a> </li> </ul> </main> <footer>
+What you gave holds
 fails the ID check
 has no version
 has not been issued yet
@@ -1966,12 +1971,17 @@ is never issued
 yet
 | DeepFind
 "
+"'“”‘’«»„‚‹›([{ <
+"'“”‘’«»„‚‹›)]}>.,;:!?
 ">
-(/v[0-9]+(?:\.(?:json|txt|html))?).*$
+(.*?)(/v([0-9]+))?(\.(json|txt|html))?
+(? <![0-9A-Z])DF[0-9]{12}(?![0-9])
 (headline, explanation) in plain words. verdict "missing": well formed, passes the check, not issued.
 (normalised ID, extension, verdict). Verdict: ok, shape, check, draft, zero, example. Whether an ok or example ID is issued is answer()'s question, from ISSUED.
-(status, headers, body) for one request. Works whether the platform hands over the address the reader asked for (/r/ <x>, /lookup?id= <x>) or the rewritten one (/api/lookup?id= <x>&missing=1). On Vercel it is the first, with the rewrite's query merged in (seen on the deployment, 3 Dec: /r/ <ID>.txt?missing=1&id= <ID>.txt%20), so the path decides.
+(status, headers, body) for one request. Works whether the platform hands over the address the reader asked for (/r/ <x>, /lookup?id= <x>) or the rewritten one (/api/lookup?id= <x>&missing=1). On Vercel it is the first, with the rewrite's query merged in (seen on the deployment, 3 Dec: /r/ <ID>.txt?missing=1&id= <ID>.txt%20), so the path decides. Every answer keeps the form asked for (.json, .txt or a page) and its place: a miss is HTTP 200 at /lookup and 404 under /r/; two IDs or two versions are 400 in both (A-83, A-84).
+(what is left, the version asked for as a string or None, the form asked for) of one cleaned part.
 *
+, an issued record: https://deepfind.com/r/
 , and will be issued only to that record, once it clears every check.
 -
 .
@@ -1980,7 +1990,6 @@ yet
 /
 /r/
 /v([0-9]+)
-/v[0-9]
 0
 1
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
@@ -2002,7 +2011,7 @@ Content-Type
 DF9
 DF[0-9]{12}
 Every DeepFind record is at version 1 so far; its current version is at /r/
-IDs starting DF9 belong to drafts, which are never published or cited. A draft that passes review is issued under a new ID; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) says which draft each issued ID came from.
+IDs starting DF9 belong to drafts, which are never published as records or cited. A draft that passes review is issued under a new ID; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) says which draft each issued ID came from.
 ISO 7064 MOD 97-10, as nrr.id_valid: the 12 digits read as one number leave remainder 1 when divided by 97, and the check digits are the ones ISO 7064 gives (02 to 98). 00, 01 and 99 also leave remainder 1 for some numbers, but ISO 7064 never gives them: each would be a second form of an issued number ( <ID> beside the issued <ID>), so they fail the check (L-page-24). ASCII digits only, as nrr.ID_RE.
 ISO 7064 MOD 97-10: the two digits after a ten-digit running number, always 02 to 98.
 Issued only if this exact ID is the one the store issued for its running number (L-page-24: the number alone is not the ID).
@@ -2017,7 +2026,7 @@ No record has the ID
 One plain answer, as a page, .json or .txt. found: the ID is issued (the record exists, this address is not it).
 That is not a DeepFind ID
 The ID is well formed, but DeepFind has not issued it. Check the digits, or find the record in the library.
-The ID part of what was typed or pasted: a record's address (https://deepfind.com/r/ <ID>, deepfind.com/r/ <ID>, /r/ <ID>) gives its ID, with any ending; a slash at the end is dropped.
+The ID part of what was typed or pasted: a record's address (https://deepfind.com/r/ <ID>, deepfind.com/r/ <ID>, /r/ <ID>) gives its ID, with any ending; a slash at the end is dropped; quotes, brackets, closing punctuation and a leading "DeepFind record" round it are dropped.
 This address asks for two different versions
 This address carries two different IDs
 This is DeepFind's fault, not the ID's. Try again in a moment.
@@ -2025,9 +2034,8 @@ What was typed or pasted, as plain ASCII where it can be: fullwidth letters and 
 [?#]
 [\s\-]
 \.(json|txt|html)$
-\1
 ^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*r/
-^/r/([^/]+)/v([0-9]+)(?:\.(json|txt|html))?$
+^deepfind(?:\s+record)?\s*[:,]?\s+
 application/json; charset=utf-8
 check
 draft
@@ -2107,6 +2115,7 @@ to
 % interval
 'model:name@version' (or 'rules:name@version') as words. The full name and version stay, so rule 1 holds.
 ([/_@])
+(label, note) for dates.result: for ClinicalTrials.gov it is the registry's completion date (format SPEC).
 )
 ).
 ). Record
@@ -2115,6 +2124,7 @@ to
 ,
 ,
 , and
+, by the registry's dates
 , from the source's text
 , imported from
 , version
@@ -2252,6 +2262,7 @@ Check of v153, item 1: a draft's own data said "record_licence": "CC-BY-4.0" whi
 Check of v153, item 7: long judge names break after "/", "_" and "@", not in the middle of a word.
 Cite as:
 Claim tested:
+ClinicalTrials.gov
 Co-signed
 Code
 Confidence tier:
@@ -2285,6 +2296,7 @@ Drop this route
 Dropped before a real test
 Effect
 Effect:
+Ended
 Entered by a person
 Entity:
 Example record: this ID is an example and has not been issued.
@@ -2296,6 +2308,7 @@ Format: Negative Result Record
 Had the opposite effect or did harm
 High: ignoring it risks false progress
 How
+How "registered in advance" was worked out, where a mapper derived it (second blind read, 5 Dec 2026: a bare "no" on a registry record read as "not registered"). ClinicalTrials.gov: the registry's first-submitted date against the study's start date (pipeline ctgov/mapper.py, _registered_in_advance).
 How bad was the failure:
 How bad was the failure?
 How it got here
@@ -2363,7 +2376,6 @@ Render one Negative Result Record as the three files DeepFind serves at its addr
 Reproduced
 Result
 Result date
-Result date:
 Risk of ignoring it
 Safety and Side Effects
 Same claim
@@ -2475,6 +2487,8 @@ failure_degree
 failure_degree_by
 failure_type
 field
+first submitted to the registry after the study started
+first submitted to the registry before the study started
 format_version
 from the source's own result
 high_risk_false_progress
@@ -2588,6 +2602,7 @@ text/plain
 the claim was tested and did not hold
 the claim was tested and did not hold, or what was tested did harm
 the depositor
+the registry's completion date
 the same failure was found again by an independent team
 the source
 the source does not say
@@ -2612,6 +2627,7 @@ yes
 
 ## build.py's words
 Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`).
+- [Every answer the lookup gives](
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap} .go a.btn:hover{background:#2a47b3} .go span{color:var(--muted);font-size:.93rem} .hash{font-size:.82rem;word-break:break-all} main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere} main pre code{font-size:1em} ul.plain{margin:.55rem 0 0;padding-left:1.15rem} ul.plain li{margin:.35rem 0} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 </footer> </body> </html>
 </main> <footer>
@@ -2620,19 +2636,27 @@ Read the whole record, not only its first line. `counts_against_claim` says whet
 <link rel="canonical" href="
 <style>
 deepfind-records.jsonl
+(
 <small>
-Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind
+Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record
+Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.</p><ol class="hits">
 MB,
 MB.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>
 Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
-Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><h2>Use it, and credit it</h2><p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
-Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
+Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><h2>Use it, and credit it</h2><p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
+Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
+and
+cannot say (the field `counts_against_claim`).
+count against their claim,
+do not and
 of 5:
+read each registry's stop reason.
 records built; bulk sha256
 records | DeepFind, the library of failed attempts
 records,
 records, free and with no account.
 records</span></p><dl class="rows"><div><dt>What it holds</dt><dd>
+running numbers between
 so far, each line its first sentence.</span></a></li><li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
 so far.
 to
@@ -2650,6 +2674,9 @@ to
 # --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
 # DeepFind > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds
 '240 clinical trials stopped early, all from ClinicalTrials.gov' or, for a mixed library, one group per source and kind.
+'running numbers 3 to 242 (DF000000000389 to DF000000024251)': the IDs between are not all records (A-84).
+)
+) comes with HTTP 200, so read `reason`, not the status; at an address under `/r/` that holds no record the same answers come with HTTP 404. The others:
 ): `/r/<ID>`, for people - [The library](
 ): the spec, the JSON Schema and the validator (CC0) - [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
 *.json
@@ -2657,6 +2684,7 @@ to
 ,
 , all from
 , and none has been withdrawn.
+, as
 , check digits
 , for
 , from
@@ -2666,16 +2694,14 @@ to
 --records
 .
 .
-. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one person reports it, nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.</p><ol class="hits">
+.
 . The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it.
 . The registry's own words are kept in `source.original_labels.whyStopped`.
 .1f
-.</dd></div><div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site serves it now.</dd></div><div><dt>Format</dt><dd>One record per line (JSON Lines), the same data as each record's own address, <code>/r/&lt;ID&gt;.json</code>, on the <a href="
-.</p>
 .</p><h2>What is in it, and what is not</h2><ul class="plain"><li>Issued records only. Drafts never enter the file.</li><li>
 .json">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/
-.json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. The data holds <code>id</code> (null for <code>not_an_id</code>, <code>two_ids</code> and <code>two_versions</code>), <code>found</code> (true only when the ID is issued but the version asked for does not exist or its record did not load), <code>reason</code> and <code>message</code>. At <code>/lookup</code> such an answer comes with HTTP 200, so read <code>reason</code>, not the status. The same answers come from any address under <code>/r/</code> that holds no record, with HTTP 404.</dd></div></dl><p class="hint">Every <code>reason</code>:</p><dl class="rows">
-.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong; when the ID ends in `.json`, data with `id` (null for `not_an_id`, `two_ids` and `two_versions`), `found` (true only when the ID is issued but the version asked for does not exist or its record did not load), `reason` and `message`. At `/lookup` such an answer comes with HTTP 200, so read `reason`, not the status; at an address under `/r/` that holds no record it comes with HTTP 404. - [Every answer the lookup gives](
+.json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. The data holds <code>id</code>, <code>found</code>, <code>reason</code> and <code>message</code>.
+.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong; when the ID ends in `.json`, data with `id`, `found`, `reason` and `message`.
 .json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it - [A record as plain text](
 .txt">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record's first version, sent to the record itself: every record is still at its first version.</dd></div><div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl><h2>Check an ID</h2><p>
 .txt): `/r/<ID>.txt` - [A record's page](
@@ -2700,6 +2726,7 @@ to
 : the data written differs from the store's file
 ;
 ; a withdrawn record stays in, marked withdrawn in its <code>status</code> with the reason, so a copy made before it was withdrawn can be put right. Leave withdrawn records out before you count.
+; not every number between is issued)
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
 </a>
 </a><p class="meta">
@@ -2709,6 +2736,8 @@ to
 </code></dt><dd>
 </code></span>
 </code><small><a href="/bulk/deepfind-records.jsonl.sha256">The same, as a file</a></small></dd></div></dl><p class="hint">
+</dd></div></dl><p class="hint">Every <code>reason</code>:</p><dl class="rows">
+</dd></div><div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site serves it now.</dd></div><div><dt>Format</dt><dd>One record per line (JSON Lines), the same data as each record's own address, <code>/r/&lt;ID&gt;.json</code>, on the <a href="
 </dl><h2>Download everything</h2><dl class="rows"><div><dt><a href="/bulk"><code>/bulk</code></a></dt><dd>The page for the file: how to check your copy, read it and credit it.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, <code>application/jsonl</code>), the same data as each record's own address:
 </header> <main>
 </lastmod></url>
@@ -2716,10 +2745,11 @@ to
 </loc></url>
 </loc><lastmod>
 </ol>
+</p>
 </p> <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p> <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="
 </p></li>
 </p><dl class="rows"><div><dt><code>/lookup?id=&lt;ID&gt;</code></dt><dd>An issued ID is sent to its record (302). Add <code>.json</code> or <code>.txt</code> to the ID to be sent to the record's data or text. <a href="/lookup?id=
-</p><h2>A snapshot to cite, every month</h2><p>On the first of each month, if any record was issued, corrected or withdrawn since the last snapshot, the record store makes a snapshot: the file as it stood that day, its SHA-256, and a list of what it holds by source, kind of failure, confidence tier and status. Once the record store is linked to Zenodo, Zenodo keeps each snapshot for good with a DOI of its own, so a paper, a dataset or a model's notes can say exactly which records were used.</p><p><b>No snapshot has been made yet: the first comes once the record store is linked to Zenodo.</b></p><p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p><h2>Check your copy</h2><p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p><h2>Read it</h2><p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
+</p><h2>A snapshot to cite, every month</h2><p>On the first of each month (UTC), if any record was issued, corrected or withdrawn since the last snapshot, the record store makes a snapshot: the file of every record issued by that day, its SHA-256, and a list of what it holds (counts by source, kind of failure, confidence tier, status and version, and its first and last ID). Zenodo keeps the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which records were used.</p><p><b>No snapshot has been made yet: the record store is linked to Zenodo, and the first is made on the first of next month.</b></p><p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p><h2>Check your copy</h2><p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p><h2>Read it</h2><p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 </p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 </small></dd></div>
 </span>
@@ -2746,11 +2776,13 @@ to
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 A line of the machine files' Markdown as HTML: escaped, its `backticks` as <code>.
 An ID starting DF9: drafts are never issued or cited.
+At `/lookup` an answer about the ID itself (
 Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56) /404.html the page for any address that holds nothing /robots.txt every crawler welcome, and where the sitemap is /sitemap.xml every page's address (Day 10) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
 CSS =
 ClinicalTrials.gov
 DF000000000389
 DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds
+DeepFind's rules
 DeepFind's rules, named with their version
 DeepFind, the library of failed attempts
 Download everything | DeepFind
@@ -2759,21 +2791,25 @@ Each record as it is now. Every record is still at its first version
 Each record as it is now; an earlier version keeps its own address, <code>/r/&lt;ID&gt;/v&lt;N&gt;</code>.
 Every address a program uses to read DeepFind's records, and every answer its ID lookup gives.
 Every issued DeepFind record in one JSON Lines file with its SHA-256:
+Every reason's HTTP status, said from REASONS (A-84: a sentence written by hand said every miss at /lookup is 200).
 Every record DeepFind has issued:
+Every record so far counts against its claim; none that does not, or cannot say, has been issued yet.
 FOOTER =
 FORM =
-For a study stopped early the answer is worked out from its `stop_reasons`, and `stop_reasons_by`, the field just before `counts_against_claim`, names who assigned them; the format's spec says how every other kind of record is judged.
+For a study stopped early the answer is worked out from its `stop_reasons`. Who assigned those is named in `stop_reasons_by`, the field just before `counts_against_claim`; the format's spec says how every other kind of record is judged.
 For programs and AI models | DeepFind
 HTTP
 ISSUED =
-In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`, and `stop_reasons_by`, the field just before `counts_against_claim`, names who assigned them from the registry's stop reason: in every record so far,
+In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far,
 Kept for one of the format's two worked examples and issued only to that record, once it clears every check.
 LOGO =
 NAV =
+Negative
 Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null.
 Nothing at this address | DeepFind
 Nothing at this address.
 Running number 0, which is never issued.
+Safety and Side Effects
 The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's.
 The ID is issued (found is true), but the record has no such version.
 The address asks for two different versions: ask for one at a time. Its id is null.
@@ -2786,9 +2822,13 @@ These are the records DeepFind has issued so far, each after passing every check
 User-agent: * Allow: / Sitemap:
 Well formed, but no record has this ID yet.
 What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never defined). The example is the store's first issued record.
+What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said all 240 count against their claim, so a model could take the file for a cross-section of stopped trials).
 Who answers "does it count against the claim?", said from the records alone (A-83, L-page-25: the field after counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the pages turn the backticks into <code>. check_site.py holds every word of it to the store.
 __main__
 `
+`,
+`id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id`, `two_ids` and `two_versions`); `found` is true only when the ID is issued but the version asked for does not exist or its record did not load
+a model
 a model, named with its version, which can misread a stop reason
 a person at DeepFind
 abandoned
@@ -2805,6 +2845,7 @@ bulk_sha256
 clinical trial
 clinical trials
 confidence_tier
+counts_against_claim
 curated
 dates
 deepfind-records.jsonl
@@ -2822,6 +2863,7 @@ index, follow
 index.html
 issued.jsonl
 json
+lack of efficacy or futility
 ledger
 licence
 llms.txt
@@ -2830,6 +2872,7 @@ method_dead_end
 model
 name
 never_issued
+no
 no_such_version
 noindex
 not_an_id
@@ -2845,12 +2888,16 @@ reserved_not_issued
 robots.txt
 robots.txt, sitemap.xml, llms.txt and the page for programs (/api): what crawlers, models and programs read first. Each says only what the build itself serves; check_site.py holds them to the built files and to the store.
 rules
+running numbers
+safety or side effects
 sitemap.xml
 source
 static
 status
+stop_reasons
 stop_reasons_by
 stopped early
+stopped for
 stopped_early
 store_true
 summary
@@ -2859,11 +2906,16 @@ that did not reproduce
 that found no effect
 that had the opposite effect or did harm
 that hit a dead end
+the registry itself
 the source itself
 two_ids
 two_versions
+unclear
 under /r/
 updated
 utf-8
 version
+were
+whoever each record's `stop_reasons_by` names
+yes
 …</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>Every page's address.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div></dl><p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p><h2>Using the records</h2><p>

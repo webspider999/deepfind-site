@@ -17,6 +17,7 @@ lookup gives; and what these files say about the library holds of the store, as 
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import html
 import json
@@ -58,7 +59,7 @@ SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b
                 "FDA": r"\bFDA\b", "EMA": r"\bEMA\b", "NIH": r"\bNIH\b"}
 # A name that is also a source, used in a role that is not one: Zenodo as the archive of the store's snapshots (request 56).
 # Only these exact phrases are set aside; any other mention still needs a record from it.
-NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo keeps each snapshot|Zenodo also gives all the snapshots"}
+NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo keeps the record store as it stood|Zenodo also gives all the snapshots"}
 ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
                 "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
 COUNT_WORDS = (r"([\d,]+) (?:so far|issued (?:DeepFind )?records|DeepFind records|records|clinical trials|stopped trials|trials|attempts|replications|"
@@ -312,7 +313,7 @@ def check(store: Path, out: Path) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ the machine files (Day 10)
-SITE_PAGES = ("/", "/r", "/bulk", "/api")
+SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
 
 
 def lookup_reasons() -> set:
@@ -323,7 +324,7 @@ def lookup_reasons() -> set:
         if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "reply" and len(node.args) >= 5 \
                 and isinstance(node.args[4], ast.Constant):
             out.add(node.args[4].value)
-        if isinstance(node, ast.Dict) and any(isinstance(k, ast.Constant) and k.value == "shape" for k in node.keys):
+        if isinstance(node, ast.Dict) and any(isinstance(k, ast.Constant) and k.value == "check" for k in node.keys):
             out |= {v.value for v in node.values if isinstance(v, ast.Constant)}
     return out
 
@@ -483,9 +484,9 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr) -> list[str]:
         elif reason == "not_served":
             q = f"/r/{first}{e}"
         elif reason == "two_ids":
-            q = f"/lookup?id={first}{e}&id={recs[1]['id']}{e}"
+            q = f"/lookup?id={first}{e}&id={recs[1]['id']}{e}" if place == "lookup" else f"/r/{first},{recs[1]['id']}{e}"
         else:
-            q = f"/lookup?id={first}/v1{e}&id={first}/v2{e}"
+            q = f"/lookup?id={first}/v1{e}&id={first}/v2{e}" if place == "lookup" else f"/r/{first}/v1/v2{e}"
         st, hd, body = mod.answer(q)
         data = json.loads(body) if ext == "json" and body else None
         return st, hd.get("Content-Type", ""), data
@@ -508,6 +509,32 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr) -> list[str]:
                         errs.append(f"api/lookup.py: {where} gives id {data.get('id')!r}; the pages say otherwise")
                     if data.get("found") != (reason in ("no_such_version", "not_served")):
                         errs.append(f"api/lookup.py: {where} gives found {data.get('found')!r}; the pages say otherwise")
+
+    # 2b. an issued ID as it sits in prose or a citation goes to its record (A-84), in every place and form
+    for wrap in ("{}.", "{},", '"{}"', "({})", "<{}>", "DeepFind {}", "DeepFind record {}", "<https://deepfind.com/r/{}>",
+                 "\u201c{}\u201d", "{}/V1"):
+        for ext in ("", ".json", ".txt"):
+            x = wrap.format(first + ext) if "V1" not in wrap else wrap.format(first) + ext
+            for q in (f"/lookup?id={x}", f"/r/{x}"):
+                st, hd, _ = mod.answer(q)
+                if st != 302 or hd.get("Location") != f"/r/{first}{ext}":
+                    errs.append(f"api/lookup.py: {q} answers {st} {hd.get('Location', '')}, not a redirect to /r/{first}{ext}")
+    # what the pages say of the statuses and of `id` is said from REASONS, the list just checked against the function
+    for name, want in (("llms.txt", build.statuses_md()), ("api.html", build.code(build.statuses_md())),
+                       ("llms.txt", build.ID_FIELD), ("api.html", build.code(build.ID_FIELD))):
+        f = out / name
+        if f.is_file() and want not in f.read_text(encoding="utf-8"):
+            errs.append(f"{name}: does not give the lookup's statuses and fields as build.REASONS has them")
+    # what the issued records say about their claims (A-84), on every page that says what the library holds
+    line = build.verdicts(recs)
+    for name, want in (("llms.txt", line), ("api.html", build.code(line)), ("bulk/index.html", build.code(line)),
+                       ("index.html", build.code(line)), ("r/index.html", build.code(line))):
+        f = out / name
+        if f.is_file() and want not in f.read_text(encoding="utf-8"):
+            errs.append(f"{name}: does not say what the records say about their claims (build.verdicts)")
+    counted = collections.Counter(r["counts_against_claim"] for r in recs)
+    if line.startswith("Every record so far counts against its claim") and set(counted) != {"yes"}:
+        errs.append("build.verdicts: says every record counts against its claim; the store says otherwise")
 
     # 3. figures the pages give about the bulk file are the file's own
     raw = (out / "bulk" / "deepfind-records.jsonl").read_bytes()

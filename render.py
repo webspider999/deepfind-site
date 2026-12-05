@@ -196,6 +196,24 @@ def esc(v) -> str:
     return html.escape(str(v), quote=True)
 
 
+def registered_basis(r: dict) -> str:
+    """How "registered in advance" was worked out, where a mapper derived it (second blind read, 5 Dec 2026: a bare "no"
+    on a registry record read as "not registered"). ClinicalTrials.gov: the registry's first-submitted date against the
+    study's start date (pipeline ctgov/mapper.py, _registered_in_advance)."""
+    v = (r.get("method") or {}).get("preregistered")
+    if r["source"]["name"] != "ClinicalTrials.gov" or v is None:
+        return ""
+    return ("first submitted to the registry before the study started" if v else
+            "first submitted to the registry after the study started") + ", by the registry's dates"
+
+
+def result_label(r: dict) -> tuple[str, str]:
+    """(label, note) for dates.result: for ClinicalTrials.gov it is the registry's completion date (format SPEC)."""
+    if r["source"]["name"] == "ClinicalTrials.gov":
+        return "Ended", "the registry's completion date"
+    return "Result date", ""
+
+
 def num(v) -> str:
     if isinstance(v, bool):
         return "yes" if v else "no"
@@ -497,7 +515,8 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
     if m.get("design"):
         method.append(("Design", esc(m["design"])))
     if m.get("preregistered") is not None:
-        method.append(("Registered in advance", num(m["preregistered"])))
+        basis = registered_basis(r)
+        method.append(("Registered in advance", num(m["preregistered"]) + (f"<small>{esc(basis)}</small>" if basis else "")))
     if method:
         parts.append("<h2>Method</h2>" + rows(method))
 
@@ -510,7 +529,8 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
     if o.get("p_value") is not None:
         outcome.append(("p value", esc(num(o["p_value"]))))
     if r["dates"].get("result"):
-        outcome.append(("Result date", time_tag(r["dates"]["result"])))
+        label, note = result_label(r)
+        outcome.append((label, time_tag(r["dates"]["result"]) + (f"<small>{esc(note)}</small>" if note else "")))
     parts.append("<h2>What happened</h2>" + rows(outcome))
 
     adv = r.get("advice")
@@ -671,7 +691,8 @@ def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
     if m.get("design"):
         L.append(f"Design: {m['design']}")
     if m.get("preregistered") is not None:
-        L.append(f"Registered in advance: {num(m['preregistered'])}")
+        basis = registered_basis(r)
+        L.append(f"Registered in advance: {num(m['preregistered'])}" + (f" ({basis})" if basis else ""))
     L.append(f"What happened: {o['description']}")
     if o.get("effect"):
         L.append(f"Effect: {effect_text(o['effect'])}")
@@ -680,7 +701,8 @@ def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
     if o.get("p_value") is not None:
         L.append(f"p value: {num(o['p_value'])}")
     if r["dates"].get("result"):
-        L.append(f"Result date: {r['dates']['result']}")
+        label, note = result_label(r)
+        L.append(f"{label}: {r['dates']['result']}" + (f" ({note})" if note else ""))
     kind = r["failure_type"] + (f" (stop reasons: {'; '.join(r['stop_reasons'])}; assigned by "
                                 f"{r['stop_reasons_by']})" if r.get("stop_reasons") else "")
     _, counts_meaning, counts_how = counts_text(r)

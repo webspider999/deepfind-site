@@ -311,7 +311,7 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
     elif damage == "broken_link":
         (copy / "index.html").write_text((copy / "index.html").read_text().replace('href="/bulk"', 'href="/bulk2"', 1))
     elif damage == "count_wrong":
-        (copy / "index.html").write_text((copy / "index.html").read_text().replace(" so far", "1 so far", 1))
+        (copy / "index.html").write_text(re.sub(r"\d[\d,]* so far", "999,999 so far", (copy / "index.html").read_text(), count=1))
     elif damage == "canonical_wrong":
         page.write_text(page.read_text().replace(f'href="https://deepfind.com/r/{rid}"', 'href="https://deepfind.com/r/x"', 1))
     elif damage == "kind_not_held":
@@ -725,7 +725,7 @@ def test_the_approved_text_holds_for_any_store(site):
 @pytest.mark.parametrize("where,old,new", [
     ("index.html", "DF and 12 digits", "DF and 10 digits"),
     ("index.html", "CC BY 4.0", "CC BY 2.0"),
-    ("r/index.html", "from 1 (one person", "from 1 (one checked person"),
+    ("r/index.html", "from 1 (one depositor", "from 1 (one checked depositor"),
     ("index.html", "</svg>", "<text>peer-reviewed</text></svg>"),
     ("index.html", "</main>", "<!-- reviewed by doctors --></main>"),
     ("robots.txt", "Allow: /", "Disallow: /"),
@@ -1013,3 +1013,42 @@ def test_only_the_issued_spelling_of_a_number_is_valid():
 def test_every_answer_keeps_the_form_and_the_place(q, status, ctype):
     st, hd, _ = lookup.answer(q)
     assert st == status and hd["Content-Type"].startswith(ctype)
+
+
+# The second blind read of Day 10 (A-84, 5 Dec 2026)
+@pytest.mark.parametrize("raw,where", [
+    ("DF000000000389.", "/r/DF000000000389"), ('"DF000000000389"', "/r/DF000000000389"),
+    ("(DF000000000389)", "/r/DF000000000389"), ("DeepFind record DF000000000389", "/r/DF000000000389"),
+    ("<https://deepfind.com/r/DF000000000389>", "/r/DF000000000389"), ("DF000000000389.json.", "/r/DF000000000389.json"),
+    ("“DF000000000389”,", "/r/DF000000000389"), ("DF000000000389/V1.json", "/r/DF000000000389.json"),
+])
+def test_an_id_as_it_sits_in_prose_goes_to_its_record(raw, where):
+    for q in (f"/lookup?id={quote(raw)}", f"/r/{quote(raw)}"):
+        st, hd, _ = lookup.answer(q)
+        assert st == 302 and hd["Location"] == where, q
+
+
+@pytest.mark.parametrize("q,status,reason", [
+    ("/lookup?id=DF000000000389/v1/v2.json", 400, "two_versions"),
+    ("/lookup?id=DF000000000389/v1/DF000000000486.json", 400, "two_ids"),
+    ("/r/DF000000000389,DF000000000486.json", 400, "two_ids"),
+    ("/r/DF000000000389/v2/v1.json", 400, "two_versions"),
+])
+def test_two_ids_or_versions_in_one_value_are_answered_in_the_form_asked(q, status, reason):
+    st, hd, body = lookup.answer(q)
+    assert st == status and hd["Content-Type"].startswith("application/json") and json.loads(body)["reason"] == reason
+
+
+def test_one_id_beside_junk_is_that_id_and_an_id_inside_junk_is_named():
+    assert lookup.answer("/lookup?id=DF000000000389&id=hello")[1]["Location"] == "/r/DF000000000389"
+    st, _, body = lookup.answer("/r/DF000000000389.xml.json")
+    data = json.loads(body)
+    assert st == 404 and data["reason"] == "not_an_id" and "DF000000000389, an issued record" in data["message"]
+
+
+@needs_store
+def test_the_check_catches_a_missing_verdict_line(site, tmp_path):
+    copy = tampered(site, tmp_path)
+    s = (copy / "llms.txt").read_text()
+    (copy / "llms.txt").write_text(s.replace("Every record so far counts against its claim", "Many records count against their claim", 1))
+    assert any("what the records say about their claims" in e for e in check_site.check(STORE, copy))

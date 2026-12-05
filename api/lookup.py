@@ -81,12 +81,35 @@ def ascii_form(raw: str) -> str:
 PASTED = re.compile(r"^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*r/", re.I)
 
 
+# How an ID sits in prose (second blind read, 5 Dec 2026: "DF000000000389." and the site's own quoted credit were "not a
+# DeepFind ID"): quotes and brackets round it, a full stop or comma after it, "DeepFind record" before it.
+WRAP_OPEN = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u201a\u2039\u203a([{<"
+WRAP_CLOSE = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u201a\u2039\u203a)]}>.,;:!?"
+CITED = re.compile(r"^deepfind(?:\s+record)?\s*[:,]?\s+", re.I)
+ID_TOKEN = re.compile(r"(?<![0-9A-Z])DF[0-9]{12}(?![0-9])")
+
+
+def unwrap(s: str) -> str:
+    prev = None
+    while s != prev:
+        prev = s
+        s = CITED.sub("", s.strip().lstrip(WRAP_OPEN).rstrip(WRAP_CLOSE).strip(), count=1)
+    return s
+
+
 def record_part(raw: str) -> str:
     """The ID part of what was typed or pasted: a record's address (https://deepfind.com/r/<ID>, deepfind.com/r/<ID>,
-    /r/<ID>) gives its ID, with any ending; a slash at the end is dropped."""
-    s = PASTED.sub("", ascii_form(raw).strip(), count=1)
+    /r/<ID>) gives its ID, with any ending; a slash at the end is dropped; quotes, brackets, closing punctuation and a
+    leading "DeepFind record" round it are dropped."""
+    s = PASTED.sub("", unwrap(ascii_form(raw)), count=1)
     s = re.split(r"[?#]", s, maxsplit=1)[0]            # a shared link's query or fragment (?utm=..., #cite)
-    return s.rstrip("/").strip()
+    return unwrap(s.rstrip("/"))
+
+
+def split_part(p: str) -> tuple[str, str | None, str]:
+    """(what is left, the version asked for as a string or None, the form asked for) of one cleaned part."""
+    m = re.fullmatch(r"(.*?)(/v([0-9]+))?(\.(json|txt|html))?", p, re.I | re.S)
+    return m.group(1), ((m.group(3).lstrip("0") or "0") if m.group(3) else None), (m.group(5) or "").lower()
 
 
 def judge(raw: str) -> tuple[str, str, str]:
@@ -122,7 +145,7 @@ def message(df_id: str, verdict: str) -> tuple[str, str]:
                 "single wrong digit and every swap of two neighbouring digits. Copy the ID again from where you found it.")
     if verdict == "draft":
         return (f"{df_id} is a draft ID",
-                "IDs starting DF9 belong to drafts, which are never published or cited. A draft that passes review is issued "
+                "IDs starting DF9 belong to drafts, which are never published as records or cited. A draft that passes review is issued "
                 "under a new ID; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) "
                 "says which draft each issued ID came from.")
     if verdict == "zero":
@@ -180,73 +203,70 @@ def reply(status: int, ext: str, head: str, text: str, reason: str, df_id: str |
 
 
 HTML_HEAD = {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate"}
-VERSION = re.compile(r"^/r/([^/]+)/v([0-9]+)(?:\.(json|txt|html))?$", re.I)
 
 
 def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     """(status, headers, body) for one request. Works whether the platform hands over the address the reader asked for
     (/r/<x>, /lookup?id=<x>) or the rewritten one (/api/lookup?id=<x>&missing=1). On Vercel it is the first, with the
     rewrite's query merged in (seen on the deployment, 3 Dec: /r/DF000099999920.txt?missing=1&id=DF000099999920.txt%20),
-    so the path decides."""
+    so the path decides. Every answer keeps the form asked for (.json, .txt or a page) and its place: a miss is HTTP 200 at
+    /lookup and 404 under /r/; two IDs or two versions are 400 in both (A-83, A-84)."""
     u = urlparse(path_and_query)
     q = parse_qs(u.query)
     path = unquote(u.path)
     ids = q.get("id") or q.get("path") or []
-    under_r = path.startswith("/r/") or (q.get("missing") or [""])[0] == "1"   # a miss under /r/ (404), not /lookup (200)
+    under_r = path.startswith("/r/") or (q.get("missing") or [""])[0] == "1"
     if path.startswith("/r/"):
-        path = "/r/" + record_part(path[3:])           # other scripts' digits and marks, read as in the form
+        raws = [path[3:]]
     elif ids:
-        parts = [record_part(x) for x in ids]
-        asked = {m.group(1).lower() for x in parts for m in [re.search(r"\.(json|txt|html)$", x, re.I)] if m}
-        form = asked.pop() if len(asked) == 1 and asked <= {"json", "txt"} else ""   # the form every part asks for, if one
-        if len({judge(x.split("/")[0])[0] for x in parts}) > 1:   # two different IDs: answer neither
-            return reply(400, form, "This address carries two different IDs", "Look up one ID at a time.",
-                         "two_ids", None, "")
-
-        def vnum(x: str) -> str:                       # the version a part asks for: its first /v<digits>, as a string
-            m = re.search(r"/v([0-9]+)", x)
-            return (m.group(1).lstrip("0") or "0") if m else ""
-        versioned = sorted({re.sub(r"(/v[0-9]+(?:\.(?:json|txt|html))?).*$", r"\1", x, flags=re.I) for x in parts
-                            if re.search(r"/v[0-9]", x)}, key=vnum)
-        if len({vnum(x) for x in versioned}) > 1:      # two versions
-            return reply(400, form, "This address asks for two different versions", "Ask for one version at a time.",
-                         "two_versions", None, "")
-        if versioned:
-            wanted = next((judge(x.split("/")[0])[1] for x in parts if judge(x.split("/")[0])[1] in ("json", "txt")), "")
-            path = "/r/" + versioned[0] + (f".{wanted}" if wanted and not re.search(r"\.(json|txt|html)$", versioned[0]) else "")
-    m = VERSION.match(path)
-    if m:                                              # /r/<ID>/v<N>: every record is at version 1 so far (check_site)
-        df_id, id_ext, verdict = judge(m.group(1))
-        ext, n = (m.group(3) or id_ext or "").lower(), m.group(2).lstrip("0") or "0"   # a string: any length, no int()
-        if verdict in ("ok", "example") and issued(df_id):
-            if n == "1":
-                return 302, {"Location": f"/r/{df_id}" + (f".{ext}" if ext in ("json", "txt") else ""),
-                             "Cache-Control": "no-store"}, b""
-            shown_n = n if len(n) <= 12 else n[:12] + "…"
-            return reply(404, ext, f"{df_id} has no version {shown_n}", "Every DeepFind record is at version 1 so far; its "
-                         f"current version is at /r/{df_id}.", "no_such_version", df_id, df_id, found=True)
-        path = "/r/" + m.group(1) + (f".{ext}" if ext in ("json", "txt") else "")   # not issued: answer as for the ID, in its form
-    if path.startswith("/r/"):                         # an address under /r/ that holds no file, or a versioned ID
-        raw, missing = path[3:], under_r
-    else:
-        missing = under_r
-        raw = ids[0] if ids else ("" if missing else None)
-    if raw is None:                                    # /lookup on its own: the form
+        raws = ids
+    elif under_r:
+        raws = [""]
+    else:                                              # /lookup on its own: the form
         return 200, HTML_HEAD, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
-    df_id, ext, verdict = judge(raw)
+    parts = [record_part(x) for x in raws]
+    split = [split_part(x) for x in parts]
+    exts = {e for _, _, e in split if e}
+    clean = {}                                         # each part that is an ID, however written: ID -> verdict
+    for head, _, _ in split:
+        hid, hext, verdict = judge(head)               # an ending before the version counts too: /r/<ID>.json/v1
+        if verdict != "shape":
+            clean[hid] = verdict
+            exts |= {hext} if hext else set()
+    form = next(iter(exts)) if len(exts) == 1 and exts <= {"json", "txt"} else ""
+    tokens = {t for x in parts for t in ID_TOKEN.findall(x.upper())}
+    if len(set(clean) | tokens) > 1:                   # two different IDs, in one value or several: answer neither
+        return reply(400, form, "This address carries two different IDs", "Look up one ID at a time.", "two_ids", None, "")
+    versions = {m.group(1).lstrip("0") or "0" for x in parts for m in re.finditer(r"/v([0-9]+)", x, re.I)}
+    if len(versions) > 1:
+        return reply(400, form, "This address asks for two different versions", "Ask for one version at a time.",
+                     "two_versions", None, "")
+    shown = raws[0].strip()
+    if not clean:                                      # nothing that is an ID; name an issued ID it holds, if one
+        head, text = message("", "shape")
+        held = sorted(t for t in tokens if valid(t) and issued(t))
+        if held:
+            text += f" What you gave holds {held[0]}, an issued record: https://deepfind.com/r/{held[0]}."
+        return reply(404 if under_r else 200, form, head, text, "not_an_id", None, shown)
+    df_id, verdict = next(iter(clean.items()))
+    n = next(iter(versions)) if versions else None     # a string: any length, no int()
     if verdict in ("ok", "example") and issued(df_id):
-        canonical = df_id + (f".{ext}" if ext in ("json", "txt") else "")
-        if u.path == f"/r/{canonical}":                # the record's own address reached here: its file was not served
-            return reply(503, ext, f"{df_id} is issued, but its record did not load",
+        canonical = df_id + (f".{form}" if form else "")
+        if n is not None and n != "1":                 # every record is at version 1 so far (check_site)
+            shown_n = n if len(n) <= 12 else n[:12] + "\u2026"
+            return reply(404, form, f"{df_id} has no version {shown_n}", "Every DeepFind record is at version 1 so far; its "
+                         f"current version is at /r/{canonical}.", "no_such_version", df_id, df_id, found=True)
+        if n is None and u.path == f"/r/{canonical}":  # the record's own address reached here: its file was not served
+            return reply(503, form, f"{df_id} is issued, but its record did not load",
                          "This is DeepFind's fault, not the ID's. Try again in a moment.", "not_served", df_id, df_id,
                          found=True)
         return 302, {"Location": f"/r/{canonical}", "Cache-Control": "no-store"}, b""
     if verdict == "ok":
         verdict = "missing"
     head, text = message(df_id, verdict)
-    reason = {"shape": "not_an_id", "check": "fails_check_digits", "draft": "draft_id", "zero": "never_issued",
+    reason = {"check": "fails_check_digits", "draft": "draft_id", "zero": "never_issued",
               "example": "reserved_not_issued", "missing": "not_issued"}[verdict]
-    return reply(404 if missing else 200, ext, head, text, reason, df_id if verdict != "shape" else None, raw.strip())
+    return reply(404 if under_r else 200, form, head, text, reason, df_id, shown)
 
 
 class handler(BaseHTTPRequestHandler):
