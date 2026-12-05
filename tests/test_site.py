@@ -386,6 +386,7 @@ def test_vercel_config():
     raw = (ROOT / "vercel.json").read_text()
     assert "radar.deepfind.com" not in raw and "webworksa1.github.io" not in raw
     assert not v.get("redirects")
+    assert check_site.check_headers() == []   # L-page-15 was claim-false: this test never read the headers (A-89)
 
 
 @needs_store
@@ -536,6 +537,7 @@ def test_check_site_reads_the_value_python_uses(site, tmp_path, monkeypatch):
     (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text() + "\nISSUED = [(3, 4)]\n")
     shutil.copy(ROOT / "build.py", fake / "build.py")
     shutil.copy(ROOT / "render.py", fake / "render.py")
+    shutil.copy(ROOT / "launch.json", fake / "launch.json")
     monkeypatch.setattr(check_site, "HERE", fake)
     errs = check_site.check(STORE, out)
     assert any("ISSUED holds" in e for e in errs)
@@ -562,7 +564,7 @@ def test_check_site_checks_the_function_as_python_serves_it(site, tmp_path, monk
     fake = tmp_path / "site"
     (fake / "api").mkdir(parents=True)
     (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text() + "\n" + change + "\n")
-    for f in ("build.py", "render.py"):
+    for f in ("build.py", "render.py", "launch.json"):
         shutil.copy(ROOT / f, fake / f)
     (fake / "negative-result-record").symlink_to(ROOT / "negative-result-record")
     monkeypatch.setattr(check_site, "HERE", fake)
@@ -728,7 +730,7 @@ def test_the_approved_text_holds_for_any_store(site):
     ("r/index.html", "from 1 (one depositor", "from 1 (one checked depositor"),
     ("index.html", "</svg>", "<text>peer-reviewed</text></svg>"),
     ("index.html", "</main>", "<!-- reviewed by doctors --></main>"),
-    ("robots.txt", "Allow: /", "Disallow: /"),
+    ("robots.txt", "User-agent: *", "User-agent: Googlebot"),
 ])
 def test_any_change_to_what_the_site_says_needs_approval(site, tmp_path, where, old, new):
     copy = tampered(site, tmp_path)
@@ -755,7 +757,7 @@ def test_a_new_file_needs_approval(site, tmp_path):
 def test_generated_and_template_words_need_approval(site, tmp_path, monkeypatch, source, old, new):
     out, _ = site
     fake = tmp_path / "site"
-    for f in ("build.py", "render.py", "check_site.py", "site-text.txt"):
+    for f in ("build.py", "render.py", "check_site.py", "site-text.txt", "launch.json"):
         shutil.copy(ROOT / f, fake / f) if (fake / f).parent.exists() else (fake.mkdir(exist_ok=True), shutil.copy(ROOT / f, fake / f))
     (fake / "api").mkdir(exist_ok=True)
     shutil.copy(ROOT / "api" / "lookup.py", fake / "api" / "lookup.py")
@@ -796,7 +798,7 @@ def test_two_versions_of_one_id_and_a_wanted_format():
 def test_every_template_string_needs_approval(tmp_path, monkeypatch, source, old, new):
     fake = tmp_path / "site"
     fake.mkdir()
-    for f in ("build.py", "render.py", "site-text.txt"):
+    for f in ("build.py", "render.py", "site-text.txt", "launch.json"):
         shutil.copy(ROOT / f, fake / f)
     (fake / "api").mkdir()
     shutil.copy(ROOT / "api" / "lookup.py", fake / "api" / "lookup.py")
@@ -851,8 +853,8 @@ def first_id(out):
     ("sitemap_wrong_lastmod", "lastmod is not the record's own date"),
     ("sitemap_broken", "not well-formed XML"),
     ("sitemap_missing", "sitemap.xml: missing"),
-    ("robots_without_sitemap", "is not exactly every crawler welcome and the sitemap"),
-    ("robots_disallows", "is not exactly every crawler welcome and the sitemap"),
+    ("robots_without_sitemap", "robots.txt: "),
+    ("robots_disallows", "robots.txt: "),
     ("llms_dead_link", "which is not on the site"),
     ("llms_off_site_link", "not one of DeepFind's public repos"),
     ("llms_no_h1", "its one H1"),
@@ -935,7 +937,11 @@ def test_the_machine_files_say_only_what_the_site_serves(site):
     out, _ = site
     s = (out / "llms.txt").read_text()
     assert s.startswith("# DeepFind\n\n> ") and "## " in s
-    assert "Sitemap: https://deepfind.com/sitemap.xml" in (out / "robots.txt").read_text()
+    robots = (out / "robots.txt").read_text()
+    if build.crawlers_open():
+        assert "Sitemap: https://deepfind.com/sitemap.xml" in robots
+    else:  # launch.json: served before crawlers are let in (Web, 5 Dec 2026, 15:56)
+        assert robots == "User-agent: *\nDisallow: /\n"
     n = sum(1 for _ in (STORE / "records").rglob("*.json"))
     assert (out / "sitemap.xml").read_text().count("<url>") == n + len(check_site.SITE_PAGES)
     assert check_site.check_machine_files(out, {p.stem: (p, json.loads(p.read_text())) for p in (STORE / "records").rglob("*.json")}) == []
@@ -1107,3 +1113,43 @@ def test_the_run_figures_on_the_site_are_the_stores(site, tmp_path, monkeypatch)
     real = current.verdicts
     monkeypatch.setattr(current, "verdicts", lambda recs: real(recs).replace("51,970", "51,907"))
     assert any("figures are not as ledger/runs.json" in e for e in check_site.check(store, out))
+
+
+# 5 Dec 2026, 15:56 (Web: point deepfind.com at the site now and check everything live): crawlers stay closed until the
+# issued records' version 2 and the sixth read. vercel.json's headers are held exactly (A-89's S19 to S21 got past every
+# check: the bulk file served as HTML, noindex on every record, CORS dropped), in both launch states.
+@pytest.mark.parametrize("is_open", [True, False])
+def test_vercel_headers_are_exactly_the_approved_rules_in_both_launch_states(is_open):
+    v = {"headers": json.loads(json.dumps(check_site.expected_headers(is_open)))}
+    assert check_site.check_headers(v, is_open) == []
+    damages = {
+        "bulk_as_html": lambda h: [r for r in h if r["source"] != "/bulk/deepfind-records.jsonl"]
+        + [{"source": "/bulk/deepfind-records.jsonl", "headers": [{"key": "Content-Type", "value": "text/html"}]}],
+        "noindex_on_records": lambda h: h + [{"source": "/r/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}],
+        "cors_dropped": lambda h: [r for r in h if not any(x["key"] == "Access-Control-Allow-Origin" for x in r["headers"])],
+        "other_state": lambda h: check_site.expected_headers(not is_open),
+    }
+    for name, damage in damages.items():
+        bad = {"headers": damage(json.loads(json.dumps(v["headers"])))}
+        assert check_site.check_headers(bad, is_open), name
+
+
+@needs_store
+@pytest.mark.parametrize("is_open", [True, False])
+def test_robots_follows_the_launch_state_both_ways(site, tmp_path, monkeypatch, is_open):
+    copy = tampered(site, tmp_path)
+    monkeypatch.setattr(check_site, "launch_open", lambda: is_open)
+    monkeypatch.setattr(build, "crawlers_open", lambda: is_open)
+    robots = copy / "robots.txt"
+    robots.write_text(build.robots_txt("https://deepfind.com"))
+    assert not [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")]
+    monkeypatch.setattr(build, "crawlers_open", lambda: not is_open)
+    robots.write_text(build.robots_txt("https://deepfind.com"))
+    assert [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")]
+
+
+def test_the_launch_state_is_open_or_closed_and_vercel_json_agrees():
+    state = json.loads((ROOT / "launch.json").read_text())
+    assert state["crawlers"] in ("open", "closed") and state["since"] and state["opens_when"]
+    assert check_site.check_headers() == []
+

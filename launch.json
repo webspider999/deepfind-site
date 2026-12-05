@@ -1,0 +1,7 @@
+{
+ "crawlers": "closed",
+ "since": "2026-12-05",
+ "decided_by": "Web, 5 Dec 2026, 15:56: point deepfind.com at this site now and check everything live",
+ "why": "Some issued records have known problems that get version 2 before the site is open to crawlers. Until then deepfind.com is served to anyone who visits it, robots.txt asks every crawler to stay out, and every response carries X-Robots-Tag: noindex, nofollow.",
+ "opens_when": "Version 2 of the affected records is served and the sixth blind read passes, at Web's word. Opening is one commit: crawlers set to open here, and the closed rule taken out of vercel.json's headers; check_site.py fails the build if the two disagree."
+}

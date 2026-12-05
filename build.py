@@ -12,7 +12,8 @@ byte for byte as stored, the plain text), and the pages around them:
   /bulk         Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read
                 and credit it (request 56)
   /404.html     the page for any address that holds nothing
-  /robots.txt   every crawler welcome, and where the sitemap is
+  /robots.txt   every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every
+                crawler asked to stay out
   /sitemap.xml  every page's address (Day 10)
   /llms.txt     how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout)
   /api          every address a program uses, and every answer the ID lookup gives (Day 10)
@@ -36,6 +37,21 @@ sys.path.insert(0, str(HERE))
 import render  # noqa: E402
 
 TIER = {c: (name, i) for i, (c, name, _) in enumerate(render.TIERS, start=1)}
+
+
+def crawlers_open() -> bool:
+    """launch.json: deepfind.com is served before it is open to crawlers (Web, 5 Dec 2026, 15:56). While "crawlers" is
+    "closed", robots.txt asks every crawler to stay out and vercel.json sends noindex, nofollow on every response."""
+    state = json.loads((HERE / "launch.json").read_text(encoding="utf-8"))["crawlers"]
+    if state not in ("open", "closed"):
+        raise SystemExit(f"launch.json: crawlers is {state!r}, not open or closed")
+    return state == "open"
+
+
+def robots_txt(site: str) -> str:
+    if crawlers_open():
+        return f"User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n"
+    return "User-agent: *\nDisallow: /\n"
 EXTRA_CSS = """
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
 .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
@@ -486,7 +502,7 @@ def machine_files(out: Path, records: list, held: str, n: int, size: int, digest
     Each says only what the build itself serves; check_site.py holds them to the built files and to the store."""
     ex = EXAMPLE["id"]
     site = render.SITE
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n", encoding="utf-8")
+    (out / "robots.txt").write_text(robots_txt(site), encoding="utf-8")
 
     # sitemap: the site's pages, then every issued record's page, newest number last; lastmod only where a record says it
     urls = [f"<url><loc>{site}{p}</loc></url>" for p in SITE_PAGES]

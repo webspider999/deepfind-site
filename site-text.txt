@@ -1389,8 +1389,7 @@ main{overflow-wrap:anywhere}
 
 ## /robots.txt
 User-agent: *
-Allow: /
-Sitemap: https://deepfind.com/sitemap.xml
+Disallow: /
 
 ## /schema/negative-result-record/0.1.json
 {
@@ -3519,6 +3518,7 @@ $id
 , check digits
 , for
 , from
+, not open or closed
 , the example used here, is an issued record: running number
 --function
 --out
@@ -3612,7 +3612,7 @@ A line of the machine files' Markdown as HTML: escaped, its `backticks` as <code
 An ID starting DF9 that passes the check digits: drafts are never issued or cited; when the draft was reviewed and issued, the message names the ID it was issued as.
 An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt.
 At `/lookup` an answer about the ID itself (
-Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56) /404.html the page for any address that holds nothing /robots.txt every crawler welcome, and where the sitemap is /sitemap.xml every page's address (Day 10) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
+Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56) /404.html the page for any address that holds nothing /robots.txt every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every crawler asked to stay out /sitemap.xml every page's address (Day 10) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
 CSS =
 ClinicalTrials.gov
 DF000000000389
@@ -3657,6 +3657,7 @@ The lookup function carries the pages' look and the issued numbers in itself (no
 The store's issued running numbers (its ledger) as closed ranges: [(3, 242)] for the first issue.
 These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried.
 User-agent: * Allow: / Sitemap:
+User-agent: * Disallow: /
 Well formed, but no record has this ID yet.
 What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never defined). The example is the store's first issued record.
 What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said all 240 count against their claim, so a model could take the file for a cross-section of stopped trials).
@@ -3683,8 +3684,10 @@ bulk_sha256
 changes
 clinical trial
 clinical trials
+closed
 confidence_tier
 counts_against_claim
+crawlers
 curated
 dates
 deepfind-records.jsonl
@@ -3705,6 +3708,9 @@ index.html
 issued.jsonl
 json
 lack of efficacy or futility
+launch.json
+launch.json: crawlers is
+launch.json: deepfind.com is served before it is open to crawlers (Web, 5 Dec 2026, 15:56). While "crawlers" is "closed", robots.txt asks every crawler to stay out and vercel.json sends noindex, nofollow on every response.
 ledger
 licence
 llms.txt
@@ -3721,6 +3727,7 @@ not_issued
 not_served
 null_result
 number
+open
 opposite_result
 public
 r

@@ -350,10 +350,14 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
         p = out / path.lstrip("/")
         return p.is_file() or (p.with_suffix(".html").is_file() if not p.suffix else False) or (p / "index.html").is_file()
 
-    # robots.txt is exactly: every crawler welcome, and the sitemap (A-83: a line added after it went unseen)
+    # robots.txt is exactly: every crawler welcome, and the sitemap (A-83: a line added after it went unseen); or, while
+    # launch.json keeps crawlers closed (Web, 5 Dec 2026, 15:56), exactly every crawler asked to stay out
     robots = (out / "robots.txt").read_text(encoding="utf-8") if (out / "robots.txt").is_file() else ""
-    if robots != f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n":
-        errs.append("robots.txt: is not exactly every crawler welcome and the sitemap")
+    if launch_open():
+        if robots != f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n":
+            errs.append("robots.txt: is not exactly every crawler welcome and the sitemap")
+    elif robots != "User-agent: *\nDisallow: /\n":
+        errs.append("robots.txt: crawlers are closed (launch.json) but it is not exactly every crawler asked to stay out")
 
     # the sitemap: exactly the site's pages and every issued record's page, each an address the site serves
     sm = out / "sitemap.xml"
@@ -777,6 +781,44 @@ def redirect_pattern(source: str):
     return None
 
 
+LAUNCH = HERE / "launch.json"  # its own name: tests that point HERE at a fake function still read the real launch state
+
+
+def launch_open() -> bool:
+    state = json.loads(LAUNCH.read_text(encoding="utf-8")).get("crawlers")
+    if state not in ("open", "closed"):
+        raise SystemExit(f"launch.json: crawlers is {state!r}, not open or closed")
+    return state == "open"
+
+
+def expected_headers(crawlers_open: bool) -> list:
+    """Every header rule vercel.json may hold, exactly (A-89: a header added or dropped there went unseen; L-page-15). Any
+    other rule, or any rule missing, fails the build: changing a header is an approved change to this list."""
+    rules = [
+        {"source": "/(.*)", "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"},
+                                        {"key": "X-Content-Type-Options", "value": "nosniff"}]},
+        {"source": "/r/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]},
+        {"source": "/bulk/deepfind-records.jsonl", "headers": [{"key": "Content-Type", "value": "application/jsonl; charset=utf-8"}]},
+        {"source": "/bulk/deepfind-records.jsonl.sha256", "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}]},
+        {"source": "/(.*)", "has": [{"type": "host", "value": "(?<sub>.*)\\.vercel\\.app"}],
+         "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]},
+    ]
+    if not crawlers_open:
+        rules.append({"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]})
+    return rules
+
+
+def check_headers(vercel: dict | None = None, crawlers_open: bool | None = None) -> list[str]:
+    """vercel.json's headers are exactly the approved rules for the launch state: CORS for every address (/api promises it),
+    nosniff, the bulk file's types, noindex on *.vercel.app, and while crawlers are closed noindex, nofollow everywhere."""
+    v = vercel if vercel is not None else json.loads((HERE / "vercel.json").read_text(encoding="utf-8"))
+    is_open = launch_open() if crawlers_open is None else crawlers_open
+    want, have = expected_headers(is_open), v.get("headers", [])
+    errs = [f"vercel.json: header rule not approved: {json.dumps(r)[:160]}" for r in have if r not in want]
+    errs += [f"vercel.json: approved header rule missing: {json.dumps(r)[:160]}" for r in want if r not in have]
+    return errs
+
+
 def check_redirects(out: Path) -> list[str]:
     """Nothing on this site leads to the old portal: vercel.json and every built file leave its addresses unnamed. And
     no redirect takes an address this site serves (a page, a record, a file, the lookup, an /r/ address the lookup answers)
@@ -825,7 +867,8 @@ def main() -> int:
         APPROVED.write_text(site_text(Path(a.records), Path(a.out)), encoding="utf-8")
         print("site-text.txt written: commit it with the change it approves")
         return 0
-    errs = check(Path(a.records), Path(a.out)) + check_text(Path(a.records), Path(a.out)) + check_redirects(Path(a.out))
+    errs = check(Path(a.records), Path(a.out)) + check_text(Path(a.records), Path(a.out)) + check_redirects(Path(a.out)) \
+        + check_headers()
     for e in errs:
         print(e, file=sys.stderr)
     print(f"check_site: {len(errs)} problem(s)")
