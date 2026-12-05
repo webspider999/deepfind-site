@@ -187,7 +187,7 @@ def test_what_the_check_digits_promise_holds_for_every_issued_id():
 @pytest.mark.parametrize("raw,phrase,reason", [
     ("DF000000000388", "fails the ID check", "fails_check_digits"),
     ("DF" + mod97("9000000001"), "is a draft ID", "draft_id"),
-    ("RESERVED", "has not been issued yet", "reserved_not_issued"),
+    ("RESERVED", "is never issued", "reserved_not_issued"),
     ("hello", "That is not a DeepFind ID", "not_an_id"),
 ])
 def test_every_miss_says_what_is_wrong_in_the_form_asked_for(raw, phrase, reason):
@@ -1006,7 +1006,7 @@ def test_only_the_issued_spelling_of_a_number_is_valid():
 @pytest.mark.parametrize("q,status,ctype", [
     ("/lookup?id=DF000000000389.json&id=DF000000000486.json", 400, "application/json"),   # two_ids, in the form asked for
     ("/lookup?id=DF000000000389/v1.txt&id=DF000000000389/v2.txt", 400, "text/plain"),     # two_versions
-    ("/lookup?id=DF000000000389/vx/v2", 200, "text/html"),                                # crashed before (A-83)
+    ("/lookup?id=DF000000000389/vx/v2", 404, "text/html"),                                # crashed (A-83); version 2 (A-85)
     (f"/r/{id_of(10**9)}/v1.json", 404, "application/json"),                              # a versioned miss keeps its form
     (f"/lookup?id={id_of(10**9)}/v1.json", 200, "application/json"),                      # and its place
 ])
@@ -1039,11 +1039,33 @@ def test_two_ids_or_versions_in_one_value_are_answered_in_the_form_asked(q, stat
     assert st == status and hd["Content-Type"].startswith("application/json") and json.loads(body)["reason"] == reason
 
 
-def test_one_id_beside_junk_is_that_id_and_an_id_inside_junk_is_named():
+def test_one_id_with_anything_round_it_is_that_id():
+    # third blind read (A-85): the site's own credit line, Markdown, a pasted lookup address, '#', the last ending
     assert lookup.answer("/lookup?id=DF000000000389&id=hello")[1]["Location"] == "/r/DF000000000389"
-    st, _, body = lookup.answer("/r/DF000000000389.xml.json")
+    for raw, where in [("/r/DF000000000389.xml.json", "/r/DF000000000389.json"),
+                       ("/lookup?id=" + quote("DeepFind record DF000000000389, https://deepfind.com/r/DF000000000389.json"), "/r/DF000000000389.json"),
+                       ("/lookup?id=" + quote("[DF000000000389](https://deepfind.com/r/DF000000000389)"), "/r/DF000000000389"),
+                       ("/lookup?id=" + quote("`DF000000000389`.txt"), "/r/DF000000000389.txt"),
+                       ("/lookup?id=" + quote("https://deepfind.com/lookup?id=DF000000000389.json"), "/r/DF000000000389.json"),
+                       ("/lookup?id=%23DF000000000389.json", "/r/DF000000000389.json"),
+                       ("/lookup?id=DF000000000389.json.txt", "/r/DF000000000389.txt"),
+                       ("/lookup?id=DF000000000389/v1/v01.json", "/r/DF000000000389.json"),
+                       ("/lookup?id=DF000000000389@v1", "/r/DF000000000389")]:
+        st, hd, _ = lookup.answer(raw)
+        assert st == 302 and hd["Location"] == where, raw
+
+
+@pytest.mark.parametrize("q,status,reason", [
+    ("/lookup?id=DF000000000389DF000000000486.json", 400, "two_ids"),
+    ("/lookup?id=DF000000000389/v2/v2.json", 404, "no_such_version"),
+    ("/lookup?id=DF000000000389/v1.1.json", 404, "no_such_version"),
+    ("/lookup?id=DF0000000003890.json", 200, "not_an_id"),
+    ("/lookup?id=DF000000000195.json", 200, "reserved_not_issued"),
+])
+def test_ids_run_together_and_versions_spelt_twice(q, status, reason):
+    st, hd, body = lookup.answer(q)
     data = json.loads(body)
-    assert st == 404 and data["reason"] == "not_an_id" and "DF000000000389, an issued record" in data["message"]
+    assert st == status and data["reason"] == reason and data["issued"] == data["found"]
 
 
 @needs_store

@@ -290,7 +290,7 @@ def check(store: Path, out: Path) -> list[str]:
         errs.append("bulk: SHA-256 does not match the file")
 
     errs += check_machine_files(out, stored)
-    errs += check_answers(out, stored, ledger, mod, nrr)
+    errs += check_answers(out, stored, ledger, mod, nrr, store)
 
     # every link inside the site leads somewhere
     def exists(path: str) -> bool:
@@ -435,7 +435,7 @@ def served(out: Path, url: str) -> bool:
     return p.is_file() or (not p.suffix and p.with_suffix(".html").is_file()) or (p / "index.html").is_file()
 
 
-def check_answers(out: Path, stored: dict, ledger: list, mod, nrr) -> list[str]:
+def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) -> list[str]:
     """What the machine files and the pages for programs promise, held to what the site and the lookup do (A-83, 5 Dec
     2026: the blind read found an ID check that let seven second spellings of issued IDs through, statuses the pages
     misstated, a judge named by the wrong field, and figures and links no check read)."""
@@ -526,6 +526,7 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr) -> list[str]:
         if f.is_file() and want not in f.read_text(encoding="utf-8"):
             errs.append(f"{name}: does not give the lookup's statuses and fields as build.REASONS has them")
     # what the issued records say about their claims (A-84), on every page that says what the library holds
+    build.set_ledger(store)
     line = build.verdicts(recs)
     for name, want in (("llms.txt", line), ("api.html", build.code(line)), ("bulk/index.html", build.code(line)),
                        ("index.html", build.code(line)), ("r/index.html", build.code(line))):
@@ -535,6 +536,23 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr) -> list[str]:
     counted = collections.Counter(r["counts_against_claim"] for r in recs)
     if line.startswith("Every record so far counts against its claim") and set(counted) != {"yes"}:
         errs.append("build.verdicts: says every record counts against its claim; the store says otherwise")
+
+    # the format the store's own workflows check with is the one the site is built with (third blind read, 5 Dec 2026)
+    lock = dict(re.findall(r"(?m)^([A-Z_]+)=(\S+)$", (Path(__file__).resolve().parent / "site.lock").read_text(encoding="utf-8")))
+    for wf in sorted((store / ".github" / "workflows").glob("*.yml")):
+        for ref in re.findall(r"(?m)^\s+ref: ([0-9a-f]{40})$", wf.read_text(encoding="utf-8")):
+            if ref != lock.get("FORMAT_COMMIT"):
+                errs.append(f"store {wf.name}: checks with format {ref[:7]}; the site is built with {lock.get('FORMAT_COMMIT', '?')[:7]}")
+    # a dated promise on the page is kept or changed: the first snapshot's date (third blind read)
+    import datetime
+    bulk = (out / "bulk" / "index.html").read_text(encoding="utf-8") if (out / "bulk" / "index.html").is_file() else ""
+    if "the first is due on 1 January 2027" in bulk and datetime.date.today() > datetime.date(2027, 1, 1):
+        errs.append("bulk/index.html: still says the first snapshot is due on 1 January 2027; list the snapshots")
+    # the format's schema is served at its own $id, byte for byte
+    sid = json.loads(build.render.nrr.SCHEMA_PATH.read_text(encoding="utf-8"))["$id"]
+    served_schema = out / sid[len(SITE) + 1:]
+    if not served_schema.is_file() or served_schema.read_bytes() != build.render.nrr.SCHEMA_PATH.read_bytes():
+        errs.append(f"{sid}: the format's schema is not served at its own $id")
 
     # 3. figures the pages give about the bulk file are the file's own
     raw = (out / "bulk" / "deepfind-records.jsonl").read_bytes()
@@ -710,7 +728,7 @@ def check_text(store: Path, out: Path) -> list[str]:
 # Addresses this site has planned for its own pages (design requests 47 and 48, the plan's Days 10 and 11): no redirect may
 # take them, even before the page exists.
 RESERVED = {"/library", "/guide", "/add", "/where-to-publish", "/search", "/privacy", "/about", "/terms", "/contact", "/support",
-            "/api", "/llms.txt", "/sitemap.xml", "/changes.json", "/favicon.svg", "/favicon.ico", "/claim", "/report"}
+            "/api", "/llms.txt", "/sitemap.xml", "/changes.json", "/favicon.svg", "/favicon.ico", "/claim", "/report", "/schema"}
 
 
 def redirect_pattern(source: str):

@@ -184,6 +184,7 @@ ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999
 .tail h2{margin-top:1.5rem}
 .tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
 .cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+.citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
@@ -618,7 +619,9 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
         ("Content hash", f"<code>{esc(r['content_hash'])}</code>"
          "<small>a fingerprint of the record's content, for spotting copies and changes</small>"),
         ("Also available as", "None yet: a draft is not published" if draft else formats),
-    ]), f'<h2>Cite this record</h2><p class="cite">{esc(draft_cite(r) if draft else citation(r))}</p>', "</section>"]
+    ]), f'<h2>Cite this record</h2><p class="cite">{esc(draft_cite(r) if draft else citation(r))}</p>'
+        + ("" if draft else '<p class="citenote">The full reference, for a paper or a dataset\'s notes; to credit reuse, the '
+           'Credit line above is enough.</p>'), "</section>"]
     parts.append("".join(tail))
 
     robots = "noindex, nofollow" if draft else "noindex, follow" if example else "index, follow, max-snippet:-1"

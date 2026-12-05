@@ -26,6 +26,7 @@ import collections
 import hashlib
 import html
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -125,6 +126,11 @@ def shell(title: str, desc: str, body: str, current: str | None = None, robots: 
 EXAMPLE = {"id": "DF000000000389"}   # set from the store by build() and function_block(): its first issued ID
 
 
+def set_ledger(store: Path) -> None:
+    LEDGER["runs"] = {json.loads(x).get("run") for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines()
+                      if x.strip()}
+
+
 def first_issued(store: Path) -> str:
     lines = [json.loads(x) for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     return min(lines, key=lambda x: x["number"])["id"]
@@ -172,6 +178,7 @@ def holdings(records: list) -> str:
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
+LEDGER = {"runs": set()}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
 STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
 
@@ -185,14 +192,27 @@ def verdicts(records: list) -> str:
     else:
         out = (f"{c['yes']:,} count against their claim, {c['no']:,} do not and {c['unclear']:,} cannot say "
                "(the field `counts_against_claim`).")
+    # how they were chosen (third blind read, 5 Dec 2026: the split read as a rate for stopped trials)
+    runs = LEDGER["runs"]
+    mappers = {m.group(1) for r in records
+               for m in [re.search(r"DeepFind .+? mapper ([0-9][0-9.]*[0-9])", r["source"].get("changes") or "")] if m}
+    sources = {r["source"]["name"] for r in records}
+    if len(runs) == 1 and len(mappers) == 1 and len(sources) == 1:
+        out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}) and are the "
+                "ones that passed every check before an ID was issued")
+        chosen = True
+    else:
+        chosen = False
     stops = collections.Counter(tuple(r["stop_reasons"]) for r in records if r.get("stop_reasons"))
     if stops and sum(stops.values()) == len(records):
         readers = {r["stop_reasons_by"].split(":")[0] for r in records}
         who = STOP_READER[next(iter(readers))] if len(readers) == 1 else "whoever each record's `stop_reasons_by` names"
         parts = [f"{n:,} {'were ' if i == 0 else ''}stopped for {' and '.join(STOP_NAME.get(s, s) for s in k)}"
                  for i, (k, n) in enumerate(sorted(stops.items(), key=lambda x: (-x[1], x[0])))]
-        out += " " + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + \
-            f", as {who} read each registry's stop reason."
+        out += (": " if chosen else " ") + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + \
+            f", as {who} read each registry's stop reason. These counts are not a rate for stopped trials in general."
+    elif chosen:
+        out += "."
     return out
 
 
@@ -219,6 +239,7 @@ def build(store: Path, out: Path) -> dict:
         shutil.rmtree(out)
     (out / "r").mkdir(parents=True)
     EXAMPLE["id"] = first_issued(store)
+    set_ledger(store)
     pairs = load_records(store)
     records = [r for _, r in pairs]
     for p, r in pairs:
@@ -273,8 +294,14 @@ def build(store: Path, out: Path) -> dict:
                                                    download_page(records, held, len(lines), digest),
                                                    canonical=render.SITE + "/bulk"), encoding="utf-8")
 
-    # the font and its licence; the machine files (Day 10)
+    # the font and its licence; the format's JSON Schema at its own $id; the machine files (Day 10)
     shutil.copytree(HERE / "static" / "fonts", out / "fonts")
+    schema = render.nrr.SCHEMA_PATH
+    sid = json.loads(schema.read_text(encoding="utf-8"))["$id"]
+    if not sid.startswith(render.SITE + "/schema/"):
+        raise SystemExit(f"the format's schema $id {sid} is not under {render.SITE}/schema/")
+    (out / sid[len(render.SITE) + 1:]).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(schema, out / sid[len(render.SITE) + 1:])
     machine_files(out, records, held, n, len(lines), digest)
     return {"records": n, "bulk_sha256": digest}
 
@@ -299,8 +326,10 @@ def judge_line(records: list) -> str:
                ", ".join(JUDGE_NAME[k] for k in FAILURE_ORDER if k in kinds))
         return ("In every record so far, each a trial stopped early, the answer is worked out from the record's "
                 "`stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field "
-                f"just before `counts_against_claim`: in every record so far, {who}. The registry's own words are kept in "
-                "`source.original_labels.whyStopped`.")
+                f"just before `counts_against_claim`: in every record so far, {who}. For a `yes`, DeepFind's fixed rules "
+                "on the registry's own words also had to agree with that reading, and before its ID was issued each record "
+                "passed a model's check against the registry and a blind read; the record itself names only the "
+                "classifier. The registry's own words are kept in `source.original_labels.whyStopped`.")
     return ("For a study stopped early the answer is worked out from its `stop_reasons`. Who assigned those is named in "
             "`stop_reasons_by`, the field just before `counts_against_claim`; the format's spec says how every other kind of "
             "record is judged.")
@@ -354,14 +383,15 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
         "The same, as a file</a></small></dd></div></dl>"
         f'<p class="hint">{esc(COVERAGE)}</p>'
         "<h2>A snapshot to cite, every month</h2>"
-        "<p>On the first of each month (UTC), if any record was issued, corrected or withdrawn since the last snapshot, the "
-        "record store makes a snapshot: the file of every record issued by that day, its SHA-256, and a list of what it holds "
+        "<p>On the first of each month (UTC), if anything in the record store changed since the last snapshot, it makes a "
+        "snapshot named by the last day of the month before: the file of every record issued by that day, its SHA-256, and a "
+        "list of what it holds "
         "(counts by source, kind of failure, confidence tier, status and version, and its first and last ID). Zenodo keeps "
         "the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> "
         "rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which "
         "records were used.</p>"
-        "<p><b>No snapshot has been made yet: the record store is linked to Zenodo, and the first is made on the first of "
-        "next month.</b></p>"
+        "<p><b>No snapshot has been made yet: the first is due on 1 January 2027, holding every record issued by "
+        "31 December 2026.</b></p>"
         "<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the "
         "snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never "
         "for what you used.</p>"
@@ -409,8 +439,7 @@ REASONS = [
     ("fails_check_digits", 200, 404, "The check digits fail: the ID was mistyped or made up."),
     ("draft_id", 200, 404, "An ID starting DF9: drafts are never issued or cited."),
     ("never_issued", 200, 404, "Running number 0, which is never issued."),
-    ("reserved_not_issued", 200, 404,
-     "Kept for one of the format's two worked examples and issued only to that record, once it clears every check."),
+    ("reserved_not_issued", 200, 404, "The ID of one of the format's two worked examples, which is never issued."),
     ("not_issued", 200, 404, "Well formed, but no record has this ID yet."),
     ("no_such_version", 404, 404, "The ID is issued (found is true), but the record has no such version."),
     ("not_served", None, 503, "The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's."),
@@ -429,8 +458,9 @@ def statuses_md() -> str:
 
 
 ID_FIELD = ("`id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id`, `two_ids` and "
-            "`two_versions`); `found` is true only when the ID is issued but the version asked for does not exist or its "
-            "record did not load")
+            "`two_versions`); `issued` is true only when the ID is issued but the version asked for does not exist or its "
+            "record did not load (an issued ID is otherwise sent to its record); `found` says the same, kept for programs "
+            "that read it")
 
 
 def status_text(at_lookup: int | None, under_r: int | None) -> str:
@@ -479,7 +509,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 
 ## Checking an ID
 
-- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong; when the ID ends in `.json`, data with `id`, `found`, `reason` and `message`. {ID_FIELD}. {statuses_md()}
+- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong: a page; when the ID ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`; when it ends in `.txt`, the same as plain text. {ID_FIELD}. {statuses_md()}
 - [Every answer the lookup gives]({site}/api): the page for programs, with every `reason` and its HTTP status
 
 ## Download everything
@@ -492,6 +522,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 ## The format and the record store
 
 - [The Negative Result Record format]({render.FORMAT_URL}): the spec, the JSON Schema and the validator (CC0)
+- [The JSON Schema]({site}/schema/negative-result-record/0.1.json): the schema every record validates against, at its own `$id`
 - [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
 """
     (out / "llms.txt").write_text(llms, encoding="utf-8")
@@ -517,7 +548,7 @@ There is no search for programs yet: to find records on a topic, read the librar
             f'<div><dt><code>/lookup?id=&lt;ID&gt;</code></dt><dd>An issued ID is sent to its record (302). Add <code>.json</code> '
             f'or <code>.txt</code> to the ID to be sent to the record\'s data or text. <a href="/lookup?id={ex}.json">Example</a></dd></div>'
             "<div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or "
-            "<code>.txt</code>, data or text. The data holds <code>id</code>, <code>found</code>, <code>reason</code> and "
+            "<code>.txt</code>, data or text. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and "
             f"<code>message</code>. {code(ID_FIELD)}. {code(statuses_md())}</dd></div></dl>"
             f'<p class="hint">Every <code>reason</code>:</p><dl class="rows">{reasons}</dl>'
             "<h2>Download everything</h2><dl class=\"rows\">"
@@ -527,7 +558,9 @@ There is no search for programs yet: to find records on a topic, read the librar
             f"<code>application/jsonl</code>), the same data as each record's own address: {n:,} records, {size / 1e6:.1f} MB.</dd></div>"
             f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
             '<div><dt><code>/sitemap.xml</code></dt><dd>Every page\'s address.</dd></div>'
-            '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div></dl>'
+            '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
+            '<div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt>'
+            "<dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl>"
             "<p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p>"
             "<h2>Using the records</h2>"
             f"<p>{esc(COVERAGE)} {code(verdicts(records))}</p>"
@@ -536,7 +569,8 @@ There is no search for programs yet: to find records on a topic, read the librar
             f"{code(judge_line(records))} Whether a record counts against its claim is about that one attempt alone, "
             "not a verdict on the claim; one failed attempt does not settle a question.</p>"
             f"<p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for "
-            f"example <code>DeepFind record {ex}, {site}/r/{ex}</code>. What a record takes from its source stays under the source's own "
+            f"example <code>DeepFind record {ex}, {site}/r/{ex}</code> (each record's page also gives the full reference, "
+            "under Cite this record). What a record takes from its source stays under the source's own "
             "terms, given in the record's <code>source.licence</code>. Cite an ID exactly as it is; never shorten, renumber or "
             "invent one. IDs starting DF9 are drafts and are never issued.</p>"
             '<p>Every issued record, and the ledger of the checks each passed, is in the '
