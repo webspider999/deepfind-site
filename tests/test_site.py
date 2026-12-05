@@ -126,7 +126,7 @@ def test_a_well_formed_id_with_no_record_says_so_and_never_redirects():
 # record was not issued. Whether an ID is issued now comes only from ISSUED, written from the store.
 @pytest.mark.parametrize("path", ["/api/lookup?missing=1&id=DF000000000389", "/api/lookup?missing=1&id=DF000000000389.json",
                                   "/r/DF000000000389", "/r/%44F000000000389", "/r/DF000000000389%2Ejson",
-                                  "/api/lookup?missing=1&path=DF000000000389", "LAST"])
+                                  "/api/lookup?missing=1&id=DF000000000389", "LAST"])
 def test_an_issued_id_is_never_called_unissued(path):
     # a redirect to the record, or, where the record's own address reached the function, "issued, but did not load"
     if path == "LAST":
@@ -476,7 +476,7 @@ def test_the_records_own_address_never_redirects_to_itself():
 
 # Third check of 3 Dec 2026: a direct call with an issued ID got a false 503 ("did not load", found: false).
 @pytest.mark.parametrize("path", ["/api/lookup?missing=1&id=DF000000000389", "/api/lookup?missing=1&id=DF000000000389.json",
-                                  "/api/lookup?missing=1&path=DF000000000389.txt"])
+                                  "/api/lookup?missing=1&id=DF000000000389.txt"])
 def test_a_direct_call_with_an_issued_id_goes_to_the_record(path):
     status, headers, _ = get(path)
     assert status == 302 and headers["Location"].startswith("/r/DF000000000389")
@@ -1042,8 +1042,7 @@ def test_two_ids_or_versions_in_one_value_are_answered_in_the_form_asked(q, stat
 def test_one_id_with_anything_round_it_is_that_id():
     # third blind read (A-85): the site's own credit line, Markdown, a pasted lookup address, '#', the last ending
     assert lookup.answer("/lookup?id=DF000000000389&id=hello")[1]["Location"] == "/r/DF000000000389"
-    for raw, where in [("/r/DF000000000389.xml.json", "/r/DF000000000389.json"),
-                       ("/lookup?id=" + quote("DeepFind record DF000000000389, https://deepfind.com/r/DF000000000389.json"), "/r/DF000000000389.json"),
+    for raw, where in [("/lookup?id=" + quote("DeepFind record DF000000000389, https://deepfind.com/r/DF000000000389.json"), "/r/DF000000000389.json"),
                        ("/lookup?id=" + quote("[DF000000000389](https://deepfind.com/r/DF000000000389)"), "/r/DF000000000389"),
                        ("/lookup?id=" + quote("`DF000000000389`.txt"), "/r/DF000000000389.txt"),
                        ("/lookup?id=" + quote("https://deepfind.com/lookup?id=DF000000000389.json"), "/r/DF000000000389.json"),
@@ -1074,3 +1073,37 @@ def test_the_check_catches_a_missing_verdict_line(site, tmp_path):
     s = (copy / "llms.txt").read_text()
     (copy / "llms.txt").write_text(s.replace("Every record so far counts against its claim", "Many records count against their claim", 1))
     assert any("what the records say about their claims" in e for e in check_site.check(STORE, copy))
+
+
+def test_an_ending_deepfind_does_not_serve_is_said_never_guessed():
+    # fourth blind read (A-86): .xml went to the page
+    st, hd, body = lookup.answer("/r/DF000000000389.xml.json")
+    assert st == 400 and json.loads(body)["reason"] == "unknown_form"
+    st, hd, body = lookup.answer("/lookup?id=DF000000000389.csv")
+    assert st == 400 and hd["Content-Type"].startswith("text/html") and 'data-reason="unknown_form"' in body.decode()
+
+
+def test_text_answers_carry_the_fields():
+    st, _, body = lookup.answer("/lookup?id=DF900002388193.txt")
+    t = body.decode()
+    assert t.endswith("reason: draft_id\nid: DF900002388193\nissued: false\n") and "issued as DF000000000389" in t
+
+
+@needs_store
+def test_the_run_figures_on_the_site_are_the_stores(site, tmp_path, monkeypatch):
+    """A-86: the verdict line gives the run's own figures from ledger/runs.json; a changed figure is caught."""
+    out, _ = site
+    store = tmp_path / "store"
+    shutil.copytree(STORE, store, ignore=shutil.ignore_patterns(".git"))
+    p = store / "ledger" / "runs.json"
+    runs = json.loads(p.read_text(encoding="utf-8"))
+    runs["runs"][0]["trials_read"] += 1
+    p.write_text(json.dumps(runs), encoding="utf-8")
+    errs = check_site.check(store, out)
+    assert any("51,970 trials" in e for e in errs) and any("does not say what the records say" in e for e in errs)
+    # and a line that misstates the run is caught apart from the pages that carry it
+    shutil.copy(STORE / "ledger" / "runs.json", p)
+    import build as current          # the module check_site imports, which an earlier test may have swapped
+    real = current.verdicts
+    monkeypatch.setattr(current, "verdicts", lambda recs: real(recs).replace("51,970", "51,907"))
+    assert any("figures are not as ledger/runs.json" in e for e in check_site.check(store, out))

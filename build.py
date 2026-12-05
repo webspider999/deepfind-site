@@ -129,6 +129,8 @@ EXAMPLE = {"id": "DF000000000389"}   # set from the store by build() and functio
 def set_ledger(store: Path) -> None:
     LEDGER["runs"] = {json.loads(x).get("run") for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines()
                       if x.strip()}
+    p = store / "ledger" / "runs.json"
+    LEDGER["about"] = {r["run"]: r for r in json.loads(p.read_text(encoding="utf-8"))["runs"]} if p.is_file() else {}
 
 
 def first_issued(store: Path) -> str:
@@ -178,7 +180,7 @@ def holdings(records: list) -> str:
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
-LEDGER = {"runs": set()}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
+LEDGER = {"runs": set(), "about": {}}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
 STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
 
@@ -198,8 +200,16 @@ def verdicts(records: list) -> str:
                for m in [re.search(r"DeepFind .+? mapper ([0-9][0-9.]*[0-9])", r["source"].get("changes") or "")] if m}
     sources = {r["source"]["name"] for r in records}
     if len(runs) == 1 and len(mappers) == 1 and len(sources) == 1:
-        out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}) and are the "
-                "ones that passed every check before an ID was issued")
+        about = LEDGER["about"].get(next(iter(runs)))
+        unit = "trials" if next(iter(sources)) == "ClinicalTrials.gov" else "entries"
+        if about and set(c) == {"yes"}:               # the run's own figures (the store's ledger/runs.json; A-86)
+            out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}), which read "
+                    f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
+                    f"{about['counts_against_claim']['yes']:,} of them counting against their claim; these are the ones of "
+                    "those that have passed every check so far")
+        else:
+            out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}) and are the "
+                    "ones that passed every check before an ID was issued")
         chosen = True
     else:
         chosen = False
@@ -384,8 +394,8 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
         f'<p class="hint">{esc(COVERAGE)}</p>'
         "<h2>A snapshot to cite, every month</h2>"
         "<p>On the first of each month (UTC), if anything in the record store changed since the last snapshot, it makes a "
-        "snapshot named by the last day of the month before: the file of every record issued by that day, its SHA-256, and a "
-        "list of what it holds "
+        "snapshot named by the last day of the month before: the file of every record issued by that day, each as it stood "
+        "when the snapshot was cut, its SHA-256, and a list of what it holds "
         "(counts by source, kind of failure, confidence tier, status and version, and its first and last ID). Zenodo keeps "
         "the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> "
         "rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which "
@@ -437,7 +447,8 @@ SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup")   # the site's own pages, f
 REASONS = [
     ("not_an_id", 200, 404, "Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null."),
     ("fails_check_digits", 200, 404, "The check digits fail: the ID was mistyped or made up."),
-    ("draft_id", 200, 404, "An ID starting DF9: drafts are never issued or cited."),
+    ("draft_id", 200, 404, "An ID starting DF9 that passes the check digits: drafts are never issued or cited; when the "
+     "draft was reviewed and issued, the message names the ID it was issued as."),
     ("never_issued", 200, 404, "Running number 0, which is never issued."),
     ("reserved_not_issued", 200, 404, "The ID of one of the format's two worked examples, which is never issued."),
     ("not_issued", 200, 404, "Well formed, but no record has this ID yet."),
@@ -445,6 +456,7 @@ REASONS = [
     ("not_served", None, 503, "The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's."),
     ("two_ids", 400, 400, "The address carries two different IDs: ask for one at a time. Its id is null."),
     ("two_versions", 400, 400, "The address asks for two different versions: ask for one at a time. Its id is null."),
+    ("unknown_form", 400, 400, "An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt."),
 ]
 
 
@@ -509,7 +521,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 
 ## Checking an ID
 
-- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong: a page; when the ID ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`; when it ends in `.txt`, the same as plain text. {ID_FIELD}. {statuses_md()}
+- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); so is any request for a version (`/v2`, `version 2`, `?v=2`), and the last ending (`.json`, `.txt`) decides the form. Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`. {ID_FIELD}. {statuses_md()}
 - [Every answer the lookup gives]({site}/api): the page for programs, with every `reason` and its HTTP status
 
 ## Download everything
@@ -548,7 +560,12 @@ There is no search for programs yet: to find records on a topic, read the librar
             f'<div><dt><code>/lookup?id=&lt;ID&gt;</code></dt><dd>An issued ID is sent to its record (302). Add <code>.json</code> '
             f'or <code>.txt</code> to the ID to be sent to the record\'s data or text. <a href="/lookup?id={ex}.json">Example</a></dd></div>'
             "<div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or "
-            "<code>.txt</code>, data or text. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and "
+            "<code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a "
+            "citation, Markdown or a pasted address, any case, spaces or dashes); so is any request for a version, and the "
+            "last ending decides the form; two different endings in two values give the page. The text answer ends with the "
+            "lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and the page carries the same as "
+            "<code>data-</code> attributes. The lookup takes one parameter, <code>id</code>; <code>missing=1</code> is the "
+            "site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and "
             f"<code>message</code>. {code(ID_FIELD)}. {code(statuses_md())}</dd></div></dl>"
             f'<p class="hint">Every <code>reason</code>:</p><dl class="rows">{reasons}</dl>'
             "<h2>Download everything</h2><dl class=\"rows\">"
@@ -608,7 +625,18 @@ def function_block(store: Path) -> str:
                       f"FORM = {json.dumps(lookup_form())}",
                       f"ISSUED = {issued_ranges(store)!r}",
                       f"EXAMPLE_ID = {EXAMPLE['id']!r}",
+                      f"DRAFTS = {drafts_issued(store)!r}",
                       FUNCTION_END])
+
+
+def drafts_issued(store: Path) -> dict:
+    """draft ID -> the ID it was issued as, from the ledger (A-86: the draft answer pointed to the ledger without naming it)."""
+    out = {}
+    for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines():
+        if x.strip():
+            e = json.loads(x)
+            out.setdefault(e["draft_id"], e["id"])
+    return dict(sorted(out.items()))
 
 
 def write_function(store: Path) -> None:

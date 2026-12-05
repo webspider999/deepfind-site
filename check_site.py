@@ -17,6 +17,7 @@ lookup gives; and what these files say about the library holds of the store, as 
 from __future__ import annotations
 
 import argparse
+from urllib.parse import quote
 import collections
 import hashlib
 import html
@@ -175,6 +176,14 @@ def check(store: Path, out: Path) -> list[str]:
         for r in recs:
             groups[key(r)] = groups.get(key(r), 0) + 1
         allowed |= set(groups.values())
+    # a run that issued records may be described by its own figures, as the store's ledger/runs.json gives them (A-86);
+    # only for runs that issued records here, and the sentence that states them must give them exactly
+    runs_file = store / "ledger" / "runs.json"
+    issued_runs = {json.loads(x).get("run") for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()}
+    runs = [r for r in (json.loads(runs_file.read_text(encoding="utf-8"))["runs"] if runs_file.is_file() else [])
+            if r["run"] in issued_runs]
+    for r in runs:
+        allowed |= {r["trials_read"], r["records"]}
     # the library's list is the records' own first lines (the record checks govern those), so it is left out here
     texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>', " ", f.read_text(encoding="utf-8"), flags=re.S))
              for f in out.rglob("*.html") if not re.fullmatch(r"DF\d{12}\.html", f.name)}
@@ -471,7 +480,7 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     asks = {"not_an_id": "hello", "fails_check_digits": wrong, "draft_id": draft, "never_issued": "DF000000000098",
             "reserved_not_issued": reserved, "not_issued": unissued}
     listed = {k: (a, b) for k, a, b, _ in build.REASONS}
-    if set(listed) != set(asks) | {"no_such_version", "not_served", "two_ids", "two_versions"}:
+    if set(listed) != set(asks) | {"no_such_version", "not_served", "two_ids", "two_versions", "unknown_form"}:
         errs.append(f"build.REASONS: {sorted(listed)} are not the reasons this check knows how to ask for")
     types = {"": "text/html", "json": "application/json", "txt": "text/plain"}
 
@@ -485,6 +494,8 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
             q = f"/r/{first}{e}"
         elif reason == "two_ids":
             q = f"/lookup?id={first}{e}&id={recs[1]['id']}{e}" if place == "lookup" else f"/r/{first},{recs[1]['id']}{e}"
+        elif reason == "unknown_form":
+            q = f"/lookup?id={first}.xml{e}" if place == "lookup" else f"/r/{first}.xml{e}"
         else:
             q = f"/lookup?id={first}/v1{e}&id={first}/v2{e}" if place == "lookup" else f"/r/{first}/v1/v2{e}"
         st, hd, body = mod.answer(q)
@@ -512,14 +523,23 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
 
     # 2b. an issued ID as it sits in prose or a citation goes to its record (A-84), in every place and form
     for wrap in ("{}.", "{},", '"{}"', "({})", "<{}>", "DeepFind {}", "DeepFind record {}", "<https://deepfind.com/r/{}>",
-                 "\u201c{}\u201d", "{}/V1"):
+                 "\u201c{}\u201d", "{}/V1", "Is this real? {}", "Note #2: {}", "`{}`", "[{}](https://deepfind.com/r/{})",
+                 "ID: {}", "{} version 1"):
         for ext in ("", ".json", ".txt"):
-            x = wrap.format(first + ext) if "V1" not in wrap else wrap.format(first) + ext
-            for q in (f"/lookup?id={x}", f"/r/{x}"):
+            x = (wrap.format(first, first) + ext if any(w in wrap for w in ("V1", "](", "version"))
+                 else wrap.format(first + ext))
+            for q in (f"/lookup?id={quote(x, safe='')}", f"/r/{quote(x, safe='/:@')}"):   # as a browser sends them
                 st, hd, _ = mod.answer(q)
                 if st != 302 or hd.get("Location") != f"/r/{first}{ext}":
                     errs.append(f"api/lookup.py: {q} answers {st} {hd.get('Location', '')}, not a redirect to /r/{first}{ext}")
-    # what the pages say of the statuses and of `id` is said from REASONS, the list just checked against the function
+    # a version other than 1, however it is asked for, is never served as version 1 (A-86)
+    for spelt in ("/v2", "@v2", "v2", " version 2", ", version 2", "/version/2", "/versions/2", "?v=2", "-v2", " (v2)", "/2",
+                  "/v-1", "/v1e3", "/v1.1", "/vv2"):
+        for ext in ("", ".json"):
+            st, hd, _ = mod.answer("/lookup?id=" + quote(first + spelt + ext))
+            if st != 404:
+                errs.append(f"api/lookup.py: {first}{spelt}{ext} answers {st} {hd.get('Location', '')}, not 'no such version'")
+        # what the pages say of the statuses and of `id` is said from REASONS, the list just checked against the function
     for name, want in (("llms.txt", build.statuses_md()), ("api.html", build.code(build.statuses_md())),
                        ("llms.txt", build.ID_FIELD), ("api.html", build.code(build.ID_FIELD))):
         f = out / name
@@ -534,6 +554,17 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
         if f.is_file() and want not in f.read_text(encoding="utf-8"):
             errs.append(f"{name}: does not say what the records say about their claims (build.verdicts)")
     counted = collections.Counter(r["counts_against_claim"] for r in recs)
+    # a run's figures in that line are the store's own (ledger/runs.json), read here apart from build.verdicts
+    ledger_lines = [json.loads(x) for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    runs_file = store / "ledger" / "runs.json"
+    for r in (json.loads(runs_file.read_text(encoding="utf-8"))["runs"] if runs_file.is_file() else []):
+        if r["run"] not in {e.get("run") for e in ledger_lines}:
+            continue
+        figures = (r["trials_read"], r["records"], r["counts_against_claim"]["yes"])
+        if r["mapper"].rsplit(" ", 1)[-1] in line and not all(f"{x:,}" in line for x in figures):
+            errs.append(f"build.verdicts: run {r['run']}'s figures are not as ledger/runs.json gives them {figures}")
+        if len({e["id"] for e in ledger_lines if e.get("run") == r["run"]}) > r["counts_against_claim"]["yes"] and set(counted) == {"yes"}:
+            errs.append(f"ledger/runs.json: run {r['run']} issued more records counting against their claim than it made")
     if line.startswith("Every record so far counts against its claim") and set(counted) != {"yes"}:
         errs.append("build.verdicts: says every record counts against its claim; the store says otherwise")
 

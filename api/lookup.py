@@ -32,6 +32,7 @@ FOOTER = "<p>DeepFind is the library of failed attempts. Each record reports one
 FORM = "<label class=\"asklabel\" for=\"id\">Look up a DeepFind ID</label><form class=\"ask\" action=\"/lookup\" method=\"get\" role=\"search\"><input id=\"id\" name=\"id\" type=\"text\" inputmode=\"text\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"DF000000000389\" value=\"\"><button type=\"submit\">Look up</button></form><p class=\"hint\">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.</p>"
 ISSUED = [(3, 242)]
 EXAMPLE_ID = 'DF000000000389'
+DRAFTS = {'DF900002388193': 'DF000000000389', 'DF900004014495': 'DF000000000486', 'DF900011735113': 'DF000000000583', 'DF900011770227': 'DF000000000680', 'DF900011788463': 'DF000000000777', 'DF900012621790': 'DF000000000874', 'DF900014101137': 'DF000000000971', 'DF900014216858': 'DF000000001068', 'DF900016169468': 'DF000000001165', 'DF900017871139': 'DF000000001262', 'DF900019934232': 'DF000000001359', 'DF900024137145': 'DF000000001456', 'DF900027729055': 'DF000000001553', 'DF900027730316': 'DF000000001650', 'DF900027731674': 'DF000000001747', 'DF900027732935': 'DF000000001844', 'DF900027942261': 'DF000000001941', 'DF900029719398': 'DF000000002038', 'DF900030019613': 'DF000000002135', 'DF900030459023': 'DF000000002232', 'DF900031228621': 'DF000000002329', 'DF900032267394': 'DF000000002426', 'DF900034764659': 'DF000000002523', 'DF900034843908': 'DF000000002620', 'DF900035119582': 'DF000000002717', 'DF900035269059': 'DF000000002814', 'DF900036388342': 'DF000000002911', 'DF900036679536': 'DF000000003008', 'DF900037094211': 'DF000000003105', 'DF900037680576': 'DF000000003202', 'DF900039414742': 'DF000000003396', 'DF900040194719': 'DF000000003493', 'DF900040266208': 'DF000000003590', 'DF900040288324': 'DF000000003687', 'DF900040825219': 'DF000000003784', 'DF900041291983': 'DF000000003881', 'DF900042591977': 'DF000000003978', 'DF900043422685': 'DF000000004075', 'DF900043435683': 'DF000000004172', 'DF900043963460': 'DF000000004269', 'DF900045743119': 'DF000000004366', 'DF900046286513': 'DF000000004463', 'DF900047348663': 'DF000000004560', 'DF900047565749': 'DF000000004657', 'DF900048755260': 'DF000000004754', 'DF900049169935': 'DF000000004851', 'DF900049891421': 'DF000000004948', 'DF900049923916': 'DF000000005045', 'DF900050564892': 'DF000000005142', 'DF900053107650': 'DF000000005239', 'DF900053898006': 'DF000000005336', 'DF900054490870': 'DF000000005433', 'DF900054566239': 'DF000000005530', 'DF900055019908': 'DF000000005627', 'DF900055175981': 'DF000000005724', 'DF900057315704': 'DF000000005821', 'DF900059365896': 'DF000000005918', 'DF900060310967': 'DF000000006015', 'DF900060888117': 'DF000000006112', 'DF900063254141': 'DF000000006209', 'DF900063882022': 'DF000000006306', 'DF900063883380': 'DF000000006403', 'DF900067111249': 'DF000000006597', 'DF900067180119': 'DF000000006694', 'DF900067902963': 'DF000000006791', 'DF900068759667': 'DF000000006888', 'DF900070222136': 'DF000000006985', 'DF900071225795': 'DF000000007082', 'DF900071858817': 'DF000000007179', 'DF900072698643': 'DF000000007276', 'DF900074054509': 'DF000000007373', 'DF900075972005': 'DF000000007470', 'DF900076211207': 'DF000000007567', 'DF900076268437': 'DF000000007664', 'DF900076295791': 'DF000000007761', 'DF900077931114': 'DF000000007858', 'DF900081753108': 'DF000000007955', 'DF900082709916': 'DF000000008052', 'DF900085933905': 'DF000000008149', 'DF900087300247': 'DF000000008246', 'DF900090192787': 'DF000000008343', 'DF900091000021': 'DF000000008440', 'DF900091289954': 'DF000000008537', 'DF900092246762': 'DF000000008634', 'DF900092311752': 'DF000000008731', 'DF900094170757': 'DF000000008828', 'DF900094716770': 'DF000000008925', 'DF900096735631': 'DF000000009022', 'DF900101760134': 'DF000000009119', 'DF900102519353': 'DF000000009216', 'DF900102992519': 'DF000000009313', 'DF900105930552': 'DF000000009410', 'DF900106199630': 'DF000000009507', 'DF900106241243': 'DF000000009604', 'DF900106706649': 'DF000000009798', 'DF900109509464': 'DF000000009895', 'DF900109523723': 'DF000000009992', 'DF900110358311': 'DF000000010089', 'DF900110845833': 'DF000000010186', 'DF900115194343': 'DF000000010283', 'DF900117973781': 'DF000000010380', 'DF900126601834': 'DF000000010477', 'DF900128722157': 'DF000000010574', 'DF900134850326': 'DF000000010671', 'DF900135167516': 'DF000000010768', 'DF900136988885': 'DF000000010865', 'DF900137023902': 'DF000000010962', 'DF900139113088': 'DF000000011059', 'DF900139161103': 'DF000000011156', 'DF900140306479': 'DF000000011253', 'DF900142450179': 'DF000000011350', 'DF900149163355': 'DF000000011447', 'DF900149935572': 'DF000000011544', 'DF900151596988': 'DF000000011641', 'DF900154976953': 'DF000000011738', 'DF900154996450': 'DF000000011835', 'DF900155070558': 'DF000000011932', 'DF900156821602': 'DF000000012029', 'DF900156822960': 'DF000000012126', 'DF900160958264': 'DF000000012223', 'DF900164754262': 'DF000000012320', 'DF900166463790': 'DF000000012417', 'DF900171789866': 'DF000000012514', 'DF900171986194': 'DF000000012611', 'DF900173635873': 'DF000000012708', 'DF900177119822': 'DF000000012805', 'DF900177460486': 'DF000000012902', 'DF900180895062': 'DF000000013096', 'DF900181365609': 'DF000000013193', 'DF900186583821': 'DF000000013290', 'DF900186670927': 'DF000000013387', 'DF900188896592': 'DF000000013484', 'DF900194079690': 'DF000000013581', 'DF900194494365': 'DF000000013678', 'DF900194827172': 'DF000000013775', 'DF900195562917': 'DF000000013872', 'DF900196290902': 'DF000000013969', 'DF900198019927': 'DF000000014066', 'DF900198446339': 'DF000000014163', 'DF900206659717': 'DF000000014260', 'DF900208366626': 'DF000000014357', 'DF900212526665': 'DF000000014454', 'DF900213150666': 'DF000000014551', 'DF900217001275': 'DF000000014648', 'DF900224134364': 'DF000000014745', 'DF900236181473': 'DF000000014842', 'DF900238154841': 'DF000000014939', 'DF900238769724': 'DF000000015036', 'DF900245428386': 'DF000000015133', 'DF900245791069': 'DF000000015230', 'DF900249995243': 'DF000000015327', 'DF900250864945': 'DF000000015424', 'DF900253210114': 'DF000000015521', 'DF900253956335': 'DF000000015618', 'DF900259370875': 'DF000000015715', 'DF900262350424': 'DF000000015812', 'DF900263506179': 'DF000000015909', 'DF900263507440': 'DF000000016006', 'DF900269111712': 'DF000000016103', 'DF900272092619': 'DF000000016297', 'DF900272578880': 'DF000000016394', 'DF900276422990': 'DF000000016491', 'DF900282051997': 'DF000000016588', 'DF900283801780': 'DF000000016685', 'DF900287276611': 'DF000000016782', 'DF900287465179': 'DF000000016879', 'DF900288232158': 'DF000000016976', 'DF900291088226': 'DF000000017073', 'DF900293211168': 'DF000000017170', 'DF900296617129': 'DF000000017267', 'DF900299733254': 'DF000000017364', 'DF900301583141': 'DF000000017461', 'DF900302078423': 'DF000000017558', 'DF900306320330': 'DF000000017655', 'DF900306797473': 'DF000000017752', 'DF900306846846': 'DF000000017849', 'DF900307555334': 'DF000000017946', 'DF900308564134': 'DF000000018043', 'DF900311906463': 'DF000000018140', 'DF900313215575': 'DF000000018237', 'DF900315433383': 'DF000000018334', 'DF900322554735': 'DF000000018431', 'DF900326203875': 'DF000000018528', 'DF900326768027': 'DF000000018625', 'DF900329009212': 'DF000000018722', 'DF900332529633': 'DF000000018819', 'DF900335722485': 'DF000000018916', 'DF900338624046': 'DF000000019013', 'DF900340472672': 'DF000000019110', 'DF900341092793': 'DF000000019207', 'DF900342910185': 'DF000000019304', 'DF900355269246': 'DF000000019498', 'DF900362160514': 'DF000000019595', 'DF900362839126': 'DF000000019692', 'DF900371490653': 'DF000000019789', 'DF900372929745': 'DF000000019886', 'DF900376052369': 'DF000000019983', 'DF900376317567': 'DF000000020080', 'DF900382064817': 'DF000000020177', 'DF900382245528': 'DF000000020274', 'DF900386968458': 'DF000000020371', 'DF900388451782': 'DF000000020468', 'DF900389866139': 'DF000000020565', 'DF900394241906': 'DF000000020662', 'DF900400411785': 'DF000000020759', 'DF900402372155': 'DF000000020856', 'DF900407201688': 'DF000000020953', 'DF900424846570': 'DF000000021050', 'DF900425815018': 'DF000000021147', 'DF900431148951': 'DF000000021244', 'DF900434289714': 'DF000000021341', 'DF900437023659': 'DF000000021438', 'DF900439813476': 'DF000000021535', 'DF900444367335': 'DF000000021632', 'DF900444938083': 'DF000000021729', 'DF900450473485': 'DF000000021826', 'DF900453729969': 'DF000000021923', 'DF900462767556': 'DF000000022020', 'DF900468491429': 'DF000000022117', 'DF900477579747': 'DF000000022214', 'DF900478452068': 'DF000000022311', 'DF900480164118': 'DF000000022408', 'DF900492632498': 'DF000000022505', 'DF900501952161': 'DF000000022602', 'DF900504986321': 'DF000000022796', 'DF900515603456': 'DF000000022893', 'DF900528682742': 'DF000000022990', 'DF900531611657': 'DF000000023087', 'DF900533834606': 'DF000000023184', 'DF900556049061': 'DF000000023281', 'DF900569424779': 'DF000000023378', 'DF900572787866': 'DF000000023475', 'DF900596441316': 'DF000000023572', 'DF900598510908': 'DF000000023669', 'DF900603141591': 'DF000000023766', 'DF900622066970': 'DF000000023863', 'DF900631363256': 'DF000000023960', 'DF900641534482': 'DF000000024057', 'DF900668583514': 'DF000000024154', 'DF900669267364': 'DF000000024251'}
 # --- end of look ---
 
 # The store's ledger/reserved.json: running numbers 1 and 2, the format's two worked examples' IDs, never issued (Web, 5 Dec
@@ -87,29 +88,56 @@ PASTED = re.compile(r"^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*r/", re.I)
 WRAP_OPEN = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u201a\u2039\u203a([{<#*_`"
 WRAP_CLOSE = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u201a\u2039\u203a)]}>.,;:!?*_`"
 CITED = re.compile(r"^deepfind(?:\s+record)?\s*[:,]?\s+", re.I)
-LOOKUP_URL = re.compile(r"^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*lookup/?\?(?:[^#]*&)?(?:id|path)=([^&#]*)", re.I)
+LOOKUP_URL = re.compile(r"^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*lookup/?\?(?:[^#]*&)?id=([^&#]*)", re.I)
 ENDING = re.compile(r"\.(json|txt|html)(?![a-z0-9])", re.I)
-# A version after an ID: /v2, @v2, v2 straight after the digits, /V2, /v02; /v1.0 is version 1; /v1.1 is asked for as 1.1
-VERSION_ASKED = re.compile(r"(?:/|@|(?<=[0-9]))v([0-9]+(?:\.[0-9]+)?)(?![0-9])", re.I)
 
 
-def find_ids(s: str) -> list[str]:
-    """Every DF and 12 digits in s, run together or not (third blind read, 5 Dec 2026: DF000000000389DF000000000486 was
-    read as one), but never part of a longer run of digits."""
+SPACED_ID = re.compile(r"DF[\s\-]?((?:[0-9][\s\-]?){11}[0-9])")
+WORDY_VERSION = re.compile(r"(?<![A-Z])V+(?:ER(?:SION)?S?)?[\s/=:+._]*([+\-]?[0-9][0-9A-Z.+\-]*)")
+BARE_VERSION = re.compile(r"\x00[/@]([0-9]+(?:\.[0-9]+)?)(?![0-9A-Z])")
+OTHER_ENDING = re.compile(r"\x00\.([A-Z][A-Z0-9]{0,5})(?![A-Z0-9])")
+
+
+def find_ids(s: str) -> list[tuple[str, int, int]]:
+    """Every ID in s, anywhere and however written (A-86, the fourth blind read: an ID after a '?' or '#' in prose, or
+    written with spaces inside a sentence, was missed): DF and 12 digits, a space or dash allowed between any two, run
+    together or not, never part of a longer run of digits. (ID, start, end) in order."""
     s = s.upper()
     out, end = [], -1
-    for m in re.finditer(r"DF[0-9]{12}", s):
+    for m in SPACED_ID.finditer(s):
         if m.end() < len(s) and s[m.end()].isdigit():
             continue                                   # 13 digits or more: not an ID
         if m.start() > 0 and s[m.start() - 1].isdigit() and m.start() != end:
             continue                                   # digits before it that are not another ID
-        out.append(m.group(0))
+        out.append(("DF" + re.sub(r"[\s\-]", "", m.group(1)), m.start(), m.end()))
         end = m.end()
     return out
 
 
+def read_ask(raw: str) -> tuple[list[str], set, str, str]:
+    """(IDs, versions asked for, last ending, an ending DeepFind does not serve) in one value, read whole: a version is
+    any version request (/v2, @v2, v2, version 2, ?v=2, /versions/2, /2 straight after the ID), never only the forms a
+    read happened to list (L-page-31); one that is not a whole number is kept as written, so it is never served as v1."""
+    s = ascii_form(raw).upper()
+    endings = [m.group(1).lower() for m in ENDING.finditer(s)]
+    found = find_ids(s)
+    masked, last = "", 0
+    for t, a, b in found:                              # each ID becomes one marker, so versions are read beside it
+        masked += s[last:a] + "\x00"
+        last = b
+    masked += s[last:]
+    other = OTHER_ENDING.search(masked)
+    unknown = other.group(1).lower() if other and other.group(1).lower() not in ("json", "txt", "html") else ""
+    masked = ENDING.sub("", masked)
+    versions = {version_of(m.group(1).rstrip(".+-")) for m in WORDY_VERSION.finditer(masked)}
+    versions |= {version_of(m.group(1)) for m in BARE_VERSION.finditer(masked)}
+    return [t for t, _, _ in found], versions, (endings[-1] if endings else ""), unknown
+
+
 def version_of(v: str) -> str:
-    """'01' -> '1', '1.0' -> '1', '1.1' stays '1.1': the version asked for, as a string of any length."""
+    """'01' -> '1', '1.0' -> '1', '1.1' stays '1.1', '-1' and '1E3' stay as written: the version asked for, as a string."""
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", v):
+        return v
     whole, _, frac = v.partition(".")
     whole = whole.lstrip("0") or "0"
     return whole if not frac.strip("0") else f"{whole}.{frac}"
@@ -168,10 +196,14 @@ def message(df_id: str, verdict: str) -> tuple[str, str]:
                 "Its last two digits do not match the ten before them, so it was mistyped or made up. The check catches every "
                 "single wrong digit and every swap of two neighbouring digits. Copy the ID again from where you found it.")
     if verdict == "draft":
+        if df_id in DRAFTS:
+            return (f"{df_id} is a draft ID",
+                    "IDs starting DF9 belong to drafts, which are never published as records or cited. This draft passed "
+                    f"review and was issued as {DRAFTS[df_id]}: cite that ID, at https://deepfind.com/r/{DRAFTS[df_id]}.")
         return (f"{df_id} is a draft ID",
-                "IDs starting DF9 belong to drafts, which are never published as records or cited. A draft that passes review is issued "
-                "under a new ID; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) "
-                "says which draft each issued ID came from.")
+                "IDs starting DF9 belong to drafts, which are never published as records or cited. No record has been "
+                "issued from this draft; the record store's ledger (ledger/issued.jsonl at "
+                "github.com/webspider999/deepfind-records) says which draft each issued ID came from.")
     if verdict == "zero":
         return (f"{df_id} is never issued", "Its running number is 0, which DeepFind never issues. Check the digits.")
     if verdict == "example":
@@ -221,10 +253,11 @@ def reply(status: int, ext: str, head: str, text: str, reason: str, df_id: str |
         body = json.dumps({"id": df_id, "issued": found, "found": found, "reason": reason, "message": f"{head}. {text}"},
                           ensure_ascii=False) + "\n"
         return status, {"Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*"}, body.encode()
-    if ext == "txt":
+    if ext == "txt":                                   # the same fields as the data, as lines (A-86)
         return status, {"Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*"}, \
-            f"{head}.\n{text}\n".encode("utf-8")
-    inner = f'<div class="answer" role="status"><b>{html.escape(head)}</b><p>{html.escape(text)}</p></div>\n'
+            (f"{head}.\n{text}\n\nreason: {reason}\nid: {df_id or ''}\nissued: {'true' if found else 'false'}\n").encode("utf-8")
+    inner = (f'<div class="answer" role="status" data-reason="{html.escape(reason)}" data-id="{html.escape(df_id or "")}" '
+             f'data-issued="{"true" if found else "false"}"><b>{html.escape(head)}</b><p>{html.escape(text)}</p></div>\n')
     return status, HTML_HEAD, page(f"{head} | DeepFind", inner, shown, status_ok=False).encode("utf-8")
 
 
@@ -240,7 +273,7 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     u = urlparse(path_and_query)
     q = parse_qs(u.query)
     path = unquote(u.path)
-    ids = q.get("id") or q.get("path") or []
+    ids = [v for k, vs in q.items() if k.lower() == "id" for v in vs]   # ?ID= as ?id= (A-86); `path` is gone
     under_r = path.startswith("/r/") or (q.get("missing") or [""])[0] == "1"
     if path.startswith("/r/"):
         raws = [path[3:]]
@@ -250,31 +283,34 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
         raws = [""]
     else:                                              # /lookup on its own: the form
         return 200, HTML_HEAD, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
-    parts = [record_part(x) for x in raws]
-    lasts = set()                                      # the form asked for: the last ending of each value (.json.txt is .txt)
+    found, versions, lasts, unknown = {}, set(), set(), ""
     for x in raws:
-        found = ENDING.findall(ascii_form(x))
-        if found:
-            lasts.add(found[-1].lower())
-    form = next(iter(lasts)) if len(lasts) == 1 and lasts <= {"json", "txt"} else ""
-    versions = {version_of(m.group(1)) for x in parts for m in VERSION_ASKED.finditer(x)}
-    ids = {}                                           # every ID in what was asked, however written: ID -> verdict
-    for x in parts:
-        head = ENDING.sub("", VERSION_ASKED.sub("", x)).strip("/ ")
-        hid, _, verdict = judge(head)
+        clean = record_part(x)                         # a value that is an ID however written: lower case, digits of
+        hid, _, verdict = judge(re.sub(r"(?i)(\.(json|txt|html))+$", "", clean))   # other scripts, a pasted address
         if verdict != "shape":
-            ids[hid] = verdict
-        for t in find_ids(x):
-            ids.setdefault(t, judge(t)[2])
-    if len(ids) > 1:                                   # two different IDs, in one value or several: answer neither
+            found[hid] = verdict
+        x_ids, x_versions, x_last, x_unknown = read_ask(x)
+        for t in x_ids:
+            found.setdefault(t, judge(t)[2])
+        versions |= x_versions
+        lasts |= {x_last} if x_last else set()
+        unknown = unknown or x_unknown
+    form = next(iter(lasts)) if len(lasts) == 1 and lasts <= {"json", "txt"} else ""
+    if len(found) > 1:                                 # two different IDs, in one value or several: answer neither
         return reply(400, form, "This address carries two different IDs", "Look up one ID at a time.", "two_ids", None, "")
     if len(versions) > 1:
         return reply(400, form, "This address asks for two different versions", "Ask for one version at a time.",
                      "two_versions", None, "")
     shown = raws[0].strip()
-    if not ids:                                        # nothing in it is an ID
+    if not found:                                      # nothing in it is an ID
         head, text = message("", "shape")
         return reply(404 if under_r else 200, form, head, text, "not_an_id", None, shown)
+    ids = found
+    if unknown:                                        # an ending DeepFind does not serve: say so, never guess the form
+        df_id = next(iter(ids))
+        return reply(400, form, f"DeepFind does not serve .{unknown[:12]}",
+                     f"A record is served as a page (/r/{df_id}), as data (.json) or as plain text (.txt).",
+                     "unknown_form", df_id, shown)
     df_id, verdict = next(iter(ids.items()))           # exactly one ID, whatever is round it: that ID's answer
     n = next(iter(versions)) if versions else None     # a string: any length, no int()
     if verdict in ("ok", "example") and issued(df_id):
@@ -283,7 +319,10 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
             shown_n = n if len(n) <= 12 else n[:12] + "\u2026"
             return reply(404, form, f"{df_id} has no version {shown_n}", "Every DeepFind record is at version 1 so far; its "
                          f"current version is at /r/{canonical}.", "no_such_version", df_id, df_id, found=True)
-        if n is None and u.path == f"/r/{canonical}":  # the record's own address reached here: its file was not served
+        if n is None and u.path == f"/r/{canonical}":  # the record's own address reached here: its file was not
+            # served. Vercel hands over the address asked for (read off the deployment, 3 Dec), so a direct call to
+            # /api/lookup?missing=1&id=<ID> is a caller's, and goes to the record (3 Dec); if the platform ever handed over
+            # the rewritten address instead, a miss would loop: the plan's watch list holds that check
             return reply(503, form, f"{df_id} is issued, but its record did not load",
                          "This is DeepFind's fault, not the ID's. Try again in a moment.", "not_served", df_id, df_id,
                          found=True)
