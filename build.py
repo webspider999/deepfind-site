@@ -147,6 +147,8 @@ def set_ledger(store: Path) -> None:
                       if x.strip()}
     p = store / "ledger" / "runs.json"
     LEDGER["about"] = {r["run"]: r for r in json.loads(p.read_text(encoding="utf-8"))["runs"]} if p.is_file() else {}
+    k = store / "known-problems.json"            # the issued records with a known problem (the store, 5 Dec 2026)
+    LEDGER["known"] = json.loads(k.read_text(encoding="utf-8"))["records_with_a_known_problem"] if k.is_file() else 0
 
 
 def first_issued(store: Path) -> str:
@@ -196,7 +198,7 @@ def holdings(records: list) -> str:
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
-LEDGER = {"runs": set(), "about": {}}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
+LEDGER = {"runs": set(), "about": {}, "known": 0}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
 STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
 
@@ -218,7 +220,20 @@ def verdicts(records: list) -> str:
     if len(runs) == 1 and len(mappers) == 1 and len(sources) == 1:
         about = LEDGER["about"].get(next(iter(runs)))
         unit = "trials" if next(iter(sources)) == "ClinicalTrials.gov" else "entries"
-        if about and set(c) == {"yes"}:               # the run's own figures (the store's ledger/runs.json; A-86)
+        if about and set(c) == {"yes"} and about.get("selection"):
+            # the run's own figures and how these were chosen from them, step by step (the store's ledger/runs.json; A-86,
+            # and A-87: "these are the ones of those that have passed every check" read as the rest failing, and the
+            # pages and the store pointed at each other for how they were chosen, L-page-36)
+            steps = "; ".join(f"{s['step']}, {s['records']:,}" for s in about["selection"][1:])
+            out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}), which read "
+                    f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
+                    f"{about['counts_against_claim']['yes']:,} of them counting against their claim. How these were chosen "
+                    f"from those, with the number left after each step: {steps}")
+            if LEDGER["known"]:
+                out += (f". Reviews since the issue found a problem in {LEDGER['known']:,} of the {len(records):,}, each listed "
+                        "by class, with what a reader may get wrong, in `known-problems.json` in the record store "
+                        "(https://github.com/webspider999/deepfind-records)")
+        elif about and set(c) == {"yes"}:             # the run's own figures (the store's ledger/runs.json; A-86)
             out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}), which read "
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
                     f"{about['counts_against_claim']['yes']:,} of them counting against their claim; these are the ones of "
@@ -235,7 +250,8 @@ def verdicts(records: list) -> str:
         who = STOP_READER[next(iter(readers))] if len(readers) == 1 else "whoever each record's `stop_reasons_by` names"
         parts = [f"{n:,} {'were ' if i == 0 else ''}stopped for {' and '.join(STOP_NAME.get(s, s) for s in k)}"
                  for i, (k, n) in enumerate(sorted(stops.items(), key=lambda x: (-x[1], x[0])))]
-        out += (": " if chosen else " ") + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + \
+        lead = ". Of the issued ones, " if chosen and about and about.get("selection") else ": " if chosen else " "
+        out += lead + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + \
             f", as {who} read each registry's stop reason. These counts are not a rate for stopped trials in general."
     elif chosen:
         out += "."
@@ -472,7 +488,8 @@ REASONS = [
     ("not_served", None, 503, "The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's."),
     ("two_ids", 400, 400, "The address carries two different IDs: ask for one at a time. Its id is null."),
     ("two_versions", 400, 400, "The address asks for two different versions: ask for one at a time. Its id is null."),
-    ("unknown_form", 400, 400, "An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt."),
+    ("unknown_form", 400, 400, "An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt. "
+     "Its found says whether the ID is issued."),
 ]
 
 
@@ -486,9 +503,11 @@ def statuses_md() -> str:
 
 
 ID_FIELD = ("`id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id`, `two_ids` and "
-            "`two_versions`); `issued` is true only when the ID is issued but the version asked for does not exist or its "
-            "record did not load (an issued ID is otherwise sent to its record); `found` says the same, kept for programs "
-            "that read it")
+            "`two_versions`); `issued` is true whenever that ID is issued, whatever else was wrong with the request (an "
+            "issued ID asked for plainly is sent to its record); `found` says the same, kept for programs that read it; "
+            "for a draft that was reviewed and issued, `issued_as` gives the ID it was issued as. Only what is attached to "
+            "the ID is read as part of the request: an ending or a version right after it (`/v2`, `@v2`, ` version 2`), "
+            "or a `v` or `version` parameter")
 
 
 def status_text(at_lookup: int | None, under_r: int | None) -> str:
@@ -561,7 +580,9 @@ There is no search for programs yet: to find records on a topic, read the librar
     body = ('<h1 class="big">For programs and AI models</h1>'
             '<p class="lede">Every DeepFind record has a permanent address, where it is a page for people, data for programs '
             "and plain text. No key or account is needed, and any web page may fetch them "
-            "(<code>Access-Control-Allow-Origin: *</code>).</p>"
+            "(<code>Access-Control-Allow-Origin: *</code>) at <code>https://deepfind.com</code> addresses, as every "
+            "address here is written; <code>www.deepfind.com</code> only redirects there, and a browser does not follow "
+            "that redirect for another site's page.</p>"
             "<h2>A record</h2><dl class=\"rows\">"
             f'<div><dt><code>/r/&lt;ID&gt;</code></dt><dd>The record\'s page, for people. <a href="/r/{ex}">Example</a></dd></div>'
             f'<div><dt><code>/r/&lt;ID&gt;.json</code></dt><dd>The record as data (<code>application/json</code>), on the '

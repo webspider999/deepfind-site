@@ -385,7 +385,7 @@ def test_vercel_config():
     # 4 Dec 2026: the old portal is off deepfind.com in every form (GitHub only); nothing here leads there
     raw = (ROOT / "vercel.json").read_text()
     assert "radar.deepfind.com" not in raw and "webworksa1.github.io" not in raw
-    assert not v.get("redirects")
+    assert v.get("redirects") == check_site.VERSION_REDIRECTS      # only the version parameter's (A-87, L-page-35)
     assert check_site.check_headers() == []   # L-page-15 was claim-false: this test never read the headers (A-89)
 
 
@@ -460,11 +460,13 @@ def test_holdings_for_a_mixed_library():
 
 
 # The re-check of 3 Dec 2026 (after ab28c16)
-def test_an_issued_example_goes_to_its_record(monkeypatch):
+def test_a_worked_examples_id_is_never_served_even_if_issued_held_it(monkeypatch):
+    # format 0.1.1 (5 Dec 2026): the worked examples' IDs are never issued; the lookup said they went to their records
+    # once issued, the policy 0.1.1 dropped (lesson audit, A-89 item 18)
     monkeypatch.setattr(lookup, "ISSUED", [(1, 242)])
     for x in ("DF000000000195", "df000000000195.json", "DF000000000292"):
-        status, headers, _ = get(f"/lookup?id={x}")
-        assert status == 302 and headers["Location"].startswith("/r/DF0000000001") or headers["Location"].startswith("/r/DF0000000002")
+        status, headers, body = get(f"/lookup?id={x}")
+        assert status == 200 and "Location" not in headers and "never issued" in body
 
 
 def test_the_records_own_address_never_redirects_to_itself():
@@ -678,10 +680,46 @@ def test_the_check_reads_attributes_and_any_new_text_needs_approval(site, tmp_pa
 
 
 # Sixth check of 3 Dec 2026
-def test_the_reserved_examples_go_to_their_records_once_issued(monkeypatch):
+def test_the_reserved_examples_are_never_served(monkeypatch):
     monkeypatch.setattr(lookup, "ISSUED", [(1, 2)] + list(lookup.ISSUED))
     for x in lookup.EXAMPLES:
-        assert get(f"/lookup?id={x}")[1]["Location"] == f"/r/{x}"
+        status, headers, body = get(f"/r/{x}.json")
+        assert status == 404 and json.loads(body)["reason"] == "reserved_not_issued" and "Location" not in headers
+
+
+# Fifth blind read, 5 Dec 2026 (L-page-35): only what is attached to the ID is part of the request
+@pytest.mark.parametrize("value,status,where", [
+    ("BRAF V600E DF000000000389", 302, "/r/DF000000000389"),          # a version before the ID is not its version
+    ("see llms.txt for DF000000000389", 302, "/r/DF000000000389"),    # nor an ending elsewhere in the text
+    ("DF000000000389 (IBSSS at V4)", 302, "/r/DF000000000389"),
+    ("DF000000000389/v2", 404, None), ("DF000000000389 version 2", 404, None), ("DF000000000389@2.json", 404, None),
+    ("DF000000000389/v1/v2", 400, None),
+])
+def test_only_what_is_attached_to_the_id_is_its_version_or_ending(value, status, where):
+    st, headers, _ = get("/lookup?id=" + quote(value))
+    assert st == status and headers.get("Location") == where
+
+
+def test_a_version_parameter_is_answered_everywhere():
+    assert get("/lookup?id=DF000000000389&v=2")[0] == 404
+    assert get("/lookup?id=DF000000000389&version=1")[1]["Location"] == "/r/DF000000000389"
+    status, _, body = get("/api/lookup?missing=1&id=DF000000000389.json&v=2")     # /r/<ID>.json?v=2, sent here
+    assert status == 404 and json.loads(body)["reason"] == "no_such_version"
+
+
+def test_a_thirteenth_spaced_digit_makes_a_longer_run_not_an_id():
+    status, _, body = get("/lookup?id=" + quote("DF 0000 0000 0389 7") + ".json")
+    assert json.loads(body)["reason"] == "not_an_id"
+
+
+def test_issued_is_true_for_an_issued_id_whatever_else_is_wrong_and_a_draft_names_its_issued_id():
+    status, _, body = get("/r/DF000000000389.xml.json")
+    data = json.loads(body)
+    assert status == 400 and data["reason"] == "unknown_form" and data["issued"] is True
+    draft, issued_as = next(iter(lookup.DRAFTS.items()))
+    data = json.loads(get(f"/lookup?id={draft}.json")[2])
+    assert data["reason"] == "draft_id" and data["issued_as"] == issued_as and data["issued"] is False
+    assert f"issued_as: {issued_as}" in get(f"/lookup?id={draft}.txt")[2]
 
 
 def test_the_order_of_a_doubled_id_does_not_matter():
@@ -1092,7 +1130,8 @@ def test_an_ending_deepfind_does_not_serve_is_said_never_guessed():
 def test_text_answers_carry_the_fields():
     st, _, body = lookup.answer("/lookup?id=DF900002388193.txt")
     t = body.decode()
-    assert t.endswith("reason: draft_id\nid: DF900002388193\nissued: false\n") and "issued as DF000000000389" in t
+    assert t.endswith("reason: draft_id\nid: DF900002388193\nissued: false\nissued_as: DF000000000389\n") \
+        and "issued as DF000000000389" in t
 
 
 @needs_store

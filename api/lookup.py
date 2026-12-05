@@ -6,7 +6,7 @@ page, .json or .txt), so neither a person nor a program is left guessing:
   not an ID at all          "DF and 12 digits"
   fails the check digits    mistyped or made up
   a draft ID (DF9...)       drafts are never issued
-  one of the two examples   kept for the format's worked examples, issued only to those records
+  one of the two examples   the format's worked examples' IDs, never issued to any record
   well formed, not issued   no record has this ID yet
 Whether an ID is issued is decided only by ISSUED, the store's running numbers written in by build.py --function from the
 store this site is built from (check_site.py fails the build if they differ), never by which address was asked for: an
@@ -93,9 +93,16 @@ ENDING = re.compile(r"\.(json|txt|html)(?![a-z0-9])", re.I)
 
 
 SPACED_ID = re.compile(r"DF[\s\-]?((?:[0-9][\s\-]?){11}[0-9])")
-WORDY_VERSION = re.compile(r"(?<![A-Z])V+(?:ER(?:SION)?S?)?[\s/=:+._]*([+\-]?[0-9][0-9A-Z.+\-]*)")
-BARE_VERSION = re.compile(r"\x00[/@]([0-9]+(?:\.[0-9]+)?)(?![0-9A-Z])")
-OTHER_ENDING = re.compile(r"\x00\.([A-Z][A-Z0-9]{0,5})(?![A-Z0-9])")
+# Only what is attached to the ID counts as part of the request (fifth blind read, 5 Dec 2026, L-page-35: read anywhere in
+# the text, "V404" in a record's own title and "BRAF V600E" became versions and "llms.txt" an ending). Attached: the rest
+# of the ID's own word (an address's path after it: /v2, @v2, /2, /versions/2, .json, /v1/v2) and one " v2" or
+# " version 2" right after it; and anywhere, a version given as a parameter (?v=2, &version=2), as the request's own
+# parameters are.
+TAIL = re.compile(r"\x00([^\s\x00]*)(\s+\(?(?:VERSIONS?|VER|V+)[\s/=:._]*[+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)?)?")
+VERSION_IN = re.compile(r"(?:^|[/@._\-(\s])(?:VERSIONS?|VER|V+)[\s/=:._]*([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)?)"
+                        r"|[/@]([0-9][0-9A-Z+\-]*(?:\.[0-9]+)?)")
+PARAM_VERSION = re.compile(r"[?&](?:V|VERSION)=([^&#\s]*)")
+OTHER_ENDING = re.compile(r"^(?:[/@]V?[0-9]+)?\.([A-Z][A-Z0-9]{0,5})(?![A-Z0-9])")
 
 
 def find_ids(s: str) -> list[tuple[str, int, int]]:
@@ -105,8 +112,8 @@ def find_ids(s: str) -> list[tuple[str, int, int]]:
     s = s.upper()
     out, end = [], -1
     for m in SPACED_ID.finditer(s):
-        if m.end() < len(s) and s[m.end()].isdigit():
-            continue                                   # 13 digits or more: not an ID
+        if re.match(r"[\s\-]?[0-9]", s[m.end():m.end() + 2]):
+            continue                                   # 13 digits or more, spaced or not: a longer run, not an ID (A-87)
         if m.start() > 0 and s[m.start() - 1].isdigit() and m.start() != end:
             continue                                   # digits before it that are not another ID
         out.append(("DF" + re.sub(r"[\s\-]", "", m.group(1)), m.start(), m.end()))
@@ -119,18 +126,23 @@ def read_ask(raw: str) -> tuple[list[str], set, str, str]:
     any version request (/v2, @v2, v2, version 2, ?v=2, /versions/2, /2 straight after the ID), never only the forms a
     read happened to list (L-page-31); one that is not a whole number is kept as written, so it is never served as v1."""
     s = ascii_form(raw).upper()
-    endings = [m.group(1).lower() for m in ENDING.finditer(s)]
     found = find_ids(s)
     masked, last = "", 0
-    for t, a, b in found:                              # each ID becomes one marker, so versions are read beside it
+    for t, a, b in found:                              # each ID becomes one marker, so what is attached to it is read
         masked += s[last:a] + "\x00"
         last = b
     masked += s[last:]
-    other = OTHER_ENDING.search(masked)
-    unknown = other.group(1).lower() if other and other.group(1).lower() not in ("json", "txt", "html") else ""
-    masked = ENDING.sub("", masked)
-    versions = {version_of(m.group(1).rstrip(".+-")) for m in WORDY_VERSION.finditer(masked)}
-    versions |= {version_of(m.group(1)) for m in BARE_VERSION.finditer(masked)}
+    endings, versions, unknown = [], set(), ""
+    for m in TAIL.finditer(masked):
+        tail = m.group(1).split("?")[0].split("#")[0] + (m.group(2) or "")
+        endings += [e.lower() for e in ENDING.findall(tail)]
+        versions |= {version_of((a or b).rstrip(".+-")) for a, b in VERSION_IN.findall(tail)}
+        other = OTHER_ENDING.search(m.group(1))
+        if other and other.group(1).lower() not in ("json", "txt", "html"):
+            unknown = unknown or other.group(1).lower()
+    versions |= {version_of(m.group(1)) for m in PARAM_VERSION.finditer(masked) if m.group(1)}
+    m = re.search(r"\.(JSON|TXT|HTML)/?$", s.strip())   # the value's own ending, at its end, is the form asked for
+    endings += [m.group(1).lower()] if m else []       # (an address's: /r/hello.json, /r/<ID>.xml.json)
     return [t for t, _, _ in found], versions, (endings[-1] if endings else ""), unknown
 
 
@@ -248,16 +260,25 @@ def page(title: str, inner: str, value: str = "", status_ok: bool = True) -> str
 
 def reply(status: int, ext: str, head: str, text: str, reason: str, df_id: str | None, shown: str,
           found: bool = False) -> tuple[int, dict, bytes]:
-    """One plain answer, as a page, .json or .txt. found: the ID is issued (the record exists, this address is not it)."""
+    """One plain answer, as a page, .json or .txt. found: the ID is issued (the record exists, this address is not it);
+    true whenever the ID is issued, whatever else was wrong with the request (A-87: .xml.json said issued false for an
+    issued ID). A draft that was issued names the ID it was issued as (issued_as)."""
+    found = found or bool(df_id and issued(df_id))
+    issued_as = DRAFTS.get(df_id) if df_id else None
     if ext == "json":
-        body = json.dumps({"id": df_id, "issued": found, "found": found, "reason": reason, "message": f"{head}. {text}"},
-                          ensure_ascii=False) + "\n"
+        data = {"id": df_id, "issued": found, "found": found, "reason": reason, "message": f"{head}. {text}"}
+        if issued_as:
+            data["issued_as"] = issued_as
+        body = json.dumps(data, ensure_ascii=False) + "\n"
         return status, {"Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*"}, body.encode()
     if ext == "txt":                                   # the same fields as the data, as lines (A-86)
         return status, {"Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*"}, \
-            (f"{head}.\n{text}\n\nreason: {reason}\nid: {df_id or ''}\nissued: {'true' if found else 'false'}\n").encode("utf-8")
+            (f"{head}.\n{text}\n\nreason: {reason}\nid: {df_id or ''}\nissued: {'true' if found else 'false'}\n"
+             + (f"issued_as: {issued_as}\n" if issued_as else "")).encode("utf-8")
     inner = (f'<div class="answer" role="status" data-reason="{html.escape(reason)}" data-id="{html.escape(df_id or "")}" '
-             f'data-issued="{"true" if found else "false"}"><b>{html.escape(head)}</b><p>{html.escape(text)}</p></div>\n')
+             f'data-issued="{"true" if found else "false"}"'
+             + (f' data-issued-as="{html.escape(issued_as)}"' if issued_as else "")
+             + f'><b>{html.escape(head)}</b><p>{html.escape(text)}</p></div>\n')
     return status, HTML_HEAD, page(f"{head} | DeepFind", inner, shown, status_ok=False).encode("utf-8")
 
 
@@ -274,6 +295,8 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     q = parse_qs(u.query)
     path = unquote(u.path)
     ids = [v for k, vs in q.items() if k.lower() == "id" for v in vs]   # ?ID= as ?id= (A-86); `path` is gone
+    # a version asked for as the request's own parameter, at /lookup and under /r/ alike (A-87: &v=2 gave version 1)
+    asked = {version_of(v.strip()) for k, vs in q.items() if k.lower() in ("v", "version") for v in vs if v.strip()}
     under_r = path.startswith("/r/") or (q.get("missing") or [""])[0] == "1"
     if path.startswith("/r/"):
         raws = [path[3:]]
@@ -283,7 +306,7 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
         raws = [""]
     else:                                              # /lookup on its own: the form
         return 200, HTML_HEAD, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
-    found, versions, lasts, unknown = {}, set(), set(), ""
+    found, versions, lasts, unknown = {}, set(asked), set(), ""
     for x in raws:
         clean = record_part(x)                         # a value that is an ID however written: lower case, digits of
         hid, _, verdict = judge(re.sub(r"(?i)(\.(json|txt|html))+$", "", clean))   # other scripts, a pasted address
@@ -313,7 +336,7 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
                      "unknown_form", df_id, shown)
     df_id, verdict = next(iter(ids.items()))           # exactly one ID, whatever is round it: that ID's answer
     n = next(iter(versions)) if versions else None     # a string: any length, no int()
-    if verdict in ("ok", "example") and issued(df_id):
+    if verdict == "ok" and issued(df_id):              # a worked example's ID is never served, even if ISSUED held it
         canonical = df_id + (f".{form}" if form else "")
         if n is not None and n != "1":                 # every record is at version 1 so far (check_site)
             shown_n = n if len(n) <= 12 else n[:12] + "\u2026"

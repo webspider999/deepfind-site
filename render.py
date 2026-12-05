@@ -284,11 +284,22 @@ def nav_html(current: str | None = None) -> str:
     return f'<nav aria-label="DeepFind">{links}</nav>' if links else ""
 
 
+# Why a study stopped, in a title, for the stop reasons that bear on the claim (fifth blind read, 5 Dec 2026: "Stopped
+# early. Claim tested: ... XL999 can be used safely as tested", read alone as a preview shows it, said the claim, not what
+# happened to it, L-page-37). Other reasons stay out of the title: the page says them.
+TITLE_REASON = {"Safety and Side Effects": "safety", "Negative": "lack of efficacy"}
+
+
 def title_of(r: dict) -> str:
-    """What happened first, then the claim, marked as tested (P-page-2: a result never shows the claim as a finding). Audit of
-    3 Dec: with the kind last, a title cut short in a preview lost what happened."""
+    """What happened first, with why it stopped where that bears on the claim, then the claim, marked as tested (P-page-2: a
+    result never shows the claim as a finding). Audit of 3 Dec: with the kind last, a title cut short in a preview lost
+    what happened."""
     claim = r["claim"].rstrip(".")
-    return f"{FAILURE_TYPE[r['failure_type']]}. Claim tested: {claim} | DeepFind {r['id']}"
+    kind = FAILURE_TYPE[r["failure_type"]]
+    why = [TITLE_REASON[s] for s in TITLE_REASON if s in (r.get("stop_reasons") or [])]
+    if r["failure_type"] == "stopped_early" and why:
+        kind += " for " + " and ".join(why)
+    return f"{kind}. Claim tested: {claim} | DeepFind {r['id']}"
 
 
 def model_text(by: str) -> str:

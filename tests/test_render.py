@@ -456,9 +456,22 @@ def test_the_four_actions_read_as_in_the_deposit_interview():
 # Audit of 3 Dec 2026, finding 6: with the kind last, a title cut short in a preview lost what happened.
 def test_the_title_says_what_happened_first_and_marks_the_claim_as_tested(out):
     title = html.unescape(re.search(r"<title>(.*?)</title>", out["html"]).group(1))
-    kind = render.FAILURE_TYPE[TRIAL["failure_type"]]
-    assert title == f"{kind}. Claim tested: {TRIAL['claim'].rstrip('.')} | DeepFind {TRIAL['id']}"
+    assert title == f"Stopped early for lack of efficacy. Claim tested: {TRIAL['claim'].rstrip('.')} | DeepFind {TRIAL['id']}"
     assert f'<meta property="og:title" content="{html.escape(title.split(" | ")[0])}">' in out["html"]
+
+
+# Fifth blind read, 5 Dec 2026 (L-page-37): "Stopped early. Claim tested: ... XL999 can be used safely as tested", read
+# alone as a preview shows it, said the claim and not what happened to it; the stop's reason now comes first.
+@pytest.mark.parametrize("reasons,starts", [
+    (["Safety and Side Effects"], "Stopped early for safety. Claim tested: "),
+    (["Negative"], "Stopped early for lack of efficacy. Claim tested: "),
+    (["Negative", "Safety and Side Effects"], "Stopped early for safety and lack of efficacy. Claim tested: "),
+    (["Business/Administrative"], "Stopped early. Claim tested: "),
+])
+def test_the_title_says_why_a_trial_stopped_where_that_bears_on_the_claim(reasons, starts):
+    r = copy.deepcopy(TRIAL)
+    r["stop_reasons"] = reasons
+    assert render.title_of(r).startswith(starts)
 
 
 # Audit of 3 Dec 2026, finding 5: "not a verdict on the claim" beside "Does it count against the claim? Yes" read as a

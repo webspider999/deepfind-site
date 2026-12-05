@@ -46,6 +46,7 @@ SHOWN_KIND = {"null_result": "No effect found", "opposite_result": "Had the oppo
               "failed_replication": "Did not replicate", "failed_reproduction": "Did not reproduce",
               "stopped_early": "Stopped early", "method_dead_end": "Method dead end", "abandoned": "Dropped before a real test"}
 SHOWN_COUNTS = {"yes": "Yes", "no": "No", "unclear": "Unclear"}
+SHOWN_TITLE_REASON = (("Safety and Side Effects", "safety"), ("Negative", "lack of efficacy"))   # in this order
 SHOWN_SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what "
                    "happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; "
                    "one failed attempt does not settle a question.")
@@ -411,7 +412,9 @@ def check_shown(stored: dict, out: Path) -> list[str]:
                 errs.append(f"{rid}: its page's 'Registered in advance' is not {yn!r}" + (" with its basis" if basis else ""))
             if f"Registered in advance: {yn}" + (f" ({basis})" if basis else "") not in t.splitlines():
                 errs.append(f"{rid}: its text's 'Registered in advance' is not {yn!r}" + (" with its basis" if basis else ""))
-        name = f"{SHOWN_KIND[r['failure_type']]}. Claim tested: {r['claim'].rstrip('.')}"
+        why = [w for s, w in SHOWN_TITLE_REASON if s in (r.get("stop_reasons") or [])]
+        kind = SHOWN_KIND[r["failure_type"]] + (" for " + " and ".join(why) if r["failure_type"] == "stopped_early" and why else "")
+        name = f"{kind}. Claim tested: {r['claim'].rstrip('.')}"
         title = re.search(r"<title>(.*?)</title>", hv, re.S)
         if not title or title.group(1) != f"{name} | DeepFind {rid}":
             errs.append(f"{rid}: its page title is not what happened, then the claim as tested, then its ID")
@@ -610,6 +613,10 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
         else:
             q = f"/lookup?id={first}/v1{e}&id={first}/v2{e}" if place == "lookup" else f"/r/{first}/v1/v2{e}"
         st, hd, body = mod.answer(q)
+        # a Python expression left unformatted in an answer (5 Dec 2026: a string that lost its f printed
+        # "{html.escape(head)}" on every page answer, and the text was approved with it)
+        if re.search(rb"\{[a-z_]+(?:\.[a-z_]+)*\(", body or b""):
+            errs.append(f"api/lookup.py: the answer to {q} shows an unformatted Python expression")
         data = json.loads(body) if ext == "json" and body else None
         return st, hd.get("Content-Type", ""), data
 
@@ -629,7 +636,8 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
                         errs.append(f"api/lookup.py: {where} gives reason {data.get('reason')!r}")
                     if (data.get("id") is None) != (reason in ("not_an_id", "two_ids", "two_versions")):
                         errs.append(f"api/lookup.py: {where} gives id {data.get('id')!r}; the pages say otherwise")
-                    if data.get("found") != (reason in ("no_such_version", "not_served")):
+                    # found is true whenever the ID is issued (A-87): the probes ask these three with an issued ID
+                    if data.get("found") != (reason in ("no_such_version", "not_served", "unknown_form")):
                         errs.append(f"api/lookup.py: {where} gives found {data.get('found')!r}; the pages say otherwise")
 
     # 2b. an issued ID as it sits in prose or a citation goes to its record (A-84), in every place and form
@@ -671,11 +679,20 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     for r in (json.loads(runs_file.read_text(encoding="utf-8"))["runs"] if runs_file.is_file() else []):
         if r["run"] not in {e.get("run") for e in ledger_lines}:
             continue
-        figures = (r["trials_read"], r["records"], r["counts_against_claim"]["yes"])
+        figures = (r["trials_read"], r["records"], r["counts_against_claim"]["yes"]) + \
+            tuple(s["records"] for s in r.get("selection", [])[1:])     # and how the issued ones were chosen (L-page-36)
         if r["mapper"].rsplit(" ", 1)[-1] in line and not all(f"{x:,}" in line for x in figures):
             errs.append(f"build.verdicts: run {r['run']}'s figures are not as ledger/runs.json gives them {figures}")
         if len({e["id"] for e in ledger_lines if e.get("run") == r["run"]}) > r["counts_against_claim"]["yes"] and set(counted) == {"yes"}:
             errs.append(f"ledger/runs.json: run {r['run']} issued more records counting against their claim than it made")
+    # the count of issued records with a known problem is the store's file's own
+    kp_file = store / "known-problems.json"
+    if kp_file.is_file():
+        n_known = json.loads(kp_file.read_text(encoding="utf-8"))["records_with_a_known_problem"]
+        said = re.search(r"found a problem in ([\d,]+) of the ([\d,]+)", line)
+        if n_known and (not said or (int(said.group(1).replace(",", "")), int(said.group(2).replace(",", ""))) != (n_known, len(recs))):
+            errs.append(f"build.verdicts: does not say that {n_known} of the {len(recs)} have a known problem, as "
+                        "known-problems.json lists them")
     if line.startswith("Every record so far counts against its claim") and set(counted) != {"yes"}:
         errs.append("build.verdicts: says every record counts against its claim; the store says otherwise")
 
@@ -747,6 +764,25 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     if not all(build.COVERAGE in (out / f).read_text(encoding="utf-8").replace("&#x27;", "'")
                for f in ("llms.txt", "api.html", "bulk/index.html") if (out / f).is_file()):
         errs.append("llms.txt, /api and /bulk: not every one says what the records are not (the coverage line)")
+
+    # 5b. every line the site itself writes that names a record's ID, fed back to the lookup, goes to that record (fifth
+    # blind read, L-page-35: two records' own citations answered two_versions and their titles 404, because the reader
+    # took "V404" in a title for a version)
+    sys.path.insert(0, str(HERE))
+    try:
+        import render
+    finally:
+        sys.path.remove(str(HERE))
+    for r in recs:
+        rid = r["id"]
+        own = [render.citation(r), render.credit(r), render.title_of(r), f"DeepFind record {rid}"]
+        txt = (out / "r" / f"{rid}.txt").read_text(encoding="utf-8") if (out / "r" / f"{rid}.txt").is_file() else ""
+        own += [x for x in txt.splitlines() if rid in x]
+        for line in own:
+            st, hd, _ = mod.answer("/lookup?id=" + quote(line))
+            if st != 302 or hd.get("Location") not in (f"/r/{rid}", f"/r/{rid}.json", f"/r/{rid}.txt"):
+                errs.append(f"{rid}: the lookup does not take its own line back to it ({line[:60]!r}: {st})")
+                break
 
     # 6. a record's own files name only itself and its related records, and say what its data says
     for rid, (_, r) in sorted(stored.items()):
@@ -876,6 +912,14 @@ RESERVED = {"/library", "/guide", "/add", "/where-to-publish", "/search", "/priv
             "/api", "/llms.txt", "/sitemap.xml", "/changes.json", "/favicon.svg", "/favicon.ico", "/claim", "/report", "/schema"}
 
 
+# A version asked for as a parameter of a record's static file (/r/<ID>.json?v=2) never reached the lookup: Vercel serves
+# the file first and rewrites never run for it, so ?v=2 gave version 1 (A-87, L-page-35). Redirects run before files: a
+# request under /r/ with a v or version parameter goes to the lookup, which answers it as under /r/ (missing=1); the
+# parameter goes with it. These two, exactly, are the only redirects allowed to take /r/ addresses, and only with it.
+VERSION_REDIRECTS = [{"source": "/r/:path*", "has": [{"type": "query", "key": k}], "destination": "/lookup?id=:path*&missing=1",
+                      "permanent": False} for k in ("v", "version")]
+
+
 def redirect_pattern(source: str):
     """The forms a redirect in vercel.json may take: an exact path; "/<folder>/:page" (one page in a folder); or
     "/<folder>/:path*" (the folder and all below). Anything else the check cannot read, so it is refused."""
@@ -935,6 +979,8 @@ def check_redirects(out: Path) -> list[str]:
     or has reserved; Vercel strips ".html" before redirects run (cleanUrls, L-page-22), so a source naming it never runs."""
     errs: list[str] = []
     raw = (HERE / "vercel.json").read_text(encoding="utf-8")
+    if [r for r in json.loads(raw).get("redirects", []) if r.get("has")] != VERSION_REDIRECTS:
+        errs.append("vercel.json: the redirects that send a version parameter on /r/ to the lookup are missing or changed")
     for host in PORTAL_HOSTS:
         if host in raw:
             errs.append(f"vercel.json names {host}: the old portal is not part of this site, and nothing here leads to it")
@@ -953,6 +999,11 @@ def check_redirects(out: Path) -> list[str]:
                 if rel.endswith("/index.html"):
                     served.add(rel[: -len("/index.html")] or "/")
     for r in v.get("redirects", []):
+        if r.get("has"):
+            if r not in VERSION_REDIRECTS:
+                errs.append(f"vercel.json: a conditional redirect that is not one of the approved version redirects: "
+                            f"{json.dumps(r)[:160]}")
+            continue
         src = r.get("source", "")
         rx = redirect_pattern(src)
         if rx is None:
