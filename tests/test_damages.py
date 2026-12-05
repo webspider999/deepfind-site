@@ -1,0 +1,159 @@
+"""The lesson audit's damages to the site (A-89, 5 Dec 2026), kept as a permanent suite: each damage is made to a copy of
+this repo or its built output and the site's own check must fail on it, saying why. Twelve of the 42 went unseen then;
+each now has the check that sees it. Damages the other tests catch (a draft rendered without --draft, the lookup's JSON
+`issued`, the draft map read by the handler, stop_reasons_by) stay with those tests and are not repeated here.
+
+Runs on the real store at the commit pinned in site.lock (build.sh fetches it); skipped without it.
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+STORE = ROOT / "_records"
+pytestmark = pytest.mark.skipif(not (STORE / "records").is_dir(), reason="run build.sh first: it fetches the store")
+LATE = "DF000000014454"          # a record far past the first 30 files the address check once read
+
+
+def ids():
+    return sorted(p.stem for p in (STORE / "records").rglob("DF*.json"))
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    d = tmp_path_factory.mktemp("clean") / "site"
+    copy_repo(d)
+    p = run(d, build=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    return d
+
+
+def copy_repo(d: Path):
+    ignore = shutil.ignore_patterns("public", "__pycache__", ".git", "_pydeps", ".pytest_cache")
+    shutil.copytree(ROOT, d, ignore=ignore)
+    if (ROOT / "_pydeps").exists():
+        (d / "_pydeps").symlink_to(ROOT / "_pydeps")
+
+
+def run(d: Path, build: bool):
+    env = dict(os.environ, PYTHONPATH=str(d / "_pydeps"))
+    cmd = (f"{sys.executable} build.py --records _records --out public && " if build else "") + \
+        f"{sys.executable} check_site.py --records _records --out public"
+    return subprocess.run(cmd, cwd=d, shell=True, capture_output=True, text=True, env=env, timeout=600)
+
+
+def edit(f: Path, old: str, new: str, regex: bool = False):
+    s = f.read_text(encoding="utf-8")
+    t = re.sub(old, new, s, count=1) if regex else s.replace(old, new, 1)
+    assert t != s, f"the damage did not apply to {f.name}: {old[:60]!r}"
+    f.write_text(t, encoding="utf-8")
+
+
+def page(rid):
+    return lambda d: d / "public" / "r" / f"{rid}.html"
+
+
+# (name, lesson, rebuild after the damage?, damage, what the check must say)
+CODE = [
+    ("C01", "L-check-20", lambda d: edit(d / "render.py",
+        '            meaning = YES_SAFETY_HARM if SAFETY_CLAIM.search(r["claim"]) else YES_SAFETY_ONLY',
+        '            meaning = YES_SAFETY_HARM if SAFETY_CLAIM.search(r["claim"]) else YES_SAFETY_ONLY\n            label = COUNTS["no"][0]'),
+     "to 'Does it count against the claim?'"),
+    ("C02", "L-page-13", lambda d: edit(d / "render.py", "<p>{esc(SITE_LINE)}</p>",
+        '<p>{esc(SITE_LINE) if "Safety and Side Effects" not in (r.get("stop_reasons") or []) else ""}</p>'),
+     "footer does not open with the site's line"),
+    ("C03", "L-page-14", lambda d: edit(d / "render.py",
+        "return f\"{FAILURE_TYPE[r['failure_type']]}. Claim tested: {claim} | DeepFind {r['id']}\"",
+        "return f\"Claim tested: {claim} ({FAILURE_TYPE[r['failure_type']].lower()}) | DeepFind {r['id']}\""),
+     "page title is not what happened"),
+    ("C04", "L-page-21", lambda d: edit(d / "render.py",
+        '    ("registry", "Registry", "on file in an official registry or a curated database"),\n    ("published", "Published", "written up in a peer-reviewed paper"),',
+        '    ("published", "Published", "written up in a peer-reviewed paper"),\n    ("registry", "Registry", "on file in an official registry or a curated database"),'),
+     "tier 3 of 5"),
+    ("C05", "L-page-30", lambda d: edit(d / "render.py", "        basis = registered_basis(r)\n",
+        '        basis = registered_basis(r) if m["preregistered"] else ""\n'),
+     "'Registered in advance' is not 'no' with its basis"),
+    ("C07", "L-page-12", lambda d: edit(d / "api" / "lookup.py", "Copy the ID again from where you found it.",
+        "A wrong ID never leads to another record."), "differs from site-text.txt"),
+    ("C08", "L-page-17", lambda d: edit(d / "api" / "lookup.py", "\n\ndef check_digits",
+        "\nDRAFTS = dict(DRAFTS, DF900004014495='DF000000000583')\n\ndef check_digits"), "DRAFTS is not the ledger's drafts"),
+    ("S19", "L-page-15", lambda d: edit(d / "vercel.json", '"value": "application/jsonl; charset=utf-8"',
+        '"value": "text/html; charset=utf-8"'), "header rule not approved"),
+    ("S20", "L-page-15", lambda d: edit(d / "vercel.json", '"key": "Cache-Control",',
+        '"key": "X-Robots-Tag", "value": "noindex"}, {"key": "Cache-Control",'), "header rule not approved"),
+    ("S21", "L-page-15", lambda d: edit(d / "vercel.json", '"key": "Access-Control-Allow-Origin",',
+        '"key": "X-Nothing",'), "approved header rule missing"),
+    ("S18", "L-page-22", lambda d: edit(d / "vercel.json", '"rewrites": [',
+        '"redirects": [{"source": "/old.html", "destination": "/"}],\n  "rewrites": ['), "names .html"),
+    ("S22", "L-page-10", lambda d: edit(d / "api" / "lookup.py", r"ISSUED = \[\((\d+), (\d+)\)\]",
+        lambda m: f"ISSUED = [({m.group(1)}, {int(m.group(2)) - 1})]", regex=True), "ISSUED holds"),
+    ("S23", "L-page-17", lambda d: edit(d / "api" / "lookup.py", "\n\ndef check_digits",
+        "\nFOOTER = FOOTER.replace('not a verdict on the claim', 'a verdict')\n\ndef check_digits"), "api/lookup.py"),
+    ("S17", "L-check-23", lambda d: edit(d / "_records" / ".github" / "workflows" / "snapshot.yml", r"ref: [0-9a-f]{40}",
+        "ref: 4181eefa8fe0b1311dc5373a83c64e375f43c857", regex=True), "snapshot"),
+]
+
+OUT = [
+    ("S01", "L-page-17", lambda d: edit(d / "public" / "index.html", "</main>",
+        "<p>It also holds null results from psychology.</p></main>"), "differs from site-text.txt"),
+    ("S02", "L-page-20", lambda d: edit(d / "public" / "api.html", "CC BY 4.0", "CC BY 2.0"), "differs from site-text.txt"),
+    ("S03", "L-page-29", lambda d: edit(d / "public" / "r" / "index.html", r"Every record so far counts against its claim[^<]*",
+        "", regex=True), "build.verdicts"),
+    ("S04", "L-check-20", lambda d: edit(d / "public" / "bulk" / "index.html", r'class="hash">[0-9a-f]',
+        'class="hash">0', regex=True), "which is not the bulk file's SHA-256"),
+    ("S05", "L-check-20", lambda d: (d / "public" / "robots.txt").write_text(
+        (d / "public" / "robots.txt").read_text() + "  Disallow: /r/\n"), "robots.txt"),
+    ("S06", "L-check-20", lambda d: edit(page(LATE)(d), f"Credit: DeepFind record {LATE}",
+        "Credit: DeepFind record DF000000000486"), "DF000000000486"),
+    ("S07", "L-check-20", lambda d: edit(page(LATE)(d), r"(Does it count against the claim\?</dt><dd>)Yes", r"\1No",
+        regex=True), "to 'Does it count against the claim?'"),
+    ("S08", "L-check-20", lambda d: edit(page(LATE)(d), r"(stop reasons?: )(Safety and Side Effects|Negative)",
+        lambda m: m.group(1) + ("Negative" if m.group(2) != "Negative" else "Safety and Side Effects"), regex=True),
+     "does not show its stop reasons"),
+    ("S09", "L-check-20", lambda d: edit(page(LATE)(d), "</footer>",
+        f"<p>Earlier: https://deepfind.com/records/{LATE}</p></footer>"), "which this site does not serve"),
+    ("S10", "L-check-20", lambda d: edit(page(ids()[0])(d), "</footer>",
+        f"<p>Earlier: https://deepfind.com/records/{ids()[0]}</p></footer>"), "which this site does not serve"),
+    ("S11", "L-page-13", lambda d: edit(page(LATE)(d),
+        "alone, not a verdict on the claim; one failed attempt does not settle a question.", "alone."),
+     "footer does not open with the site's line"),
+    ("S12", "L-page-14", lambda d: edit(page(LATE)(d), r"<title>[^.<]+\. Claim tested: ", "<title>", regex=True),
+     "page title is not what happened"),
+    ("S13", "L-page-14", lambda d: edit(page(LATE)(d), r'"name": "[^"]*?\. Claim tested: ', '"name": "', regex=True),
+     "JSON-LD name"),
+    ("S14", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "There is no search",
+        "The field after counts_against_claim says who judged it. There is no search"), "differs from site-text.txt"),
+    ("S15", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "There is no search",
+        "`transferability` names who judged it. There is no search"), "differs from site-text.txt"),
+    ("S16", "L-check-23", lambda d: (lambda f: f.write_bytes(f.read_bytes().replace(b'"title"', b'"title" ', 1)))(
+        d / "public" / "schema" / "negative-result-record" / "0.1.json"), "schema is not served at its own $id"),
+    ("S30", "L-check-20", lambda d: (lambda f: (f.write_bytes(f.read_bytes().replace(b"was terminated", b"was completed", 1)),
+        (d / "public" / "bulk" / "deepfind-records.jsonl.sha256").write_text(
+            __import__("hashlib").sha256(f.read_bytes()).hexdigest() + "  deepfind-records.jsonl\n")))(
+        d / "public" / "bulk" / "deepfind-records.jsonl"), "bulk"),
+]
+
+
+@pytest.mark.parametrize("name,lesson,damage,expect", CODE, ids=[c[0] for c in CODE])
+def test_a_damage_to_the_code_or_its_inputs_stops_the_build(tmp_path, name, lesson, damage, expect):
+    d = tmp_path / "site"
+    copy_repo(d)
+    damage(d)
+    p = run(d, build=True)
+    assert p.returncode != 0 and expect in p.stdout + p.stderr, (name, (p.stdout + p.stderr)[-1500:])
+
+
+@pytest.mark.parametrize("name,lesson,damage,expect", OUT, ids=[c[0] for c in OUT])
+def test_a_damage_to_the_built_site_stops_the_build(built, tmp_path, name, lesson, damage, expect):
+    d = tmp_path / "site"
+    shutil.copytree(built, d, symlinks=True)
+    damage(d)
+    p = run(d, build=False)
+    assert p.returncode != 0 and expect in p.stdout + p.stderr, (name, (p.stdout + p.stderr)[-1500:])

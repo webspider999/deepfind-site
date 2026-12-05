@@ -39,6 +39,17 @@ PORTAL_HOSTS = ("radar.deepfind.com", "webworksa1.github.io/deepfind-com")
 DRAFT = re.compile(r"\bDF9\d{11}\b")
 # The format's tiers, 1 to 5 (SPEC.md, "Confidence tier"); kept here, apart from render.py, so a changed mapping is caught
 TIER_NUMBER = {"deposited": 1, "co_signed": 2, "registry": 3, "published": 4, "reproduced": 5}
+# What each record page shows, from its data, kept here apart from render.py for the same reason (lesson audit, 5 Dec 2026,
+# A-89: a page could show "No" for a record that counts against its claim, drop the basis of "Registered in advance", drop
+# "not a verdict on the claim" from its footer or the kind of failure from its title, and no check saw it)
+SHOWN_KIND = {"null_result": "No effect found", "opposite_result": "Had the opposite effect or did harm",
+              "failed_replication": "Did not replicate", "failed_reproduction": "Did not reproduce",
+              "stopped_early": "Stopped early", "method_dead_end": "Method dead end", "abandoned": "Dropped before a real test"}
+SHOWN_COUNTS = {"yes": "Yes", "no": "No", "unclear": "Unclear"}
+SHOWN_SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what "
+                   "happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; "
+                   "one failed attempt does not settle a question.")
+SHOWN_SAFETY_CLAIM = re.compile(r"\b(safe|safely|safety|tolerab\w*|harm\w*|adverse|side[- ]effects?|toxicit\w*)\b", re.I)
 # What a site page may say about the library must hold of the store (audit of 3 Dec: the home page promised kinds of record
 # the store did not hold; the re-check: synonyms, sources, origins and counts too). Checked on every page that is not a
 # record's own page, title and description included, and on the lookup function's own words.
@@ -245,6 +256,14 @@ def check(store: Path, out: Path) -> list[str]:
     reserved = {x["id"] for x in json.loads((store / "ledger" / "reserved.json").read_text(encoding="utf-8"))["reserved"]}
     if set(mod.EXAMPLES) != reserved:
         errs.append("api/lookup.py: EXAMPLES are not the store's reserved IDs")
+    # every draft ID the lookup answers for, and the ID it says that draft was issued as, as the ledger gives them; read
+    # from the module as Python serves it, so a later assignment that overrides one draft is seen (A-89)
+    drafts = {x["draft_id"]: x["id"] for x in ledger if x.get("draft_id")}
+    if getattr(mod, "DRAFTS", None) != drafts:
+        have = getattr(mod, "DRAFTS", {}) or {}
+        wrong = sorted(k for k in set(have) | set(drafts) if have.get(k) != drafts.get(k))
+        errs.append(f"api/lookup.py: DRAFTS is not the ledger's drafts and the IDs they were issued as ({len(wrong)} differ, "
+                    f"e.g. {wrong[0] if wrong else '?'})")
     # the values Python serves (a later assignment would win over the block), and what the function does with them
     sys.path.insert(0, str(HERE))
     try:
@@ -300,6 +319,7 @@ def check(store: Path, out: Path) -> list[str]:
 
     errs += check_machine_files(out, stored)
     errs += check_answers(out, stored, ledger, mod, nrr, store)
+    errs += check_shown(stored, out)
 
     # every link inside the site leads somewhere
     def exists(path: str) -> bool:
@@ -323,6 +343,93 @@ def check(store: Path, out: Path) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ the machine files (Day 10)
 SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
+
+
+def shown_meaning(r: dict, render) -> str:
+    """The meaning under the answer, chosen here by the check's own rule from render's approved words."""
+    v, reasons = r["counts_against_claim"], r.get("stop_reasons") or []
+    if v != "yes":
+        return render.COUNTS[v][1]
+    neg, safe = "Negative" in reasons, "Safety and Side Effects" in reasons
+    if neg and safe:
+        return f"{render.YES_NEGATIVE}, and {render.YES_SAFETY}"
+    if neg:
+        return render.YES_NEGATIVE
+    if safe:
+        return render.YES_SAFETY_HARM if SHOWN_SAFETY_CLAIM.search(r["claim"]) else render.YES_SAFETY_ONLY
+    return render.COUNTS["yes"][1] if r["failure_type"] == "opposite_result" else "the claim was tested and did not hold"
+
+
+def check_shown(stored: dict, out: Path) -> list[str]:
+    """Every value a record's page and text show beside the record's own fields: the answer and its meaning, the stop
+    reasons, "Registered in advance" and its basis, the title, og:title and JSON-LD, and the footer's line."""
+    sys.path.insert(0, str(HERE))
+    try:
+        import render
+    finally:
+        sys.path.remove(str(HERE))
+    errs: list[str] = []
+    for rid, (_, r) in sorted(stored.items()):
+        pf, tf = out / "r" / f"{rid}.html", out / "r" / f"{rid}.txt"
+        if not (pf.is_file() and tf.is_file()):
+            continue                                       # reported as missing by check()
+        h, t = pf.read_text(encoding="utf-8"), tf.read_text(encoding="utf-8")
+        hv = html.unescape(h)
+        dd = lambda q: (re.search(rf"<dt>{re.escape(q)}</dt><dd>(.*?)</dd>", hv, re.S) or [None, None])[1]
+        ans = dd("Does it count against the claim?")
+        label = re.sub(r"<small>.*", "", ans or "", flags=re.S)
+        smalls = re.findall(r"<small>(.*?)</small>", ans or "", re.S)
+        if label != SHOWN_COUNTS[r["counts_against_claim"]]:
+            errs.append(f"{rid}: its page answers {label!r} to 'Does it count against the claim?'; its data says "
+                        f"{r['counts_against_claim']}")
+        if not smalls or smalls[0] != shown_meaning(r, render):
+            errs.append(f"{rid}: its page's meaning under the answer is not the one its data calls for")
+        kind = dd("Kind of failure") or ""
+        if not kind.startswith(SHOWN_KIND[r["failure_type"]]):
+            errs.append(f"{rid}: its page's kind of failure is not {SHOWN_KIND[r['failure_type']]!r}")
+        reasons = r.get("stop_reasons") or []
+        if reasons:
+            word = "stop reason" if len(reasons) == 1 else "stop reasons"
+            if f"<small>{word}: {'; '.join(reasons)}</small>" not in kind:
+                errs.append(f"{rid}: its page does not show its stop reasons as its data gives them ({'; '.join(reasons)})")
+            if f"(stop reasons: {'; '.join(reasons)}; assigned by {r['stop_reasons_by']})" not in t:
+                errs.append(f"{rid}: its text does not give its stop reasons as its data does")
+        elif "stop reason" in kind:
+            errs.append(f"{rid}: its page shows a stop reason its data does not have")
+        pre = (r.get("method") or {}).get("preregistered")
+        reg = dd("Registered in advance")
+        if pre is None:
+            if reg is not None:
+                errs.append(f"{rid}: its page says 'Registered in advance' though its data does not say")
+        else:
+            yn = "yes" if pre else "no"
+            basis = ""
+            if r["source"]["name"] == "ClinicalTrials.gov":
+                basis = ("first submitted to the registry " + ("before" if pre else "after") +
+                         " the study started, by the registry's dates")
+            if reg != yn + (f"<small>{basis}</small>" if basis else ""):
+                errs.append(f"{rid}: its page's 'Registered in advance' is not {yn!r}" + (" with its basis" if basis else ""))
+            if f"Registered in advance: {yn}" + (f" ({basis})" if basis else "") not in t.splitlines():
+                errs.append(f"{rid}: its text's 'Registered in advance' is not {yn!r}" + (" with its basis" if basis else ""))
+        name = f"{SHOWN_KIND[r['failure_type']]}. Claim tested: {r['claim'].rstrip('.')}"
+        title = re.search(r"<title>(.*?)</title>", hv, re.S)
+        if not title or title.group(1) != f"{name} | DeepFind {rid}":
+            errs.append(f"{rid}: its page title is not what happened, then the claim as tested, then its ID")
+        og = re.search(r'<meta property="og:title" content="(.*?)">', hv, re.S)
+        if not og or og.group(1) != name:
+            errs.append(f"{rid}: its og:title is not what happened, then the claim as tested")
+        ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
+        ld = json.loads(ld.group(1).replace("<\\/", "</")) if ld else {}
+        want = {"name": name, "identifier": rid, "url": r["url"], "@id": r["url"], "description": r["summary"]}
+        for k, v in want.items():
+            if ld.get(k) != v:
+                errs.append(f"{rid}: its JSON-LD {k} is not {v[:40]!r}")
+        foot = re.search(r"<footer>\s*<p>(.*?)</p>", hv, re.S)
+        if not foot or foot.group(1) != SHOWN_SITE_LINE:
+            errs.append(f"{rid}: its page footer does not open with the site's line (not a verdict on the claim)")
+        if f"Claim tested: {r['claim']}" not in t.splitlines():
+            errs.append(f"{rid}: its text does not give the claim tested as its data does")
+    return errs
 
 
 def lookup_reasons() -> set:
@@ -595,15 +702,18 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     for name in ("api.html", "bulk/index.html", "llms.txt", "index.html"):
         f = out / name
         s = f.read_text(encoding="utf-8") if f.is_file() else ""
-        for h in re.findall(r"\b[0-9a-f]{16,64}\b", visible(s) if name.endswith(".html") else s):
-            if not digest.startswith(h):
+        # tags become spaces here: with them removed, a digest ran into the next word and no hex was read at all
+        # (A-89: the bulk page's digest swapped for another went unseen)
+        for h in re.findall(r"(?<![0-9A-Za-z])[0-9a-fA-F]{16,}(?![0-9A-Za-z])", re.sub(r"<[^>]+>", " ", s)):
+            if not digest.startswith(h) or len(h) > 64 or (len(h) == 64 and h != digest):
                 errs.append(f"{name}: shows {h[:16]}..., which is not the bulk file's SHA-256")
         for m in re.findall(r"\b\d+(?:\.\d+)? MB\b", s):
             if m != mb:
                 errs.append(f"{name}: says {m}; the bulk file is {mb}")
 
     # 4. every example citation's address is its own ID's, and every deepfind.com address written anywhere is served
-    for f in sorted(out.glob("*.*")) + sorted((out / "bulk").glob("*.html")) + sorted((out / "r").glob("DF*.*"))[:30]:
+    # every record's files, not the first 30 (A-89: a bad address on the 31st record's page went unseen)
+    for f in sorted(out.glob("*.*")) + sorted((out / "bulk").glob("*.html")) + sorted((out / "r").glob("DF*.*")):
         if f.suffix not in (".html", ".txt", ".md", ".xml"):
             continue
         s = html.unescape(f.read_text(encoding="utf-8"))
