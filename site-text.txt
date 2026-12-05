@@ -106,6 +106,15 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
 .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
 .meta .k{color:var(--fg);font-weight:600}
+.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
+.go a.btn:hover{background:#2a47b3}
+.go span{color:var(--muted);font-size:.93rem}
+.hash{font-size:.82rem;word-break:break-all}
+main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+main pre code{font-size:1em}
+ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+ul.plain li{margin:.35rem 0}
 .meta .t{display:inline-flex;align-items:center;gap:.3rem}
 .meta code{font-size:.8rem}
 .stars{display:inline-flex;gap:1px}
@@ -113,7 +122,7 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .stars i.on{background:var(--fg)}
 main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
-@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 </style>
 </head>
 <body>
@@ -293,6 +302,15 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
 .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
 .meta .k{color:var(--fg);font-weight:600}
+.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
+.go a.btn:hover{background:#2a47b3}
+.go span{color:var(--muted);font-size:.93rem}
+.hash{font-size:.82rem;word-break:break-all}
+main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+main pre code{font-size:1em}
+ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+ul.plain li{margin:.35rem 0}
 .meta .t{display:inline-flex;align-items:center;gap:.3rem}
 .meta code{font-size:.8rem}
 .stars{display:inline-flex;gap:1px}
@@ -300,7 +318,7 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .stars i.on{background:var(--fg)}
 main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
-@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 </style>
 </head>
 <body>
@@ -402,7 +420,8 @@ main{overflow-wrap:anywhere}
 </dl>
 <h2>Check an ID
 </h2>
-<p>An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed; only the lookup says whether a record has it.
+<p>A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
+<ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it.
 </p>
 <dl class="rows">
 <div>
@@ -415,7 +434,7 @@ main{overflow-wrap:anywhere}
 <div>
 <dt>Any other ID
 </dt>
-<dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. The data holds <code>id</code>, <code>found</code>, <code>reason</code> and <code>message</code>. The same answers come from any address under <code>/r/</code> that holds no record.
+<dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. The data holds <code>id</code> (null for <code>not_an_id</code>, <code>two_ids</code> and <code>two_versions</code>), <code>found</code> (true only when the ID is issued but the version asked for does not exist or its record did not load), <code>reason</code> and <code>message</code>. At <code>/lookup</code> such an answer comes with HTTP 200, so read <code>reason</code>, not the status. The same answers come from any address under <code>/r/</code> that holds no record, with HTTP 404.
 </dd>
 </div>
 </dl>
@@ -425,37 +444,37 @@ main{overflow-wrap:anywhere}
 <div>
 <dt><code>not_an_id</code>
 </dt>
-<dd>Not shaped like an ID at all: an ID is DF and 12 digits. <small>HTTP 404 under /r/, 200 at /lookup</small>
+<dd>Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null. <small>HTTP 200 at /lookup, HTTP 404 under /r/</small>
 </dd>
 </div>
 <div>
 <dt><code>fails_check_digits</code>
 </dt>
-<dd>The check digits fail: the ID was mistyped or made up. <small>HTTP 404 under /r/, 200 at /lookup</small>
+<dd>The check digits fail: the ID was mistyped or made up. <small>HTTP 200 at /lookup, HTTP 404 under /r/</small>
 </dd>
 </div>
 <div>
 <dt><code>draft_id</code>
 </dt>
-<dd>An ID starting DF9: drafts are never issued or cited. <small>HTTP 404 under /r/, 200 at /lookup</small>
+<dd>An ID starting DF9: drafts are never issued or cited. <small>HTTP 200 at /lookup, HTTP 404 under /r/</small>
 </dd>
 </div>
 <div>
 <dt><code>never_issued</code>
 </dt>
-<dd>Running number 0, which is never issued. <small>HTTP 404 under /r/, 200 at /lookup</small>
+<dd>Running number 0, which is never issued. <small>HTTP 200 at /lookup, HTTP 404 under /r/</small>
 </dd>
 </div>
 <div>
 <dt><code>reserved_not_issued</code>
 </dt>
-<dd>Kept for one of the format&#x27;s two worked examples and issued only to that record, once it clears every check. <small>HTTP 404 under /r/, 200 at /lookup</small>
+<dd>Kept for one of the format&#x27;s two worked examples and issued only to that record, once it clears every check. <small>HTTP 200 at /lookup, HTTP 404 under /r/</small>
 </dd>
 </div>
 <div>
 <dt><code>not_issued</code>
 </dt>
-<dd>Well formed, but no record has this ID yet. <small>HTTP 404 under /r/, 200 at /lookup</small>
+<dd>Well formed, but no record has this ID yet. <small>HTTP 200 at /lookup, HTTP 404 under /r/</small>
 </dd>
 </div>
 <div>
@@ -467,25 +486,31 @@ main{overflow-wrap:anywhere}
 <div>
 <dt><code>not_served</code>
 </dt>
-<dd>The ID is issued (found is true), but its record did not load: DeepFind&#x27;s fault, not the ID&#x27;s. <small>HTTP 503</small>
+<dd>The ID is issued (found is true), but its record did not load: DeepFind&#x27;s fault, not the ID&#x27;s. <small>HTTP 503 under /r/</small>
 </dd>
 </div>
 <div>
 <dt><code>two_ids</code>
 </dt>
-<dd>The address carries two different IDs: ask for one at a time. <small>HTTP 400</small>
+<dd>The address carries two different IDs: ask for one at a time. Its id is null. <small>HTTP 400 at /lookup</small>
 </dd>
 </div>
 <div>
 <dt><code>two_versions</code>
 </dt>
-<dd>The address asks for two different versions: ask for one at a time. <small>HTTP 400</small>
+<dd>The address asks for two different versions: ask for one at a time. Its id is null. <small>HTTP 400 at /lookup</small>
 </dd>
 </div>
 </dl>
-<h2>Every record at once
+<h2>Download everything
 </h2>
 <dl class="rows">
+<div>
+<dt><a href="/bulk"><code>/bulk</code></a>
+</dt>
+<dd>The page for the file: how to check your copy, read it and credit it.
+</dd>
+</div>
 <div>
 <dt><code>/bulk/deepfind-records.jsonl</code>
 </dt>
@@ -518,7 +543,9 @@ main{overflow-wrap:anywhere}
 </p>
 <h2>Using the records
 </h2>
-<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>), and the field after it says who judged that and how. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+<p>These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried.
+</p>
+<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>, and <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>, names who assigned them from the registry&#x27;s stop reason: in every record so far, a model, named with its version, which can misread a stop reason. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
 <p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
 <ID>, https://deepfind.com/r/
@@ -547,10 +574,10 @@ main{overflow-wrap:anywhere}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Every record at once | DeepFind
+<title>Download everything | DeepFind
 </title>
-<meta name="description" content="All
-<N> issued DeepFind records in one file.">
+<meta name="description" content="Every issued DeepFind record in one JSON Lines file with its SHA-256:
+<N> records, free and with no account.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://deepfind.com/bulk">
 <style>
@@ -637,6 +664,15 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
 .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
 .meta .k{color:var(--fg);font-weight:600}
+.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
+.go a.btn:hover{background:#2a47b3}
+.go span{color:var(--muted);font-size:.93rem}
+.hash{font-size:.82rem;word-break:break-all}
+main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+main pre code{font-size:1em}
+ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+ul.plain li{margin:.35rem 0}
 .meta .t{display:inline-flex;align-items:center;gap:.3rem}
 .meta code{font-size:.8rem}
 .stars{display:inline-flex;gap:1px}
@@ -644,7 +680,7 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .stars i.on{background:var(--fg)}
 main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
-@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 </style>
 </head>
 <body>
@@ -703,21 +739,99 @@ main{overflow-wrap:anywhere}
 </nav>
 </header>
 <main>
-<h1 class="big">Every record at once
+<h1 class="big">Download everything
 </h1>
-<p class="lede">All
-<N> issued records in one file, one record per line (JSON Lines): each holding the same data as the record's own address.
+<p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.
 </p>
-<ul class="doors">
-<li><a href="/bulk/deepfind-records.jsonl"><b>deepfind-records.jsonl</b><span>
+<p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a><span><code>deepfind-records.jsonl</code>,
 <SIZE> MB,
-<N> records</span></a>
+<N> records</span>
+</p>
+<dl class="rows">
+<div>
+<dt>What it holds
+</dt>
+<dd>
+<HOLDINGS>: every record issued so far,
+<ID> to
+<ID>.
+</dd>
+</div>
+<div>
+<dt>Up to date
+</dt>
+<dd>Built with the site from the record store, so it holds every record exactly as the site serves it now.
+</dd>
+</div>
+<div>
+<dt>Format
+</dt>
+<dd>One record per line (JSON Lines), the same data as each record's own address, <code>/r/&lt;ID&gt;.json</code>, on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1, whose spec names every field.
+</dd>
+</div>
+<div>
+<dt>SHA-256
+</dt>
+<dd><code class="hash">
+<HEX></code><small><a href="/bulk/deepfind-records.jsonl.sha256">The same, as a file</a></small>
+</dd>
+</div>
+</dl>
+<p class="hint">These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried.
+</p>
+<h2>A snapshot to cite, every month
+</h2>
+<p>On the first of each month, if any record was issued, corrected or withdrawn since the last snapshot, the record store makes a snapshot: the file as it stood that day, its SHA-256, and a list of what it holds by source, kind of failure, confidence tier and status. Once the record store is linked to Zenodo, Zenodo keeps each snapshot for good with a DOI of its own, so a paper, a dataset or a model's notes can say exactly which records were used.
+</p>
+<p><b>No snapshot has been made yet: the first comes once the record store is linked to Zenodo.</b>
+</p>
+<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.
+</p>
+<h2>Check your copy
+</h2>
+<p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:
+</p>
+<ul class="plain">
+<li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code>
 </li>
-<li><a href="/bulk/deepfind-records.jsonl.sha256"><b>SHA-256</b><span><code>
-<HEX>…</code></span></a>
+<li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code>
+</li>
+<li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).
 </li>
 </ul>
-<p class="hint">Records are CC BY 4.0: credit each by its ID and link. Content taken from a source stays under that source's terms, given in each record's <code>source.licence</code>.
+<p>The first two print <code>OK</code> when they match.
+</p>
+<h2>Read it
+</h2>
+<p>Each line is one record. In Python:
+</p>
+<pre><code>import json
+with open("deepfind-records.jsonl", encoding="utf-8") as f:
+records = [json.loads(line) for line in f]</code>
+</pre>
+<p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.
+</p>
+<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>, and <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>, names who assigned them from the registry&#x27;s stop reason: in every record so far, a model, named with its version, which can misread a stop reason. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+<h2>Use it, and credit it
+</h2>
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
+<ID>, https://deepfind.com/r/
+<ID></code>. Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.
+</p>
+<p>What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>: in today's file, ClinicalTrials.gov terms and conditions, for all 240.
+</p>
+<h2>What is in it, and what is not
+</h2>
+<ul class="plain">
+<li>Issued records only. Drafts never enter the file.
+</li>
+<li>Each record as it is now. Every record is still at its first version, and none has been withdrawn.
+</li>
+<li>There is no list of changes yet: to bring a copy up to date, download the file again and compare its SHA-256.
+</li>
+</ul>
+<p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in plain words.
 </p>
 </main>
 <footer>
@@ -904,6 +1018,15 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
 .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
 .meta .k{color:var(--fg);font-weight:600}
+.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
+.go a.btn:hover{background:#2a47b3}
+.go span{color:var(--muted);font-size:.93rem}
+.hash{font-size:.82rem;word-break:break-all}
+main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+main pre code{font-size:1em}
+ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+ul.plain li{margin:.35rem 0}
 .meta .t{display:inline-flex;align-items:center;gap:.3rem}
 .meta code{font-size:.8rem}
 .stars{display:inline-flex;gap:1px}
@@ -911,7 +1034,7 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .stars i.on{background:var(--fg)}
 main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
-@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 </style>
 </head>
 <body>
@@ -991,7 +1114,7 @@ main{overflow-wrap:anywhere}
 <li><a href="/r"><b>The library</b><span>Every issued record,
 <N> so far, each line its first sentence.</span></a>
 </li>
-<li><a href="/bulk"><b>Every record at once</b><span>One file, one record per line, for programs and AI models.</span></a>
+<li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a>
 </li>
 <li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a>
 </li>
@@ -1012,8 +1135,10 @@ main{overflow-wrap:anywhere}
 # DeepFind
 > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds
 <HOLDINGS>.
-Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`), and the field after it says who judged that and how. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
-A DeepFind ID is DF and 12 digits; the last two are check digits, which catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup below says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
+These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried.
+Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`, and `stop_reasons_by`, the field just before `counts_against_claim`, names who assigned them from the registry's stop reason: in every record so far, a model, named with its version, which can misread a stop reason. The registry's own words are kept in `source.original_labels.whyStopped`. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
+<ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
 Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind
 <ID>, https://deepfind.com/r/
 <ID>". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
@@ -1032,9 +1157,10 @@ There is no search for programs yet: to find records on a topic, read the librar
 ## Checking an ID
 - [Look up an ID](https://deepfind.com/lookup?id=
 <ID>.json): `/lookup?id=
-<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong, with `found`, `reason` and `message` when the ID ends in `.json`.
-- [Every answer the lookup gives](https://deepfind.com/api): the page for programs
-## Everything at once
+<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong; when the ID ends in `.json`, data with `id` (null for `not_an_id`, `two_ids` and `two_versions`), `found` (true only when the ID is issued but the version asked for does not exist or its record did not load), `reason` and `message`. At `/lookup` such an answer comes with HTTP 200, so read `reason`, not the status; at an address under `/r/` that holds no record it comes with HTTP 404.
+- [Every answer the lookup gives](https://deepfind.com/api): the page for programs, with every `reason` and its HTTP status
+## Download everything
+- [Download everything](https://deepfind.com/bulk): the page for the file: how to check your copy, read it and credit it
 - [Every record, one per line](https://deepfind.com/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256](https://deepfind.com/bulk/deepfind-records.jsonl.sha256)
 - [The sitemap](https://deepfind.com/sitemap.xml): every page's address
@@ -1139,6 +1265,15 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
 .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
 .meta .k{color:var(--fg);font-weight:600}
+.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
+.go a.btn:hover{background:#2a47b3}
+.go span{color:var(--muted);font-size:.93rem}
+.hash{font-size:.82rem;word-break:break-all}
+main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+main pre code{font-size:1em}
+ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+ul.plain li{margin:.35rem 0}
 .meta .t{display:inline-flex;align-items:center;gap:.3rem}
 .meta code{font-size:.8rem}
 .stars{display:inline-flex;gap:1px}
@@ -1146,7 +1281,7 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .stars i.on{background:var(--fg)}
 main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
-@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 </style>
 </head>
 <body>
@@ -1844,7 +1979,7 @@ yet
 .
 /
 /r/
-/v
+/v([0-9]+)
 /v[0-9]
 0
 1
@@ -1868,7 +2003,9 @@ DF9
 DF[0-9]{12}
 Every DeepFind record is at version 1 so far; its current version is at /r/
 IDs starting DF9 belong to drafts, which are never published or cited. A draft that passes review is issued under a new ID; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) says which draft each issued ID came from.
-ISO 7064 MOD 97-10, as nrr.id_valid: the 12 digits read as one number leave remainder 1 when divided by 97. ASCII digits only, as nrr.ID_RE.
+ISO 7064 MOD 97-10, as nrr.id_valid: the 12 digits read as one number leave remainder 1 when divided by 97, and the check digits are the ones ISO 7064 gives (02 to 98). 00, 01 and 99 also leave remainder 1 for some numbers, but ISO 7064 never gives them: each would be a second form of an issued number ( <ID> beside the issued <ID>), so they fail the check (L-page-24). ASCII digits only, as nrr.ID_RE.
+ISO 7064 MOD 97-10: the two digits after a ten-digit running number, always 02 to 98.
+Issued only if this exact ID is the one the store issued for its running number (L-page-24: the number alone is not the ID).
 It is kept for
 Its last two digits do not match the ten before them, so it was mistyped or made up. The check catches every single wrong digit and every swap of two neighbouring digits. Copy the ID again from where you found it.
 Its running number is 0, which DeepFind never issues. Check the digits.
@@ -1885,7 +2022,6 @@ This address asks for two different versions
 This address carries two different IDs
 This is DeepFind's fault, not the ID's. Try again in a moment.
 What was typed or pasted, as plain ASCII where it can be: fullwidth letters and digits (NFKC), digits of any script (Arabic-Indic, Devanagari, ...) as 0-9, invisible characters dropped. Anything else is left as it is.
-[0-9]+
 [?#]
 [\s\-]
 \.(json|txt|html)$
@@ -2475,7 +2611,8 @@ written up in a peer-reviewed paper
 yes
 
 ## build.py's words
-.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`).
+.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap} .go a.btn:hover{background:#2a47b3} .go span{color:var(--muted);font-size:.93rem} .hash{font-size:.82rem;word-break:break-all} main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere} main pre code{font-size:1em} ul.plain{margin:.55rem 0 0;padding-left:1.15rem} ul.plain li{margin:.35rem 0} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 </footer> </body> </html>
 </main> <footer>
 </style> </head> <body> <header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
@@ -2483,18 +2620,22 @@ yes
 <link rel="canonical" href="
 <style>
 deepfind-records.jsonl
-<small>HTTP
+<small>
+Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind
 MB,
 MB.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>
-issued DeepFind records in one file.
-issued records in one file, one record per line (JSON Lines): each holding the same data as the record's own address.</p><ul class="doors"><li><a href="/bulk/deepfind-records.jsonl"><b>deepfind-records.jsonl</b><span>
+Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><h2>Use it, and credit it</h2><p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
+Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
 of 5:
 records built; bulk sha256
 records | DeepFind, the library of failed attempts
 records,
-records</span></a></li><li><a href="/bulk/deepfind-records.jsonl.sha256"><b>SHA-256</b><span><code>
-so far, each line its first sentence.</span></a></li><li><a href="/bulk"><b>Every record at once</b><span>One file, one record per line, for programs and AI models.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
+records, free and with no account.
+records</span></p><dl class="rows"><div><dt>What it holds</dt><dd>
+so far, each line its first sentence.</span></a></li><li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
 so far.
+to
 · <code>
 " value="
 ". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`. There is no search for programs yet: to find records on a topic, read the library or the file of every record. ## A record - [A record as data](
@@ -2503,6 +2644,7 @@ so far.
 "><button type="submit">Look up</button></form><p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.</p>
 ">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.json</code></dt><dd>The record as data (<code>application/json</code>), on the <a href="
 ">Negative Result Record</a> format 0.1 (CC0).</p>
+">Negative Result Record</a> format 0.1, whose spec names every field.</dd></div><div><dt>SHA-256</dt><dd><code class="hash">
 ">Negative Result Record</a> format 0.1: exactly the file the record store holds. <a href="/r/
 # --- end of look ---
 # --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
@@ -2514,25 +2656,35 @@ so far.
 ,
 ,
 , all from
+, and none has been withdrawn.
+, check digits
+, for
 , from
+, the example used here, is an issued record: running number
 --function
 --out
 --records
 .
-. Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`), and the field after it says who judged that and how. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question. A DeepFind ID is DF and 12 digits; the last two are check digits, which catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup below says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind
+.
 . Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one person reports it, nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.</p><ol class="hits">
+. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it.
+. The registry's own words are kept in `source.original_labels.whyStopped`.
 .1f
+.</dd></div><div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site serves it now.</dd></div><div><dt>Format</dt><dd>One record per line (JSON Lines), the same data as each record's own address, <code>/r/&lt;ID&gt;.json</code>, on the <a href="
 .</p>
+.</p><h2>What is in it, and what is not</h2><ul class="plain"><li>Issued records only. Drafts never enter the file.</li><li>
 .json">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/
-.json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. The data holds <code>id</code>, <code>found</code>, <code>reason</code> and <code>message</code>. The same answers come from any address under <code>/r/</code> that holds no record.</dd></div></dl><p class="hint">Every <code>reason</code>:</p><dl class="rows">
-.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong, with `found`, `reason` and `message` when the ID ends in `.json`. - [Every answer the lookup gives](
+.json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. The data holds <code>id</code> (null for <code>not_an_id</code>, <code>two_ids</code> and <code>two_versions</code>), <code>found</code> (true only when the ID is issued but the version asked for does not exist or its record did not load), <code>reason</code> and <code>message</code>. At <code>/lookup</code> such an answer comes with HTTP 200, so read <code>reason</code>, not the status. The same answers come from any address under <code>/r/</code> that holds no record, with HTTP 404.</dd></div></dl><p class="hint">Every <code>reason</code>:</p><dl class="rows">
+.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong; when the ID ends in `.json`, data with `id` (null for `not_an_id`, `two_ids` and `two_versions`), `found` (true only when the ID is issued but the version asked for does not exist or its record did not load), `reason` and `message`. At `/lookup` such an answer comes with HTTP 200, so read `reason`, not the status; at an address under `/r/` that holds no record it comes with HTTP 404. - [Every answer the lookup gives](
 .json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it - [A record as plain text](
-.txt">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record's first version, sent to the record itself: every record is still at its first version.</dd></div><div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl><h2>Check an ID</h2><p>An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed; only the lookup says whether a record has it.</p><dl class="rows"><div><dt><code>/lookup?id=&lt;ID&gt;</code></dt><dd>An issued ID is sent to its record (302). Add <code>.json</code> or <code>.txt</code> to the ID to be sent to the record's data or text. <a href="/lookup?id=
+.txt">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record's first version, sent to the record itself: every record is still at its first version.</dd></div><div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl><h2>Check an ID</h2><p>
 .txt): `/r/<ID>.txt` - [A record's page](
 /
 /api
-/api): the page for programs ## Everything at once - [Every record, one per line](
+/api): the page for programs, with every `reason` and its HTTP status ## Download everything - [Download everything](
 /bulk
+/bulk): the page for the file: how to check your copy, read it and credit it - [Every record, one per line](
+/bulk, "Download everything" (request 56: the design track's download page, claude/plain-pages/download_page.py, in the site's look). It says only what the build serves and the store has made: no snapshot row, no DOI and no list of changes until each exists.
 /bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address - [Its SHA-256](
 /bulk/deepfind-records.jsonl.sha256) - [The sitemap](
 /lookup
@@ -2542,35 +2694,41 @@ so far.
 /r/
 /sitemap.xml
 /sitemap.xml): every page's address ## The format and the record store - [The Negative Result Record format](
-400
-404
-404 under /r/, 200 at /lookup
 404.html
-503
 :
+: every record issued so far,
 : the data written differs from the store's file
 ;
+; a withdrawn record stays in, marked withdrawn in its <code>status</code> with the reason, so a copy made before it was withdrawn can be put right. Leave withdrawn records out before you count.
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
 </a>
 </a><p class="meta">
+</code>
+</code>. Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.</p><p>What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>: in today's file,
 </code>. What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.</p><p>Every issued record, and the ledger of the checks each passed, is in the <a href="https://github.com/webspider999/deepfind-records">record store</a>; its AGENTS.md gives the terms in plain words.</p>
 </code></dt><dd>
 </code></span>
-</dl><h2>Every record at once</h2><dl class="rows"><div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, <code>application/jsonl</code>), the same data as each record's own address:
+</code><small><a href="/bulk/deepfind-records.jsonl.sha256">The same, as a file</a></small></dd></div></dl><p class="hint">
+</dl><h2>Download everything</h2><dl class="rows"><div><dt><a href="/bulk"><code>/bulk</code></a></dt><dd>The page for the file: how to check your copy, read it and credit it.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, <code>application/jsonl</code>), the same data as each record's own address:
 </header> <main>
 </lastmod></url>
+</li><li>There is no list of changes yet: to bring a copy up to date, download the file again and compare its SHA-256.</li></ul><p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in plain words.</p>
 </loc></url>
 </loc><lastmod>
 </ol>
 </p> <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p> <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="
 </p></li>
+</p><dl class="rows"><div><dt><code>/lookup?id=&lt;ID&gt;</code></dt><dd>An issued ID is sent to its record (302). Add <code>.json</code> or <code>.txt</code> to the ID to be sent to the record's data or text. <a href="/lookup?id=
+</p><h2>A snapshot to cite, every month</h2><p>On the first of each month, if any record was issued, corrected or withdrawn since the last snapshot, the record store makes a snapshot: the file as it stood that day, its SHA-256, and a list of what it holds by source, kind of failure, confidence tier and status. Once the record store is linked to Zenodo, Zenodo keeps each snapshot for good with a DOI of its own, so a paper, a dataset or a model's notes can say exactly which records were used.</p><p><b>No snapshot has been made yet: the first comes once the record store is linked to Zenodo.</b></p><p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p><h2>Check your copy</h2><p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p><h2>Read it</h2><p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
+</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 </small></dd></div>
 </span>
 </span><span class="t">Tier
 </title> <meta name="description" content="
 <?xml version="1.0" encoding="UTF-8"?> <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<code>
 <div><dt><code>
-<h1 class="big">Every record at once</h1><p class="lede">All
+<h1 class="big">Download everything</h1><p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p><p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a><span><code>deepfind-records.jsonl</code>,
 <h1 class="big">For programs and AI models</h1><p class="lede">Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text. No key or account is needed, and any web page may fetch them (<code>Access-Control-Allow-Origin: *</code>).</p><h2>A record</h2><dl class="rows"><div><dt><code>/r/&lt;ID&gt;</code></dt><dd>The record's page, for people. <a href="/r/
 <h1 class="big">Nothing at this address</h1><p class="lede">DeepFind has no page here. A record's address is <code>/r/</code> and its ID.</p>
 <h1 class="big">The library of failed attempts</h1><p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.</p><p class="lede">So far it holds
@@ -2585,44 +2743,61 @@ so far.
 <span>
 <ul class="doors"><li><a href="/r"><b>The library</b><span>Every issued record,
 <url><loc>
-All
+A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
+A line of the machine files' Markdown as HTML: escaped, its `backticks` as <code>.
 An ID starting DF9: drafts are never issued or cited.
-Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk every issued record in one file (JSON Lines), with its SHA-256 /404.html the page for any address that holds nothing /robots.txt every crawler welcome, and where the sitemap is /sitemap.xml every page's address (Day 10) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
+Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56) /404.html the page for any address that holds nothing /robots.txt every crawler welcome, and where the sitemap is /sitemap.xml every page's address (Day 10) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
 CSS =
 ClinicalTrials.gov
 DF000000000389
 DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds
+DeepFind's rules, named with their version
 DeepFind, the library of failed attempts
+Download everything | DeepFind
 EXAMPLE_ID =
+Each record as it is now. Every record is still at its first version
+Each record as it is now; an earlier version keeps its own address, <code>/r/&lt;ID&gt;/v&lt;N&gt;</code>.
 Every address a program uses to read DeepFind's records, and every answer its ID lookup gives.
+Every issued DeepFind record in one JSON Lines file with its SHA-256:
 Every record DeepFind has issued:
-Every record at once | DeepFind
 FOOTER =
 FORM =
+For a study stopped early the answer is worked out from its `stop_reasons`, and `stop_reasons_by`, the field just before `counts_against_claim`, names who assigned them; the format's spec says how every other kind of record is judged.
 For programs and AI models | DeepFind
+HTTP
 ISSUED =
+In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`, and `stop_reasons_by`, the field just before `counts_against_claim`, names who assigned them from the registry's stop reason: in every record so far,
 Kept for one of the format's two worked examples and issued only to that record, once it clears every check.
 LOGO =
 NAV =
-Not shaped like an ID at all: an ID is DF and 12 digits.
+Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null.
 Nothing at this address | DeepFind
 Nothing at this address.
 Running number 0, which is never issued.
 The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's.
 The ID is issued (found is true), but the record has no such version.
-The address asks for two different versions: ask for one at a time.
-The address carries two different IDs: ask for one at a time.
+The address asks for two different versions: ask for one at a time. Its id is null.
+The address carries two different IDs: ask for one at a time. Its id is null.
 The check digits fail: the ID was mistyped or made up.
 The library:
 The lookup function carries the pages' look and the issued numbers in itself (no imports: Vercel loads it alone).
 The store's issued running numbers (its ledger) as closed ranges: [(3, 242)] for the first issue.
+These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there is: no record of something does not mean it was never tried.
 User-agent: * Allow: / Sitemap:
 Well formed, but no record has this ID yet.
+What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never defined). The example is the store's first issued record.
+Who answers "does it count against the claim?", said from the records alone (A-83, L-page-25: the field after counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the pages turn the backticks into <code>. check_site.py holds every word of it to the store.
 __main__
+`
+a model, named with its version, which can misread a stop reason
+a person at DeepFind
 abandoned
+active
 added
+all
 api
 api.html
+at /lookup
 attempt
 attempts
 bulk
@@ -2630,6 +2805,7 @@ bulk_sha256
 clinical trial
 clinical trials
 confidence_tier
+curated
 dates
 deepfind-records.jsonl
 deepfind-records.jsonl.sha256
@@ -2647,9 +2823,11 @@ index.html
 issued.jsonl
 json
 ledger
+licence
 llms.txt
 lookup.py
 method_dead_end
+model
 name
 never_issued
 no_such_version
@@ -2666,9 +2844,12 @@ records
 reserved_not_issued
 robots.txt
 robots.txt, sitemap.xml, llms.txt and the page for programs (/api): what crawlers, models and programs read first. Each says only what the build itself serves; check_site.py holds them to the built files and to the store.
+rules
 sitemap.xml
 source
 static
+status
+stop_reasons_by
 stopped early
 stopped_early
 store_true
@@ -2678,9 +2859,11 @@ that did not reproduce
 that found no effect
 that had the opposite effect or did harm
 that hit a dead end
+the source itself
 two_ids
 two_versions
+under /r/
 updated
 utf-8
-…</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>Every page's address.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div></dl><p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p><h2>Using the records</h2><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>), and the field after it says who judged that and how. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind
-…</code></span></a></li></ul><p class="hint">Records are CC BY 4.0: credit each by its ID and link. Content taken from a source stays under that source's terms, given in each record's <code>source.licence</code>.</p>
+version
+…</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>Every page's address.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div></dl><p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p><h2>Using the records</h2><p>

@@ -851,8 +851,8 @@ def first_id(out):
     ("sitemap_wrong_lastmod", "lastmod is not the record's own date"),
     ("sitemap_broken", "not well-formed XML"),
     ("sitemap_missing", "sitemap.xml: missing"),
-    ("robots_without_sitemap", "does not name the sitemap"),
-    ("robots_disallows", "does not welcome every crawler"),
+    ("robots_without_sitemap", "is not exactly every crawler welcome and the sitemap"),
+    ("robots_disallows", "is not exactly every crawler welcome and the sitemap"),
     ("llms_dead_link", "which is not on the site"),
     ("llms_off_site_link", "not one of DeepFind's public repos"),
     ("llms_no_h1", "its one H1"),
@@ -925,7 +925,7 @@ def test_the_lookup_gives_no_reason_its_page_leaves_out():
             seen.add(json.loads(body)["reason"])
         elif st == 400:
             seen.add("two_versions" if b"two different versions" in body else "two_ids")
-    assert seen <= check_site.lookup_reasons() == {k for k, _, _ in build.REASONS}
+    assert seen <= check_site.lookup_reasons() == {k for k, _, _, _ in build.REASONS}
     assert {"not_an_id", "fails_check_digits", "draft_id", "never_issued", "reserved_not_issued", "not_issued",
             "no_such_version", "two_ids", "two_versions"} <= seen
 
@@ -942,3 +942,74 @@ def test_the_machine_files_say_only_what_the_site_serves(site):
     # nothing on the page for programs promises what is not built: no search API, no key, no snapshot yet
     api = (out / "api.html").read_text()
     assert "There is no search for programs yet" in api and "snapshot" not in api.lower() and "DOI" not in api
+
+
+# The blind read of Day 10 (A-83, 5 Dec 2026): what it found, each a damage the check must now catch.
+@needs_store
+@pytest.mark.parametrize("damage,expect", [
+    ("api_sha_wrong", "which is not the bulk file's SHA-256"),
+    ("bulk_size_wrong", "the bulk file is"),
+    ("credit_wrong_address", "with the address of"),
+    ("llms_bare_dead_url", "which this site does not serve"),
+    ("llms_field_after", "the field after it"),
+    ("llms_no_coverage", "the coverage line"),
+    ("llms_indented_link", "indented link"),
+    ("llms_quote_runs_on", "no blank line after the blockquote"),
+    ("record_text_counts_wrong", "its text says counts against"),
+    ("record_page_names_another_id", "which is neither it nor a related record"),
+    ("record_page_alternate_wrong", "does not point to its own .json"),
+])
+def test_the_check_catches_what_the_blind_read_found(site, tmp_path, damage, expect):
+    copy = tampered(site, tmp_path)
+    rid = first_id(copy)
+    llms, api, bulk = copy / "llms.txt", copy / "api.html", copy / "bulk" / "index.html"
+    page, text = copy / "r" / f"{rid}.html", copy / "r" / f"{rid}.txt"
+    if damage == "api_sha_wrong":
+        api.write_text(re.sub(r"<code>[0-9a-f]{16}…", "<code>0123456789abcdef…", api.read_text(), count=1))
+    elif damage == "bulk_size_wrong":
+        bulk.write_text(re.sub(r"\d+\.\d MB", "9.9 MB", bulk.read_text(), count=1))
+    elif damage == "credit_wrong_address":
+        llms.write_text(llms.read_text().replace(f"/r/{rid}\"", f"/r/{id_of(4)}\"", 1))
+    elif damage == "llms_bare_dead_url":
+        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/search for more.\n")
+    elif damage == "llms_field_after":
+        llms.write_text(llms.read_text() + "\nThe field after it says who judged that.\n")
+    elif damage == "llms_no_coverage":
+        llms.write_text(llms.read_text().replace("not every failed attempt there is", "every failed attempt there is"))
+    elif damage == "llms_indented_link":
+        llms.write_text(llms.read_text().replace("\n- [", "\n  - [", 1))
+    elif damage == "llms_quote_runs_on":
+        s = llms.read_text()
+        i = s.index("\n> ")
+        j = s.index("\n\n", i + 1)
+        llms.write_text(s[:j] + "\n" + s[j + 2:])
+    elif damage == "record_text_counts_wrong":
+        text.write_text(text.read_text().replace("Does it count against the claim: yes", "Does it count against the claim: no"))
+    elif damage == "record_page_names_another_id":
+        page.write_text(page.read_text().replace("</main>", f"<p>See also {id_of(5)}.</p></main>", 1))
+    elif damage == "record_page_alternate_wrong":
+        page.write_text(page.read_text().replace(f"/r/{rid}.json\" title", f"/r/{id_of(4)}.json\" title", 1))
+    errs = check_site.check(STORE, copy)
+    assert any(expect in e for e in errs), errs
+
+
+def test_only_the_issued_spelling_of_a_number_is_valid():
+    # A-83: DF000000003299 left remainder 1 and passed, a second spelling of the issued DF000000003202
+    assert lookup.valid("DF000000003202") and lookup.issued("DF000000003202")
+    for x in ("DF000000003299", "DF000000006500", "DF000000009701", "DF000000012999", "DF000000016200",
+              "DF000000019401", "DF000000022699"):
+        assert not lookup.valid(x) and not lookup.issued(x)
+        st, _, body = lookup.answer(f"/lookup?id={x}.json")
+        assert st == 200 and json.loads(body)["reason"] == "fails_check_digits"
+
+
+@pytest.mark.parametrize("q,status,ctype", [
+    ("/lookup?id=DF000000000389.json&id=DF000000000486.json", 400, "application/json"),   # two_ids, in the form asked for
+    ("/lookup?id=DF000000000389/v1.txt&id=DF000000000389/v2.txt", 400, "text/plain"),     # two_versions
+    ("/lookup?id=DF000000000389/vx/v2", 200, "text/html"),                                # crashed before (A-83)
+    (f"/r/{id_of(10**9)}/v1.json", 404, "application/json"),                              # a versioned miss keeps its form
+    (f"/lookup?id={id_of(10**9)}/v1.json", 200, "application/json"),                      # and its place
+])
+def test_every_answer_keeps_the_form_and_the_place(q, status, ctype):
+    st, hd, _ = lookup.answer(q)
+    assert st == status and hd["Content-Type"].startswith(ctype)

@@ -56,9 +56,12 @@ SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b
                 "ISRCTN": r"ISRCTN", "Cochrane": r"Cochrane", "WHO ICTRP": r"ICTRP", "PMC": r"\b(?:Europe )?PMC\b",
                 "OpenAlex": r"OpenAlex", "Semantic Scholar": r"Semantic Scholar", "Retraction Watch": r"Retraction Watch",
                 "FDA": r"\bFDA\b", "EMA": r"\bEMA\b", "NIH": r"\bNIH\b"}
+# A name that is also a source, used in a role that is not one: Zenodo as the archive of the store's snapshots (request 56).
+# Only these exact phrases are set aside; any other mention still needs a record from it.
+NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo keeps each snapshot|Zenodo also gives all the snapshots"}
 ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
                 "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
-COUNT_WORDS = (r"([\d,]+) (?:so far|issued records|records|clinical trials|stopped trials|trials|attempts|replications|"
+COUNT_WORDS = (r"([\d,]+) (?:so far|issued (?:DeepFind )?records|DeepFind records|records|clinical trials|stopped trials|trials|attempts|replications|"
                r"registries|sources|databases|fields)\b")
 VAGUE_COUNTS = r"[\d,]+\+|\b(?:hundreds?|thousands?|millions?|dozens?) of\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|" \
                r"eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|million)[ -]?(?:hundred|thousand|million)? " \
@@ -198,7 +201,7 @@ def check(store: Path, out: Path) -> list[str]:
             if m and kind not in kinds:
                 errs.append(f"{where}: names {m.group(0)!r} ({kind}), and the store holds no such record")
         for src, words in SOURCE_WORDS.items():
-            if re.search(words, text) and src not in sources:
+            if re.search(words, re.sub(NOT_AS_SOURCE.get(src, r"(?!)"), "", text)) and src not in sources:
                 errs.append(f"{where}: names {src} as a source, and the store holds no record from it")
         for origin, words in ORIGIN_WORDS.items():
             m = re.search(words, text, re.I)
@@ -286,6 +289,7 @@ def check(store: Path, out: Path) -> list[str]:
         errs.append("bulk: SHA-256 does not match the file")
 
     errs += check_machine_files(out, stored)
+    errs += check_answers(out, stored, ledger, mod, nrr)
 
     # every link inside the site leads somewhere
     def exists(path: str) -> bool:
@@ -336,12 +340,10 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
         p = out / path.lstrip("/")
         return p.is_file() or (p.with_suffix(".html").is_file() if not p.suffix else False) or (p / "index.html").is_file()
 
-    # robots.txt welcomes every crawler and names the sitemap
+    # robots.txt is exactly: every crawler welcome, and the sitemap (A-83: a line added after it went unseen)
     robots = (out / "robots.txt").read_text(encoding="utf-8") if (out / "robots.txt").is_file() else ""
-    if not re.search(r"(?m)^User-agent: \*\nAllow: /$", robots) or re.search(r"(?mi)^Disallow:\s*\S", robots):
-        errs.append("robots.txt: does not welcome every crawler")
-    if f"Sitemap: {SITE}/sitemap.xml" not in robots.splitlines():
-        errs.append("robots.txt: does not name the sitemap")
+    if robots != f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n":
+        errs.append("robots.txt: is not exactly every crawler welcome and the sitemap")
 
     # the sitemap: exactly the site's pages and every issued record's page, each an address the site serves
     sm = out / "sitemap.xml"
@@ -395,6 +397,19 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
         sections = re.findall(r"(?m)^## (.+)$", s)
         if not sections:
             errs.append("llms.txt: no sections of links")
+        # its Markdown as a parser reads it (A-83): the blockquote ends at a blank line; a link line is a list item at the
+        # margin (indented, it becomes code or a nested list); under a section, nothing but its list
+        quote = next((i for i, x in enumerate(lines) if x.startswith("> ")), None)
+        if quote is not None and quote + 1 < len(lines) and lines[quote + 1].strip():
+            errs.append("llms.txt: no blank line after the blockquote, so the next paragraph joins it")
+        for i, x in enumerate(lines, start=1):
+            if re.match(r"\s+[-*]?\s*\[", x):
+                errs.append(f"llms.txt: line {i} is an indented link")
+        part = s.split("\n## ", 1)[1] if "\n## " in s else ""
+        for x in part.splitlines()[1:]:
+            if x.strip() and not x.startswith("## ") and not x.startswith("- ["):
+                errs.append(f"llms.txt: under a section, a line that is not a link in its list: {x[:60]!r}")
+                break
 
     # the page for programs lists every answer the lookup gives, and nothing it does not
     api = out / "api.html"
@@ -405,6 +420,165 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
         real = lookup_reasons()
         if shown != real:
             errs.append(f"api.html: lists the lookup's reasons {sorted(shown)}; the function gives {sorted(real)}")
+    return errs
+
+
+def served(out: Path, url: str) -> bool:
+    """Whether this site serves an address (absolute on deepfind.com, or a path): a file, a page, the lookup, or an /r/
+    address the lookup answers."""
+    path = url[len(SITE):] if url.startswith(SITE) else url
+    path = (path or "/").split("#")[0].split("?")[0]
+    if path in ("/lookup", "/"):
+        return path == "/lookup" or (out / "index.html").is_file()
+    p = out / path.lstrip("/")
+    return p.is_file() or (not p.suffix and p.with_suffix(".html").is_file()) or (p / "index.html").is_file()
+
+
+def check_answers(out: Path, stored: dict, ledger: list, mod, nrr) -> list[str]:
+    """What the machine files and the pages for programs promise, held to what the site and the lookup do (A-83, 5 Dec
+    2026: the blind read found an ID check that let seven second spellings of issued IDs through, statuses the pages
+    misstated, a judge named by the wrong field, and figures and links no check read)."""
+    errs: list[str] = []
+    sys.path.insert(0, str(HERE))
+    try:
+        import build
+    finally:
+        sys.path.remove(str(HERE))
+    recs = [r for _, r in sorted(stored.values(), key=lambda x: x[1]["id"])]
+    numbers = sorted(x["number"] for x in ledger)
+    canonical = {x["number"]: x["id"] for x in ledger}
+
+    # 1. every check pair of every issued number: only the issued ID itself is valid and issued, and the format agrees
+    for k in numbers:
+        for cd in range(100):
+            x = f"DF{k:010d}{cd:02d}"
+            want = x == canonical[k]
+            if mod.valid(x) != want or mod.issued(x) != want or nrr.id_valid(x) != want:
+                errs.append(f"{x}: valid {mod.valid(x)}, issued {mod.issued(x)}, format {nrr.id_valid(x)}; only "
+                            f"{canonical[k]} is running number {k}")
+                break
+        else:
+            continue
+        break
+
+    # 2. every reason the pages list, in every place and form, as the function answers it
+    first = recs[0]["id"]
+    wrong = next(first[:-1] + str(d) for d in range(10) if not nrr.id_valid(first[:-1] + str(d)))
+    draft = nrr.id_make(9_000_000_001)
+    unissued = nrr.id_make(max(numbers) + 1)
+    reserved = sorted(mod.EXAMPLES)[0]
+    asks = {"not_an_id": "hello", "fails_check_digits": wrong, "draft_id": draft, "never_issued": "DF000000000098",
+            "reserved_not_issued": reserved, "not_issued": unissued}
+    listed = {k: (a, b) for k, a, b, _ in build.REASONS}
+    if set(listed) != set(asks) | {"no_such_version", "not_served", "two_ids", "two_versions"}:
+        errs.append(f"build.REASONS: {sorted(listed)} are not the reasons this check knows how to ask for")
+    types = {"": "text/html", "json": "application/json", "txt": "text/plain"}
+
+    def ask(reason: str, place: str, ext: str) -> tuple[int, str, dict | None]:
+        e = f".{ext}" if ext else ""
+        if reason in asks:
+            q = f"/lookup?id={asks[reason]}{e}" if place == "lookup" else f"/r/{asks[reason]}{e}"
+        elif reason == "no_such_version":
+            q = f"/lookup?id={first}/v2{e}" if place == "lookup" else f"/r/{first}/v2{e}"
+        elif reason == "not_served":
+            q = f"/r/{first}{e}"
+        elif reason == "two_ids":
+            q = f"/lookup?id={first}{e}&id={recs[1]['id']}{e}"
+        else:
+            q = f"/lookup?id={first}/v1{e}&id={first}/v2{e}"
+        st, hd, body = mod.answer(q)
+        data = json.loads(body) if ext == "json" and body else None
+        return st, hd.get("Content-Type", ""), data
+
+    for reason, (at_lookup, under_r) in listed.items():
+        for place, want in (("lookup", at_lookup), ("r", under_r)):
+            if want is None:
+                continue
+            for ext in ("", "json", "txt"):
+                st, ctype, data = ask(reason, place, ext)
+                where = f"{reason} at {'/lookup' if place == 'lookup' else '/r/'}{' as .' + ext if ext else ''}"
+                if st != want:
+                    errs.append(f"api/lookup.py: {where} answers HTTP {st}; the pages say {want}")
+                if not ctype.startswith(types[ext]):
+                    errs.append(f"api/lookup.py: {where} answers {ctype or 'nothing'}, not {types[ext]}")
+                if ext == "json" and data is not None:
+                    if data.get("reason") != reason:
+                        errs.append(f"api/lookup.py: {where} gives reason {data.get('reason')!r}")
+                    if (data.get("id") is None) != (reason in ("not_an_id", "two_ids", "two_versions")):
+                        errs.append(f"api/lookup.py: {where} gives id {data.get('id')!r}; the pages say otherwise")
+                    if data.get("found") != (reason in ("no_such_version", "not_served")):
+                        errs.append(f"api/lookup.py: {where} gives found {data.get('found')!r}; the pages say otherwise")
+
+    # 3. figures the pages give about the bulk file are the file's own
+    raw = (out / "bulk" / "deepfind-records.jsonl").read_bytes()
+    digest, mb = hashlib.sha256(raw).hexdigest(), f"{len(raw) / 1e6:.1f} MB"
+    for name in ("api.html", "bulk/index.html", "llms.txt", "index.html"):
+        f = out / name
+        s = f.read_text(encoding="utf-8") if f.is_file() else ""
+        for h in re.findall(r"\b[0-9a-f]{16,64}\b", visible(s) if name.endswith(".html") else s):
+            if not digest.startswith(h):
+                errs.append(f"{name}: shows {h[:16]}..., which is not the bulk file's SHA-256")
+        for m in re.findall(r"\b\d+(?:\.\d+)? MB\b", s):
+            if m != mb:
+                errs.append(f"{name}: says {m}; the bulk file is {mb}")
+
+    # 4. every example citation's address is its own ID's, and every deepfind.com address written anywhere is served
+    for f in sorted(out.glob("*.*")) + sorted((out / "bulk").glob("*.html")) + sorted((out / "r").glob("DF*.*"))[:30]:
+        if f.suffix not in (".html", ".txt", ".md", ".xml"):
+            continue
+        s = html.unescape(f.read_text(encoding="utf-8"))
+        for a, b in re.findall(r"DeepFind (?:record )?(DF\d{12}), " + re.escape(SITE) + r"/r/(DF\d{12})", s):
+            if a != b:
+                errs.append(f"{f.relative_to(out)}: credits {a} with the address of {b}")
+        for url in set(re.findall(re.escape(SITE) + r"(?:/[^\s\"'<>)`\]]*)?", s)):
+            url = url.rstrip(".,;:")
+            if "<" in url or "&lt;" in url or url.endswith("/r/"):
+                continue
+            if not served(out, url):
+                errs.append(f"{f.relative_to(out)}: names {url}, which this site does not serve")
+
+    # 5. the judge line: the words come from the records (build.judge_line); what they say of the records' layout holds
+    line = build.judge_line(recs)
+    for name, want in (("llms.txt", line), ("api.html", build.code(line)), ("bulk/index.html", build.code(line))):
+        f = out / name
+        if f.is_file() and want not in f.read_text(encoding="utf-8"):
+            errs.append(f"{name}: does not say who judges counts_against_claim as the records do")
+    for r in recs:
+        keys = list(r)
+        if "the field just before `counts_against_claim`" in line and keys[keys.index("counts_against_claim") - 1] != "stop_reasons_by":
+            errs.append(f"{r['id']}: stop_reasons_by is not the field just before counts_against_claim, as the pages say")
+            break
+        if "whyStopped" in line and "whyStopped" not in r["source"].get("original_labels", {}):
+            errs.append(f"{r['id']}: has no source.original_labels.whyStopped, which the pages say keeps the registry's words")
+            break
+    for f in ("llms.txt", "api.html", "bulk/index.html"):
+        if (out / f).is_file() and re.search(r"the field after it", (out / f).read_text(encoding="utf-8"), re.I):
+            errs.append(f"{f}: says 'the field after it' (L-page-25: that field is transferability)")
+    if not all(build.COVERAGE in (out / f).read_text(encoding="utf-8").replace("&#x27;", "'")
+               for f in ("llms.txt", "api.html", "bulk/index.html") if (out / f).is_file()):
+        errs.append("llms.txt, /api and /bulk: not every one says what the records are not (the coverage line)")
+
+    # 6. a record's own files name only itself and its related records, and say what its data says
+    for rid, (_, r) in sorted(stored.items()):
+        ok = {rid} | {x["id"] for x in r.get("related") or []}
+        if not all((out / "r" / f"{rid}.{e}").is_file() for e in ("html", "txt")):
+            continue                                       # reported above as missing
+        page = (out / "r" / f"{rid}.html").read_text(encoding="utf-8")
+        text = (out / "r" / f"{rid}.txt").read_text(encoding="utf-8")
+        for where, s in (("page", page), ("text", text)):
+            other = set(ANY_ID.findall(s)) - ok
+            if other:
+                errs.append(f"{rid}: its {where} names {sorted(other)[0]}, which is neither it nor a related record")
+        ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+        if not ld or json.loads(ld.group(1)).get("identifier") not in (rid, [rid]) and rid not in json.dumps(json.loads(ld.group(1)).get("identifier")):
+            errs.append(f"{rid}: its page's JSON-LD does not give its own ID as identifier")
+        for ext in ("json", "txt"):
+            if f'rel="alternate" type="{ "application/json" if ext == "json" else "text/plain"}" href="{SITE}/r/{rid}.{ext}"' not in page:
+                errs.append(f"{rid}: its page does not point to its own .{ext}")
+        m = re.search(r"^Does it count against the claim: (\w+)", text, re.M)
+        if not m or m.group(1) != r["counts_against_claim"]:
+            errs.append(f"{rid}: its text says counts against {m.group(1) if m else 'nothing'}; its data says "
+                        f"{r['counts_against_claim']}")
     return errs
 
 

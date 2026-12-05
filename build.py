@@ -9,7 +9,8 @@ Writes, for every issued record in the store, the three files its permanent addr
 byte for byte as stored, the plain text), and the pages around them:
   /             what DeepFind is, the ID lookup, the way into the library
   /r            the library: every issued record, newest number last
-  /bulk         every issued record in one file (JSON Lines), with its SHA-256
+  /bulk         Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read
+                and credit it (request 56)
   /404.html     the page for any address that holds nothing
   /robots.txt   every crawler welcome, and where the sitemap is
   /sitemap.xml  every page's address (Day 10)
@@ -21,6 +22,7 @@ Drafts never reach here: the store holds issued records only, and render.py refu
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import html
 import json
@@ -57,6 +59,15 @@ EXTRA_CSS = """
 .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
 .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
 .meta .k{color:var(--fg);font-weight:600}
+.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
+.go a.btn:hover{background:#2a47b3}
+.go span{color:var(--muted);font-size:.93rem}
+.hash{font-size:.82rem;word-break:break-all}
+main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+main pre code{font-size:1em}
+ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+ul.plain li{margin:.35rem 0}
 .meta .t{display:inline-flex;align-items:center;gap:.3rem}
 .meta code{font-size:.8rem}
 .stars{display:inline-flex;gap:1px}
@@ -64,7 +75,7 @@ EXTRA_CSS = """
 .stars i.on{background:var(--fg)}
 main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
-@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button{background:#4a6ee0}.ask button:hover{background:#5b7ce6}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 """.strip()
 FOOTER = (f"<p>{render.SITE_LINE}</p>\n"
           '<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for '
@@ -203,7 +214,7 @@ def build(store: Path, out: Path) -> dict:
             + lookup_form()
             + '<ul class="doors">'
             f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
-            f'<li><a href="/bulk"><b>Every record at once</b><span>One file, one record per line, for programs and AI models.</span></a></li>'
+            f'<li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li>'
             f'<li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li>'
             "</ul>")
     (out / "index.html").write_text(shell("DeepFind, the library of failed attempts",
@@ -222,15 +233,11 @@ def build(store: Path, out: Path) -> dict:
     (out / "bulk" / "deepfind-records.jsonl").write_bytes(lines)
     digest = hashlib.sha256(lines).hexdigest()
     (out / "bulk" / "deepfind-records.jsonl.sha256").write_text(f"{digest}  deepfind-records.jsonl\n", encoding="utf-8")
-    body = ('<h1 class="big">Every record at once</h1>'
-            f'<p class="lede">All {n:,} issued records in one file, one record per line (JSON Lines): each holding the same data as the record\'s own address.</p>'
-            '<ul class="doors">'
-            f'<li><a href="/bulk/deepfind-records.jsonl"><b>deepfind-records.jsonl</b><span>{len(lines) / 1e6:.1f} MB, {n:,} records</span></a></li>'
-            f'<li><a href="/bulk/deepfind-records.jsonl.sha256"><b>SHA-256</b><span><code>{digest[:16]}…</code></span></a></li></ul>'
-            '<p class="hint">Records are CC BY 4.0: credit each by its ID and link. Content taken from a source stays under that '
-            "source's terms, given in each record's <code>source.licence</code>.</p>")
-    (out / "bulk" / "index.html").write_text(shell("Every record at once | DeepFind", f"All {n:,} issued DeepFind records in one file.",
-                                                   body, canonical=render.SITE + "/bulk"), encoding="utf-8")
+    (out / "bulk" / "index.html").write_text(shell("Download everything | DeepFind",
+                                                   f"Every issued DeepFind record in one JSON Lines file with its SHA-256: {n:,} records, "
+                                                   "free and with no account.",
+                                                   download_page(records, held, len(lines), digest),
+                                                   canonical=render.SITE + "/bulk"), encoding="utf-8")
 
     # the font and its licence; the machine files (Day 10)
     shutil.copytree(HERE / "static" / "fonts", out / "fonts")
@@ -238,21 +245,143 @@ def build(store: Path, out: Path) -> dict:
     return {"records": n, "bulk_sha256": digest}
 
 
-# Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason". check_site.py holds
-# this list to the function's own reasons, so the page cannot fall behind it.
+# What DeepFind's records are and are not (A-83: a model read the library as every attempt there is).
+COVERAGE = ("These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there "
+            "is: no record of something does not mean it was never tried.")
+FAILURE_ORDER = ("source", "curated", "model", "rules")
+JUDGE_NAME = {"source": "the source itself", "curated": "a person at DeepFind",
+              "model": "a model, named with its version, which can misread a stop reason",
+              "rules": "DeepFind's rules, named with their version"}
+
+
+def judge_line(records: list) -> str:
+    """Who answers "does it count against the claim?", said from the records alone (A-83, L-page-25: the field after
+    counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the
+    pages turn the backticks into <code>. check_site.py holds every word of it to the store."""
+    stopped = [r for r in records if r.get("stop_reasons_by")]
+    if records and len(stopped) == len(records) and {r["failure_type"] for r in records} == {"stopped_early"}:
+        kinds = {r["stop_reasons_by"].split(":")[0] for r in records}
+        who = (JUDGE_NAME[next(iter(kinds))] if len(kinds) == 1 else
+               ", ".join(JUDGE_NAME[k] for k in FAILURE_ORDER if k in kinds))
+        return ("In every record so far, each a trial stopped early, the answer is worked out from the record's "
+                "`stop_reasons`, and `stop_reasons_by`, the field just before `counts_against_claim`, names who assigned them "
+                f"from the registry's stop reason: in every record so far, {who}. The registry's own words are kept in "
+                "`source.original_labels.whyStopped`.")
+    return ("For a study stopped early the answer is worked out from its `stop_reasons`, and `stop_reasons_by`, the field just "
+            "before `counts_against_claim`, names who assigned them; the format's spec says how every other kind of record is "
+            "judged.")
+
+
+def code(md: str) -> str:
+    """A line of the machine files' Markdown as HTML: escaped, its `backticks` as <code>."""
+    parts = esc(md).split("`")
+    return "".join(f"<code>{x}</code>" if i % 2 else x for i, x in enumerate(parts))
+
+
+def id_line(ex: str) -> str:
+    """What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never
+    defined). The example is the store's first issued record."""
+    n, cd = int(ex[2:12]), ex[12:]
+    return (f"A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it "
+            f"(ISO 7064 MOD 97-10). {ex}, the example used here, is an issued record: running number {n:,}, check digits "
+            f"{cd}. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that "
+            "passes the check is only well formed: only the lookup says whether a record has it.")
+
+
+def download_page(records: list, held: str, size: int, digest: str) -> str:
+    """/bulk, "Download everything" (request 56: the design track's download page, claude/plain-pages/download_page.py,
+    in the site's look). It says only what the build serves and the store has made: no snapshot row, no DOI and no list
+    of changes until each exists."""
+    n, ex, site = len(records), EXAMPLE["id"], render.SITE
+    lic = collections.Counter(r["source"]["licence"] for r in records)
+    lic_text = "; ".join(f"{k}, for {'all ' if len(lic) == 1 else ''}{v:,}" for k, v in lic.most_common())
+    versions = {r["version"] for r in records}
+    statuses = {r.get("status", "active") for r in records}
+    now = ("Each record as it is now. Every record is still at its first version"
+           + (", and none has been withdrawn." if statuses == {"active"} else
+              "; a withdrawn record stays in, marked withdrawn in its <code>status</code> with the reason, so a copy made "
+              "before it was withdrawn can be put right. Leave withdrawn records out before you count.")
+           if versions == {1} else
+           "Each record as it is now; an earlier version keeps its own address, <code>/r/&lt;ID&gt;/v&lt;N&gt;</code>.")
+    return (
+        '<h1 class="big">Download everything</h1>'
+        '<p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p>'
+        f'<p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a>'
+        f'<span><code>deepfind-records.jsonl</code>, {size / 1e6:.1f} MB, {n:,} records</span></p>'
+        '<dl class="rows">'
+        f'<div><dt>What it holds</dt><dd>{esc(held)}: every record issued so far, {records[0]["id"]} to {records[-1]["id"]}.</dd></div>'
+        "<div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site "
+        "serves it now.</dd></div>"
+        "<div><dt>Format</dt><dd>One record per line (JSON Lines), the same data as each record's own address, "
+        f'<code>/r/&lt;ID&gt;.json</code>, on the <a href="{render.FORMAT_URL}">Negative Result Record</a> format 0.1, whose '
+        "spec names every field.</dd></div>"
+        f'<div><dt>SHA-256</dt><dd><code class="hash">{digest}</code><small><a href="/bulk/deepfind-records.jsonl.sha256">'
+        "The same, as a file</a></small></dd></div></dl>"
+        f'<p class="hint">{esc(COVERAGE)}</p>'
+        "<h2>A snapshot to cite, every month</h2>"
+        "<p>On the first of each month, if any record was issued, corrected or withdrawn since the last snapshot, the record "
+        "store makes a snapshot: the file as it stood that day, its SHA-256, and a list of what it holds by source, kind of "
+        "failure, confidence tier and status. Once the record store is linked to Zenodo, Zenodo keeps each snapshot for good "
+        "with a DOI of its own, so a paper, a dataset or a model's notes can say exactly which records were used.</p>"
+        "<p><b>No snapshot has been made yet: the first comes once the record store is linked to Zenodo.</b></p>"
+        "<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the "
+        "snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never "
+        "for what you used.</p>"
+        "<h2>Check your copy</h2>"
+        "<p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file "
+        'in the same folder:</p><ul class="plain">'
+        "<li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li>"
+        "<li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li>"
+        "<li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with "
+        "the one above (capitals do not matter).</li></ul>"
+        "<p>The first two print <code>OK</code> when they match.</p>"
+        "<h2>Read it</h2>"
+        "<p>Each line is one record. In Python:</p>"
+        '<pre><code>import json\nwith open("deepfind-records.jsonl", encoding="utf-8") as f:\n'
+        "    records = [json.loads(line) for line in f]</code></pre>"
+        "<p>With pandas, <code>pd.read_json(\"deepfind-records.jsonl\", lines=True)</code>; with Hugging Face's datasets, "
+        '<code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p>'
+        "<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts "
+        "against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). "
+        f"{code(judge_line(records))} Whether a record counts against its claim is about that one attempt alone, not a verdict "
+        "on the claim; one failed attempt does not settle a question.</p>"
+        "<h2>Use it, and credit it</h2>"
+        '<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for '
+        f"training AI models, and credit each by its ID and address, for example <code>DeepFind {ex}, {site}/r/{ex}</code>. "
+        "Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.</p>"
+        "<p>What a record takes from its source stays under the source's own terms, given in the record's "
+        f"<code>source.licence</code>: in today's file, {esc(lic_text)}.</p>"
+        "<h2>What is in it, and what is not</h2>"
+        '<ul class="plain"><li>Issued records only. Drafts never enter the file.</li>'
+        f"<li>{now}</li>"
+        "<li>There is no list of changes yet: to bring a copy up to date, download the file again and compare its SHA-256.</li></ul>"
+        '<p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> '
+        "on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in "
+        "plain words.</p>")
+
+
+# Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
+# it comes with at /lookup and under /r/ (None: it cannot come there). check_site.py asks the function itself for every
+# reason in every place and form and holds this list to what it answers, so the page cannot fall behind it.
 REASONS = [
-    ("not_an_id", "404 under /r/, 200 at /lookup", "Not shaped like an ID at all: an ID is DF and 12 digits."),
-    ("fails_check_digits", "404 under /r/, 200 at /lookup", "The check digits fail: the ID was mistyped or made up."),
-    ("draft_id", "404 under /r/, 200 at /lookup", "An ID starting DF9: drafts are never issued or cited."),
-    ("never_issued", "404 under /r/, 200 at /lookup", "Running number 0, which is never issued."),
-    ("reserved_not_issued", "404 under /r/, 200 at /lookup",
+    ("not_an_id", 200, 404, "Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null."),
+    ("fails_check_digits", 200, 404, "The check digits fail: the ID was mistyped or made up."),
+    ("draft_id", 200, 404, "An ID starting DF9: drafts are never issued or cited."),
+    ("never_issued", 200, 404, "Running number 0, which is never issued."),
+    ("reserved_not_issued", 200, 404,
      "Kept for one of the format's two worked examples and issued only to that record, once it clears every check."),
-    ("not_issued", "404 under /r/, 200 at /lookup", "Well formed, but no record has this ID yet."),
-    ("no_such_version", "404", "The ID is issued (found is true), but the record has no such version."),
-    ("not_served", "503", "The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's."),
-    ("two_ids", "400", "The address carries two different IDs: ask for one at a time."),
-    ("two_versions", "400", "The address asks for two different versions: ask for one at a time."),
+    ("not_issued", 200, 404, "Well formed, but no record has this ID yet."),
+    ("no_such_version", 404, 404, "The ID is issued (found is true), but the record has no such version."),
+    ("not_served", None, 503, "The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's."),
+    ("two_ids", 400, None, "The address carries two different IDs: ask for one at a time. Its id is null."),
+    ("two_versions", 400, None, "The address asks for two different versions: ask for one at a time. Its id is null."),
 ]
+
+
+def status_text(at_lookup: int | None, under_r: int | None) -> str:
+    if at_lookup == under_r:
+        return f"HTTP {at_lookup}"
+    return ", ".join(f"HTTP {s} {w}" for s, w in ((at_lookup, "at /lookup"), (under_r, "under /r/")) if s)
 
 
 def machine_files(out: Path, records: list, held: str, n: int, size: int, digest: str) -> None:
@@ -276,9 +405,11 @@ def machine_files(out: Path, records: list, held: str, n: int, size: int, digest
 
 > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds {held}.
 
-Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`), and the field after it says who judged that and how. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+{COVERAGE}
 
-A DeepFind ID is DF and 12 digits; the last two are check digits, which catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup below says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
+Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). {judge_line(records)} Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+
+{id_line(ex)} Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
 
 Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind {ex}, {site}/r/{ex}". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 
@@ -293,11 +424,12 @@ There is no search for programs yet: to find records on a topic, read the librar
 
 ## Checking an ID
 
-- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong, with `found`, `reason` and `message` when the ID ends in `.json`.
-- [Every answer the lookup gives]({site}/api): the page for programs
+- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. Any other ID gets an answer saying what is wrong; when the ID ends in `.json`, data with `id` (null for `not_an_id`, `two_ids` and `two_versions`), `found` (true only when the ID is issued but the version asked for does not exist or its record did not load), `reason` and `message`. At `/lookup` such an answer comes with HTTP 200, so read `reason`, not the status; at an address under `/r/` that holds no record it comes with HTTP 404.
+- [Every answer the lookup gives]({site}/api): the page for programs, with every `reason` and its HTTP status
 
-## Everything at once
+## Download everything
 
+- [Download everything]({site}/bulk): the page for the file: how to check your copy, read it and credit it
 - [Every record, one per line]({site}/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
 - [The sitemap]({site}/sitemap.xml): every page's address
@@ -310,7 +442,8 @@ There is no search for programs yet: to find records on a topic, read the librar
     (out / "llms.txt").write_text(llms, encoding="utf-8")
 
     # /api: the same, for a person writing a program, with every answer the lookup gives
-    reasons = "".join(f"<div><dt><code>{esc(k)}</code></dt><dd>{esc(t)} <small>HTTP {esc(s)}</small></dd></div>" for k, s, t in REASONS)
+    reasons = "".join(f"<div><dt><code>{esc(k)}</code></dt><dd>{esc(t)} <small>{esc(status_text(a, b))}</small></dd></div>"
+                      for k, a, b, t in REASONS)
     body = ('<h1 class="big">For programs and AI models</h1>'
             '<p class="lede">Every DeepFind record has a permanent address, where it is a page for people, data for programs '
             "and plain text. No key or account is needed, and any web page may fetch them "
@@ -324,17 +457,20 @@ There is no search for programs yet: to find records on a topic, read the librar
             "<div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record\'s first version, sent to the record itself: every record is still at its first version.</dd></div>"
             '<div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl>'
             "<h2>Check an ID</h2>"
-            "<p>An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of "
-            "two neighbouring digits. An ID that passes the check is only well formed; only the lookup says whether a record "
-            "has it.</p>"
+            f"<p>{esc(id_line(ex))}</p>"
             '<dl class="rows">'
             f'<div><dt><code>/lookup?id=&lt;ID&gt;</code></dt><dd>An issued ID is sent to its record (302). Add <code>.json</code> '
             f'or <code>.txt</code> to the ID to be sent to the record\'s data or text. <a href="/lookup?id={ex}.json">Example</a></dd></div>'
             "<div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or "
-            "<code>.txt</code>, data or text. The data holds <code>id</code>, <code>found</code>, <code>reason</code> and "
-            "<code>message</code>. The same answers come from any address under <code>/r/</code> that holds no record.</dd></div></dl>"
+            "<code>.txt</code>, data or text. The data holds <code>id</code> (null for <code>not_an_id</code>, "
+            "<code>two_ids</code> and <code>two_versions</code>), <code>found</code> (true only when the ID is issued but the version asked for does not exist or its record "
+            "did not load), <code>reason</code> and <code>message</code>. At <code>/lookup</code> such an answer comes with "
+            "HTTP 200, so read <code>reason</code>, not the status. The same answers come from any address under "
+            "<code>/r/</code> that holds no record, with HTTP 404.</dd></div></dl>"
             f'<p class="hint">Every <code>reason</code>:</p><dl class="rows">{reasons}</dl>'
-            "<h2>Every record at once</h2><dl class=\"rows\">"
+            "<h2>Download everything</h2><dl class=\"rows\">"
+            '<div><dt><a href="/bulk"><code>/bulk</code></a></dt><dd>The page for the file: how to check your copy, read it and '
+            "credit it.</dd></div>"
             '<div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, '
             f"<code>application/jsonl</code>), the same data as each record's own address: {n:,} records, {size / 1e6:.1f} MB.</dd></div>"
             f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
@@ -342,9 +478,10 @@ There is no search for programs yet: to find records on a topic, read the librar
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div></dl>'
             "<p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p>"
             "<h2>Using the records</h2>"
+            f"<p>{esc(COVERAGE)}</p>"
             "<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts "
-            "against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>), and the field "
-            "after it says who judged that and how. Whether a record counts against its claim is about that one attempt alone, "
+            "against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). "
+            f"{code(judge_line(records))} Whether a record counts against its claim is about that one attempt alone, "
             "not a verdict on the claim; one failed attempt does not settle a question.</p>"
             f"<p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for "
             f"example <code>DeepFind {ex}, {site}/r/{ex}</code>. What a record takes from its source stays under the source's own "
