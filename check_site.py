@@ -9,7 +9,7 @@ canonical address, title and first line are the record's own. For the site: no d
 every record exactly once and nothing else; the bulk file holds every record and matches its SHA-256; every link inside the
 site leads to a page that exists (or to /lookup, answered by api/lookup.py); every count on a page is the store's count; no
 page names a kind of record the store does not hold; the lookup function's issued numbers are exactly the store's; every
-page and vercel.json leave the old portal (radar.deepfind.com) unnamed, and no redirect takes an address this site keeps.
+page and vercel.json leave the old portal's addresses unnamed, and no redirect takes an address this site keeps.
 """
 from __future__ import annotations
 
@@ -26,10 +26,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 SITE = "https://deepfind.com"
-# The old research portal (Research Radar, tools, guides) left deepfind.com on 3 Dec 2026 for radar.deepfind.com, which is
-# reached only by typing its address (Web: "no way to actually access it except for typing that link"): this site never
-# links or redirects there.
-PORTAL_HOST = "radar.deepfind.com"
+# The old research portal (Research Radar, tools, guides) left deepfind.com on 3 Dec 2026. On 4 Dec it was taken off
+# deepfind.com in every form (Web: "keep the old deepfind on github but fully remove it from deepfind.com"): it lives on
+# GitHub only, at webworksa1.github.io/deepfind-com, reached only by its address. This site never names, links or redirects
+# to it, at that address or at radar.deepfind.com, where it stood for a day.
+PORTAL_HOSTS = ("radar.deepfind.com", "webworksa1.github.io/deepfind-com")
 DRAFT = re.compile(r"\bDF9\d{11}\b")
 # The format's tiers, 1 to 5 (SPEC.md, "Confidence tier"); kept here, apart from render.py, so a changed mapping is caught
 TIER_NUMBER = {"deposited": 1, "co_signed": 2, "registry": 3, "published": 4, "reproduced": 5}
@@ -405,20 +406,23 @@ def redirect_pattern(source: str):
 
 
 def check_redirects(out: Path) -> list[str]:
-    """Nothing on this site leads to the old portal: vercel.json and every built file leave radar.deepfind.com unnamed. And
+    """Nothing on this site leads to the old portal: vercel.json and every built file leave its addresses unnamed. And
     no redirect takes an address this site serves (a page, a record, a file, the lookup, an /r/ address the lookup answers)
     or has reserved; Vercel strips ".html" before redirects run (cleanUrls, L-page-22), so a source naming it never runs."""
     errs: list[str] = []
     raw = (HERE / "vercel.json").read_text(encoding="utf-8")
-    if PORTAL_HOST in raw:
-        errs.append(f"vercel.json names {PORTAL_HOST}: the old portal is reached only by typing its address, never from this site")
+    for host in PORTAL_HOSTS:
+        if host in raw:
+            errs.append(f"vercel.json names {host}: the old portal is not part of this site, and nothing here leads to it")
     v = json.loads(raw)
     served = {"/", "/lookup", "/api/lookup", "/r/DF000000000000", "/r/anything/v2"} | RESERVED
     for f in out.rglob("*"):
         if f.is_file():
             rel = "/" + f.relative_to(out).as_posix()
-            if PORTAL_HOST.encode() in f.read_bytes():
-                errs.append(f"{rel}: names {PORTAL_HOST}: the old portal is reached only by typing its address, never from this site")
+            data = f.read_bytes()
+            for host in PORTAL_HOSTS:
+                if host.encode() in data:
+                    errs.append(f"{rel}: names {host}: the old portal is not part of this site, and nothing here leads to it")
             served.add(rel)
             if rel.endswith(".html"):
                 served.add(rel[:-5])

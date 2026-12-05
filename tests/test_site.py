@@ -382,8 +382,9 @@ def test_vercel_config():
     assert src["/r/:id+"].startswith("/api/lookup?missing=1")
     lock = dict(line.split("=", 1) for line in (ROOT / "site.lock").read_text().splitlines() if "=" in line and not line.startswith("#"))
     assert len(lock["RECORDS_COMMIT"]) == 40 and len(lock["FORMAT_COMMIT"]) == 40
-    # 3 Dec 2026: the old portal is at radar.deepfind.com, reached only by typing its address; nothing here leads there
-    assert "radar.deepfind.com" not in (ROOT / "vercel.json").read_text()
+    # 4 Dec 2026: the old portal is off deepfind.com in every form (GitHub only); nothing here leads there
+    raw = (ROOT / "vercel.json").read_text()
+    assert "radar.deepfind.com" not in raw and "webworksa1.github.io" not in raw
     assert not v.get("redirects")
 
 
@@ -394,17 +395,18 @@ def test_nothing_leads_to_the_old_portal_and_no_redirect_takes_this_sites_addres
 
 
 @needs_store
-def test_a_page_naming_the_old_portal_stops_the_build(site, tmp_path):
+@pytest.mark.parametrize("href", ["https://radar.deepfind.com/", "https://webworksa1.github.io/deepfind-com/radar.html"])
+def test_a_page_naming_the_old_portal_stops_the_build(site, tmp_path, href):
     copy = tampered(site, tmp_path)
     f = copy / "index.html"
-    f.write_text(f.read_text().replace("</main>", '<a href="https://radar.deepfind.com/">Radar</a></main>', 1))
-    assert any("names radar.deepfind.com" in e for e in check_site.check_redirects(copy))
+    f.write_text(f.read_text().replace("</main>", f'<a href="{href}">Radar</a></main>', 1))
+    assert any("the old portal is not part of this site" in e for e in check_site.check_redirects(copy))
 
 
 @needs_store
 @pytest.mark.parametrize("bad,expect", [
     ({"source": "/radar", "destination": "https://radar.deepfind.com/radar.html", "permanent": True}, "names radar.deepfind.com"),
-    ({"source": "/ads.txt", "destination": "https://radar.deepfind.com/ads.txt", "permanent": True}, "names radar.deepfind.com"),
+    ({"source": "/ads.txt", "destination": "https://webworksa1.github.io/deepfind-com/ads.txt", "permanent": True}, "names webworksa1.github.io/deepfind-com"),
     ({"source": "/r/:path*", "destination": "https://example.org/r/:path*", "permanent": True}, "an address of this site"),
     ({"source": "/lookup", "destination": "https://example.org/lookup", "permanent": True}, "an address of this site"),
     ({"source": "/bulk/:path*", "destination": "https://example.org/bulk/:path*", "permanent": True}, "an address of this site"),
