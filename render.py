@@ -288,6 +288,7 @@ def nav_html(current: str | None = None) -> str:
 # early. Claim tested: ... XL999 can be used safely as tested", read alone as a preview shows it, said the claim, not what
 # happened to it, L-page-37). Other reasons stay out of the title: the page says them.
 TITLE_REASON = {"Safety and Side Effects": "safety", "Negative": "lack of efficacy"}
+STOP_GLOSS = {"Negative": "lack of efficacy or futility"}
 
 
 def title_of(r: dict) -> str:
@@ -483,7 +484,10 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
     kind = esc(FAILURE_TYPE[r["failure_type"]])
     if r.get("stop_reasons"):
         label = "stop reason" if len(r["stop_reasons"]) == 1 else "stop reasons"
-        kind += f"<small>{label}: {esc('; '.join(r['stop_reasons']))}</small>"
+        # the category's name as the source's classifier gives it, and what it means where the name alone misleads
+        # (fifth blind read, 5 Dec 2026: "stop reason: Negative" read as a negative result, not lack of efficacy)
+        named = [s + (f" ({STOP_GLOSS[s]})" if s in STOP_GLOSS else "") for s in r["stop_reasons"]]
+        kind += f"<small>{label}: {esc('; '.join(named))}</small>"
         kind += f"<small>assigned by: {esc(stop_reasons_by_text(r['stop_reasons_by']))}</small>"
     scope_label, scope_meaning = SCOPE[r["transferability"]["scope"]]
     judge = scope_judge(r)

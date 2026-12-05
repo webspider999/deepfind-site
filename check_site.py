@@ -47,6 +47,7 @@ SHOWN_KIND = {"null_result": "No effect found", "opposite_result": "Had the oppo
               "stopped_early": "Stopped early", "method_dead_end": "Method dead end", "abandoned": "Dropped before a real test"}
 SHOWN_COUNTS = {"yes": "Yes", "no": "No", "unclear": "Unclear"}
 SHOWN_TITLE_REASON = (("Safety and Side Effects", "safety"), ("Negative", "lack of efficacy"))   # in this order
+SHOWN_GLOSS = {"Negative": "Negative (lack of efficacy or futility)"}
 SHOWN_SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what "
                    "happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; "
                    "one failed attempt does not settle a question.")
@@ -72,7 +73,7 @@ SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b
                 "FDA": r"\bFDA\b", "EMA": r"\bEMA\b", "NIH": r"\bNIH\b"}
 # A name that is also a source, used in a role that is not one: Zenodo as the archive of the store's snapshots (request 56).
 # Only these exact phrases are set aside; any other mention still needs a record from it.
-NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo keeps the record store as it stood|Zenodo also gives all the snapshots"}
+NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo will keep the record store as it stood|Zenodo also gives all the snapshots"}
 ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
                 "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
 COUNT_WORDS = (r"([\d,]+) (?:so far|issued (?:DeepFind )?records|DeepFind records|records|clinical trials|stopped trials|trials|attempts|replications|"
@@ -391,7 +392,7 @@ def check_shown(stored: dict, out: Path) -> list[str]:
         reasons = r.get("stop_reasons") or []
         if reasons:
             word = "stop reason" if len(reasons) == 1 else "stop reasons"
-            if f"<small>{word}: {'; '.join(reasons)}</small>" not in kind:
+            if f"<small>{word}: {'; '.join(SHOWN_GLOSS.get(s, s) for s in reasons)}</small>" not in kind:
                 errs.append(f"{rid}: its page does not show its stop reasons as its data gives them ({'; '.join(reasons)})")
             if f"(stop reasons: {'; '.join(reasons)}; assigned by {r['stop_reasons_by']})" not in t:
                 errs.append(f"{rid}: its text does not give its stop reasons as its data does")

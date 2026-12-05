@@ -173,7 +173,8 @@ def test_result_at_a_glance(out):
     text = html.unescape(re.sub(r"<[^>]+>", " ", out["html"]))
     assert re.search(r"Does it count against the claim\?\s+Yes\s+stopped for lack of efficacy or futility\s+"
                      r"worked out from the stop reason", text)
-    assert re.search(r"Kind of failure\s+Stopped early\s+stop reason: Negative\s+"
+    # fifth blind read, 5 Dec 2026: "stop reason: Negative" read as a negative result; the page says what it means
+    assert re.search(r"Kind of failure\s+Stopped early\s+stop reason: Negative \(lack of efficacy or futility\)\s+"
                      r"assigned by: a person at DeepFind, from the source.s text", text)
     assert re.search(r"Would it fail elsewhere too\?\s+Not stated\s+the source does not say", text)
     assert "Does it count against the claim: yes (stopped for lack of efficacy or futility; worked out from the stop reason)" in out["txt"]
