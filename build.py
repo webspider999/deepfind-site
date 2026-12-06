@@ -150,7 +150,7 @@ def set_ledger(store: Path) -> None:
     k = store / "known-problems.json"            # the issued records with a known problem (the store, 5 Dec 2026)
     kp = json.loads(k.read_text(encoding="utf-8")) if k.is_file() else {"records_with_a_known_problem": 0, "classes": {}}
     LEDGER["known"] = kp["records_with_a_known_problem"]
-    LEDGER["unclear"] = len({i for c in kp["classes"].values() if c.get("answer_by_the_format") == "unclear" for i in c["ids"]})
+    LEDGER["unclear"] = len({i for c in kp["classes"].values() if c.get("answer_if_confirmed") == "unclear" for i in c["ids"]})
 
 
 def first_issued(store: Path) -> str:
@@ -235,11 +235,14 @@ def verdicts(records: list) -> str:
                     f"from those, with the number left after each step: {steps}")
             if LEDGER["known"]:
                 out += (f". Reviews since the issue found a problem in {LEDGER['known']:,} of the {len(records):,}, each listed "
-                        "by class, with what a reader may get wrong, in `known-problems.json` in the record store "
-                        "(https://github.com/webspider999/deepfind-records), and each one's page says so")
+                        "by class, with what a reader may get wrong, in `known-problems.json` "
+                        "(https://deepfind.com/known-problems.json, and in the record store); each one's page, text and "
+                        "description say so, and its JSON does not, so a program reading records should read that file "
+                        "too")
                 if LEDGER["unclear"]:
-                    out += (f"; for {LEDGER['unclear']:,} of them the format's own rule gives `unclear`, not the `yes` "
-                            "they carry")
+                    out += (f"; for {LEDGER['unclear']:,} of them the answer may be `unclear`, not the `yes` they carry, "
+                            "since the format says evidence from outside a trial never counts against its claim and their "
+                            "stop may rest on such evidence")
         elif about and set(c) == {"yes"}:             # the run's own figures (the store's ledger/runs.json; A-86)
             out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}), which read "
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
@@ -284,13 +287,13 @@ def load_records(store: Path) -> list:
 
 
 def known_by_record(store: Path) -> dict:
-    """{ID: [{says, answer_by_the_format}]} from the store's known-problems.json, in its class order."""
+    """{ID: [{says, answer_if_confirmed}]} from the store's known-problems.json, in its class order."""
     p = store / "known-problems.json"
     out: dict = {}
     if p.is_file():
         for c in json.loads(p.read_text(encoding="utf-8"))["classes"].values():
             for i in c["ids"]:
-                out.setdefault(i, []).append({"says": c["says"], "answer_by_the_format": c.get("answer_by_the_format")})
+                out.setdefault(i, []).append({"says": c["says"], "answer_if_confirmed": c.get("answer_if_confirmed")})
     return out
 
 
@@ -311,6 +314,9 @@ def build(store: Path, out: Path) -> dict:
             raise SystemExit(f"{r['id']}: the data written differs from the store's file")
     n = len(records)
     held = holdings(records)
+    # the store's known-problems.json, byte for byte, where a program reading records finds it (A-91: only on GitHub)
+    if (store / "known-problems.json").is_file():
+        (out / "known-problems.json").write_bytes((store / "known-problems.json").read_bytes())
 
     # /r: the library of issued records
     body = ('<h1 class="big">The library</h1>'
@@ -689,7 +695,20 @@ def function_block(store: Path) -> str:
                       f"ISSUED = {issued_ranges(store)!r}",
                       f"EXAMPLE_ID = {EXAMPLE['id']!r}",
                       f"DRAFTS = {drafts_issued(store)!r}",
+                      f"SOURCE_IDS = {source_ids(store)!r}",
+                      f"CRAWLERS_OPEN = {crawlers_open()!r}",
                       FUNCTION_END])
+
+
+def source_ids(store: Path) -> dict:
+    """the source's own ID (a ClinicalTrials.gov number) -> the issued record of it (A-91: an NCT number got not_an_id though
+    the site holds the mapping); one attempt, one record"""
+    out = {}
+    for f in sorted((store / "records").rglob("DF*.json")):
+        r = json.loads(f.read_text(encoding="utf-8"))
+        if re.fullmatch(r"NCT[0-9]{8}", r["source"]["record_id"]):
+            out[r["source"]["record_id"]] = r["id"]
+    return dict(sorted(out.items()))
 
 
 def drafts_issued(store: Path) -> dict:

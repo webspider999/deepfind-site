@@ -59,6 +59,14 @@ def rehash(r):
     return r
 
 
+@pytest.fixture(autouse=True)
+def fresh_render_state(monkeypatch):
+    # the builder sets these on the module for a whole build; a test run after a build saw its values (A-91: the crawler
+    # test failed when test_site ran first), so every test here starts from the module's own defaults
+    monkeypatch.setattr(render, "KNOWN", {})
+    monkeypatch.setattr(render, "CRAWLERS_OPEN", True)
+
+
 @pytest.fixture
 def out(tmp_path):
     files = render.render(TRIAL, tmp_path)
@@ -490,12 +498,12 @@ def test_the_sites_line_says_what_counts_against_is_about(out):
 # the store's.
 def test_a_record_with_a_known_problem_says_so_on_its_page_and_in_its_text(tmp_path, monkeypatch):
     monkeypatch.setattr(render, "KNOWN", {TRIAL["id"]: [{"says": "Its stop may rest on another trial.",
-                                                        "answer_by_the_format": "unclear"}]})
+                                                        "answer_if_confirmed": "unclear"}]})
     files = render.render(TRIAL, tmp_path)
     page, txt = (files[k].read_text(encoding="utf-8") for k in ("html", "txt"))
     note = re.search(r'<p class="note known"><strong>Known problem\.</strong> (.*?)</p>', page, re.S)
     assert note and "Its stop may rest on another trial." in html.unescape(note.group(1))
-    assert 'should be "Unclear", not "Yes"' in html.unescape(note.group(1))
+    assert 'may be "Unclear", not "Yes": the format says evidence from outside a trial' in html.unescape(note.group(1))
     assert any(x.startswith("Known problem: Reviews since this record was issued found: Its stop may rest") for x in txt.splitlines())
 
 

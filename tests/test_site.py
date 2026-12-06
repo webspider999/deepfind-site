@@ -114,7 +114,7 @@ def test_a_well_formed_id_with_no_record_says_so_and_never_redirects():
     rid = "DF" + mod97("0000999999")
     status, headers, body = get(f"/r/{rid}")
     assert status == 404 and "Location" not in headers and f"No record has the ID {rid} yet" in body
-    assert 'name="robots" content="noindex"' in body
+    assert 'name="robots" content="noindex' in body      # "noindex, nofollow" while launch.json keeps crawlers closed
     status, _, body = get(f"/api/lookup?missing=1&id={rid}")
     assert status == 404 and "not issued" in body
     # through the form: answered there, never sent on
@@ -205,7 +205,7 @@ def test_every_miss_says_what_is_wrong_in_the_form_asked_for(raw, phrase, reason
     status, headers, body = get(f"/r/{raw}.txt")
     assert status == 404 and headers["Content-Type"].startswith("text/plain") and body.startswith(lookup.message(*lookup.judge(raw)[::2])[0])
     status, _, body = get(f"/lookup?id={raw}")
-    assert status == 200 and phrase in body and 'content="noindex"' in body
+    assert status == 200 and phrase in body and 'content="noindex' in body
 
 
 def test_what_was_typed_is_escaped_back_into_the_form():
@@ -840,6 +840,34 @@ def test_the_sixth_reads_lookup_inputs(value, status, where, reason):
             or reason in body
 
 
+# Seventh blind read, 6 Dec 2026 (A-91): what each of its inputs got, and what it gets now
+@pytest.mark.parametrize("value,status,where", [
+    ("DF000000000389\u00b2", 302, "/r/DF000000000389"),                  # a footnote mark is not a 13th digit
+    ("DF000000000389\nVersion 2 of the protocol was amended", 302, "/r/DF000000000389"),   # the next line is not a version
+    ("DF000000000389.2", 404, None), ("DF000000000389:2", 404, None),     # accession.version
+    ("DF000000000389 version two", 404, None), ("DF000000000389 second version", 404, None),
+    ("DF000000000389 (2nd version)", 404, None), ("DF000000000389 rev 2", 404, None),
+    ("DF000000000389.1", 302, "/r/DF000000000389"), ("DF000000000389 version one", 302, "/r/DF000000000389"),
+    ("\u300cDF000000000389\u300d.json", 302, "/r/DF000000000389.json"),  # CJK closing marks keep the ending
+    ("NCT00023881", 302, "/r/DF000000000389"), ("NCT00023881.json", 302, "/r/DF000000000389.json"),
+])
+def test_the_seventh_reads_lookup_inputs(value, status, where):
+    st, headers, _ = get("/lookup?id=" + quote(value))
+    assert st == status and headers.get("Location") == where, (st, headers)
+
+
+@pytest.mark.parametrize("address,status,where", [
+    ("/r/DF000000000389/versions.json", 400, None), ("/r/DF000000000389/history", 400, None),
+    ("/r/DF000000000389/foo/bar", 400, None),                                # a path not served, never the record
+    ("/r/DF000000000389/latest.json", 302, "/r/DF000000000389.json"),        # the current version, by name
+    ("/lookup?id=DF000000000389&v=latest", 302, "/r/DF000000000389"),       # the same, as a parameter
+    ("/lookup?id=DF000000000389&revision=2", 404, None), ("/lookup?id=DF000000000389&ver=2", 404, None),
+])
+def test_paths_and_version_names_the_seventh_read_tried(address, status, where):
+    st, headers, _ = get(address)
+    assert st == status and headers.get("Location") == where, (st, headers)
+
+
 def test_two_versions_gives_the_id_asked_about():                          # A-90: its id was null though one ID was asked
     _, _, body = get("/lookup?id=" + quote("DF000000000389/v1/v2.json"))
     data = json.loads(body)
@@ -1077,7 +1105,7 @@ def test_only_the_issued_spelling_of_a_number_is_valid():
 @pytest.mark.parametrize("q,status,ctype", [
     ("/lookup?id=DF000000000389.json&id=DF000000000486.json", 400, "application/json"),   # two_ids, in the form asked for
     ("/lookup?id=DF000000000389/v1.txt&id=DF000000000389/v2.txt", 400, "text/plain"),     # two_versions
-    ("/lookup?id=DF000000000389/vx/v2", 404, "text/html"),                                # crashed (A-83); version 2 (A-85)
+    ("/lookup?id=DF000000000389/vx/v2", 400, "text/html"),       # crashed (A-83); version 2 (A-85); /vx: a path not served (A-91)
     (f"/r/{id_of(10**9)}/v1.json", 404, "application/json"),                              # a versioned miss keeps its form
     (f"/lookup?id={id_of(10**9)}/v1.json", 200, "application/json"),                      # and its place
 ])

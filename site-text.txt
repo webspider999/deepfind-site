@@ -7,6 +7,7 @@ bulk/index.html
 fonts/DeepFindSans.woff2
 fonts/OFL.txt
 index.html
+known-problems.json
 llms.txt
 r/index.html
 robots.txt
@@ -560,7 +561,7 @@ main{overflow-wrap:anywhere}
 </h2>
 <p>These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 154 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> in the record store (https://github.com/webspider999/deepfind-records), and each one&#x27;s page says so; for 38 of them the format&#x27;s own rule gives <code>unclear</code>, not the <code>yes</code> they carry. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 157 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 48 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </p>
 <p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>. Who assigned those from the registry&#x27;s stop reason is named in <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>: in every record so far, a model, named with its version, which can misread a stop reason. For a <code>yes</code>, DeepFind&#x27;s fixed rules on the registry&#x27;s own words also had to agree with that reading, and before its ID was issued each record passed a model&#x27;s check against the registry and a blind read; the record itself names only the classifier. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. The categories in <code>stop_reasons</code> are the classifier&#x27;s: <code>Negative</code> means the trial was stopped for lack of efficacy or futility, nothing more. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
@@ -774,7 +775,7 @@ main{overflow-wrap:anywhere}
 <ID> to
 <ID>). Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 154 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> in the record store (https://github.com/webspider999/deepfind-records), and each one&#x27;s page says so; for 38 of them the format&#x27;s own rule gives <code>unclear</code>, not the <code>yes</code> they carry. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 157 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 48 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </dd>
 </div>
 <div>
@@ -1121,7 +1122,7 @@ main{overflow-wrap:anywhere}
 <p class="lede">So far it holds
 <HOLDINGS>. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 154 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> in the record store (https://github.com/webspider999/deepfind-records), and each one&#x27;s page says so; for 38 of them the format&#x27;s own rule gives <code>unclear</code>, not the <code>yes</code> they carry. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 157 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 48 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </p>
 <label class="asklabel" for="id">Look up a DeepFind ID
 </label>
@@ -1154,13 +1155,771 @@ main{overflow-wrap:anywhere}
 </body>
 </html>
 
+## /known-problems.json
+{
+"about": "Issued DeepFind records with a known problem, by class: what a reader may get wrong (says), how it was found, and, where the class may make the record's answer wrong, the answer the format gives if a reading of the record confirms it (answer_if_confirmed): the format says evidence from outside a trial never counts against its claim. The record itself still carries its first answer, which the format's validator works out from the classifier's stop reasons. Version 2 of each listed record says what the reading found; where the stop rests on another trial or the programme, it records that as format 0.1.3 lets DeepFind's named rules do (the stop reason Another Study, replacing the classifier's, with the evidence named in the outcome), which the validator works out as unclear. This file is also served at https://deepfind.com/known-problems.json. withdrawn_listings gives every listing found wrong and taken out, with why. lesson is an ID in DeepFind's internal lesson banks; says is complete without it. Every listed record gets version 2 once serving earlier versions is built; until then read a listed record with its problem in mind. A record not listed has no known problem, which is not proof it has none.",
+"made_by": "deepfind-pipeline review/known_problems.py",
+"records_with_a_known_problem": 157,
+"issued": 240,
+"classes": {
+"stop_may_rest_on_another_trial": {
+"lesson": "L-ctgov-62",
+"found_by": "scan, to be read",
+"says": "Counts against its claim on a stop that may rest on another trial of the same drug or on the programme's decision, not on this trial's own result: its stop names the programme, the sponsor's decision or other trials; or another trial of the same drug gives the same uncommon stop reason; or, within six months of it, the same organisation stopped another trial of the same drug, one few organisations test, for a reason that is not about running the trial, or anyone stopped a trial of it naming a regulator or a market withdrawal. The format says evidence from outside a trial never counts against its claim, so if the stop rests on such evidence the record's answer is unclear, not yes.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+],
+"answer_if_confirmed": "unclear"
+},
+"efficacy_claim_on_a_safety_only_trial": {
+"lesson": "L-ctgov-63",
+"found_by": "scan, to be read",
+"says": "Counts an efficacy stop against a trial that registered no outcome about whether the drug works, primary or secondary (only safety or drug levels): nothing it was registered to measure could show it, so the judgment behind its stop may rest on another study (an extension's parent study, the programme) or on what its own investigators saw. The format says evidence from outside a trial never counts against its claim, so if the stop rests on another study the record's answer is unclear, not yes.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+],
+"answer_if_confirmed": "unclear"
+},
+"posted_result_for_another_outcome": {
+"lesson": "L-ctgov-65",
+"found_by": "scan, to be read",
+"says": "Shows a posted result for a different outcome than the one its claim names (for a safety claim, an efficacy result), which a reader may take as the result for the claim.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"harm_read_as_lack_of_efficacy_only": {
+"lesson": "L-ctgov-55",
+"found_by": "scan, to be read",
+"says": "Its stop reason names harm as well as a lack of effect, but the record reads it as lack of efficacy only, so a search for safety stops misses it.",
+"ids": [
+"
+<ID>"
+]
+},
+"comparison_read_as_test_against_nothing": {
+"lesson": "L-ctgov-7",
+"found_by": "scan, to be read",
+"says": "A randomised comparison of treatments with no placebo or untreated arm, read as if one treatment were tested against nothing.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"stop_reason_quote_cut": {
+"lesson": "L-ctgov-64",
+"found_by": "scan, exact",
+"says": "The stop reason quoted in its first line is cut (marked …); words the reading rests on may be among those cut. The full reason is in the record (source.original_labels.whyStopped) and on its page.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"stop_reason_quote_not_verbatim": {
+"lesson": "L-ctgov-59",
+"found_by": "scan, exact",
+"says": "The stop reason in its first line is not the registry's words exactly (a character added inside the quotation marks).",
+"ids": [
+"
+<ID>",
+"
+<ID>"
+]
+},
+"measure_cut": {
+"lesson": "L-ctgov-64",
+"found_by": "scan, exact",
+"says": "The outcome named in its first line is cut (marked …), so it may read as a different outcome; the claim and the registry give it whole.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"measure_cut_unmarked": {
+"lesson": "L-ctgov-46",
+"found_by": "scan, to be read",
+"says": "The outcome named in its first line is shorter than the registry's with no mark of the cut, so it can read as a different outcome.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"title_cut": {
+"lesson": "L-ctgov-64",
+"found_by": "scan, exact",
+"says": "The trial's title quoted in its first line is cut (marked …).",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"posted_result_not_shown": {
+"lesson": "L-ctgov-19",
+"found_by": "scan, exact",
+"says": "The registry holds posted results that the record does not show.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"treatments_behind_and_n_more": {
+"lesson": "L-ctgov-20",
+"found_by": "scan, exact",
+"says": "Its claim names some treatments and counts the rest (\"and N more\"); the one that changes the reading may be among those counted.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"groups_or_rows_hidden": {
+"lesson": "L-ctgov-51",
+"found_by": "scan, exact",
+"says": "Its posted result shows some groups or rows and counts the rest; the one that carries the signal may be hidden.",
+"ids": [
+"
+<ID>"
+]
+},
+"phase_not_named": {
+"lesson": "L-ctgov-61",
+"found_by": "scan, exact",
+"says": "Its first line says \"A trial\" where the registry gives the trial's phase.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"harm_measure_as_an_outcome_met": {
+"lesson": "L-ctgov-45",
+"found_by": "scan, to be read",
+"says": "The claim says a treatment 'meets' a primary outcome that measures harm or safety (\"Incidence of Grade 3-4 Esophagitis\"), or the trial measured mainly safety; a stop then says nothing about whether the treatment works.",
+"ids": [
+"
+<ID>"
+]
+},
+"operation_named_in_a_safety_claim": {
+"lesson": "L-ctgov-45",
+"found_by": "scan, to be read",
+"says": "The safety claim names an operation or radiation as one of the treatments tested (\"gemcitabine, cisplatin and therapeutic conventional surgery can be used safely\"), so a stop for the drugs' toxicity reads as the operation's.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"two_treatments_read_as_one": {
+"lesson": "L-ctgov-61",
+"found_by": "scan, exact",
+"says": "The claim joins two treatments with a singular verb (\"X and Y meets\"), so it can read as one combined treatment or as each on its own; the registry's arms say which was given.",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"registry_entry_named_in_the_sentence": {
+"lesson": "L-ctgov-61",
+"found_by": "scan, exact",
+"says": "The first line ends with the registry entry's number in brackets, \"(registry entry NCT...)\", which belongs in the source field, not in the sentence.",
+"ids": [
+"
+<ID>",
+"
+<ID>"
+]
+},
+"one_measure_of_several_named_alone": {
+"lesson": "L-ctgov-64",
+"found_by": "scan, exact",
+"says": "The first line names one of the trial's several primary outcomes as what it measured, without saying there are others; for a safety claim the outcome left out may be the safety one (the registry lists them all).",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+]
+},
+"stop_of_one_cohort_read_as_the_trial": {
+"lesson": "L-ctgov-44",
+"found_by": "read by a person or a blind read",
+"says": "Its stop covered one cohort or part of the trial, and the record reads it as the whole trial's.",
+"ids": [
+"
+<ID>"
+]
+},
+"two_records_share_a_claim": {
+"lesson": "L-ctgov-61",
+"found_by": "read by a person or a blind read",
+"says": "Two records state the same claim word for word, so a reader cannot tell them apart by it.",
+"ids": [
+"
+<ID>",
+"
+<ID>"
+]
+}
+},
+"withdrawn_listings": [
+{
+"class": "efficacy_claim_on_a_safety_only_trial",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+],
+"reason": "Each registered an outcome about whether the drug works as a secondary outcome (a response rate, progression-free survival, a disease activity score), so its stop for lack of efficacy may rest on its own result: the class now holds only trials that registered no such outcome.
+<ID>,
+<ID> and
+<ID> are listed under stop_may_rest_on_another_trial instead.",
+"found_by": "DeepFind's reading of the 15 registry entries after its seventh blind read",
+"date": "2026-12-06"
+}
+]
+}
+
 ## /llms.txt
 # DeepFind
 > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds
 <HOLDINGS>.
 These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind's ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model's check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 154 of the 240, each listed by class, with what a reader may get wrong, in `known-problems.json` in the record store (https://github.com/webspider999/deepfind-records), and each one's page says so; for 38 of them the format's own rule gives `unclear`, not the `yes` they carry. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason. These counts are not a rate for stopped trials in general.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model's check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 157 of the 240, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 48 of them the answer may be `unclear`, not the `yes` they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason. These counts are not a rate for stopped trials in general.
 Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far, a model, named with its version, which can misread a stop reason. For a `yes`, DeepFind's fixed rules on the registry's own words also had to agree with that reading, and before its ID was issued each record passed a model's check against the registry and a blind read; the record itself names only the classifier. The registry's own words are kept in `source.original_labels.whyStopped`. The categories in `stop_reasons` are the classifier's: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 <ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
@@ -1372,7 +2131,7 @@ main{overflow-wrap:anywhere}
 <p class="lede">Every record DeepFind has issued:
 <HOLDINGS>. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 154 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> in the record store (https://github.com/webspider999/deepfind-records), and each one&#x27;s page says so; for 38 of them the format&#x27;s own rule gives <code>unclear</code>, not the <code>yes</code> they carry. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 157 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 48 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
 </p>
 <ROWS>
 </main>
@@ -2028,7 +2787,7 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 <div>
 <dt>Registered in advance
 </dt>
-<dd>yes<small>first submitted to the registry before the study started, by the registry&#x27;s dates</small>
+<dd>yes<small>first submitted to the registry on or before the day the study started, by the registry&#x27;s dates</small>
 </dd>
 </div>
 </dl>
@@ -2240,7 +2999,7 @@ Tested on: Adults aged 55 to 85 with mild-to-moderate Alzheimer's disease
 Sample: 1958 patients
 Method: Randomised, double-blind, placebo-controlled phase 3 trial over 78 weeks; 12 mg or 40 mg a day against placebo
 Design: randomised controlled trial
-Registered in advance: yes (first submitted to the registry before the study started, by the registry's dates)
+Registered in advance: yes (first submitted to the registry on or before the day the study started, by the registry's dates)
 What happened: Stopped early for futility, within 5 months of its scheduled end. No reduction in cognitive or functional decline; adverse events were more common on the drug.
 Kind of failure: stopped_early (stop reasons: Negative (lack of efficacy or futility); assigned by curated)
 Does it count against the claim: yes (stopped for lack of efficacy or futility; worked out from the stop reason)
@@ -2287,6 +3046,7 @@ issued:
 data-issued-as="
 fails the ID check
 has no version
+is a ClinicalTrials.gov number: DeepFind has issued no record of that trial so far.
 is a draft ID
 is issued, but its record did not load
 is never issued
@@ -2300,15 +3060,22 @@ yet
 ">
 #
 '01' -> '1', '1.0' -> '1', '1.1' stays '1.1', '-1' and '1E3' stay as written: the version asked for, as a string.
+'VERSION TWO' -> 'VERSION 2', 'SECOND VERSION' / '2ND VERSION' -> 'VERSION 2', so one reading serves them all
+((?:VERSIONS?|VER|V+|REV(?:ISION)?)[ \t/=:._]*)(
 (?:[/@][Vv]?[0-9]+)?\.[A-Z][a-z]
-(?:^|[/@._\-(\s])(?:VERSIONS?|VER|V+)[\s/=:._]*([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)|[/@]([0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)
+(?:^|[/@._\-(\s])(?:VERSIONS?|VER|V+|REV(?:ISION)?)[\s/=:._]*([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)|[/@.:]([0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)
 (?i)(\.(json|txt|html))+$
 (IDs, versions asked for, last ending, an ending DeepFind does not serve) in one value, read whole: a version is any version request (/v2, @v2, v2, version 2, ?v=2, /versions/2, /2 straight after the ID), never only the forms a read happened to list (L-page-31); one that is not a whole number is kept as written, so it is never served as v1.
-([)\]\"'>*`]*)([./@A-Z0-9_\-+]*)
+([)\]\"'>*`\u300d\u300f\u3011\u3015\u3009\u300b\u2019\u201d\u00bb\u203a]*)([./@:A-Z0-9_\-+]*)
 (headline, explanation) in plain words. verdict "missing": well formed, passes the check, not issued.
 (normalised ID, extension, verdict). Verdict: ok, shape, check, draft, zero, example. Whether an ok or example ID is issued is answer()'s question, from ISSUED.
 (status, headers, body) for one request. Works whether the platform hands over the address the reader asked for (/r/ <x>, /lookup?id= <x>) or the rewritten one (/api/lookup?id= <x>&missing=1). On Vercel it is the first, with the rewrite's query merged in (seen on the deployment, 3 Dec: /r/ <ID>.txt?missing=1&id= <ID>.txt%20), so the path decides. Every answer keeps the form asked for (.json, .txt or a page) and its place: a miss is HTTP 200 at /lookup and 404 under /r/; two IDs or two versions are 400 in both (A-83, A-84).
+)(?=/|$)
 ), as data (.json) or as plain text (.txt).
+)[ \t]+VERSION
+)[ \t]+VERSION)(?![0-9A-Z]|\.[0-9])(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)?
+)\b
+)|(?:
 *
 -
 .
@@ -2316,6 +3083,8 @@ yet
 .
 .+-
 /
+/(?:
+/[A-Z0-9]
 /r/
 0
 1
@@ -2335,6 +3104,7 @@ A record is served as a page (/r/
 Access-Control-Allow-Origin
 Answers /lookup (the form, and /lookup?id=...) and any /r/ <address> that holds no record (Day 9, 3 Dec 2026). An issued ID goes straight to its record. A miswritten form of one (lower case, spaces, dashes, a trailing .html) goes to the right address. Anything else gets a plain answer saying exactly what is wrong, in the form the address asked for (a page, .json or .txt), so neither a person nor a program is left guessing: not an ID at all          "DF and 12 digits" fails the check digits    mistyped or made up a draft ID (DF9...)       drafts are never issued one of the two examples   the format's worked examples' IDs, never issued to any record well formed, not issued   no record has this ID yet Whether an ID is issued is decided only by ISSUED, the store's running numbers written in by build.py --function from the store this site is built from (check_site.py fails the build if they differ), never by which address was asked for: an issued ID always goes to its record (audit of 3 Dec: a direct call could make the old function say an issued record was not issued). Standard library only and no imports of its own: Vercel loads this file alone. Its look and ISSUED are written into it by build.py --function.
 Ask for one version at a time.
+CURRENT
 Cache-Control
 Content-Length
 Content-Type
@@ -2824,7 +3594,7 @@ DF9
 <ID>
 DF[ \-]?((?:[0-9][ \-]?){11}[0-9])
 DF[0-9]{12}
-DeepFind does not serve .
+DeepFind does not serve
 Every DeepFind record is at version 1 so far; its current version is at /r/
 Every ID in s, anywhere and however written (A-86, the fourth blind read: an ID after a '?' or '#' in prose, or written with spaces inside a sentence, was missed): DF and 12 digits, a space or dash allowed between any two, run together or not, never part of a longer run of digits. (ID, start, end) in order.
 IDs starting DF9 belong to drafts, which are never published as records or cited. No record has been issued from this draft; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) says which draft each issued ID came from.
@@ -2835,9 +3605,251 @@ Issued only if this exact ID is the one the store issued for its running number 
 It is the ID of
 Its last two digits do not match the ten before them, so it was mistyped or made up. The check catches every single wrong digit and every swap of two neighbouring digits. Copy the ID again from where you found it.
 Its running number is 0, which DeepFind never issues. Check the digits.
+LATEST
 Location
 Look up a DeepFind ID | DeepFind
 Look up one ID at a time.
+NCT00023881
+NCT00040144
+NCT00117351
+NCT00117702
+NCT00117884
+NCT00126217
+NCT00141011
+NCT00142168
+NCT00161694
+NCT00178711
+NCT00199342
+NCT00241371
+NCT00277290
+NCT00277303
+NCT00277316
+NCT00277329
+NCT00279422
+NCT00297193
+NCT00300196
+NCT00304590
+NCT00312286
+NCT00322673
+NCT00347646
+NCT00348439
+NCT00351195
+NCT00352690
+NCT00363883
+NCT00366795
+NCT00370942
+NCT00376805
+NCT00394147
+NCT00401947
+NCT00402662
+NCT00402883
+NCT00408252
+NCT00412919
+NCT00425919
+NCT00434226
+NCT00434356
+NCT00439634
+NCT00457431
+NCT00462865
+NCT00473486
+NCT00475657
+NCT00487552
+NCT00491699
+NCT00498914
+NCT00499239
+NCT00505648
+NCT00531076
+NCT00538980
+NCT00544908
+NCT00545662
+NCT00550199
+NCT00551759
+NCT00573157
+NCT00593658
+NCT00603109
+NCT00608881
+NCT00632541
+NCT00638820
+NCT00638833
+NCT00671112
+NCT00671801
+NCT00679029
+NCT00687596
+NCT00702221
+NCT00712257
+NCT00718588
+NCT00726986
+NCT00740545
+NCT00759720
+NCT00762112
+NCT00762684
+NCT00762957
+NCT00779311
+NCT00817531
+NCT00827099
+NCT00859339
+NCT00873002
+NCT00901927
+NCT00910000
+NCT00912899
+NCT00922467
+NCT00923117
+NCT00941707
+NCT00947167
+NCT00967356
+NCT01017601
+NCT01025193
+NCT01029925
+NCT01059305
+NCT01061996
+NCT01062412
+NCT01067066
+NCT01095094
+NCT01095237
+NCT01103583
+NCT01108458
+NCT01151943
+NCT01179737
+NCT01266018
+NCT01287221
+NCT01348503
+NCT01351675
+NCT01369888
+NCT01370239
+NCT01391130
+NCT01391611
+NCT01403064
+NCT01424501
+NCT01491633
+NCT01499355
+NCT01515969
+NCT01549769
+NCT01549964
+NCT01550705
+NCT01568216
+NCT01568229
+NCT01609582
+NCT01647542
+NCT01664637
+NCT01717898
+NCT01719861
+NCT01736358
+NCT01771198
+NCT01774604
+NCT01808950
+NCT01813656
+NCT01865838
+NCT01866709
+NCT01888965
+NCT01940796
+NCT01944943
+NCT01948271
+NCT01955629
+NCT01962909
+NCT01980199
+NCT01984463
+NCT02066597
+NCT02083666
+NCT02125266
+NCT02131506
+NCT02170012
+NCT02241343
+NCT02361814
+NCT02381548
+NCT02387697
+NCT02454283
+NCT02457910
+NCT02499952
+NCT02508649
+NCT02532101
+NCT02539563
+NCT02593708
+NCT02623504
+NCT02635061
+NCT02635074
+NCT02691117
+NCT02720926
+NCT02725788
+NCT02764229
+NCT02820519
+NCT02838017
+NCT02872766
+NCT02874651
+NCT02882321
+NCT02910882
+NCT02932111
+NCT02966171
+NCT02997332
+NCT03015831
+NCT03020784
+NCT03063203
+NCT03067974
+NCT03068468
+NCT03075553
+NCT03085641
+NCT03119064
+NCT03132155
+NCT03154333
+NCT03225547
+NCT03262038
+NCT03267680
+NCT03290092
+NCT03325296
+NCT03357224
+NCT03386240
+NCT03404726
+NCT03410927
+NCT03429101
+NCT03552692
+NCT03621605
+NCT03628391
+NCT03714906
+NCT03729297
+NCT03760523
+NCT03763175
+NCT03820648
+NCT03822455
+NCT03869684
+NCT03884517
+NCT03898661
+NCT03942419
+NCT04004117
+NCT04023721
+NCT04072016
+NCT04248465
+NCT04258150
+NCT04311489
+NCT04342897
+NCT04370236
+NCT04398134
+NCT04443673
+NCT04449380
+NCT04504734
+NCT04537299
+NCT04627675
+NCT04684914
+NCT04775797
+NCT04784520
+NCT04801641
+NCT04926324
+NCT05019521
+NCT05049863
+NCT05156034
+NCT05286827
+NCT05316116
+NCT05338346
+NCT05560490
+NCT05694247
+NCT05727878
+NCT05964413
+NCT05985109
+NCT06031415
+NCT06220669
+NCT06313632
+NCT06415344
+NCT06685835
+NCT06692673
+NCT[0-9]{8}(?![0-9])
 NFKC
 No record has the ID
 One plain answer, as a page, .json or .txt. found: the ID is issued (the record exists, this address is not it); true whenever the ID is issued, whatever else was wrong with the request (A-87: .xml.json said issued false for an issued ID). A draft that was issued names the ID it was issued as (issued_as).
@@ -2848,18 +3860,25 @@ This address asks for two different versions
 This address carries two different IDs
 This is DeepFind's fault, not the ID's. Try again in a moment.
 V+[0-9]+
+VERSION
 What was typed or pasted, as plain ASCII where it can be: fullwidth letters and digits (NFKC), digits of any script (Arabic-Indic, Devanagari, ...) as 0-9, invisible characters dropped. Anything else is left as it is.
+ZERO ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN
+ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 [ \-]
 [ \-][0-9]
+[0-9]+(?:ST|ND|RD|TH)
+[0-9]+(?:\.[0-9]+)*
 [0-9]+(?:\.[0-9]+)?
 [?#]
-[?&](?:V|VERSION)=([^&#\s]*)
+[?&](?:V|VERSION|VER|REV|REVISION)=([^&#\s]*)
+[A-Z]+$
 [\s\-]
 \.(JSON|TXT|HTML)/?$
 \.([A-Z][A-Z0-9]{0,5})(?=$|[?#/.])
 \.(json|txt|html)$
 \.(json|txt|html)(?![a-z0-9])
-\x00([^\s\x00]*)(\s+\(?(?:VERSIONS?|VER|V+)[\s/=:._]*[0-9]+(?:\.[0-9]+)*(?![0-9A-Z]|\.[0-9])(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)?
+\b(
+\x00([^\s\x00]*)([ \t]+\(?(?:(?:VERSIONS?|VER|V+|REV(?:ISION)?)[ \t/=:._]*(?:
 ^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*lookup/?\?(?:[^#]*&)?id=([^&#]*)
 ^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*r/
 ^deepfind(?:\s+record)?\s*[:,]?\s+
@@ -2884,6 +3903,7 @@ never_issued
 no-store
 no_such_version
 noindex
+noindex, nofollow
 not_an_id
 not_issued
 not_served
@@ -2891,6 +3911,8 @@ ok
 public, max-age=0, must-revalidate
 reason
 reserved_not_issued
+rev
+revision
 shape
 text/html; charset=utf-8
 text/plain; charset=utf-8
@@ -2905,9 +3927,12 @@ utf-8
 v
 value="
 value=""
+ver
 version
 zero
+|
 ­​‌‍⁠﻿‎‏‪‫‬‭‮⁦⁧⁨⁩
+²³¹⁰ⁱ⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉
 ‐‑‒–—―−﹣－
 …
 
@@ -2926,6 +3951,8 @@ zero
 (tier
 <small>
 Content taken from a source stays under that source's terms.</p> <p>Written on the
+Its answer may be unclear, not yes.
+Known problem, listed at
 and not yet reviewed by a person. Its ID starts with DF9: draft IDs are never issued, so this address will never be live.
 aria-current="page"
 at version
@@ -2941,7 +3968,7 @@ to
 "
 " title="
 ", not "
-".
+": the format says evidence from outside a trial never counts against its claim, and this trial's stop may rest on such evidence.
 ">
 ">
 "> <link rel="alternate" type="application/json" href="
@@ -3096,7 +4123,6 @@ All records
 Also available as
 An AI agent
 Artifact: an earlier positive result came from an artifact
-By the format's own rule its answer to "Does it count against the claim?" should be "
 CC BY 4.0
 CC-BY-4.0
 Change the method
@@ -3159,6 +4185,7 @@ ID
 Imported from a structured source
 Inconclusive: the test could not tell either way
 It gets a version 2 once earlier versions can be served; until then, read it with this in mind.
+Its answer to "Does it count against the claim?" may be "
 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
 Keywords
 Keywords:
@@ -3239,6 +4266,7 @@ Taken on
 Tested on:
 The answer to "Does it count against the claim?", what it means for this record, and who worked it out.
 The source's own codes
+The summary, and for a record with a known problem a note of it: what a search result, a link preview and the page's structured data carry (seventh blind read, A-91: none of them said a record had a known problem).
 This draft is not released: no person has reviewed it, so it is not for citing, reuse or training AI models yet. Issued records are
 This record reports one attempt. Whether it counts against the claim is about this attempt alone, not a verdict on the claim.
 Try it again as it was
@@ -3282,7 +4310,7 @@ advice
 agent
 agent_log
 ai_agent
-answer_by_the_format
+answer_if_confirmed
 answers
 answers four
 application/json
@@ -3336,7 +4364,7 @@ failure_degree_by
 failure_type
 field
 first submitted to the registry after the study started
-first submitted to the registry before the study started
+first submitted to the registry on or before the day the study started
 format_version
 from the source's own result
 high_risk_false_progress
@@ -3345,6 +4373,7 @@ http://
 https://
 https://creativecommons.org/licenses/by/4.0/
 https://deepfind.com
+https://deepfind.com/known-problems.json
 https://github.com/webspider999/negative-result-record
 https://schema.org
 humans
@@ -3510,7 +4539,7 @@ of 5:
 of the
 of them counting against their claim. How these were chosen from those, with the number left after each step:
 of them counting against their claim; these are the ones of those that have passed every check so far
-of them the format's own rule gives `unclear`, not the `yes` they carry
+of them the answer may be `unclear`, not the `yes` they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence
 read each registry's stop reason. These counts are not a rate for stopped trials in general.
 records built; bulk sha256
 records | DeepFind, the library of failed attempts
@@ -3550,7 +4579,7 @@ $id
 , and none has been withdrawn.
 , as
 , check digits
-, each listed by class, with what a reader may get wrong, in `known-problems.json` in the record store (https://github.com/webspider999/deepfind-records), and each one's page says so
+, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too
 , for
 , from
 , not open or closed
@@ -3651,8 +4680,10 @@ An ID starting DF9 that passes the check digits: a draft's ID is never issued or
 An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt. Its found says whether the ID is issued.
 At `/lookup` an answer about the ID itself (
 Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56) /404.html the page for any address that holds nothing /robots.txt every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every crawler asked to stay out /sitemap.xml every page's address (Day 10) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
+CRAWLERS_OPEN =
 CSS =
 ClinicalTrials.gov
+DF*.json
 DF000000000389
 DRAFTS =
 DeepFind .+? mapper ([0-9][0-9.]*[0-9])
@@ -3678,11 +4709,13 @@ ISSUED =
 In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far,
 LOGO =
 NAV =
+NCT[0-9]{8}
 Negative
 Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null.
 Nothing at this address | DeepFind
 Nothing at this address.
 Running number 0, which is never issued.
+SOURCE_IDS =
 Safety and Side Effects
 The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's.
 The ID is issued (found is true), but the record has no such version.
@@ -3713,7 +4746,7 @@ about
 active
 added
 all
-answer_by_the_format
+answer_if_confirmed
 api
 api.html
 at /lookup
@@ -3775,6 +4808,7 @@ open
 opposite_result
 public
 r
+record_id
 records
 records_with_a_known_problem
 reserved_not_issued
@@ -3808,6 +4842,7 @@ that hit a dead end
 the format's schema $id
 the registry itself
 the source itself
+the source's own ID (a ClinicalTrials.gov number) -> the issued record of it (A-91: an NCT number got not_an_id though the site holds the mapping); one attempt, one record
 trials
 trials_read
 two_ids
@@ -3821,5 +4856,5 @@ version
 were
 whoever each record's `stop_reasons_by` names
 yes
-{ID: [{says, answer_by_the_format}]} from the store's known-problems.json, in its class order.
+{ID: [{says, answer_if_confirmed}]} from the store's known-problems.json, in its class order.
 …</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>Every page's address.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div><div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt><dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl><p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p><h2>Using the records</h2><p>

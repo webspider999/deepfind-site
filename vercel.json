@@ -61,6 +61,105 @@
       ],
       "destination": "/lookup?id=:path+&missing=1",
       "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "ver"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "Ver"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "VER"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "rev"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "Rev"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "REV"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "revision"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "Revision"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "REVISION"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
     }
   ],
   "rewrites": [

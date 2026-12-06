@@ -286,6 +286,24 @@ def check(store: Path, out: Path) -> list[str]:
         wrong = sorted(k for k in set(have) | set(drafts) if have.get(k) != drafts.get(k))
         errs.append(f"api/lookup.py: DRAFTS is not the ledger's drafts and the IDs they were issued as ({len(wrong)} differ, "
                     f"e.g. {wrong[0] if wrong else '?'})")
+    # the source IDs the lookup sends to their records are the store's records' own (A-91: an NCT number was not_an_id)
+    src = {}
+    for _, r in stored.values():
+        if re.fullmatch(r"NCT[0-9]{8}", r["source"]["record_id"]):
+            src[r["source"]["record_id"]] = r["id"]
+    if getattr(mod, "SOURCE_IDS", None) != src:
+        errs.append("api/lookup.py: SOURCE_IDS is not the issued records' ClinicalTrials.gov numbers; run build.py --function")
+    for nct, rid in list(src.items())[:3]:
+        st, hd, _ = mod.answer(f"/lookup?id={nct}.json")
+        if st != 302 or hd.get("Location") != f"/r/{rid}.json":
+            errs.append(f"api/lookup.py: {nct}.json answers {st} {hd.get('Location', '')}, not its record {rid}'s data")
+    # the lookup's own page says what the headers say for the launch state (A-91: "index, follow" while closed)
+    if getattr(mod, "CRAWLERS_OPEN", None) is not launch_open():
+        errs.append("api/lookup.py: CRAWLERS_OPEN is not launch.json's state; run build.py --function")
+    form_page = mod.answer("/lookup")[2].decode("utf-8")
+    want_r = "index, follow" if launch_open() else "noindex, nofollow"
+    if f'<meta name="robots" content="{want_r}">' not in form_page:
+        errs.append(f"api/lookup.py: the lookup's own page does not carry robots {want_r!r}, as launch.json and the headers say")
     # the values Python serves (a later assignment would win over the block), and what the function does with them
     sys.path.insert(0, str(HERE))
     try:
@@ -343,6 +361,11 @@ def check(store: Path, out: Path) -> list[str]:
     errs += check_answers(out, stored, ledger, mod, nrr, store)
     STORE_KP[:] = [store / "known-problems.json"]
     errs += check_shown(stored, out)
+    errs += check_library(stored, out)
+    errs += check_pasted(out)
+    kp_src, kp_out = store / "known-problems.json", out / "known-problems.json"
+    if kp_src.is_file() and (not kp_out.is_file() or kp_out.read_bytes() != kp_src.read_bytes()):
+        errs.append("/known-problems.json: not the store's file byte for byte (A-91: programs could not find it on the site)")
 
     # every link inside the site leads somewhere
     def exists(path: str) -> bool:
@@ -384,7 +407,43 @@ def shown_meaning(r: dict, render) -> str:
 
 
 NULL_ID = ("not_an_id", "two_ids")      # the answers whose id is null
-STORE_KP: list = []      # the store's known-problems.json, set by check() before check_shown reads it
+STORE_KP: list = []
+FORMAT_DIR = Path(__file__).resolve().parent / "negative-result-record"   # build.sh fetches the format here
+
+
+def check_library(stored: dict, out: Path) -> list[str]:
+    """Each row of the library is its record's own first line, linked to it (seventh blind read, A-91: "(24 enrolled)"
+    made "(240 enrolled)", and rows cut at 297 characters, passed every check once the text was approved)."""
+    f = out / "r" / "index.html"
+    if not f.is_file():
+        return ["/r: the library is missing"]
+    rows = re.findall(r'<li><a class="s" href="/r/(DF\d{12})">(.*?)</a>', f.read_text(encoding="utf-8"), re.S)
+    errs = [f"/r: the row for {rid} is not its record's first line" for rid, text in rows
+            if rid in stored and html.unescape(text) != stored[rid][1]["summary"]]
+    if sorted(rid for rid, _ in rows) != sorted(stored):
+        errs.append("/r: its rows are not exactly the issued records")
+    return errs
+
+
+def check_pasted(out: Path) -> list[str]:
+    """The lookup reads every pasted form on the format's list as the format's id_read does (A-91: the two read apart)."""
+    sys.path.insert(0, str(HERE / "api"))
+    try:
+        import lookup as mod
+    finally:
+        sys.path.remove(str(HERE / "api"))
+    f = FORMAT_DIR / "tests" / "pasted-ids.json"
+    if not f.is_file():
+        return [f"{f}: the format's list of pasted forms is missing"]
+    errs = []
+    for form in json.loads(f.read_text(encoding="utf-8"))["forms"]:
+        st, hd, _ = mod.answer("/lookup?id=" + quote(form["pasted"], safe=""))
+        to = hd.get("Location", "") if st == 302 else ""
+        if form["id"] and not re.fullmatch(rf"/r/{form['id']}(\.json|\.txt)?", to):
+            errs.append(f"api/lookup.py: {form['pasted']!r} answers {st} {to}, not the record {form['id']} as the format reads it")
+        if not form["id"] and to.startswith("/r/DF"):
+            errs.append(f"api/lookup.py: {form['pasted']!r} goes to {to}; the format reads no ID in it")
+    return errs      # the store's known-problems.json, set by check() before check_shown reads it
 
 
 def check_shown(stored: dict, out: Path) -> list[str]:
@@ -425,6 +484,14 @@ def check_shown(stored: dict, out: Path) -> list[str]:
                 errs.append(f"{rid}: its page does not show its stop reasons as its data gives them ({'; '.join(reasons)})")
             if f"(stop reasons: {'; '.join(SHOWN_GLOSS.get(s, s) for s in reasons)}; assigned by {r['stop_reasons_by']})" not in t:
                 errs.append(f"{rid}: its text does not give its stop reasons as its data does")
+            # who assigned them, by name and version, on the page (A-91: the classifier's version could change unseen)
+            by = r.get("stop_reasons_by") or ""
+            if ":" in by:
+                name, _, ver = by.split(":", 1)[1].partition("@")
+                shown_by = re.search(r"<small>assigned by: (.*?)</small>", kind, re.S)
+                shown_by = text_of(shown_by.group(1)) if shown_by else ""
+                if name not in shown_by or (ver and ver not in shown_by):
+                    errs.append(f"{rid}: its page does not name who assigned its stop reasons ({by}) as its data does")
         elif "stop reason" in kind:
             errs.append(f"{rid}: its page shows a stop reason its data does not have")
         pre = (r.get("method") or {}).get("preregistered")
@@ -440,7 +507,7 @@ def check_shown(stored: dict, out: Path) -> list[str]:
             yn = "yes" if pre else "no"
             basis = ""
             if r["source"]["name"] == "ClinicalTrials.gov":
-                basis = ("first submitted to the registry " + ("before" if pre else "after") +
+                basis = ("first submitted to the registry " + ("on or before the day" if pre else "after") +
                          " the study started, by the registry's dates")
             if reg != yn + (f"<small>{basis}</small>" if basis else ""):
                 errs.append(f"{rid}: its page's 'Registered in advance' is not {yn!r}" + (" with its basis" if basis else ""))
@@ -458,7 +525,7 @@ def check_shown(stored: dict, out: Path) -> list[str]:
             errs.append(f"{rid}: its og:title is not what happened, then the claim as tested")
         ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
         ld = json.loads(ld.group(1).replace("<\\/", "</")) if ld else {}
-        want = {"name": name, "identifier": rid, "url": r["url"], "@id": r["url"], "description": r["summary"]}
+        want = {"name": name, "identifier": rid, "url": r["url"], "@id": r["url"]}    # description: check_rows
         for k, v in want.items():
             if ld.get(k) != v:
                 errs.append(f"{rid}: its JSON-LD {k} is not {v[:40]!r}")
@@ -522,15 +589,19 @@ def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
     own = f"DeepFind ({r['dates']['added'][:4]}). Record {rid}, version {r['version']}: {r['summary']} {r['url']}"
     if not cite or text_of(cite.group(1)) != re.sub(r"\s+", " ", own):
         errs.append(f"{rid}: its page's citation is not the record's own (ID, version, summary, address)")
+    # the summary, and for a listed record the note of its known problem (A-91: no machine channel said it)
+    want_d = r["summary"] + (f" Known problem, listed at {SITE}/known-problems.json." +
+                             (" Its answer may be unclear, not yes." if any(k.get("answer_if_confirmed") for k in known)
+                              else "") if known else "")
     for meta in ('name="description"', 'property="og:description"'):
         mm = re.search(rf'<meta {meta} content="(.*?)">', h, re.S)
-        if not mm or html.unescape(mm.group(1)) != r["summary"]:
-            errs.append(f"{rid}: its {meta.split(chr(34))[1]} is not its summary")
+        if not mm or html.unescape(mm.group(1)) != want_d:
+            errs.append(f"{rid}: its {meta.split(chr(34))[1]} is not its summary with its known problem, if any")
     ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
     ld = json.loads(ld.group(1)) if ld else {}
     if ld.get("license") != SHOWN_LICENCE.get(r["record_licence"]) or ld.get("dateCreated") != r["dates"]["added"] or \
-            ld.get("version") != r["version"]:
-        errs.append(f"{rid}: its JSON-LD licence, date or version is not its data's")
+            ld.get("version") != r["version"] or ld.get("description") != want_d:
+        errs.append(f"{rid}: its JSON-LD licence, date, version or description is not its data's")
     # the known problems the store lists for it, on its page and in its text, with the answer the format gives
     note = re.search(r'<p class="note known"><strong>Known problem\.</strong> (.*?)</p>', h, re.S)
     if known:
@@ -540,9 +611,12 @@ def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
             if k["says"] not in body or k["says"] not in txt:
                 errs.append(f"{rid}: its page or text does not give the known problem the store lists for it")
                 break
-        a = {k.get("answer_by_the_format") for k in known} - {None}
-        if a and f'should be "{a.pop().capitalize()}"' not in body:
-            errs.append(f"{rid}: its page does not say the answer the format's rule gives, as the store lists it")
+        a = {k.get("answer_if_confirmed") for k in known} - {None}
+        if a:
+            want_a = f'Its answer to "Does it count against the claim?" may be "{sorted(a)[0].capitalize()}"'
+            # on the page and in the text (A-91: the text's sentence could be dropped unseen)
+            if want_a not in body or want_a not in txt:
+                errs.append(f"{rid}: its page or text does not say the answer may be {sorted(a)[0]}, as the store lists it")
     elif note or any(x.startswith("Known problem: ") for x in lines):
         errs.append(f"{rid}: its page or text gives a known problem the store does not list")
     return errs
@@ -857,8 +931,8 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
                 errs.append(f"{f.relative_to(out)}: credits {a} with the address of {b}")
         # an address written another way (www., http:, no scheme) is held too: it must be written as SITE and be served
         # (A-90: "www.deepfind.com/r/DF..." or "deepfind.com/bulk/x" anywhere went unchecked)
-        for m in re.finditer(r"(?<![\w@.\-])(?:https?://)?(?:www\.)?deepfind\.com((?:/[^\s\"'<>)`\]]*)?)", s, re.I):
-            if not m.group(0).startswith(SITE) and m.group(1).rstrip(".,;:"):
+        for m in re.finditer(r"(?<![\w@.\-])(?:https?://)?(?:www\.)?deepfind\.com(:[0-9]+)?((?:/[^\s\"'<>)`\]]*)?)", s, re.I):
+            if (not m.group(0).startswith(SITE) or m.group(1)) and (m.group(2).rstrip(".,;:") or m.group(1)):
                 errs.append(f"{f.relative_to(out)}: names {m.group(0).rstrip('.,;:')}; every address here is written "
                             f"{SITE}/...")
         for url in set(re.findall(re.escape(SITE) + r"(?:/[^\s\"'<>)`\]]*)?", s)):
@@ -1026,8 +1100,21 @@ def check_text(store: Path, out: Path) -> list[str]:
     import difflib
     diff = [x for x in difflib.unified_diff(was.splitlines(), now.splitlines(), "site-text.txt", "this build", lineterm="", n=0)
             if x.startswith(("+", "-")) and not x.startswith(("+++", "---"))]
-    return ["the site's own text differs from site-text.txt (approve a reviewed change with check_site.py --approve-text):"] + \
-        ["  " + x[:200] for x in diff[:20]]
+    # each changed line shown where it changes, not cut at a fixed width (A-91: two long lines that differed only past the
+    # cut printed the same, so the reviewer saw no change)
+    minus = [x[1:] for x in diff if x.startswith("-")]
+    plus = [x[1:] for x in diff if x.startswith("+")]
+    shown = []
+    for i, x in enumerate(diff[:20]):
+        sign, line = x[0], x[1:]
+        other = (plus if sign == "-" else minus)
+        mine = (minus if sign == "-" else plus)
+        pair = other[mine.index(line)] if mine.index(line) < len(other) else ""
+        k = next((j for j, (a, b) in enumerate(zip(line, pair)) if a != b), min(len(line), len(pair)))
+        lo = max(0, k - 80)
+        shown.append(f"  {sign}{'…' if lo else ''}{line[lo:lo + 240]}{'…' if lo + 240 < len(line) else ''}")
+    return ["the site's own text differs from site-text.txt (approve a reviewed change with check_site.py --approve-text; "
+            "each line is shown from just before where it changes):"] + shown
 
 
 # Addresses this site has planned for its own pages (design requests 47 and 48, the plan's Days 10 and 11): no redirect may
@@ -1042,8 +1129,11 @@ RESERVED = {"/library", "/guide", "/add", "/where-to-publish", "/search", "/priv
 # parameter goes with it. These two, exactly, are the only redirects allowed to take /r/ addresses, and only with it.
 # /r/:path+, not :path*, so the library (/r) is left alone, and each case a person types, since a query key matches by case
 # (A-90: /r?v=1 answered "not a DeepFind ID"; /r/<ID>.json?V=2 served version 1)
+# every name the lookup reads a version under, as it is likely written (A-91: &ver=2 and &revision=2 gave version 1)
+VERSION_KEY_SPELLINGS = tuple(dict.fromkeys(s for k in ("v", "version", "ver", "rev", "revision")
+                                            for s in (k, k.capitalize(), k.upper())))
 VERSION_REDIRECTS = [{"source": "/r/:path+", "has": [{"type": "query", "key": k}], "destination": "/lookup?id=:path+&missing=1",
-                      "permanent": False} for k in ("v", "V", "version", "Version", "VERSION")]
+                      "permanent": False} for k in VERSION_KEY_SPELLINGS]
 # the rewrites, exactly and in order (A-90: a rule inserted before the lookup's would serve another record's data for every
 # miss under /r/, and the test read them into a dict, keeping the last duplicate where Vercel takes the first match)
 REWRITES = [{"source": "/lookup", "destination": "/api/lookup"},

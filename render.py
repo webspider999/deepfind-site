@@ -207,7 +207,8 @@ def registered_basis(r: dict) -> str:
     v = (r.get("method") or {}).get("preregistered")
     if r["source"]["name"] != "ClinicalTrials.gov" or v is None:
         return ""
-    return ("first submitted to the registry before the study started" if v else
+    # "on or before": the same day counts (A-91: two records submitted on their start date said "before")
+    return ("first submitted to the registry on or before the day the study started" if v else
             "first submitted to the registry after the study started") + ", by the registry's dates"
 
 
@@ -307,13 +308,29 @@ def known_note(r: dict) -> list[str]:
     if not found:
         return []
     out = ["Reviews since this record was issued found: " + " ".join(k["says"] for k in found)]
-    answers = {k.get("answer_by_the_format") for k in found} - {None}
+    answers = {k.get("answer_if_confirmed") for k in found} - {None}
     if answers:
+        # A-91: "by the format's own rule ... should be" was not what the format's validator gives; it is what the format
+        # says if the stop rests on evidence from outside the trial, which a reading of the record must confirm
         a = sorted(answers)[0]
-        out.append("By the format's own rule its answer to \"Does it count against the claim?\" should be "
-                   f"\"{a.capitalize()}\", not \"{COUNTS[r['counts_against_claim']][0]}\".")
+        out.append(f"Its answer to \"Does it count against the claim?\" may be \"{a.capitalize()}\", not "
+                   f"\"{COUNTS[r['counts_against_claim']][0]}\": the format says evidence from outside a trial never counts "
+                   "against its claim, and this trial's stop may rest on such evidence.")
     out.append("It gets a version 2 once earlier versions can be served; until then, read it with this in mind.")
     return out
+
+
+KNOWN_FILE = "https://deepfind.com/known-problems.json"
+
+
+def description(r: dict) -> str:
+    """The summary, and for a record with a known problem a note of it: what a search result, a link preview and the
+    page's structured data carry (seventh blind read, A-91: none of them said a record had a known problem)."""
+    found = KNOWN.get(r["id"]) or []
+    if not found:
+        return r["summary"]
+    may = " Its answer may be unclear, not yes." if any(k.get("answer_if_confirmed") for k in found) else ""
+    return f"{r['summary']} Known problem, listed at {KNOWN_FILE}.{may}"
 
 
 def title_of(r: dict) -> str:
@@ -445,7 +462,7 @@ def json_ld(r: dict) -> str:
         "url": r["url"],
         "identifier": r["id"],
         "name": title_of(r).split(" | ")[0],
-        "description": r["summary"],
+        "description": description(r),
         "version": r["version"],
         "dateCreated": r["dates"]["added"],
         "creator": creator,
@@ -673,7 +690,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
     head = f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title_of(r))}</title>
-<meta name="description" content="{esc(r['summary'])}">
+<meta name="description" content="{esc(description(r))}">
 <meta name="robots" content="{robots}">
 {"" if draft else f"""<link rel="canonical" href="{esc(url)}">
 <link rel="alternate" type="application/json" href="{esc(url)}.json" title="This record as data">
@@ -681,7 +698,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="DeepFind">
 <meta property="og:title" content="{esc(title_of(r).split(' | ')[0])}">
-<meta property="og:description" content="{esc(r['summary'])}">
+<meta property="og:description" content="{esc(description(r))}">
 <meta property="og:url" content="{esc(url)}">
 <script type="application/ld+json">
 {json_ld(r)}
