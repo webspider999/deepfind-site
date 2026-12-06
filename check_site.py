@@ -129,6 +129,7 @@ def check(store: Path, out: Path) -> list[str]:
     # Earlier versions (round 5, 6 Dec 2026; design requests 40 and 41): each kept version at /r/<ID>/v<N>, its data the
     # store's kept file byte for byte; every record's versions.json is its ledger lines
     errs += check_versions(stored, out, store, ledger)
+    errs += check_docs(stored)
     HISTORY_LINES.clear()
     for e in ledger:
         HISTORY_LINES.setdefault(e["id"], []).append(e)
@@ -922,6 +923,25 @@ def version_row(r: dict, ledger_lines: list) -> str:
     else:
         w = "1, the first and current version"
     return w + ("" if r["status"] == "active" else f" · {r['status']}")
+
+
+# Sentences in this repository's own docs that stop being true once any record has a version 2. L-docs-11 (6 Dec 2026):
+# version serving shipped, and the README still said every record was at version 1; the pages are held by site-text.txt,
+# the docs were held by nothing.
+STALE_ONCE_CORRECTED = ("every record is at version 1", "no record has a second version", "no record has a version 2",
+                        "serving earlier versions is not built", "earlier versions are not served")
+
+
+def check_docs(stored: dict, here: Path = HERE) -> list[str]:
+    """the repository's own docs say nothing a version 2 in the store has made false"""
+    if not any(r.get("version", 1) > 1 for _, r in stored.values()):
+        return []
+    errs = []
+    for name in ("README.md",):
+        text = " ".join((here / name).read_text(encoding="utf-8").split()).lower()
+        errs += [f"{name}: says {s!r}, but the store holds a record at version 2 (L-docs-11)"
+                 for s in STALE_ONCE_CORRECTED if s in text]
+    return errs
 
 
 def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[str]:

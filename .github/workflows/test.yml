@@ -5,19 +5,22 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# A newer push to the same branch makes an older run's result moot: Vercel promotes only the newest production deployment.
+concurrency:
+  group: site-tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
+  # Vercel's Deployment Check requires this job, by this name, before a production deployment takes deepfind.com
+  # (Web, 6 Dec 2026: the tests left Vercel's build). Renaming it means updating the check in Vercel's settings.
+  site-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
         with:
           python-version: "3.12"
-      - run: sh build.sh
-      - run: python3 -m pip install -q pytest==9.2.0
-      - run: PYTHONPATH=_pydeps python3 -m pytest -q tests
-      # again with vercel.json as Vercel's build sees it, rewritten without spaces (5 Dec 2026: the damage suite edited
-      # its text, passed here and failed the deploy)
-      - run: |
-          python3 -c "import json; v = json.load(open('vercel.json')); open('vercel.json', 'w').write(json.dumps(v, separators=(',', ':')) + '\n')"
-          PYTHONPATH=_pydeps python3 -m pytest -q tests
+      # vercel.json as Vercel's build sees it, rewritten without spaces (5 Dec 2026: the damage suite edited its text,
+      # passed on the spaced file and failed the deploy), so the build, check_site and the tests see what Vercel serves
+      - run: python3 -c "import json; v = json.load(open('vercel.json')); open('vercel.json', 'w').write(json.dumps(v, separators=(',', ':')) + '\n')"
+      # the build and check_site, as Vercel runs them, then the suite once
+      - run: RUN_TESTS=1 sh build.sh

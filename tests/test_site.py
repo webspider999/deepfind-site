@@ -407,6 +407,28 @@ def store_with_v2(tmp_path, material=True):
 
 
 @needs_store
+def test_the_repositorys_docs_say_nothing_a_version_2_made_false(tmp_path):
+    # L-docs-11 (6 Dec 2026): with 66 records at version 2 live, README.md still said the lookup answers "no such version
+    # (every record is at version 1 so far)"; the pages are held by site-text.txt, the docs were held by nothing
+    stored = {}
+    for p in (STORE / "records").rglob("*.json"):
+        r = json.loads(p.read_text(encoding="utf-8"))
+        stored[r["id"]] = (p, r)
+    assert check_site.check_docs(stored) == []                     # the README as committed
+    corrected = {"DF-test": (None, {"version": 2})}
+    first_only = {"DF-test": (None, {"version": 1})}
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for s in check_site.STALE_ONCE_CORRECTED:
+        (tmp_path / "README.md").write_text(readme + "\nIt answers no such version (" + s.capitalize() + " so far).\n",
+                                            encoding="utf-8")
+        assert check_site.check_docs(corrected, tmp_path), s
+        assert check_site.check_docs(first_only, tmp_path) == [], s
+    # the sentence as it stood, broken across lines as Markdown may hold it
+    (tmp_path / "README.md").write_text(readme + "\nno such version (every record is at\nversion 1 so far)\n", encoding="utf-8")
+    assert check_site.check_docs(corrected, tmp_path)
+
+
+@needs_store
 def test_a_record_at_version_2_is_served_with_its_earlier_version_kept(tmp_path, monkeypatch):
     """L-page-47 (6 Dec 2026): version serving was written and never run on a store holding a version 2. The built site of
     such a store passes every check but the lookup's table, which only build.py --function writes; each way an earlier
@@ -680,9 +702,17 @@ def test_the_same_id_with_and_without_a_version_is_one_id():
     assert get("/lookup?id=DF000000000389/v1&id=DF000000000389")[0] != 400
 
 
-def test_the_build_runs_the_tests_and_the_function_leaves_the_site_out():
+def test_the_tests_run_once_in_ci_check_site_on_every_build_and_the_function_leaves_the_site_out():
+    # Web, 6 Dec 2026: the tests left Vercel's build (11 of its 12 minutes, billed as build minutes, on top of three runs in
+    # CI). The job site-tests runs them once per push, and Vercel's Deployment Check holds deepfind.com until it passes;
+    # the store's check and check_site stay in every build, unconditionally, on the files Vercel serves.
     sh = (ROOT / "build.sh").read_text()
-    assert "pytest" in sh and sh.index("check_site.py") < sh.index("-m pytest")
+    flag = 'if [ "${RUN_TESTS:-0}" = "1" ]; then'
+    assert sh.index("check_store.py") < sh.index("check_site.py") < sh.index(flag) < sh.index("-m pytest")
+    assert "check_s" not in sh[sh.index(flag):]
+    ci = (ROOT / ".github" / "workflows" / "test.yml").read_text()
+    assert "\n  site-tests:\n" in ci and ci.count("RUN_TESTS=1 sh build.sh") == 1 and "pytest" not in ci
+    assert ci.index("separators=(',', ':')") < ci.index("RUN_TESTS=1 sh build.sh")   # on vercel.json as Vercel sees it
     assert "/tests/" not in (ROOT / ".vercelignore").read_text()
     v = json.loads((ROOT / "vercel.json").read_text())
     assert "public" in v["functions"]["api/lookup.py"]["excludeFiles"]
@@ -714,7 +744,7 @@ def names_only_held(text: str) -> bool:
 
 # Fifth check of 3 Dec 2026
 def test_no_test_names_the_current_stores_numbers():
-    # build.sh runs these tests on every deploy, so a test bound to today's store would block the next issue
+    # CI runs these tests on every push and a failure holds the deploy, so a test bound to today's store would block the next issue
     src = (ROOT / "tests" / "test_site.py").read_text()
     banned = ["[(3, 2" + "42)]", "24" + "0 clinical", "(3, 2" + "41)", "DF0000000" + "24251", "00000002" + "43",
               'startswith("/r/DF0' + '000000")']
