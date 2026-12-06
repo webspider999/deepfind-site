@@ -1,7 +1,7 @@
 {
- "crawlers": "closed",
- "since": "2026-12-05",
- "decided_by": "Web, 5 Dec 2026, 15:56: point deepfind.com at this site now and check everything live",
- "why": "Some issued records have known problems, listed in /known-problems.json and said on their pages; what is let in, and what is kept out until each is clean, is settled before the site is open to crawlers. Until then deepfind.com is served to anyone who visits it, robots.txt asks every crawler to stay out, and every response carries X-Robots-Tag: noindex, nofollow.",
- "opens_when": "The ninth blind read's findings are fixed and checked again, at Web's word (given 6 Dec 2026, 16:36). Opening is one commit: crawlers set to open here, the closed rule taken out of vercel.json's headers, the lookup rebuilt with build.py --function (it reads the state) and the site's text approved with check_site.py --approve-text; check_site.py fails the build if any of them disagree."
+ "crawlers": "open",
+ "since": "2026-12-06",
+ "decided_by": "Web, 6 Dec 2026, 16:36: \"I already give my ok to crawlers\"; and, 17:45: keep all listed records out of search indexes until each is clean",
+ "why": "The first corrections are served (66 records at version 2, each earlier version kept at its own address), and the ninth blind read's findings are fixed and read again twice. Search engines and AI crawlers may read every page of deepfind.com; an earlier version and a record listed in /known-problems.json say noindex and carry their note until each is clean; every record's data and text say noindex; and robots.txt keeps crawlers from what carries no mark: earlier versions' data and text, a listed record's data, text and version list, and, while any record is listed, the bulk file.",
+ "was": "Closed from 5 Dec 2026 (Web, 15:56: point deepfind.com at this site now and check everything live) until the corrections were served and the ninth blind read's findings were fixed and read again."
 }

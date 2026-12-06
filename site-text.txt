@@ -24,7 +24,7 @@ where-to-publish.html
 <title>Nothing at this address | DeepFind
 </title>
 <meta name="description" content="Nothing at this address.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex">
 <style>
 @font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
 :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
@@ -363,7 +363,7 @@ main{overflow-wrap:anywhere}
 <title>For programs and AI models | DeepFind
 </title>
 <meta name="description" content="Every address a program uses to read DeepFind&#x27;s records, and every answer its ID lookup gives.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://deepfind.com/api">
 <style>
 @font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
@@ -892,7 +892,7 @@ main{overflow-wrap:anywhere}
 </title>
 <meta name="description" content="Every issued DeepFind record in one JSON Lines file with its SHA-256:
 <N> records, free and with no account.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://deepfind.com/bulk">
 <style>
 @font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
@@ -1446,7 +1446,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </title>
 <meta name="description" content="DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds
 <HOLDINGS>.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://deepfind.com/">
 <style>
 @font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
@@ -2897,7 +2897,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 </title>
 <meta name="description" content="Every record DeepFind has issued:
 <N> so far.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://deepfind.com/r">
 <style>
 @font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
@@ -3226,7 +3226,975 @@ main{overflow-wrap:anywhere}
 
 ## /robots.txt
 User-agent: *
-Disallow: /
+# Every page may be read; a page DeepFind doubts says noindex itself. Not to be crawled, each by its own line: every earlier version's data and text, the data, text and version list of each record listed in /known-problems.json until it is clean, and, while any record is listed, the bulk file and its SHA-256.
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>/v1.json
+Disallow: /r/
+<ID>/v1.txt
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /r/
+<ID>.json
+Disallow: /r/
+<ID>.txt
+Disallow: /r/
+<ID>/versions.json
+Disallow: /bulk/deepfind-records.jsonl
+Sitemap: https://deepfind.com/sitemap.xml
 
 ## /schema/negative-result-record/0.1.json
 {
@@ -3555,7 +4523,7 @@ Disallow: /
 <title>Where to publish negative results: journals by field | DeepFind
 </title>
 <meta name="description" content="Journals that publish negative and null results, failed replications and methods that did not work, by field, each checked as open.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://deepfind.com/where-to-publish">
 <style>
 @font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
