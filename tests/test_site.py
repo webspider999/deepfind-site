@@ -271,7 +271,7 @@ def tampered(site, tmp_path):
     ("broken_link", "which is not on the site"),
     ("count_wrong", "the store's counts are"),
     ("canonical_wrong", "canonical address"),
-    ("noindex", "kept out of search indexes"),
+    ("noindex", "does not carry robots"),
     ("kind_not_held", "the store holds no such record"),
     ("kind_synonym", "the store holds no such record"),
     ("kind_split_by_markup", "the store holds no such record"),
@@ -343,7 +343,7 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
         t = copy / "r" / f"{rid}.txt"
         t.write_text(t.read_text().rstrip() + "\nRecords from PubMed.\n")
     elif damage == "noindex":
-        page.write_text(page.read_text().replace('name="robots" content="index', 'name="robots" content="noindex', 1))
+        page.write_text(re.sub(r'name="robots" content="[^"]*"', 'name="robots" content="none"', page.read_text(), count=1))
     errs = check_site.check(STORE, copy) + check_site.check_text(STORE, copy)
     # a kind the store comes to hold is no longer false; the sentence still waits for approval (seventh check)
     kind = {"kind_not_held": "failed_replication", "kind_on_404": "failed_replication", "kind_in_title": "failed_replication",
@@ -377,9 +377,7 @@ def test_vercel_config():
     v = json.loads((ROOT / "vercel.json").read_text())
     assert v["outputDirectory"] == "public" and v["buildCommand"] == "sh build.sh"
     assert v["cleanUrls"] is True and v["trailingSlash"] is False
-    src = {r["source"]: r["destination"] for r in v["rewrites"]}
-    assert src["/lookup"] == "/api/lookup"
-    assert src["/r/:id+"].startswith("/api/lookup?missing=1")
+    assert v["rewrites"] == check_site.REWRITES               # exactly, in order (A-90: a dict kept the last duplicate)
     lock = dict(line.split("=", 1) for line in (ROOT / "site.lock").read_text().splitlines() if "=" in line and not line.startswith("#"))
     assert len(lock["RECORDS_COMMIT"]) == 40 and len(lock["FORMAT_COMMIT"]) == 40
     # 4 Dec 2026: the old portal is off deepfind.com in every form (GitHub only); nothing here leads there
@@ -817,6 +815,35 @@ def test_generated_and_template_words_need_approval(site, tmp_path, monkeypatch,
     finally:
         for m in ("build", "render"):
             sys.modules.pop(m, None)
+
+
+# Sixth blind read, 5 Dec 2026 (A-90): what each of its inputs got before the fix, and what it gets now
+@pytest.mark.parametrize("value,status,where,reason", [
+    ("1. DF000000000389\n2. DF000000000486", 200, None, "two_ids"),            # numbered lines: two IDs, not one with "2"
+    ("DF000000000389 2", 302, "/r/DF000000000389", None),                    # a loose digit is not a 13th digit
+    ("https://www.youtube.com/watch?v=2 DF000000000389", 302, "/r/DF000000000389", None),   # another address's ?v=
+    ("DF000000000389, see llms.txt", 302, "/r/DF000000000389", None),
+    ("DF000000000389.The trial stopped", 302, "/r/DF000000000389", None),   # a sentence, not an ending
+    ("DF000000000389.v2", 404, None, "no_such_version"),
+    ("DF000000000389 V600E", 302, "/r/DF000000000389", None),
+    ("DF000000000389 version 1.0.1", 404, None, "no_such_version"),          # never served as version 1
+    ("DF000000000389.xml.json", 400, None, "unknown_form"),                  # an ending not served, first or last
+    ("DF000000000389.json.xml", 400, None, "unknown_form"),
+    ("DF000000000389 version 1.json", 302, "/r/DF000000000389.json", None),
+    ("[DF000000000389](https://deepfind.com/r/DF000000000389).txt", 302, "/r/DF000000000389.txt", None),
+])
+def test_the_sixth_reads_lookup_inputs(value, status, where, reason):
+    st, headers, body = get("/lookup?id=" + quote(value))
+    assert st in ((status,) if status != 200 else (200, 400)) and headers.get("Location") == where, (st, headers)
+    if reason:
+        assert f"reason: {reason}" in get("/lookup?id=" + quote(value + ("" if value.endswith((".json", ".xml")) else ".txt")))[2] \
+            or reason in body
+
+
+def test_two_versions_gives_the_id_asked_about():                          # A-90: its id was null though one ID was asked
+    _, _, body = get("/lookup?id=" + quote("DF000000000389/v1/v2.json"))
+    data = json.loads(body)
+    assert data["reason"] == "two_versions" and data["id"] == "DF000000000389" and data["found"] is True
 
 
 def test_two_versions_of_one_id_and_a_wanted_format():

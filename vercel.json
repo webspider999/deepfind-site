@@ -8,25 +8,58 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/r/:path*",
+      "source": "/r/:path+",
       "has": [
         {
           "type": "query",
           "key": "v"
         }
       ],
-      "destination": "/lookup?id=:path*&missing=1",
+      "destination": "/lookup?id=:path+&missing=1",
       "permanent": false
     },
     {
-      "source": "/r/:path*",
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "V"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
       "has": [
         {
           "type": "query",
           "key": "version"
         }
       ],
-      "destination": "/lookup?id=:path*&missing=1",
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "Version"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
+      "permanent": false
+    },
+    {
+      "source": "/r/:path+",
+      "has": [
+        {
+          "type": "query",
+          "key": "VERSION"
+        }
+      ],
+      "destination": "/lookup?id=:path+&missing=1",
       "permanent": false
     }
   ],

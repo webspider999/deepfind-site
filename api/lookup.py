@@ -92,17 +92,23 @@ LOOKUP_URL = re.compile(r"^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*lookup/?\
 ENDING = re.compile(r"\.(json|txt|html)(?![a-z0-9])", re.I)
 
 
-SPACED_ID = re.compile(r"DF[\s\-]?((?:[0-9][\s\-]?){11}[0-9])")
+# Inside an ID only a space or a dash may stand between two digits, never a line break or a tab: a numbered list
+# ("1. DF...389", line break, "2. DF...486") ran the second line's number into the first ID (sixth blind read, A-90)
+SPACED_ID = re.compile(r"DF[ \-]?((?:[0-9][ \-]?){11}[0-9])")
 # Only what is attached to the ID counts as part of the request (fifth blind read, 5 Dec 2026, L-page-35: read anywhere in
 # the text, "V404" in a record's own title and "BRAF V600E" became versions and "llms.txt" an ending). Attached: the rest
 # of the ID's own word (an address's path after it: /v2, @v2, /2, /versions/2, .json, /v1/v2) and one " v2" or
 # " version 2" right after it; and anywhere, a version given as a parameter (?v=2, &version=2), as the request's own
 # parameters are.
-TAIL = re.compile(r"\x00([^\s\x00]*)(\s+\(?(?:VERSIONS?|VER|V+)[\s/=:._]*[+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)?)?")
-VERSION_IN = re.compile(r"(?:^|[/@._\-(\s])(?:VERSIONS?|VER|V+)[\s/=:._]*([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)?)"
-                        r"|[/@]([0-9][0-9A-Z+\-]*(?:\.[0-9]+)?)")
+# After a space only a whole version number counts ("v2", "version 2", "(v2)"), never a word that starts with V ("V600E",
+# A-90); inside the ID's own word any version form does, and a version is read whole ("1.0.1" is not version 1).
+TAIL = re.compile(r"\x00([^\s\x00]*)(\s+\(?(?:VERSIONS?|VER|V+)[\s/=:._]*[0-9]+(?:\.[0-9]+)*(?![0-9A-Z]|\.[0-9])"
+                  r"(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)?")
+VERSION_IN = re.compile(r"(?:^|[/@._\-(\s])(?:VERSIONS?|VER|V+)[\s/=:._]*([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)"
+                        r"|[/@]([0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)")
 PARAM_VERSION = re.compile(r"[?&](?:V|VERSION)=([^&#\s]*)")
-OTHER_ENDING = re.compile(r"^(?:[/@]V?[0-9]+)?\.([A-Z][A-Z0-9]{0,5})(?![A-Z0-9])")
+# an ending is a short code in the ID's own word, before the next ending, a query, a slash or its end: ".xml", ".csv";
+# never the start of a sentence (".The trial") or a version (".v2")
 
 
 def find_ids(s: str) -> list[tuple[str, int, int]]:
@@ -112,8 +118,12 @@ def find_ids(s: str) -> list[tuple[str, int, int]]:
     s = s.upper()
     out, end = [], -1
     for m in SPACED_ID.finditer(s):
-        if re.match(r"[\s\-]?[0-9]", s[m.end():m.end() + 2]):
-            continue                                   # 13 digits or more, spaced or not: a longer run, not an ID (A-87)
+        spaced = bool(re.search(r"[ \-]", m.group(0)[2:]))
+        nxt = s[m.end():m.end() + 2]
+        # a 13th digit makes a longer run, not an ID: right after it, or, for an ID written with spaces or dashes, after
+        # one more of them (A-87: "DF 0000 0000 0389 7"); "DF000000000389 2" is an ID and a number (A-90)
+        if nxt[:1].isdigit() or (spaced and re.match(r"[ \-][0-9]", nxt)):
+            continue
         if m.start() > 0 and s[m.start() - 1].isdigit() and m.start() != end:
             continue                                   # digits before it that are not another ID
         out.append(("DF" + re.sub(r"[\s\-]", "", m.group(1)), m.start(), m.end()))
@@ -133,16 +143,37 @@ def read_ask(raw: str) -> tuple[list[str], set, str, str]:
         last = b
     masked += s[last:]
     endings, versions, unknown = [], set(), ""
+    orig = ascii_form(raw)                             # the same text in its own case, to tell ".xml" from ".The trial"
+    orig_masked = ""
+    if len(orig) == len(s):
+        last = 0
+        for t, a, b in found:
+            orig_masked += orig[last:a] + "\x00"
+            last = b
+        orig_masked += orig[last:]
     for m in TAIL.finditer(masked):
-        tail = m.group(1).split("?")[0].split("#")[0] + (m.group(2) or "")
+        word = m.group(1)
+        path, _, query = word.partition("?")
+        # only the run of address characters right after the ID (and any closing marks round it: "[ID](...).txt",
+        # "`ID`.json") belongs to it: "](https://..." of a Markdown link or ", see" of a sentence does not (".COM" of the
+        # link was read as an ending)
+        lead, path = re.match(r"([)\]\"'>*`]*)([./@A-Z0-9_\-+]*)", path.split("#")[0]).groups()
+        query = query if lead + path == word.partition("?")[0].split("#")[0] else ""
+        tail = path + (m.group(2) or "")
         endings += [e.lower() for e in ENDING.findall(tail)]
         versions |= {version_of((a or b).rstrip(".+-")) for a, b in VERSION_IN.findall(tail)}
-        other = OTHER_ENDING.search(m.group(1))
-        if other and other.group(1).lower() not in ("json", "txt", "html"):
-            unknown = unknown or other.group(1).lower()
-    versions |= {version_of(m.group(1)) for m in PARAM_VERSION.finditer(masked) if m.group(1)}
-    m = re.search(r"\.(JSON|TXT|HTML)/?$", s.strip())   # the value's own ending, at its end, is the form asked for
-    endings += [m.group(1).lower()] if m else []       # (an address's: /r/hello.json, /r/<ID>.xml.json)
+        # a version parameter counts only in the ID's own word, an address's query (A-90: a YouTube link's ?v= anywhere
+        # in the text was read as a version)
+        versions |= {version_of(p) for p in PARAM_VERSION.findall("?" + query) if p} if query else set()
+        word_case = orig_masked[m.start(1) + len(lead):m.start(1) + len(lead) + len(path)] if orig_masked else ""
+        prose = bool(re.match(r"(?:[/@][Vv]?[0-9]+)?\.[A-Z][a-z]", word_case))      # ".The": a sentence, not an ending
+        codes = [c for c in re.findall(r"\.([A-Z][A-Z0-9]{0,5})(?=$|[?#/.])", path.split("#")[0])
+                 if c.lower() not in ("json", "txt", "html") and not re.fullmatch(r"V+[0-9]+", c)]
+        if codes and not prose:                        # any ending DeepFind does not serve, first or last (.xml.json, .json.xml)
+            unknown = unknown or codes[0].lower()
+    if not found:                                      # no ID at all: the value's own ending is the form asked for
+        m = re.search(r"\.(JSON|TXT|HTML)/?$", s.strip())
+        endings += [m.group(1).lower()] if m else []
     return [t for t, _, _ in found], versions, (endings[-1] if endings else ""), unknown
 
 
@@ -323,7 +354,7 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
         return reply(400, form, "This address carries two different IDs", "Look up one ID at a time.", "two_ids", None, "")
     if len(versions) > 1:
         return reply(400, form, "This address asks for two different versions", "Ask for one version at a time.",
-                     "two_versions", None, "")
+                     "two_versions", next(iter(found)) if found else None, "")
     shown = raws[0].strip()
     if not found:                                      # nothing in it is an ID
         head, text = message("", "shape")

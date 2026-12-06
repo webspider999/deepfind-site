@@ -457,16 +457,19 @@ def test_the_four_actions_read_as_in_the_deposit_interview():
 # Audit of 3 Dec 2026, finding 6: with the kind last, a title cut short in a preview lost what happened.
 def test_the_title_says_what_happened_first_and_marks_the_claim_as_tested(out):
     title = html.unescape(re.search(r"<title>(.*?)</title>", out["html"]).group(1))
-    assert title == f"Stopped early for lack of efficacy. Claim tested: {TRIAL['claim'].rstrip('.')} | DeepFind {TRIAL['id']}"
+    assert title == f"Stopped early (read as lack of efficacy or futility). Claim tested: {TRIAL['claim'].rstrip('.')} | DeepFind {TRIAL['id']}"
     assert f'<meta property="og:title" content="{html.escape(title.split(" | ")[0])}">' in out["html"]
 
 
 # Fifth blind read, 5 Dec 2026 (L-page-37): "Stopped early. Claim tested: ... XL999 can be used safely as tested", read
 # alone as a preview shows it, said the claim and not what happened to it; the stop's reason now comes first.
 @pytest.mark.parametrize("reasons,starts", [
-    (["Safety and Side Effects"], "Stopped early for safety. Claim tested: "),
-    (["Negative"], "Stopped early for lack of efficacy. Claim tested: "),
-    (["Negative", "Safety and Side Effects"], "Stopped early for safety and lack of efficacy. Claim tested: "),
+    (["Safety and Side Effects"], "Stopped early (read as safety or side effects). Claim tested: "),
+    (["Negative"], "Stopped early (read as lack of efficacy or futility). Claim tested: "),
+    # sixth blind read, A-90: "for safety and lack of efficacy" stated a model's reading as fact, and "lack of efficacy"
+    # dropped futility; the title now says it is a reading and gives the classifier's whole category
+    (["Negative", "Safety and Side Effects"],
+     "Stopped early (read as safety or side effects, and as lack of efficacy or futility). Claim tested: "),
     (["Business/Administrative"], "Stopped early. Claim tested: "),
 ])
 def test_the_title_says_why_a_trial_stopped_where_that_bears_on_the_claim(reasons, starts):
@@ -480,3 +483,40 @@ def test_the_title_says_why_a_trial_stopped_where_that_bears_on_the_claim(reason
 def test_the_sites_line_says_what_counts_against_is_about(out):
     assert "about that attempt alone, not a verdict on the claim" in render.SITE_LINE
     assert out["txt"].rstrip().endswith("Whether it counts against the claim is about this attempt alone, not a verdict on the claim.")
+
+
+# Sixth blind read, 5 Dec 2026 (A-90): a record the store lists in known-problems.json said nothing of it on its own page
+# or text, so a reader of one record could not learn its answer is called wrong. Made-up wording; the real classes are
+# the store's.
+def test_a_record_with_a_known_problem_says_so_on_its_page_and_in_its_text(tmp_path, monkeypatch):
+    monkeypatch.setattr(render, "KNOWN", {TRIAL["id"]: [{"says": "Its stop may rest on another trial.",
+                                                        "answer_by_the_format": "unclear"}]})
+    files = render.render(TRIAL, tmp_path)
+    page, txt = (files[k].read_text(encoding="utf-8") for k in ("html", "txt"))
+    note = re.search(r'<p class="note known"><strong>Known problem\.</strong> (.*?)</p>', page, re.S)
+    assert note and "Its stop may rest on another trial." in html.unescape(note.group(1))
+    assert 'should be "Unclear", not "Yes"' in html.unescape(note.group(1))
+    assert any(x.startswith("Known problem: Reviews since this record was issued found: Its stop may rest") for x in txt.splitlines())
+
+
+def test_a_record_without_a_known_problem_has_no_note(out):
+    assert 'class="note known"' not in out["html"] and "Known problem:" not in out["txt"]
+
+
+# A-90: 38 ClinicalTrials.gov records left "Registered in advance" out silently, which read as "not registered".
+def test_registered_in_advance_says_not_known_when_the_registry_cannot_tell(tmp_path):
+    r = copy.deepcopy(TRIAL)
+    del r["method"]["preregistered"]
+    rehash(r)
+    files = render.render(r, tmp_path)
+    page, txt = (files[k].read_text(encoding="utf-8") for k in ("html", "txt"))
+    assert re.search(r"<dt>Registered in advance</dt><dd>not known<small>the registry&#x27;s dates cannot tell", page)
+    assert "Registered in advance: not known (the registry's dates cannot tell whether it was submitted before the study started)" in txt
+
+
+# A-90: every page said "index" in its robots tag while every response's header said noindex, nofollow.
+@pytest.mark.parametrize("open_,want", [(True, "index, follow, max-snippet:-1"), (False, "noindex, nofollow")])
+def test_the_robots_tag_follows_the_launch_state(tmp_path, monkeypatch, open_, want):
+    monkeypatch.setattr(render, "CRAWLERS_OPEN", open_)
+    files = render.render(TRIAL, tmp_path)
+    assert f'<meta name="robots" content="{want}">' in files["html"].read_text(encoding="utf-8")

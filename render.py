@@ -197,6 +197,9 @@ def esc(v) -> str:
     return html.escape(str(v), quote=True)
 
 
+REGISTERED_UNKNOWN = "the registry's dates cannot tell whether it was submitted before the study started"
+
+
 def registered_basis(r: dict) -> str:
     """How "registered in advance" was worked out, where a mapper derived it (second blind read, 5 Dec 2026: a bare "no"
     on a registry record read as "not registered"). ClinicalTrials.gov: the registry's first-submitted date against the
@@ -287,8 +290,30 @@ def nav_html(current: str | None = None) -> str:
 # Why a study stopped, in a title, for the stop reasons that bear on the claim (fifth blind read, 5 Dec 2026: "Stopped
 # early. Claim tested: ... XL999 can be used safely as tested", read alone as a preview shows it, said the claim, not what
 # happened to it, L-page-37). Other reasons stay out of the title: the page says them.
-TITLE_REASON = {"Safety and Side Effects": "safety", "Negative": "lack of efficacy"}
+# In the classifier's own full words, as read, not as fact (sixth blind read, A-90: "for lack of efficacy" narrowed "lack of
+# efficacy or futility" and stated a model's reading as what happened)
+TITLE_REASON = {"Safety and Side Effects": "safety or side effects", "Negative": "lack of efficacy or futility"}
 STOP_GLOSS = {"Negative": "lack of efficacy or futility"}
+# Set by the builder from the record store and launch.json: the issued records with a known problem (the store's
+# known-problems.json; A-90: a reader of one record could not learn the store calls its answer wrong) and whether crawlers
+# are let in (every page's robots tag says the same as the header).
+KNOWN: dict = {}
+CRAWLERS_OPEN = True
+
+
+def known_note(r: dict) -> list[str]:
+    """What reviews since the record was issued found, in the store's own words, and the answer the format's rule gives."""
+    found = KNOWN.get(r["id"]) or []
+    if not found:
+        return []
+    out = ["Reviews since this record was issued found: " + " ".join(k["says"] for k in found)]
+    answers = {k.get("answer_by_the_format") for k in found} - {None}
+    if answers:
+        a = sorted(answers)[0]
+        out.append("By the format's own rule its answer to \"Does it count against the claim?\" should be "
+                   f"\"{a.capitalize()}\", not \"{COUNTS[r['counts_against_claim']][0]}\".")
+    out.append("It gets a version 2 once earlier versions can be served; until then, read it with this in mind.")
+    return out
 
 
 def title_of(r: dict) -> str:
@@ -299,7 +324,7 @@ def title_of(r: dict) -> str:
     kind = FAILURE_TYPE[r["failure_type"]]
     why = [TITLE_REASON[s] for s in TITLE_REASON if s in (r.get("stop_reasons") or [])]
     if r["failure_type"] == "stopped_early" and why:
-        kind += " for " + " and ".join(why)
+        kind += " (read as " + ", and as ".join(why) + ")"
     return f"{kind}. Claim tested: {claim} | DeepFind {r['id']}"
 
 
@@ -509,6 +534,8 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
                                      f'<dd>{esc(r["transferability"]["does_not_apply_when"])}</dd></div></dl>')
 
     parts = [f"<h1>{esc(r['summary'])}</h1>"]
+    if known_note(r) and not draft and not example:
+        parts.append('<p class="note known"><strong>Known problem.</strong> ' + esc(" ".join(known_note(r))) + "</p>")
     if r["status"] == "withdrawn":
         parts.append(f'<p class="note withdrawn"><strong>Withdrawn.</strong> {esc(r["withdrawal_reason"])}</p>')
     if example:
@@ -533,6 +560,8 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
     if m.get("preregistered") is not None:
         basis = registered_basis(r)
         method.append(("Registered in advance", num(m["preregistered"]) + (f"<small>{esc(basis)}</small>" if basis else "")))
+    elif r["source"]["name"] == "ClinicalTrials.gov":   # said, not left out (A-90: 38 records left the row out silently)
+        method.append(("Registered in advance", f"not known<small>{esc(REGISTERED_UNKNOWN)}</small>"))
     if method:
         parts.append("<h2>Method</h2>" + rows(method))
 
@@ -639,7 +668,8 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
            'Credit line above is enough.</p>'), "</section>"]
     parts.append("".join(tail))
 
-    robots = "noindex, nofollow" if draft else "noindex, follow" if example else "index, follow, max-snippet:-1"
+    robots = ("noindex, nofollow" if draft else "noindex, follow" if example else
+              "index, follow, max-snippet:-1" if CRAWLERS_OPEN else "noindex, nofollow")
     head = f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title_of(r))}</title>
@@ -690,6 +720,8 @@ def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
     t_no, _, t_meaning = tier_info(r["confidence_tier"])
     src, links, o, m = r["source"], r.get("links") or {}, r["outcome"], r.get("method") or {}
     L = [r["summary"], ""]
+    if known_note(r) and not draft and not example:
+        L += ["Known problem: " + " ".join(known_note(r)), ""]
     if example:
         L += ["Example record: this ID is an example and has not been issued.", ""]
     if draft:
@@ -711,6 +743,8 @@ def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
     if m.get("preregistered") is not None:
         basis = registered_basis(r)
         L.append(f"Registered in advance: {num(m['preregistered'])}" + (f" ({basis})" if basis else ""))
+    elif r["source"]["name"] == "ClinicalTrials.gov":
+        L.append(f"Registered in advance: not known ({REGISTERED_UNKNOWN})")
     L.append(f"What happened: {o['description']}")
     if o.get("effect"):
         L.append(f"Effect: {effect_text(o['effect'])}")
@@ -721,7 +755,7 @@ def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
     if r["dates"].get("result"):
         label, note = result_label(r)
         L.append(f"{label}: {r['dates']['result']}" + (f" ({note})" if note else ""))
-    kind = r["failure_type"] + (f" (stop reasons: {'; '.join(r['stop_reasons'])}; assigned by "
+    kind = r["failure_type"] + (f" (stop reasons: {'; '.join(s + (f' ({STOP_GLOSS[s]})' if s in STOP_GLOSS else '') for s in r['stop_reasons'])}; assigned by "
                                 f"{r['stop_reasons_by']})" if r.get("stop_reasons") else "")
     _, counts_meaning, counts_how = counts_text(r)
     L += [f"Kind of failure: {kind}",

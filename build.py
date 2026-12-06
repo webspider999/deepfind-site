@@ -148,7 +148,9 @@ def set_ledger(store: Path) -> None:
     p = store / "ledger" / "runs.json"
     LEDGER["about"] = {r["run"]: r for r in json.loads(p.read_text(encoding="utf-8"))["runs"]} if p.is_file() else {}
     k = store / "known-problems.json"            # the issued records with a known problem (the store, 5 Dec 2026)
-    LEDGER["known"] = json.loads(k.read_text(encoding="utf-8"))["records_with_a_known_problem"] if k.is_file() else 0
+    kp = json.loads(k.read_text(encoding="utf-8")) if k.is_file() else {"records_with_a_known_problem": 0, "classes": {}}
+    LEDGER["known"] = kp["records_with_a_known_problem"]
+    LEDGER["unclear"] = len({i for c in kp["classes"].values() if c.get("answer_by_the_format") == "unclear" for i in c["ids"]})
 
 
 def first_issued(store: Path) -> str:
@@ -198,7 +200,7 @@ def holdings(records: list) -> str:
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
-LEDGER = {"runs": set(), "about": {}, "known": 0}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
+LEDGER = {"runs": set(), "about": {}, "known": 0, "unclear": 0}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
 STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
 
@@ -224,7 +226,9 @@ def verdicts(records: list) -> str:
             # the run's own figures and how these were chosen from them, step by step (the store's ledger/runs.json; A-86,
             # and A-87: "these are the ones of those that have passed every check" read as the rest failing, and the
             # pages and the store pointed at each other for how they were chosen, L-page-36)
-            steps = "; ".join(f"{s['step']}, {s['records']:,}" for s in about["selection"][1:])
+            shown = about["selection"][1:]          # the first step is the count said just before
+            steps = "; ".join(f"{re.sub(r'^then ', '', s['step']) if i == 0 else s['step']}, {s['records']:,}"
+                              for i, s in enumerate(shown))
             out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}), which read "
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
                     f"{about['counts_against_claim']['yes']:,} of them counting against their claim. How these were chosen "
@@ -232,7 +236,10 @@ def verdicts(records: list) -> str:
             if LEDGER["known"]:
                 out += (f". Reviews since the issue found a problem in {LEDGER['known']:,} of the {len(records):,}, each listed "
                         "by class, with what a reader may get wrong, in `known-problems.json` in the record store "
-                        "(https://github.com/webspider999/deepfind-records)")
+                        "(https://github.com/webspider999/deepfind-records), and each one's page says so")
+                if LEDGER["unclear"]:
+                    out += (f"; for {LEDGER['unclear']:,} of them the format's own rule gives `unclear`, not the `yes` "
+                            "they carry")
         elif about and set(c) == {"yes"}:             # the run's own figures (the store's ledger/runs.json; A-86)
             out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}), which read "
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
@@ -276,12 +283,25 @@ def load_records(store: Path) -> list:
     return out
 
 
+def known_by_record(store: Path) -> dict:
+    """{ID: [{says, answer_by_the_format}]} from the store's known-problems.json, in its class order."""
+    p = store / "known-problems.json"
+    out: dict = {}
+    if p.is_file():
+        for c in json.loads(p.read_text(encoding="utf-8"))["classes"].values():
+            for i in c["ids"]:
+                out.setdefault(i, []).append({"says": c["says"], "answer_by_the_format": c.get("answer_by_the_format")})
+    return out
+
+
 def build(store: Path, out: Path) -> dict:
     if out.exists():
         shutil.rmtree(out)
     (out / "r").mkdir(parents=True)
     EXAMPLE["id"] = first_issued(store)
     set_ledger(store)
+    render.KNOWN = known_by_record(store)
+    render.CRAWLERS_OPEN = crawlers_open()
     pairs = load_records(store)
     records = [r for _, r in pairs]
     for p, r in pairs:
@@ -349,8 +369,8 @@ def build(store: Path, out: Path) -> dict:
 
 
 # What DeepFind's records are and are not (A-83: a model read the library as every attempt there is).
-COVERAGE = ("These are the records DeepFind has issued so far, each after passing every check, not every failed attempt there "
-            "is: no record of something does not mean it was never tried.")
+COVERAGE = ("These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was "
+            "issued, not every failed attempt there is: no record of something does not mean it was never tried.")
 FAILURE_ORDER = ("source", "curated", "model", "rules")
 JUDGE_NAME = {"source": "the source itself", "curated": "a person at DeepFind",
               "model": "a model, named with its version, which can misread a stop reason",
@@ -371,7 +391,9 @@ def judge_line(records: list) -> str:
                 f"just before `counts_against_claim`: in every record so far, {who}. For a `yes`, DeepFind's fixed rules "
                 "on the registry's own words also had to agree with that reading, and before its ID was issued each record "
                 "passed a model's check against the registry and a blind read; the record itself names only the "
-                "classifier. The registry's own words are kept in `source.original_labels.whyStopped`.")
+                "classifier. The registry's own words are kept in `source.original_labels.whyStopped`. The categories "
+                "in `stop_reasons` are the classifier's: `Negative` means the trial was stopped for lack of efficacy or "
+                "futility, nothing more.")
     return ("For a study stopped early the answer is worked out from its `stop_reasons`. Who assigned those is named in "
             "`stop_reasons_by`, the field just before `counts_against_claim`; the format's spec says how every other kind of "
             "record is judged.")
@@ -481,15 +503,16 @@ SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup")   # the site's own pages, f
 REASONS = [
     ("not_an_id", 200, 404, "Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null."),
     ("fails_check_digits", 200, 404, "The check digits fail: the ID was mistyped or made up."),
-    ("draft_id", 200, 404, "An ID starting DF9 that passes the check digits: drafts are never issued or cited; when the "
-     "draft was reviewed and issued, the message names the ID it was issued as."),
+    ("draft_id", 200, 404, "An ID starting DF9 that passes the check digits: a draft's ID is never issued or cited; when the "
+     "record drafted under it was reviewed and issued under an ID of its own, the message and issued_as name that ID."),
     ("never_issued", 200, 404, "Running number 0, which is never issued."),
     ("reserved_not_issued", 200, 404, "The ID of one of the format's two worked examples, which is never issued."),
     ("not_issued", 200, 404, "Well formed, but no record has this ID yet."),
     ("no_such_version", 404, 404, "The ID is issued (found is true), but the record has no such version."),
     ("not_served", None, 503, "The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's."),
     ("two_ids", 400, 400, "The address carries two different IDs: ask for one at a time. Its id is null."),
-    ("two_versions", 400, 400, "The address asks for two different versions: ask for one at a time. Its id is null."),
+    ("two_versions", 400, 400, "The address asks for two different versions: ask for one at a time. Its id is the ID "
+     "asked about, and its found says whether that ID is issued."),
     ("unknown_form", 400, 400, "An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt. "
      "Its found says whether the ID is issued."),
 ]
@@ -504,8 +527,8 @@ def statuses_md() -> str:
             "HTTP 404. The others: " + "; ".join(f"`{k}`, {status_text(a, b)}" for k, a, b in rest) + ".")
 
 
-ID_FIELD = ("`id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id`, `two_ids` and "
-            "`two_versions`); `issued` is true whenever that ID is issued, whatever else was wrong with the request (an "
+ID_FIELD = ("`id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id` and "
+            "`two_ids`); `issued` is true whenever that ID is issued, whatever else was wrong with the request (an "
             "issued ID asked for plainly is sent to its record); `found` says the same, kept for programs that read it; "
             "for a draft that was reviewed and issued, `issued_as` gives the ID it was issued as. Only what is attached to "
             "the ID is read as part of the request: an ending or a version right after it (`/v2`, `@v2`, ` version 2`), "
@@ -558,7 +581,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 
 ## Checking an ID
 
-- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); so is any request for a version (`/v2`, `version 2`, `?v=2`), and the last ending (`.json`, `.txt`) decides the form. Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`. {ID_FIELD}. {statuses_md()}
+- [Look up an ID]({site}/lookup?id={ex}.json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes). Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`, and `issued_as` for a reviewed draft; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`, and `issued_as:` for a reviewed draft. {ID_FIELD}. {statuses_md()}
 - [Every answer the lookup gives]({site}/api): the page for programs, with every `reason` and its HTTP status
 
 ## Download everything
@@ -600,12 +623,13 @@ There is no search for programs yet: to find records on a topic, read the librar
             f'or <code>.txt</code> to the ID to be sent to the record\'s data or text. <a href="/lookup?id={ex}.json">Example</a></dd></div>'
             "<div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or "
             "<code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a "
-            "citation, Markdown or a pasted address, any case, spaces or dashes); so is any request for a version, and the "
-            "last ending decides the form; two different endings in two values give the page. The text answer ends with the "
-            "lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and the page carries the same as "
-            "<code>data-</code> attributes. The lookup takes one parameter, <code>id</code>; <code>missing=1</code> is the "
-            "site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and "
-            f"<code>message</code>. {code(ID_FIELD)}. {code(statuses_md())}</dd></div></dl>"
+            "citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the "
+            "page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and "
+            "<code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The "
+            "lookup takes the parameter <code>id</code> and, to ask for a version, <code>v</code> or <code>version</code>; "
+            "<code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data "
+            "holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and "
+            f"<code>issued_as</code> for a reviewed draft. {code(ID_FIELD)}. {code(statuses_md())}</dd></div></dl>"
             f'<p class="hint">Every <code>reason</code>:</p><dl class="rows">{reasons}</dl>'
             "<h2>Download everything</h2><dl class=\"rows\">"
             '<div><dt><a href="/bulk"><code>/bulk</code></a></dt><dd>The page for the file: how to check your copy, read it and '

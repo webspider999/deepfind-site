@@ -46,8 +46,24 @@ SHOWN_KIND = {"null_result": "No effect found", "opposite_result": "Had the oppo
               "failed_replication": "Did not replicate", "failed_reproduction": "Did not reproduce",
               "stopped_early": "Stopped early", "method_dead_end": "Method dead end", "abandoned": "Dropped before a real test"}
 SHOWN_COUNTS = {"yes": "Yes", "no": "No", "unclear": "Unclear"}
-SHOWN_TITLE_REASON = (("Safety and Side Effects", "safety"), ("Negative", "lack of efficacy"))   # in this order
+SHOWN_TITLE_REASON = (("Safety and Side Effects", "safety or side effects"), ("Negative", "lack of efficacy or futility"))
 SHOWN_GLOSS = {"Negative": "Negative (lack of efficacy or futility)"}
+SHOWN_TITLE_WORDS = {"Safety and Side Effects": "safety or side effects", "Negative": "lack of efficacy or futility"}
+SHOWN_SCOPE = {"broad": "Probably", "setup_bound": "Not necessarily: tied to this setup",
+               "sample_bound": "Not necessarily: tied to this sample", "unknown": "Not stated"}
+SHOWN_LICENCE = {"CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/"}
+SHOWN_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+SHOWN_REGISTERED_UNKNOWN = "the registry's dates cannot tell whether it was submitted before the study started"
+
+
+def shown_date(d: str) -> str:
+    p = d.split("-")
+    return (f"{int(p[2])} {SHOWN_MONTHS[int(p[1]) - 1]} {p[0]}" if len(p) == 3 else
+            f"{SHOWN_MONTHS[int(p[1]) - 1]} {p[0]}" if len(p) == 2 else p[0])
+
+
+def text_of(h: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<wbr>", "", re.sub(r"<(?!wbr)[^>]+>", " ", h)))).strip()
 SHOWN_SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what "
                    "happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; "
                    "one failed attempt does not settle a question.")
@@ -135,8 +151,12 @@ def check(store: Path, out: Path) -> list[str]:
             errs.append(f"{rid}: the page's first line is not the record's summary")
         if text.read_text(encoding="utf-8").splitlines()[0] != r["summary"]:
             errs.append(f"{rid}: the text's first line is not the record's summary")
-        if 'name="robots" content="index' not in h:
-            errs.append(f"{rid}: an issued record's page is kept out of search indexes")
+        # the page's robots tag says what the header says for the launch state (A-90: "index" in the page while every
+        # response said noindex, nofollow)
+        want_robots = "index, follow, max-snippet:-1" if launch_open() else "noindex, nofollow"
+        if f'<meta name="robots" content="{want_robots}">' not in h:
+            errs.append(f"{rid}: an issued record's page does not carry robots {want_robots!r}, as launch.json and the "
+                        "headers say" + (" (kept out of search indexes)" if launch_open() else ""))
 
     # every record shows its own tier, as the format numbers them, in words and in stars (ninth check, 3 Dec: a changed
     # mapping adds no new words, so the approved text cannot see it)
@@ -321,6 +341,7 @@ def check(store: Path, out: Path) -> list[str]:
 
     errs += check_machine_files(out, stored)
     errs += check_answers(out, stored, ledger, mod, nrr, store)
+    STORE_KP[:] = [store / "known-problems.json"]
     errs += check_shown(stored, out)
 
     # every link inside the site leads somewhere
@@ -362,6 +383,10 @@ def shown_meaning(r: dict, render) -> str:
     return render.COUNTS["yes"][1] if r["failure_type"] == "opposite_result" else "the claim was tested and did not hold"
 
 
+NULL_ID = ("not_an_id", "two_ids")      # the answers whose id is null
+STORE_KP: list = []      # the store's known-problems.json, set by check() before check_shown reads it
+
+
 def check_shown(stored: dict, out: Path) -> list[str]:
     """Every value a record's page and text show beside the record's own fields: the answer and its meaning, the stop
     reasons, "Registered in advance" and its basis, the title, og:title and JSON-LD, and the footer's line."""
@@ -371,6 +396,10 @@ def check_shown(stored: dict, out: Path) -> list[str]:
     finally:
         sys.path.remove(str(HERE))
     errs: list[str] = []
+    known = {}
+    for c in (json.loads((STORE_KP[0]).read_text(encoding="utf-8"))["classes"].values() if STORE_KP and STORE_KP[0].is_file() else []):
+        for i in c["ids"]:
+            known.setdefault(i, []).append(c)
     for rid, (_, r) in sorted(stored.items()):
         pf, tf = out / "r" / f"{rid}.html", out / "r" / f"{rid}.txt"
         if not (pf.is_file() and tf.is_file()):
@@ -394,13 +423,17 @@ def check_shown(stored: dict, out: Path) -> list[str]:
             word = "stop reason" if len(reasons) == 1 else "stop reasons"
             if f"<small>{word}: {'; '.join(SHOWN_GLOSS.get(s, s) for s in reasons)}</small>" not in kind:
                 errs.append(f"{rid}: its page does not show its stop reasons as its data gives them ({'; '.join(reasons)})")
-            if f"(stop reasons: {'; '.join(reasons)}; assigned by {r['stop_reasons_by']})" not in t:
+            if f"(stop reasons: {'; '.join(SHOWN_GLOSS.get(s, s) for s in reasons)}; assigned by {r['stop_reasons_by']})" not in t:
                 errs.append(f"{rid}: its text does not give its stop reasons as its data does")
         elif "stop reason" in kind:
             errs.append(f"{rid}: its page shows a stop reason its data does not have")
         pre = (r.get("method") or {}).get("preregistered")
         reg = dd("Registered in advance")
-        if pre is None:
+        if pre is None and r["source"]["name"] == "ClinicalTrials.gov":
+            if reg != f"not known<small>{SHOWN_REGISTERED_UNKNOWN}</small>" or \
+                    f"Registered in advance: not known ({SHOWN_REGISTERED_UNKNOWN})" not in t.splitlines():
+                errs.append(f"{rid}: its page or text does not say 'Registered in advance' is not known (A-90)")
+        elif pre is None:
             if reg is not None:
                 errs.append(f"{rid}: its page says 'Registered in advance' though its data does not say")
         else:
@@ -414,7 +447,8 @@ def check_shown(stored: dict, out: Path) -> list[str]:
             if f"Registered in advance: {yn}" + (f" ({basis})" if basis else "") not in t.splitlines():
                 errs.append(f"{rid}: its text's 'Registered in advance' is not {yn!r}" + (" with its basis" if basis else ""))
         why = [w for s, w in SHOWN_TITLE_REASON if s in (r.get("stop_reasons") or [])]
-        kind = SHOWN_KIND[r["failure_type"]] + (" for " + " and ".join(why) if r["failure_type"] == "stopped_early" and why else "")
+        kind = SHOWN_KIND[r["failure_type"]] + (" (read as " + ", and as ".join(why) + ")"
+                                                if r["failure_type"] == "stopped_early" and why else "")
         name = f"{kind}. Claim tested: {r['claim'].rstrip('.')}"
         title = re.search(r"<title>(.*?)</title>", hv, re.S)
         if not title or title.group(1) != f"{name} | DeepFind {rid}":
@@ -433,6 +467,84 @@ def check_shown(stored: dict, out: Path) -> list[str]:
             errs.append(f"{rid}: its page footer does not open with the site's line (not a verdict on the claim)")
         if f"Claim tested: {r['claim']}" not in t.splitlines():
             errs.append(f"{rid}: its text does not give the claim tested as its data does")
+        errs += check_rows(r, h, t, known.get(rid, []))
+    return errs
+
+
+def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
+    """Every other row the page and text show, held to the record's own field by the check's own formatting (sixth blind
+    read, A-90: sample size, the end date, the design, descriptions, the licence, the citation and more could change in
+    the built page, or by a conditional slip in render.py, and nothing saw it)."""
+    rid, errs = r["id"], []
+    rows = {text_of(k): v for k, v in re.findall(r"<div><dt>(.*?)</dt><dd>(.*?)</dd></div>", h, re.S)}
+    lines = t.splitlines()
+
+    def want(label, value, where="page"):
+        have = text_of(rows[label]) if label in rows else None
+        if have != value:
+            errs.append(f"{rid}: its {where} shows {label!r} as {str(have)[:40]!r}, not {str(value)[:40]!r} as its data gives it")
+    tested, m, o, src = r["tested_on"], r.get("method") or {}, r["outcome"], r["source"]
+    want("What", tested["description"])
+    if tested.get("sample_size") is not None:
+        n = f"{tested['sample_size']:,}" + (f" {tested['sample_unit']}" if tested.get("sample_unit") else "")
+        want("Sample", n)
+        if f"Sample: {tested['sample_size']}" + (f" {tested['sample_unit']}" if tested.get("sample_unit") else "") not in lines:
+            errs.append(f"{rid}: its text does not give the sample as its data does")
+    for label, field, line in (("How", "description", "Method"), ("Design", "design", "Design")):
+        if m.get(field):
+            want(label, m[field])
+            if f"{line}: {m[field]}" not in lines:
+                errs.append(f"{rid}: its text does not give the {label.lower()} as its data does")
+    want("Result", o["description"])
+    if f"What happened: {o['description']}" not in lines:
+        errs.append(f"{rid}: its text does not give what happened as its data does")
+    if r["dates"].get("result") and src["name"] == "ClinicalTrials.gov":
+        want("Ended", shown_date(r["dates"]["result"]) + " the registry's completion date")
+        if f"Ended: {r['dates']['result']} (the registry's completion date)" not in lines:
+            errs.append(f"{rid}: its text does not give the end date as its data does")
+    want("Source's own ID", src["record_id"])
+    want("Source's terms", src["licence"])
+    want("Taken on", shown_date(src["retrieved"]))
+    scope = text_of(rows.get("Would it fail elsewhere too?", "")).split("the source")[0].split("as the")[0].strip()
+    if not text_of(rows.get("Would it fail elsewhere too?", "")).startswith(SHOWN_SCOPE[r["transferability"]["scope"]]):
+        errs.append(f"{rid}: its page's 'Would it fail elsewhere too?' is not {SHOWN_SCOPE[r['transferability']['scope']]!r}")
+    if not any(x.startswith(f"Would it fail elsewhere too: {r['transferability']['scope']} (") for x in lines):
+        errs.append(f"{rid}: its text's 'Would it fail elsewhere too' is not its data's {r['transferability']['scope']}")
+    aim = (src.get("original_labels") or {}).get("briefSummary")
+    if aim:
+        q = re.search(r"<dt>What it set out to do, in the source&#x27;s words</dt><dd><blockquote>(.*?)</blockquote>", h, re.S)
+        if not q or html.unescape(q.group(1)) != aim:
+            errs.append(f"{rid}: its page does not give the source's aim in the source's words")
+    want("Version", f"{r['version']} · {r['status']}")
+    if r["content_hash"] not in rows.get("Content hash", ""):
+        errs.append(f"{rid}: its page does not give its content hash")
+    cite = re.search(r'<p class="cite">(.*?)</p>', h, re.S)
+    own = f"DeepFind ({r['dates']['added'][:4]}). Record {rid}, version {r['version']}: {r['summary']} {r['url']}"
+    if not cite or text_of(cite.group(1)) != re.sub(r"\s+", " ", own):
+        errs.append(f"{rid}: its page's citation is not the record's own (ID, version, summary, address)")
+    for meta in ('name="description"', 'property="og:description"'):
+        mm = re.search(rf'<meta {meta} content="(.*?)">', h, re.S)
+        if not mm or html.unescape(mm.group(1)) != r["summary"]:
+            errs.append(f"{rid}: its {meta.split(chr(34))[1]} is not its summary")
+    ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
+    ld = json.loads(ld.group(1)) if ld else {}
+    if ld.get("license") != SHOWN_LICENCE.get(r["record_licence"]) or ld.get("dateCreated") != r["dates"]["added"] or \
+            ld.get("version") != r["version"]:
+        errs.append(f"{rid}: its JSON-LD licence, date or version is not its data's")
+    # the known problems the store lists for it, on its page and in its text, with the answer the format gives
+    note = re.search(r'<p class="note known"><strong>Known problem\.</strong> (.*?)</p>', h, re.S)
+    if known:
+        body = html.unescape(note.group(1)) if note else ""
+        txt = next((x for x in lines if x.startswith("Known problem: ")), "")
+        for k in known:
+            if k["says"] not in body or k["says"] not in txt:
+                errs.append(f"{rid}: its page or text does not give the known problem the store lists for it")
+                break
+        a = {k.get("answer_by_the_format") for k in known} - {None}
+        if a and f'should be "{a.pop().capitalize()}"' not in body:
+            errs.append(f"{rid}: its page does not say the answer the format's rule gives, as the store lists it")
+    elif note or any(x.startswith("Known problem: ") for x in lines):
+        errs.append(f"{rid}: its page or text gives a known problem the store does not list")
     return errs
 
 
@@ -595,6 +707,11 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     asks = {"not_an_id": "hello", "fails_check_digits": wrong, "draft_id": draft, "never_issued": "DF000000000098",
             "reserved_not_issued": reserved, "not_issued": unissued}
     listed = {k: (a, b) for k, a, b, _ in build.REASONS}
+    # the answers whose id is null, as the /api page and llms.txt list them, are the ones the lookup gives null (A-90:
+    # two_versions was listed after it began giving the ID)
+    said = re.search(r"null for ((?:`[a-z_]+`(?:, | and )?)+)\)", build.ID_FIELD)
+    if not said or set(re.findall(r"`([a-z_]+)`", said.group(1))) != set(NULL_ID):
+        errs.append(f"build.ID_FIELD: the answers it says have a null id are not {sorted(NULL_ID)}, as the lookup gives them")
     if set(listed) != set(asks) | {"no_such_version", "not_served", "two_ids", "two_versions", "unknown_form"}:
         errs.append(f"build.REASONS: {sorted(listed)} are not the reasons this check knows how to ask for")
     types = {"": "text/html", "json": "application/json", "txt": "text/plain"}
@@ -635,10 +752,10 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
                 if ext == "json" and data is not None:
                     if data.get("reason") != reason:
                         errs.append(f"api/lookup.py: {where} gives reason {data.get('reason')!r}")
-                    if (data.get("id") is None) != (reason in ("not_an_id", "two_ids", "two_versions")):
+                    if (data.get("id") is None) != (reason in NULL_ID):
                         errs.append(f"api/lookup.py: {where} gives id {data.get('id')!r}; the pages say otherwise")
                     # found is true whenever the ID is issued (A-87): the probes ask these three with an issued ID
-                    if data.get("found") != (reason in ("no_such_version", "not_served", "unknown_form")):
+                    if data.get("found") != (reason in ("no_such_version", "not_served", "unknown_form", "two_versions")):
                         errs.append(f"api/lookup.py: {where} gives found {data.get('found')!r}; the pages say otherwise")
 
     # 2b. an issued ID as it sits in prose or a citation goes to its record (A-84), in every place and form
@@ -738,6 +855,12 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
         for a, b in re.findall(r"DeepFind (?:record )?(DF\d{12}), " + re.escape(SITE) + r"/r/(DF\d{12})", s):
             if a != b:
                 errs.append(f"{f.relative_to(out)}: credits {a} with the address of {b}")
+        # an address written another way (www., http:, no scheme) is held too: it must be written as SITE and be served
+        # (A-90: "www.deepfind.com/r/DF..." or "deepfind.com/bulk/x" anywhere went unchecked)
+        for m in re.finditer(r"(?<![\w@.\-])(?:https?://)?(?:www\.)?deepfind\.com((?:/[^\s\"'<>)`\]]*)?)", s, re.I):
+            if not m.group(0).startswith(SITE) and m.group(1).rstrip(".,;:"):
+                errs.append(f"{f.relative_to(out)}: names {m.group(0).rstrip('.,;:')}; every address here is written "
+                            f"{SITE}/...")
         for url in set(re.findall(re.escape(SITE) + r"(?:/[^\s\"'<>)`\]]*)?", s)):
             url = url.rstrip(".,;:")
             if "<" in url or "&lt;" in url or url.endswith("/r/"):
@@ -917,8 +1040,14 @@ RESERVED = {"/library", "/guide", "/add", "/where-to-publish", "/search", "/priv
 # the file first and rewrites never run for it, so ?v=2 gave version 1 (A-87, L-page-35). Redirects run before files: a
 # request under /r/ with a v or version parameter goes to the lookup, which answers it as under /r/ (missing=1); the
 # parameter goes with it. These two, exactly, are the only redirects allowed to take /r/ addresses, and only with it.
-VERSION_REDIRECTS = [{"source": "/r/:path*", "has": [{"type": "query", "key": k}], "destination": "/lookup?id=:path*&missing=1",
-                      "permanent": False} for k in ("v", "version")]
+# /r/:path+, not :path*, so the library (/r) is left alone, and each case a person types, since a query key matches by case
+# (A-90: /r?v=1 answered "not a DeepFind ID"; /r/<ID>.json?V=2 served version 1)
+VERSION_REDIRECTS = [{"source": "/r/:path+", "has": [{"type": "query", "key": k}], "destination": "/lookup?id=:path+&missing=1",
+                      "permanent": False} for k in ("v", "V", "version", "Version", "VERSION")]
+# the rewrites, exactly and in order (A-90: a rule inserted before the lookup's would serve another record's data for every
+# miss under /r/, and the test read them into a dict, keeping the last duplicate where Vercel takes the first match)
+REWRITES = [{"source": "/lookup", "destination": "/api/lookup"},
+            {"source": "/r/:id+", "destination": "/api/lookup?missing=1&id=:id+"}]
 
 
 def redirect_pattern(source: str):
@@ -982,6 +1111,8 @@ def check_redirects(out: Path) -> list[str]:
     raw = (HERE / "vercel.json").read_text(encoding="utf-8")
     if [r for r in json.loads(raw).get("redirects", []) if r.get("has")] != VERSION_REDIRECTS:
         errs.append("vercel.json: the redirects that send a version parameter on /r/ to the lookup are missing or changed")
+    if json.loads(raw).get("rewrites") != REWRITES:
+        errs.append("vercel.json: its rewrites are not exactly the approved two, in order")
     for host in PORTAL_HOSTS:
         if host in raw:
             errs.append(f"vercel.json names {host}: the old portal is not part of this site, and nothing here leads to it")
