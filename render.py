@@ -28,12 +28,14 @@ for _p in (HERE, HERE / "negative-result-record", HERE.parent / "negative-result
         sys.path.insert(0, str(_p))
         break
 import nrr  # noqa: E402
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import sitenav  # noqa: E402  the bar, the Menu and the footer's list on every page (6 Dec 2026)
 
 SITE = "https://deepfind.com"
 # The site bar's links (design request 28). The design asks for Search, Library and Guide; until search and the guide are
 # built (Day 11) the bar links only pages that exist, so no link leads nowhere: the library of issued records and the ID
 # lookup (Day 9). The site sets this list; a link is (address, words).
-NAV = [("/r", "Library"), ("/lookup", "Look up an ID")]
 # The site's line, first in every footer (design request 25, as revised 3 Dec). Audit of 3 Dec: "not a verdict on the claim"
 # beside "Does it count against the claim? Yes" read as a contradiction to a model; the line now says what the Yes is about.
 SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. "
@@ -134,14 +136,7 @@ CSS = """
 @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
-.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
-.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
-.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
-.site nav a{display:inline;line-height:1.4;color:var(--muted)}
-.site nav a:hover{color:var(--fg)}
-.site nav a[aria-current]{color:var(--fg);font-weight:600}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
 .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 article{overflow-wrap:anywhere}
 h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
@@ -189,8 +184,8 @@ ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999
 .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
-""".strip()
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+""".strip() + "\n" + sitenav.CSS
 
 
 # ---------- small helpers ----------
@@ -283,11 +278,6 @@ def depositor_text(r: dict) -> str:
 
 def label_value(v) -> str:
     return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
-
-
-def nav_html(current: str | None = None) -> str:
-    links = "".join(f'<a href="{esc(h)}"' + (' aria-current="page"' if h == current else "") + f">{esc(t)}</a>" for h, t in NAV)
-    return f'<nav aria-label="DeepFind">{links}</nav>' if links else ""
 
 
 # Why a study stopped, in a title, for the stop reasons that bear on the claim (fifth blind read, 5 Dec 2026: "Stopped
@@ -716,17 +706,19 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
 {head}
 </head>
 <body>
-<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>{LOGO}</a>{nav_html()}</header>
+{sitenav.bar(LOGO, sitenav.RECORD_BACK)}
 <main>
 <article data-record-id="{esc(rid)}">
 {body}
 </article>
 </main>
 <footer>
+{sitenav.footer_nav()}
 <p>{esc(SITE_LINE)}</p>
 <p>{"This draft is not released: no person has reviewed it, so it is not for citing, reuse or training AI models yet. Issued records are " + a(LICENCES[r["record_licence"]][1], LICENCES[r["record_licence"]][0]) + "." if draft else "Records are " + a(LICENCES[r["record_licence"]][1], LICENCES[r["record_licence"]][0]) + ": reuse them freely, including for training AI models, and credit each by its ID and link."} Content taken from a source stays under that source's terms.</p>
 <p>Written on the {a(FORMAT_URL, "Negative Result Record")} format {esc(r['format_version'])} (CC0).</p>
 </footer>
+{sitenav.menu()}
 </body>
 </html>
 """

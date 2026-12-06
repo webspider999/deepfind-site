@@ -93,7 +93,7 @@ SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b
 NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo will keep the record store as it stood|Zenodo also gives all the snapshots"}
 ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
                 "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
-COUNT_WORDS = (r"([\d,]+) (?:so far|issued (?:DeepFind )?records|DeepFind records|records|clinical trials|stopped trials|trials|attempts|replications|"
+COUNT_WORDS = (r"(\d[\d,]*) (?:so far|issued (?:DeepFind )?records|DeepFind records|records|clinical trials|stopped trials|trials|attempts|replications|"
                r"registries|sources|databases|fields)\b")
 VAGUE_COUNTS = r"[\d,]+\+|\b(?:hundreds?|thousands?|millions?|dozens?) of\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|" \
                r"eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|million)[ -]?(?:hundred|thousand|million)? " \
@@ -221,6 +221,14 @@ def check(store: Path, out: Path) -> list[str]:
     # the library's list is the records' own first lines (the record checks govern those), so it is left out here
     texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>', " ", f.read_text(encoding="utf-8"), flags=re.S))
              for f in out.rglob("*.html") if not re.fullmatch(r"DF\d{12}\.html", f.name)}
+    # /where-to-publish is about other places: the kinds of result and the sources it names are what journals and preprint
+    # servers take, not what DeepFind holds. Its sentences that speak of DeepFind are held like any page's (6 Dec 2026).
+    if (out / "where-to-publish.html").is_file():
+        page = re.sub(BLOCK, "\n", re.sub(r"<(style|svg)\b.*?</\1>", " ", (out / "where-to-publish.html").read_text(encoding="utf-8"),
+                                          flags=re.S))
+        page = re.sub(r'<meta [^>]*content=(["\'])(.*?)\1[^>]*>', "\n\\2\n", page)
+        said = re.split(r"(?<=[.!?:])\s+|\n+", html.unescape(re.sub(r"<[^>]+>", "", page)).replace("| DeepFind", " "))
+        texts["/where-to-publish.html"] = " ".join(s.strip() for s in said if "DeepFind" in s)
     # a record's own page and text: only DeepFind's template words (the footer, the text's last line) are held to this;
     # the rest is the record, which the record checks govern
     for f in sorted((out / "r").glob("DF*.html")):
@@ -312,7 +320,8 @@ def check(store: Path, out: Path) -> list[str]:
         build.EXAMPLE["id"] = build.first_issued(store)
         for name, want in (("CSS", build.render.CSS + "\n" + build.EXTRA_CSS), ("LOGO", build.render.LOGO),
                            ("EXAMPLE_ID", build.EXAMPLE["id"]),
-                           ("NAV", build.render.nav_html("/lookup")), ("FOOTER", build.FOOTER), ("FORM", build.lookup_form())):
+                           ("BAR", build.sitenav.bar(build.render.LOGO)), ("MENU", build.sitenav.menu("/lookup")),
+                           ("FNAV", build.sitenav.footer_nav()), ("FOOTER", build.FOOTER), ("FORM", build.lookup_form())):
             if getattr(mod, name, None) != want:
                 errs.append(f"api/lookup.py: {name} as served is not the pages' own; run build.py --function")
         nrr = build.render.nrr
@@ -364,6 +373,7 @@ def check(store: Path, out: Path) -> list[str]:
     errs += check_shown(stored, out)
     errs += check_library(stored, out)
     errs += check_robots(out)
+    errs += check_bar(out, mod)
     errs += check_pasted(out)
     kp_src, kp_out = store / "known-problems.json", out / "known-problems.json"
     if kp_src.is_file() and (not kp_out.is_file() or kp_out.read_bytes() != kp_src.read_bytes()):
@@ -390,7 +400,7 @@ def check(store: Path, out: Path) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ the machine files (Day 10)
-SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
+SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
 
 
 def shown_meaning(r: dict, render) -> str:
@@ -424,6 +434,74 @@ def check_robots(out: Path) -> list[str]:
         if not launch_open() and (not m or m.group(1) != "noindex, nofollow"):
             errs.append(f"{f.relative_to(out)}: its robots tag is {m.group(1) if m else None!r}, not 'noindex, nofollow' "
                         "while launch.json keeps crawlers closed")
+    return errs
+
+
+# What only the design's prototypes have, and the live site must not (the hand-off, claude/handoff/README.md, 6 Dec 2026):
+# the dark "Prototype" strip, the "All screens" index, links to claude.ai, "to come", and links or buttons to pages that do
+# not exist yet: the search box until /search, "Add a failed attempt" until /add, claim and co-sign until /claim.
+PROTOTYPE_ONLY = [(r'class="proto"', "the prototype's strip"), (r">\s*Prototype\b", "the word Prototype"),
+                  (r"All screens", "the prototype's index of screens"), (r"claude\.ai", "a link to claude.ai"),
+                  (r"\bto come\b", "a 'to come' line"), (r'name="q"|/search\b|search\.html', "a search box or link"),
+                  (r"Add a failed attempt|\bhref=\"/add\b", "'Add a failed attempt'"),
+                  (r"Claim a record|Co-sign a record|\bhref=\"/claim\b", "claim or co-sign")]
+
+
+def check_bar(out: Path, mod=None) -> list[str]:
+    """Every page has the bar (the logo to /, its way back, the Menu), the Menu's panel and the footer's list, and the Menu
+    and the footer list exactly sitenav.GROUPS, every one an address this site serves (the port of 6 Dec 2026: Web, "The
+    Menu and the footer list only pages that exist"). No page carries what only the prototypes have."""
+    sys.path.insert(0, str(HERE))
+    try:
+        import sitenav
+    finally:
+        sys.path.remove(str(HERE))
+    errs = []
+    want = [(t, h) for _, items in sitenav.GROUPS for t, h in items]
+    for t, h in want:
+        if not served(out, h):
+            errs.append(f"sitenav.py: lists {t!r} at {h}, which this site does not serve")
+    pages = {str(f.relative_to(out)): f.read_text(encoding="utf-8") for f in sorted(out.rglob("*.html"))}
+    if mod is not None:                                # the lookup's own pages: its form, and an answer
+        pages["/lookup"] = mod.answer("/lookup")[2].decode("utf-8")
+        pages["/lookup?id=DF000000000000"] = mod.answer("/lookup?id=DF000000000000")[2].decode("utf-8")
+    for name, s in pages.items():
+        record = re.fullmatch(r"r/DF\d{12}\.html", name)
+        home = name == "index.html"
+        bars = re.findall(r'<header class="site">(.*?)</header>', s, re.S)
+        if len(bars) != 1:
+            errs.append(f"{name}: has {len(bars)} bars, not one")
+            continue
+        b = bars[0]
+        if not b.startswith('<a class="home" href="/" aria-label="DeepFind, home">'):
+            errs.append(f"{name}: its bar does not open with the logo, to /")
+        backs = re.findall(r'<a class="back" href="([^"]*)">([^<]*)</a>', b)
+        should = [] if home else [sitenav.RECORD_BACK if record else sitenav.HOME_BACK]
+        if backs != should:
+            errs.append(f"{name}: its way back is {backs}, not {should}")
+        if b.count('popovertarget="dmenu"') != 1 or "<nav" in b or "<form" in b:
+            errs.append(f"{name}: its bar is not the logo, the way back and the Menu alone")
+        panel = re.findall(r'<div id="dmenu" class="dmenu" popover>(.*?)</nav></div>', s, re.S)
+        foot = re.findall(r'<footer>\s*<nav class="fnav"[^>]*>(.*?)</nav>', s, re.S)
+        if len(panel) != 1 or len(foot) != 1:
+            errs.append(f"{name}: has {len(panel)} Menu panels and {len(foot)} footer lists, not one of each")
+            continue
+        for where, part in (("Menu", panel[0]), ("footer", foot[0])):
+            links = [(html.unescape(t), h) for h, t in re.findall(r'<a href="([^"]*)"(?: aria-current="page")?>([^<]*)</a>', part)]
+            if links != want:
+                errs.append(f"{name}: its {where} lists {links}, not sitenav.GROUPS {want}")
+            heads = [html.unescape(x) for x in re.findall(r"<(?:p|h2)>([^<]*)</(?:p|h2)>", part)]
+            if heads != [g for g, _ in sitenav.GROUPS]:
+                errs.append(f"{name}: its {where}'s groups are {heads}, not sitenav.GROUPS'")
+        cur = re.findall(r'<a href="([^"]*)" aria-current="page">', panel[0])
+        if len(cur) > 1:
+            errs.append(f"{name}: its Menu marks {len(cur)} pages as this one")
+        for h in set(re.findall(r'\shref="(/[^"]*)"', s)):
+            if not h.startswith("//") and not served(out, h):
+                errs.append(f"{name}: links to {h}, which this site does not serve")
+        for rx, what in PROTOTYPE_ONLY:
+            if re.search(rx, re.sub(r"<(style|svg)\b.*?</\1>", " ", s, flags=re.S)):
+                errs.append(f"{name}: carries {what}, which only the prototypes have")
     return errs
 
 
@@ -552,7 +630,8 @@ def check_shown(stored: dict, out: Path) -> list[str]:
         for k, v in want.items():
             if ld.get(k) != v:
                 errs.append(f"{rid}: its JSON-LD {k} is not {v[:40]!r}")
-        foot = re.search(r"<footer>\s*<p>(.*?)</p>", hv, re.S)
+        # the footer's list of pages comes first (sitenav.py, 6 Dec 2026), then the site's line
+        foot = re.search(r'<footer>\s*(?:<nav class="fnav"[^>]*>.*?</nav>\s*)?<p>(.*?)</p>', hv, re.S)
         if not foot or foot.group(1) != SHOWN_SITE_LINE:
             errs.append(f"{rid}: its page footer does not open with the site's line (not a verdict on the claim)")
         if f"Claim tested: {r['claim']}" not in t.splitlines():
@@ -967,6 +1046,35 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     bulk = (out / "bulk" / "index.html").read_text(encoding="utf-8") if (out / "bulk" / "index.html").is_file() else ""
     if "the first is due on 1 January 2027" in bulk and datetime.date.today() > datetime.date(2027, 1, 1):
         errs.append("bulk/index.html: still says the first snapshot is due on 1 January 2027; list the snapshots")
+    # the list of snapshots (the design's layout, 6 Dec 2026): each row not made yet names the day and due date the
+    # sentence gives, and none stays "not made yet" once it is due
+    for day_, due_ in re.findall(r'<li class="due"><div class="sn"><b>([^<]*)</b> <span>due ([^<]*)</span> <small>not made yet</small>', bulk):
+        if f"the first is due on {due_}, holding every record issued by {day_}." not in bulk:
+            errs.append(f"bulk/index.html: its snapshot row ({day_}, due {due_}) is not the snapshot the page says is due")
+        try:
+            due_day = datetime.datetime.strptime(due_, "%d %B %Y").date()
+        except ValueError:
+            errs.append(f"bulk/index.html: its snapshot row's due date {due_!r} is not a date")
+            continue
+        if datetime.datetime.now(datetime.timezone.utc).date() > due_day:
+            errs.append(f"bulk/index.html: the snapshot of {day_} was due on {due_} and is still 'not made yet'; list it")
+    # /where-to-publish: the day its list was last checked is shown, every entry says the same day, and it is rechecked
+    # at least every six months (Web, 6 Dec 2026)
+    sys.path.insert(0, str(HERE))
+    try:
+        import publish
+    finally:
+        sys.path.remove(str(HERE))
+    wp = (out / "where-to-publish.html").read_text(encoding="utf-8") if (out / "where-to-publish.html").is_file() else ""
+    shown = publish.day(publish.CHECKED)
+    if f"Last checked on {shown}," not in wp:
+        errs.append(f"where-to-publish.html: does not show the day its list was last checked ({shown})")
+    if set(re.findall(r"Checked open on ([^<]*)<", wp)) - {shown}:
+        errs.append(f"where-to-publish.html: an entry says it was checked on another day than {shown}")
+    age = (datetime.datetime.now(datetime.timezone.utc).date() - publish.CHECKED).days
+    if age > publish.RECHECK_DAYS:
+        errs.append(f"where-to-publish.html: its list was last checked {age} days ago, on {shown}; recheck every entry "
+                    f"(at least every {publish.RECHECK_DAYS} days) and move publish.CHECKED")
     # the format's schema is served at its own $id, byte for byte
     sid = json.loads(build.render.nrr.SCHEMA_PATH.read_text(encoding="utf-8"))["$id"]
     served_schema = out / sid[len(SITE) + 1:]
@@ -1143,7 +1251,7 @@ def site_text(store: Path, out: Path) -> str:
     parts.append("## a record's text (the worked example)\n" + norm(example_txt, store_values=False))
     tree = ast.parse((HERE / "api" / "lookup.py").read_text(encoding="utf-8"))
     block = {id(x) for node in ast.walk(tree) if isinstance(node, ast.Assign)
-             and any(getattr(t, "id", "") in ("CSS", "LOGO", "NAV", "FOOTER", "FORM", "ISSUED", "EXAMPLE_ID") for t in node.targets)
+             and any(getattr(t, "id", "") in ("CSS", "LOGO", "BAR", "MENU", "FNAV", "FOOTER", "FORM", "ISSUED", "EXAMPLE_ID") for t in node.targets)
              for x in ast.walk(node.value)}
     strings = sorted({x.value for x in ast.walk(tree) if isinstance(x, ast.Constant) and isinstance(x.value, str)
                       and id(x) not in block and x.value.strip()})

@@ -97,7 +97,8 @@ def get(path):
 def test_lookup_alone_is_the_form():
     status, headers, body = get("/lookup")
     assert status == 200 and '<form class="ask" action="/lookup"' in body
-    assert 'aria-current="page">Look up an ID' in body
+    assert '<a href="/lookup" aria-current="page">Look up an ID</a>' in body           # in the Menu (6 Dec 2026)
+    assert '<a class="back" href="/">Back to DeepFind</a>' in body and '<nav class="fnav"' in body
     assert '<link rel="canonical" href="https://deepfind.com/lookup">' in body
 
 

@@ -142,6 +142,13 @@ CODE = [
      "keywords are not its data's"),
     ("D43", "L-check-35", lambda d: edit(d / "api" / "lookup.py", "    raws = [map_registry_numbers(x) for x in raws]\n", ""),
      "'NCT00023881' answers 200"),
+    # the port of the design's bar, Menu, footer, /bulk and /where-to-publish (6 Dec 2026): a page listed that does not
+    # exist, a page that loses its Menu, and a list of journals left past its recheck
+    ("D44", "L-page-46", lambda d: edit(d / "sitenav.py", '("Find", [("Library", "/r"), ("Look up an ID", "/lookup")]),',
+        '("Find", [("Search", "/search"), ("Library", "/r"), ("Look up an ID", "/lookup")]),'), "which this site does not serve"),
+    ("D45", "L-page-46", lambda d: edit(d / "render.py", "{sitenav.menu()}\n</body>", "</body>"), "Menu panels"),
+    ("D46", "L-page-46", lambda d: edit(d / "publish.py", "CHECKED = datetime.date(2026, 12, 3)", "CHECKED = datetime.date(2026, 5, 1)"),
+     "recheck every entry"),
     ("S17", "L-check-23", lambda d: edit(d / "_records" / ".github" / "workflows" / "snapshot.yml", r"ref: [0-9a-f]{40}",
         "ref: 4181eefa8fe0b1311dc5373a83c64e375f43c857", regex=True), "snapshot"),
 ]
@@ -198,6 +205,18 @@ OUT = [
         "<p>See https://deepfind.com:443/r for everything.</p></main>"), "every address here is written"),
     ("D32", "L-check-34", lambda d: edit(d / "public" / "known-problems.json", r'"records_with_a_known_problem": \d+',
         '"records_with_a_known_problem": 150', regex=True), "/known-problems.json"),
+    # the port (6 Dec 2026): the Menu or the footer changed on one page, a way back, a "to come" line, the snapshot row
+    ("D47", "L-page-46", lambda d: edit(d / "public" / "bulk" / "index.html", '<li><a href="/api">API</a></li>',
+        '<li><a href="/api">API</a></li><li><span class="soon">Add DeepFind to your AI <small>to come</small></span></li>'),
+     "'to come' line"),
+    ("D48", "L-page-46", lambda d: edit(page(LATE)(d), '<a class="back" href="/r">Back to the library</a>',
+        '<a class="back" href="/">Back to DeepFind</a>'), "its way back"),
+    ("D49", "L-page-46", lambda d: edit(d / "public" / "api.html", '<li><a href="/bulk">Download everything</a></li>', ""),
+     "its footer lists"),
+    ("D50", "L-page-46", lambda d: edit(d / "public" / "bulk" / "index.html", "<b>31 December 2026</b> <span>due 1 January 2027</span>",
+        "<b>30 November 2026</b> <span>due 1 December 2026</span>"), "is not the snapshot the page says is due"),
+    ("D51", "L-page-46", lambda d: edit(d / "public" / "where-to-publish.html", "Last checked on 3 December 2026,", "Checked,"),
+     "does not show the day its list was last checked"),
     # the eighth blind read's damages that went unseen (A-92, 6 Dec 2026)
     ("D37", "L-check-35", lambda d: edit(d / "public" / "r" / f"{LATE}.txt", "- source's own ID: NCT02125266",
         "- source's own ID: NCT02125267"), "does not have the line"),

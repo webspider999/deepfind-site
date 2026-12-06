@@ -12,6 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import render  # noqa: E402
+import sitenav  # noqa: E402
 import nrr  # noqa: E402
 
 NRR_DIR = Path(nrr.__file__).resolve().parent
@@ -107,8 +108,9 @@ def test_summary_is_the_first_line(out):
     assert first_tag == "h1"
     h1 = re.search(r"<h1>(.*?)</h1>", out["html"], re.S).group(1)
     assert html.unescape(h1) == TRIAL["summary"]
-    # only the site bar (the name, kept as text, and its links) comes before it on screen (design requests 25 and 28)
-    assert p.text[:4] == ["DeepFind", "Library", "Look up an ID", TRIAL["summary"]]
+    # only the site bar (the name, kept as text, and the way back; the Menu is a drawing with a name) comes before it on
+    # screen (design requests 25 and 28; the bar since 6 Dec 2026)
+    assert p.text[:3] == ["DeepFind", "Back to the library", TRIAL["summary"]]
     assert out["txt"].splitlines()[0] == TRIAL["summary"]
     assert f'<meta name="description" content="{html.escape(TRIAL["summary"])}">' in out["html"]
 
@@ -163,7 +165,10 @@ def test_no_scripts_no_outside_resources(out):
     # (font-display: swap, system fonts after it).
     assert re.findall(r"url\(([^)]*)\)", out["html"]) == ['"/fonts/DeepFindSans.woff2"']
     assert "font-display:swap" in out["html"] and '"DeepFind Sans",system-ui' in out["html"]
-    assert len(out["html"].encode()) < 20_000
+    # the record's own page stays under 20 KB; the bar's styles, the Menu and the footer's list, the same on every page
+    # (the design's, requests 48 to 54, 6 Dec 2026), add about 7 KB and are held to that
+    shared = len((sitenav.CSS + sitenav.menu() + sitenav.footer_nav()).encode())
+    assert len(out["html"].encode()) - shared < 20_000 and shared < 7_500
 
 
 # Rule 5: trust visible at a glance: tier, source, date, depositor
@@ -411,7 +416,9 @@ def test_the_logo_is_drawn_in_the_page_and_the_name_stays_text(out):
     bar = out["html"].split('<header class="site">', 1)[1].split("</header>", 1)[0]
     assert '<span class="bn">DeepFind</span><svg' in bar and 'class="logo"' in bar and 'aria-hidden="true"' in bar
     assert "library of failed" not in bar        # design request 25: the site's line left the bar for the footer
-    assert '<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a></nav>' in bar
+    # the bar is the logo, the way back and the Menu (the port of the design's bar, 6 Dec 2026); the pages it once listed
+    # are in the Menu and the footer
+    assert '<a class="back" href="/r">Back to the library</a>' in bar and 'popovertarget="dmenu"' in bar and "<nav" not in bar
     assert 'stroke="currentColor"' in bar          # the letters follow the text colour, dark mode included
 
 
@@ -448,14 +455,33 @@ def test_the_sources_own_aim_is_shown_as_its_words(tmp_path):
     assert "What it set out to do, in the source's words" in page and "The aim as the source registered it, not a result." in page
 
 
-def test_the_sites_line_opens_the_footer_and_the_bar_links_only_pages_that_exist(out):
-    # design request 25 (revised 3 Dec 2026): the line opens the footer; request 28: the bar's links, here the pages built on
-    # Day 9 (the library of issued records and the ID lookup) until search and the guide exist
+def test_the_sites_line_opens_the_footer_after_its_list_of_pages_that_exist(out):
+    # design request 25 (revised 3 Dec 2026): the line opens the footer's text; since 6 Dec the footer's list of pages comes
+    # first (requests 48 to 54), and the Menu and the footer list only pages that exist (Web, 6 Dec 2026, 00:58)
     foot = out["html"].split("<footer>", 1)[1]
-    assert foot.lstrip().startswith(f"<p>{html.escape(render.SITE_LINE)}</p>")
-    assert ".site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;" in out["html"]
-    assert 'href="/" aria-label="DeepFind, home"' in out["html"]
-    assert render.nav_html("/r").count('aria-current="page"') == 1
+    assert foot.lstrip().startswith(sitenav.footer_nav() + f"\n<p>{html.escape(render.SITE_LINE)}</p>")
+    assert 'class="home" href="/" aria-label="DeepFind, home"' in out["html"]
+    assert out["html"].count('<div id="dmenu" class="dmenu" popover>') == 1 and "<script>" not in out["html"]
+    assert sitenav.menu("/r").count('aria-current="page"') == 1 and sitenav.menu().count('aria-current="page"') == 0
+
+
+def test_the_menu_and_the_footer_list_only_live_pages_and_nothing_from_the_prototypes():
+    # Web, 6 Dec 2026, 00:58: "Find: Library (/r), and Look up an ID until Day 11. For programs and AI: Download everything
+    # (/bulk), API (/api). About: What DeepFind is. Leave out 'Add a failed attempt' until /add exists, the search box until
+    # /search exists, and every 'to come' line"; /where-to-publish joins "Share a failed attempt" once it is live
+    assert sitenav.GROUPS == [("Find", [("Library", "/r"), ("Look up an ID", "/lookup")]),
+                              ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
+                              ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api")]),
+                              ("About", [("What DeepFind is", "/")])]
+    for part in (sitenav.bar(render.LOGO), sitenav.menu(), sitenav.footer_nav(), sitenav.CSS):
+        for word in ("to come", "claude.ai", "Prototype", "Add a failed attempt", "search", "Search", "<script"):
+            assert word not in part, word
+    assert sitenav.bar(render.LOGO, None).count('class="back"') == 0          # the home page has no way back
+    # the Menu slides in from the right and back out; with less motion asked for it fades where it stands
+    assert ".dmenu .dpanel{" in sitenav.CSS and "transform:translateX(100%)" in sitenav.CSS
+    assert "@media (prefers-reduced-motion:reduce){" in sitenav.CSS and ".dmenu .dpanel{transform:none;opacity:0" in sitenav.CSS
+    # on the white bar the Menu is a solid white pill (Web, 4 Dec 2026, 13:53)
+    assert ".site .dbtn{--dm-glass:#fff;" in sitenav.CSS and "backdrop-filter:none" in sitenav.CSS
 
 
 def test_the_four_actions_read_as_in_the_deposit_interview():

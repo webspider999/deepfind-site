@@ -10,7 +10,9 @@ byte for byte as stored, the plain text), and the pages around them:
   /             what DeepFind is, the ID lookup, the way into the library
   /r            the library: every issued record, newest number last
   /bulk         Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read
-                and credit it (request 56)
+                and credit it (request 56, in the design track's layout since 6 Dec 2026)
+  /where-to-publish  where to publish a failed attempt: journals and other places by field, each checked (request 47;
+                publish.py)
   /404.html     the page for any address that holds nothing
   /robots.txt   every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every
                 crawler asked to stay out
@@ -18,6 +20,7 @@ byte for byte as stored, the plain text), and the pages around them:
   /llms.txt     how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout)
   /api          every address a program uses, and every answer the ID lookup gives (Day 10)
 /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json).
+Every page has the bar (the logo, the way back, the Menu) and the footer's list of pages: sitenav.py (6 Dec 2026).
 Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
 """
 from __future__ import annotations
@@ -35,6 +38,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import render  # noqa: E402
+import sitenav  # noqa: E402
+import publish  # noqa: E402
 
 TIER = {c: (name, i) for i, (c, name, _) in enumerate(render.TIERS, start=1)}
 
@@ -111,7 +116,10 @@ def stars(n: int) -> str:
     return '<span class="stars" aria-hidden="true">' + "".join('<i class="on"></i>' if i <= n else "<i></i>" for i in range(1, 6)) + "</span>"
 
 
-def shell(title: str, desc: str, body: str, current: str | None = None, robots: str = "index, follow", canonical: str = "") -> str:
+def shell(title: str, desc: str, body: str, current: str | None = None, robots: str = "index, follow", canonical: str = "",
+          back: tuple[str, str] | None = sitenav.HOME_BACK, css: str = "") -> str:
+    """A page around `body`: the bar (the logo, the way back `back`, the Menu, with `current` marked in it), the footer's
+    list of pages and lines, and the Menu's panel (sitenav.py, 6 Dec 2026). `css`: the page's own styles."""
     if not crawlers_open():                            # every page says what the headers say while closed (A-92)
         robots = "noindex, nofollow"
     canon = f'\n<link rel="canonical" href="{esc(canonical)}">' if canonical else ""
@@ -125,17 +133,19 @@ def shell(title: str, desc: str, body: str, current: str | None = None, robots: 
 <meta name="robots" content="{robots}">{canon}
 <style>
 {render.CSS}
-{EXTRA_CSS}
+{EXTRA_CSS}{chr(10) + css.strip() if css else ""}
 </style>
 </head>
 <body>
-<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>{render.LOGO}</a>{render.nav_html(current)}</header>
+{sitenav.bar(render.LOGO, back)}
 <main>
 {body}
 </main>
 <footer>
+{sitenav.footer_nav()}
 {FOOTER}
 </footer>
+{sitenav.menu(current)}
 </body>
 </html>
 """
@@ -346,7 +356,7 @@ def build(store: Path, out: Path) -> dict:
             "</ul>")
     (out / "index.html").write_text(shell("DeepFind, the library of failed attempts",
                                           f"DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds {held}.",
-                                          body, canonical=render.SITE + "/"), encoding="utf-8")
+                                          body, "/", canonical=render.SITE + "/", back=None), encoding="utf-8")
 
     # /404.html
     (out / "404.html").write_text(shell("Nothing at this address | DeepFind", "Nothing at this address.",
@@ -363,8 +373,13 @@ def build(store: Path, out: Path) -> dict:
     (out / "bulk" / "index.html").write_text(shell("Download everything | DeepFind",
                                                    f"Every issued DeepFind record in one JSON Lines file with its SHA-256: {n:,} records, "
                                                    "free and with no account.",
-                                                   download_page(records, held, len(lines), digest),
-                                                   canonical=render.SITE + "/bulk"), encoding="utf-8")
+                                                   download_page(records, held, len(lines), digest), "/bulk",
+                                                   canonical=render.SITE + "/bulk", css=BULK_CSS), encoding="utf-8")
+
+    # /where-to-publish: journals and other places that publish failed attempts, by field (request 47; publish.py)
+    (out / "where-to-publish.html").write_text(shell(publish.TITLE, publish.DESC, publish.body(), "/where-to-publish",
+                                                     canonical=render.SITE + "/where-to-publish", css=publish.CSS),
+                                               encoding="utf-8")
 
     # the font and its licence; the format's JSON Schema at its own $id; the machine files (Day 10)
     shutil.copytree(HERE / "static" / "fonts", out / "fonts")
@@ -425,10 +440,17 @@ def id_line(ex: str) -> str:
             "passes the check is only well formed: only the lookup says whether a record has it.")
 
 
+# The store's first snapshot, named by the month's last day and due on the 1st (the store's snapshot tool, 2 Dec 2026). The
+# page's sentence and its list of snapshots both read it; check_site.py fails the build once the day it is due has passed
+# and the list still says "not made yet".
+FIRST_SNAPSHOT = ("31 December 2026", "1 January 2027")
+
+
 def download_page(records: list, held: str, size: int, digest: str) -> str:
-    """/bulk, "Download everything" (request 56: the design track's download page, claude/plain-pages/download_page.py,
-    in the site's look). It says only what the build serves and the store has made: no snapshot row, no DOI and no list
-    of changes until each exists."""
+    """/bulk, "Download everything", in the design track's layout (request 56; claude/plain-pages/download_page.py, ported
+    6 Dec 2026): the file and its facts in one card, the snapshot list as rows, each part a section. Every word is the
+    approved page's; the one new line is the snapshot list's first row, the first snapshot, not made yet. It says only
+    what the build serves and the store has made: no DOI, no link and no list of changes until each exists."""
     n, ex, site = len(records), EXAMPLE["id"], render.SITE
     lic = collections.Counter(r["source"]["licence"] for r in records)
     lic_text = "; ".join(f"{k}, for {'all ' if len(lic) == 1 else ''}{v:,}" for k, v in lic.most_common())
@@ -440,12 +462,20 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
               "before it was withdrawn can be put right. Leave withdrawn records out before you count.")
            if versions == {1} else
            "Each record as it is now; an earlier version keeps its own address, <code>/r/&lt;ID&gt;/v&lt;N&gt;</code>.")
+    day, due = FIRST_SNAPSHOT
+    # a space between the row's parts, which the flex layout does not show, so a program taking the text reads
+    # "31 December 2026 due 1 January 2027 not made yet", not the words run together
+    snapshots = ('<ul class="snaps"><li class="due"><div class="sn">'
+                 f'<b>{day}</b> <span>due {due}</span> <small>not made yet</small></div> '
+                 '<div class="sl"><span>Download</span> <span>SHA-256</span> <span>What it holds</span> <span>DOI</span></div></li></ul>')
     return (
-        '<h1 class="big">Download everything</h1>'
-        '<p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p>'
+        '<div class="dl">\n'
+        '<h1 class="big">Download everything</h1>\n'
+        '<p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p>\n'
+        '<div class="dlcard">\n'
         f'<p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a>'
-        f'<span><code>deepfind-records.jsonl</code>, {size / 1e6:.1f} MB, {n:,} records</span></p>'
-        '<dl class="rows">'
+        f'<span><code>deepfind-records.jsonl</code>, {size / 1e6:.1f} MB, {n:,} records</span></p>\n'
+        '<dl class="facts">'
         f'<div><dt>What it holds</dt><dd>{esc(held)}: every record issued so far, {esc(number_range(records))}. '
         f'{code(verdicts(records))}</dd></div>'
         "<div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site "
@@ -454,9 +484,10 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
         f'<code>/r/&lt;ID&gt;.json</code>, on the <a href="{render.FORMAT_URL}">Negative Result Record</a> format 0.1, whose '
         "spec names every field.</dd></div>"
         f'<div><dt>SHA-256</dt><dd><code class="hash">{digest}</code><small><a href="/bulk/deepfind-records.jsonl.sha256">'
-        "The same, as a file</a></small></dd></div></dl>"
-        f'<p class="hint">{esc(COVERAGE)}</p>'
-        "<h2>A snapshot to cite, every month</h2>"
+        "The same, as a file</a></small></dd></div></dl>\n"
+        "</div>\n"
+        f'<p class="aside">{esc(COVERAGE)}</p>\n\n'
+        '<section id="snapshots"><h2>A snapshot to cite, every month</h2>\n'
         "<p>On the first of each month (UTC), if anything in the record store changed since the last snapshot, it makes a "
         "snapshot named by the last day of the month before: the file of every record issued by that day, each as it stood "
         "when the snapshot was cut, its SHA-256, and a list of what it holds "
@@ -465,21 +496,22 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
         "last ID). From the first snapshot on, Zenodo will keep "
         "the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> "
         "rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which "
-        "records were used.</p>"
-        "<p><b>No snapshot has been made yet: the first is due on 1 January 2027, holding every record issued by "
-        "31 December 2026.</b></p>"
+        "records were used.</p>\n"
+        f"{snapshots}"
+        f"<p><b>No snapshot has been made yet: the first is due on {due}, holding every record issued by "
+        f"{day}.</b></p>"
         "<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the "
         "snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never "
-        "for what you used.</p>"
-        "<h2>Check your copy</h2>"
+        "for what you used.</p></section>\n\n"
+        '<section id="check"><h2>Check your copy</h2>\n'
         "<p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file "
         'in the same folder:</p><ul class="plain">'
         "<li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li>"
         "<li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li>"
         "<li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with "
         "the one above (capitals do not matter).</li></ul>"
-        "<p>The first two print <code>OK</code> when they match.</p>"
-        "<h2>Read it</h2>"
+        "<p>The first two print <code>OK</code> when they match.</p></section>\n\n"
+        '<section id="read"><h2>Read it</h2>\n'
         "<p>Each line is one record. In Python:</p>"
         '<pre><code>import json\nwith open("deepfind-records.jsonl", encoding="utf-8") as f:\n'
         "    records = [json.loads(line) for line in f]</code></pre>"
@@ -488,23 +520,59 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
         "<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts "
         "against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). "
         f"{code(judge_line(records))} Whether a record counts against its claim is about that one attempt alone, not a verdict "
-        "on the claim; one failed attempt does not settle a question.</p>"
-        "<h2>Use it, and credit it</h2>"
+        "on the claim; one failed attempt does not settle a question.</p></section>\n\n"
+        '<section id="credit"><h2>Use it, and credit it</h2>\n'
         '<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for '
         f"training AI models, and credit each by its ID and address, for example <code>DeepFind record {ex}, {site}/r/{ex}</code>. "
         "Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.</p>"
         "<p>What a record takes from its source stays under the source's own terms, given in the record's "
-        f"<code>source.licence</code>: in today's file, {esc(lic_text)}.</p>"
-        "<h2>What is in it, and what is not</h2>"
+        f"<code>source.licence</code>: in today's file, {esc(lic_text)}.</p></section>\n\n"
+        '<section id="what"><h2>What is in it, and what is not</h2>\n'
         '<ul class="plain"><li>Issued records only. Drafts never enter the file.</li>'
         f"<li>{now}</li>"
         "<li>There is no list of changes yet: to bring a copy up to date, download the file again and compare its SHA-256.</li></ul>"
         '<p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> '
         "on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in "
-        "plain words.</p>")
+        "plain words.</p></section>\n"
+        "</div>")
 
 
-SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup")   # the site's own pages, first in the sitemap (check_site.py)
+# /bulk's own styles: the design track's (claude/plain-pages/download_page.py), as written
+BULK_CSS = """
+.dl section{margin-top:2.2rem}
+.dl h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .45rem}
+.dl p{margin:.45rem 0 0}
+.dl .lede{margin-bottom:0}
+.dlcard{margin:1.4rem 0 0;padding:1rem 1.1rem 1.05rem;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:0 14px 14px 0;background:var(--soft)}
+.dlcard .go{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.dlcard .go a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.55rem 1.2rem;white-space:nowrap}
+.dlcard .go a.btn:hover{background:#2a47b3}
+.dlcard .go span{color:var(--muted);font-size:.93rem}
+.facts{margin:.85rem 0 0;padding:0}
+.facts div{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.1rem 1rem;padding:.5rem 0;border-top:1px solid var(--line)}
+.facts dt{color:var(--muted);font-size:.9rem}
+.facts dd{margin:0;font-size:.95rem}
+.hash{display:block;font-size:.82rem;line-height:1.45;word-break:break-all}
+.dl p.aside{margin-top:.8rem;font-size:.92rem;color:var(--muted)}
+.snaps{list-style:none;margin:.8rem 0 0;padding:0;border-top:1px solid var(--line)}
+.snaps li{padding:.7rem 0 .75rem;border-bottom:1px solid var(--line)}
+.snaps .sn{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem}
+.snaps .sn b{font-weight:650}
+.snaps .sn span{font-size:.92rem;color:var(--muted)}
+.snaps .sl{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.92rem}
+.snaps li.due{border-bottom-style:dashed}
+.snaps li.due .sl span{color:var(--muted)}
+.snaps small{display:inline-block;font-size:.76rem;border:1px dashed var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)}
+.dl pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap}
+.dl pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1em}
+.dl ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+.dl ul.plain li{margin:.35rem 0}
+@media (max-width:520px){.facts div{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-color-scheme:dark){.dlcard .go a.btn{background:#4a6ee0}}
+"""
+
+
+SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
@@ -672,7 +740,7 @@ There is no search for programs yet: to find records on a topic, read the librar
             "words.</p>")
     (out / "api.html").write_text(shell("For programs and AI models | DeepFind",
                                         "Every address a program uses to read DeepFind's records, and every answer its ID lookup gives.",
-                                        body, canonical=site + "/api"), encoding="utf-8")
+                                        body, "/api", canonical=site + "/api"), encoding="utf-8")
 
 
 FUNCTION_START = "# --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---"
@@ -697,7 +765,9 @@ def function_block(store: Path) -> str:
     return "\n".join([FUNCTION_START,
                       f"CSS = {json.dumps(render.CSS + chr(10) + EXTRA_CSS)}",
                       f"LOGO = {json.dumps(render.LOGO)}",
-                      f"NAV = {json.dumps(render.nav_html('/lookup'))}",
+                      f"BAR = {json.dumps(sitenav.bar(render.LOGO))}",
+                      f"MENU = {json.dumps(sitenav.menu('/lookup'))}",
+                      f"FNAV = {json.dumps(sitenav.footer_nav())}",
                       f"FOOTER = {json.dumps(FOOTER)}",
                       f"FORM = {json.dumps(lookup_form())}",
                       f"ISSUED = {issued_ranges(store)!r}",

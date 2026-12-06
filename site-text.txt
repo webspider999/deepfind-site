@@ -13,6 +13,7 @@ r/index.html
 robots.txt
 schema/negative-result-record/0.1.json
 sitemap.xml
+where-to-publish.html
 
 ## /404.html
 <!doctype html>
@@ -30,14 +31,7 @@ sitemap.xml
 @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
-.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
-.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
-.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
-.site nav a{display:inline;line-height:1.4;color:var(--muted)}
-.site nav a:hover{color:var(--fg)}
-.site nav a[aria-current]{color:var(--fg);font-weight:600}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
 .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 article{overflow-wrap:anywhere}
 h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
@@ -85,7 +79,61 @@ ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999
 .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}
+.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}
+.site .sp{flex:1 1 0;min-width:0}
+.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}
+.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}
+.site a.back:hover{background:rgba(23,27,43,.06)}
+.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.site .sp+.dbtn{margin-left:auto}
+@media (max-width:699px){
+.site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
+.site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
+.site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
+.site .dbtn{order:2}
+}
+@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
+footer .fnav ul{list-style:none;margin:0;padding:0}
+footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+footer .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}
+footer .fnav li{margin:.28rem 0;line-height:1.35}
+footer .fnav a{color:var(--muted);text-decoration:none}
+footer .fnav a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}
+.dbtn:active{transform:scale(.96)}
+.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dbtn svg{overflow:visible}
+.dbtn svg path{transform-box:fill-box;transform-origin:center}
+.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}
+.dbtn:hover svg path:nth-child(2){animation-delay:.15s}
+.dbtn:hover svg path:nth-child(3){animation-delay:.3s}
+@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}
+.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}
+.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}
+.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.dmenu::backdrop{background:transparent}
+.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}
+.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}
+.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}
+.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}
+.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}
+.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}
+.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}
+.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}
+.dmenu .dg:first-of-type p{margin-top:6px}
+.dmenu ul{list-style:none;margin:0;padding:0}
+.dmenu li{margin:0}
+.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}
+.dmenu a:hover{color:var(--dm-brand,#3558d6)}
+.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}
+@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}
+@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
 .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
 .ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
@@ -129,7 +177,7 @@ main{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
 <g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
 <g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
@@ -179,9 +227,14 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a>
-<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
-</nav>
+</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 10c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 14.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+</svg>
+</button>
 </header>
 <main>
 <h1 class="big">Nothing at this address
@@ -200,6 +253,44 @@ main{overflow-wrap:anywhere}
 </p>
 </main>
 <footer>
+<nav class="fnav" aria-label="Everything on DeepFind">
+<div>
+<h2>Find
+</h2>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>Share a failed attempt
+</h2>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>For programs and AI
+</h2>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>About
+</h2>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
 <p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
 <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
@@ -207,6 +298,55 @@ main{overflow-wrap:anywhere}
 <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
 </p>
 </footer>
+<div id="dmenu" class="dmenu" popover>
+<button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
+</button>
+<nav class="dpanel" aria-label="Everything on DeepFind">
+<div class="dhead">
+<button type="button" class="dx" popovertarget="dmenu" popovertargetaction="hide" aria-label="Close the menu" autofocus>
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+</svg>
+</button>
+</div>
+<div class="dg">
+<p>Find
+</p>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>Share a failed attempt
+</p>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>For programs and AI
+</p>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>About
+</p>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
 </body>
 </html>
 
@@ -227,14 +367,7 @@ main{overflow-wrap:anywhere}
 @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
-.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
-.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
-.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
-.site nav a{display:inline;line-height:1.4;color:var(--muted)}
-.site nav a:hover{color:var(--fg)}
-.site nav a[aria-current]{color:var(--fg);font-weight:600}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
 .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 article{overflow-wrap:anywhere}
 h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
@@ -282,7 +415,61 @@ ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999
 .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}
+.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}
+.site .sp{flex:1 1 0;min-width:0}
+.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}
+.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}
+.site a.back:hover{background:rgba(23,27,43,.06)}
+.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.site .sp+.dbtn{margin-left:auto}
+@media (max-width:699px){
+.site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
+.site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
+.site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
+.site .dbtn{order:2}
+}
+@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
+footer .fnav ul{list-style:none;margin:0;padding:0}
+footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+footer .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}
+footer .fnav li{margin:.28rem 0;line-height:1.35}
+footer .fnav a{color:var(--muted);text-decoration:none}
+footer .fnav a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}
+.dbtn:active{transform:scale(.96)}
+.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dbtn svg{overflow:visible}
+.dbtn svg path{transform-box:fill-box;transform-origin:center}
+.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}
+.dbtn:hover svg path:nth-child(2){animation-delay:.15s}
+.dbtn:hover svg path:nth-child(3){animation-delay:.3s}
+@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}
+.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}
+.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}
+.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.dmenu::backdrop{background:transparent}
+.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}
+.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}
+.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}
+.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}
+.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}
+.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}
+.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}
+.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}
+.dmenu .dg:first-of-type p{margin-top:6px}
+.dmenu ul{list-style:none;margin:0;padding:0}
+.dmenu li{margin:0}
+.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}
+.dmenu a:hover{color:var(--dm-brand,#3558d6)}
+.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}
+@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}
+@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
 .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
 .ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
@@ -326,7 +513,7 @@ main{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
 <g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
 <g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
@@ -376,9 +563,14 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a>
-<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
-</nav>
+</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 10c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 14.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+</svg>
+</button>
 </header>
 <main>
 <h1 class="big">For programs and AI models
@@ -573,6 +765,44 @@ main{overflow-wrap:anywhere}
 </p>
 </main>
 <footer>
+<nav class="fnav" aria-label="Everything on DeepFind">
+<div>
+<h2>Find
+</h2>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>Share a failed attempt
+</h2>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>For programs and AI
+</h2>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>About
+</h2>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
 <p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
 <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
@@ -580,6 +810,55 @@ main{overflow-wrap:anywhere}
 <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
 </p>
 </footer>
+<div id="dmenu" class="dmenu" popover>
+<button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
+</button>
+<nav class="dpanel" aria-label="Everything on DeepFind">
+<div class="dhead">
+<button type="button" class="dx" popovertarget="dmenu" popovertargetaction="hide" aria-label="Close the menu" autofocus>
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+</svg>
+</button>
+</div>
+<div class="dg">
+<p>Find
+</p>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>Share a failed attempt
+</p>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>For programs and AI
+</p>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api" aria-current="page">API</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>About
+</p>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
 </body>
 </html>
 
@@ -604,14 +883,7 @@ main{overflow-wrap:anywhere}
 @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
-.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
-.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
-.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
-.site nav a{display:inline;line-height:1.4;color:var(--muted)}
-.site nav a:hover{color:var(--fg)}
-.site nav a[aria-current]{color:var(--fg);font-weight:600}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
 .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 article{overflow-wrap:anywhere}
 h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
@@ -659,7 +931,61 @@ ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999
 .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}
+.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}
+.site .sp{flex:1 1 0;min-width:0}
+.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}
+.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}
+.site a.back:hover{background:rgba(23,27,43,.06)}
+.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.site .sp+.dbtn{margin-left:auto}
+@media (max-width:699px){
+.site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
+.site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
+.site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
+.site .dbtn{order:2}
+}
+@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
+footer .fnav ul{list-style:none;margin:0;padding:0}
+footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+footer .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}
+footer .fnav li{margin:.28rem 0;line-height:1.35}
+footer .fnav a{color:var(--muted);text-decoration:none}
+footer .fnav a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}
+.dbtn:active{transform:scale(.96)}
+.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dbtn svg{overflow:visible}
+.dbtn svg path{transform-box:fill-box;transform-origin:center}
+.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}
+.dbtn:hover svg path:nth-child(2){animation-delay:.15s}
+.dbtn:hover svg path:nth-child(3){animation-delay:.3s}
+@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}
+.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}
+.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}
+.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.dmenu::backdrop{background:transparent}
+.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}
+.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}
+.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}
+.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}
+.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}
+.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}
+.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}
+.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}
+.dmenu .dg:first-of-type p{margin-top:6px}
+.dmenu ul{list-style:none;margin:0;padding:0}
+.dmenu li{margin:0}
+.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}
+.dmenu a:hover{color:var(--dm-brand,#3558d6)}
+.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}
+@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}
+@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
 .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
 .ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
@@ -700,10 +1026,40 @@ ul.plain li{margin:.35rem 0}
 main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
 @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
+.dl section{margin-top:2.2rem}
+.dl h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .45rem}
+.dl p{margin:.45rem 0 0}
+.dl .lede{margin-bottom:0}
+.dlcard{margin:1.4rem 0 0;padding:1rem 1.1rem 1.05rem;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:0 14px 14px 0;background:var(--soft)}
+.dlcard .go{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.dlcard .go a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.55rem 1.2rem;white-space:nowrap}
+.dlcard .go a.btn:hover{background:#2a47b3}
+.dlcard .go span{color:var(--muted);font-size:.93rem}
+.facts{margin:.85rem 0 0;padding:0}
+.facts div{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.1rem 1rem;padding:.5rem 0;border-top:1px solid var(--line)}
+.facts dt{color:var(--muted);font-size:.9rem}
+.facts dd{margin:0;font-size:.95rem}
+.hash{display:block;font-size:.82rem;line-height:1.45;word-break:break-all}
+.dl p.aside{margin-top:.8rem;font-size:.92rem;color:var(--muted)}
+.snaps{list-style:none;margin:.8rem 0 0;padding:0;border-top:1px solid var(--line)}
+.snaps li{padding:.7rem 0 .75rem;border-bottom:1px solid var(--line)}
+.snaps .sn{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem}
+.snaps .sn b{font-weight:650}
+.snaps .sn span{font-size:.92rem;color:var(--muted)}
+.snaps .sl{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.92rem}
+.snaps li.due{border-bottom-style:dashed}
+.snaps li.due .sl span{color:var(--muted)}
+.snaps small{display:inline-block;font-size:.76rem;border:1px dashed var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)}
+.dl pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap}
+.dl pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1em}
+.dl ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+.dl ul.plain li{margin:.35rem 0}
+@media (max-width:520px){.facts div{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-color-scheme:dark){.dlcard .go a.btn{background:#4a6ee0}}
 </style>
 </head>
 <body>
-<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
 <g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
 <g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
@@ -753,20 +1109,27 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a>
-<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
-</nav>
+</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 10c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 14.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+</svg>
+</button>
 </header>
 <main>
+<div class="dl">
 <h1 class="big">Download everything
 </h1>
 <p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.
 </p>
+<div class="dlcard">
 <p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a><span><code>deepfind-records.jsonl</code>,
 <SIZE> MB,
 <N> records</span>
 </p>
-<dl class="rows">
+<dl class="facts">
 <div>
 <dt>What it holds
 </dt>
@@ -798,16 +1161,28 @@ main{overflow-wrap:anywhere}
 </dd>
 </div>
 </dl>
-<p class="hint">These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
+</div>
+<p class="aside">These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
 </p>
+<section id="snapshots">
 <h2>A snapshot to cite, every month
 </h2>
 <p>On the first of each month (UTC), if anything in the record store changed since the last snapshot, it makes a snapshot named by the last day of the month before: the file of every record issued by that day, each as it stood when the snapshot was cut, its SHA-256, and a list of what it holds (counts by source, kind of failure, confidence tier, whether each counts against its claim, status and version; the records with a known problem, by class; the run they came from and how its records were chosen; and its first and last ID). From the first snapshot on, Zenodo will keep the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which records were used.
 </p>
+<ul class="snaps">
+<li class="due">
+<div class="sn"><b>31 December 2026</b> <span>due 1 January 2027</span> <small>not made yet</small>
+</div>
+<div class="sl"><span>Download</span> <span>SHA-256</span> <span>What it holds</span> <span>DOI</span>
+</div>
+</li>
+</ul>
 <p><b>No snapshot has been made yet: the first is due on 1 January 2027, holding every record issued by 31 December 2026.</b>
 </p>
 <p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.
 </p>
+</section>
+<section id="check">
 <h2>Check your copy
 </h2>
 <p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:
@@ -822,6 +1197,8 @@ main{overflow-wrap:anywhere}
 </ul>
 <p>The first two print <code>OK</code> when they match.
 </p>
+</section>
+<section id="read">
 <h2>Read it
 </h2>
 <p>Each line is one record. In Python:
@@ -834,6 +1211,8 @@ records = [json.loads(line) for line in f]</code>
 </p>
 <p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>. Who assigned those from the registry&#x27;s stop reason is named in <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>: in every record so far, a model, named with its version, which can misread a stop reason. For a <code>yes</code>, DeepFind&#x27;s fixed rules on the registry&#x27;s own words also had to agree with that reading, and before its ID was issued each record passed a model&#x27;s check against the registry and a blind read; the record itself names only the classifier. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. The categories in <code>stop_reasons</code> are the classifier&#x27;s: <code>Negative</code> means the trial was stopped for lack of efficacy or futility, nothing more. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
+</section>
+<section id="credit">
 <h2>Use it, and credit it
 </h2>
 <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
@@ -842,6 +1221,8 @@ records = [json.loads(line) for line in f]</code>
 </p>
 <p>What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>: in today's file, ClinicalTrials.gov terms and conditions, for all 240.
 </p>
+</section>
+<section id="what">
 <h2>What is in it, and what is not
 </h2>
 <ul class="plain">
@@ -854,8 +1235,48 @@ records = [json.loads(line) for line in f]</code>
 </ul>
 <p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in plain words.
 </p>
+</section>
+</div>
 </main>
 <footer>
+<nav class="fnav" aria-label="Everything on DeepFind">
+<div>
+<h2>Find
+</h2>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>Share a failed attempt
+</h2>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>For programs and AI
+</h2>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>About
+</h2>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
 <p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
 <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
@@ -863,6 +1284,55 @@ records = [json.loads(line) for line in f]</code>
 <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
 </p>
 </footer>
+<div id="dmenu" class="dmenu" popover>
+<button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
+</button>
+<nav class="dpanel" aria-label="Everything on DeepFind">
+<div class="dhead">
+<button type="button" class="dx" popovertarget="dmenu" popovertargetaction="hide" aria-label="Close the menu" autofocus>
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+</svg>
+</button>
+</div>
+<div class="dg">
+<p>Find
+</p>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>Share a failed attempt
+</p>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>For programs and AI
+</p>
+<ul>
+<li><a href="/bulk" aria-current="page">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>About
+</p>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
 </body>
 </html>
 
@@ -961,14 +1431,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
-.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
-.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
-.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
-.site nav a{display:inline;line-height:1.4;color:var(--muted)}
-.site nav a:hover{color:var(--fg)}
-.site nav a[aria-current]{color:var(--fg);font-weight:600}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
 .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 article{overflow-wrap:anywhere}
 h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
@@ -1016,7 +1479,61 @@ ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999
 .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}
+.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}
+.site .sp{flex:1 1 0;min-width:0}
+.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}
+.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}
+.site a.back:hover{background:rgba(23,27,43,.06)}
+.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.site .sp+.dbtn{margin-left:auto}
+@media (max-width:699px){
+.site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
+.site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
+.site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
+.site .dbtn{order:2}
+}
+@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
+footer .fnav ul{list-style:none;margin:0;padding:0}
+footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+footer .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}
+footer .fnav li{margin:.28rem 0;line-height:1.35}
+footer .fnav a{color:var(--muted);text-decoration:none}
+footer .fnav a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}
+.dbtn:active{transform:scale(.96)}
+.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dbtn svg{overflow:visible}
+.dbtn svg path{transform-box:fill-box;transform-origin:center}
+.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}
+.dbtn:hover svg path:nth-child(2){animation-delay:.15s}
+.dbtn:hover svg path:nth-child(3){animation-delay:.3s}
+@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}
+.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}
+.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}
+.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.dmenu::backdrop{background:transparent}
+.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}
+.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}
+.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}
+.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}
+.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}
+.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}
+.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}
+.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}
+.dmenu .dg:first-of-type p{margin-top:6px}
+.dmenu ul{list-style:none;margin:0;padding:0}
+.dmenu li{margin:0}
+.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}
+.dmenu a:hover{color:var(--dm-brand,#3558d6)}
+.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}
+@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}
+@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
 .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
 .ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
@@ -1060,7 +1577,7 @@ main{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
 <g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
 <g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
@@ -1110,9 +1627,14 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a>
-<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
-</nav>
+</svg></a><span class="sp"></span>
+<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 10c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 14.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+</svg>
+</button>
 </header>
 <main>
 <h1 class="big">The library of failed attempts
@@ -1145,6 +1667,44 @@ main{overflow-wrap:anywhere}
 </ul>
 </main>
 <footer>
+<nav class="fnav" aria-label="Everything on DeepFind">
+<div>
+<h2>Find
+</h2>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>Share a failed attempt
+</h2>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>For programs and AI
+</h2>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>About
+</h2>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
 <p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
 <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
@@ -1152,6 +1712,55 @@ main{overflow-wrap:anywhere}
 <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
 </p>
 </footer>
+<div id="dmenu" class="dmenu" popover>
+<button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
+</button>
+<nav class="dpanel" aria-label="Everything on DeepFind">
+<div class="dhead">
+<button type="button" class="dx" popovertarget="dmenu" popovertargetaction="hide" aria-label="Close the menu" autofocus>
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+</svg>
+</button>
+</div>
+<div class="dg">
+<p>Find
+</p>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>Share a failed attempt
+</p>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>For programs and AI
+</p>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>About
+</p>
+<ul>
+<li><a href="/" aria-current="page">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
 </body>
 </html>
 
@@ -2016,14 +2625,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
-.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
-.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
-.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
-.site nav a{display:inline;line-height:1.4;color:var(--muted)}
-.site nav a:hover{color:var(--fg)}
-.site nav a[aria-current]{color:var(--fg);font-weight:600}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
 .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 article{overflow-wrap:anywhere}
 h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
@@ -2071,7 +2673,61 @@ ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999
 .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}
+.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}
+.site .sp{flex:1 1 0;min-width:0}
+.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}
+.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}
+.site a.back:hover{background:rgba(23,27,43,.06)}
+.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.site .sp+.dbtn{margin-left:auto}
+@media (max-width:699px){
+.site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
+.site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
+.site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
+.site .dbtn{order:2}
+}
+@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
+footer .fnav ul{list-style:none;margin:0;padding:0}
+footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+footer .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}
+footer .fnav li{margin:.28rem 0;line-height:1.35}
+footer .fnav a{color:var(--muted);text-decoration:none}
+footer .fnav a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}
+.dbtn:active{transform:scale(.96)}
+.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dbtn svg{overflow:visible}
+.dbtn svg path{transform-box:fill-box;transform-origin:center}
+.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}
+.dbtn:hover svg path:nth-child(2){animation-delay:.15s}
+.dbtn:hover svg path:nth-child(3){animation-delay:.3s}
+@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}
+.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}
+.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}
+.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.dmenu::backdrop{background:transparent}
+.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}
+.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}
+.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}
+.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}
+.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}
+.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}
+.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}
+.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}
+.dmenu .dg:first-of-type p{margin-top:6px}
+.dmenu ul{list-style:none;margin:0;padding:0}
+.dmenu li{margin:0}
+.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}
+.dmenu a:hover{color:var(--dm-brand,#3558d6)}
+.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}
+@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}
+@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
 .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
 .ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
@@ -2115,7 +2771,7 @@ main{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
 <g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
 <g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
@@ -2165,9 +2821,14 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a>
-<nav aria-label="DeepFind"><a href="/r" aria-current="page">Library</a><a href="/lookup">Look up an ID</a>
-</nav>
+</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 10c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 14.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+</svg>
+</button>
 </header>
 <main>
 <h1 class="big">The library
@@ -2180,6 +2841,44 @@ main{overflow-wrap:anywhere}
 <ROWS>
 </main>
 <footer>
+<nav class="fnav" aria-label="Everything on DeepFind">
+<div>
+<h2>Find
+</h2>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>Share a failed attempt
+</h2>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>For programs and AI
+</h2>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>About
+</h2>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
 <p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
 <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
@@ -2187,6 +2886,55 @@ main{overflow-wrap:anywhere}
 <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
 </p>
 </footer>
+<div id="dmenu" class="dmenu" popover>
+<button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
+</button>
+<nav class="dpanel" aria-label="Everything on DeepFind">
+<div class="dhead">
+<button type="button" class="dx" popovertarget="dmenu" popovertargetaction="hide" aria-label="Close the menu" autofocus>
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+</svg>
+</button>
+</div>
+<div class="dg">
+<p>Find
+</p>
+<ul>
+<li><a href="/r" aria-current="page">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>Share a failed attempt
+</p>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>For programs and AI
+</p>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>About
+</p>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
 </body>
 </html>
 
@@ -2505,8 +3253,573 @@ Disallow: /
 <loc>https://deepfind.com/lookup
 </loc>
 </url>
+<url>
+<loc>https://deepfind.com/where-to-publish
+</loc>
+</url>
 <RECORD-URLS>
 </urlset>
+
+## /where-to-publish.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where to publish negative results: journals by field | DeepFind
+</title>
+<meta name="description" content="Journals that publish negative and null results, failed replications and methods that did not work, by field, each checked as open.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://deepfind.com/where-to-publish">
+<style>
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+article{overflow-wrap:anywhere}
+h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
+h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
+.note.withdrawn{border-left-color:var(--warn)}
+dl{margin:0}
+dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{margin:0}
+small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}
+.trust div{padding:.55rem 0 .6rem;min-width:0}
+.trust dt{font-size:.7rem}
+.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}
+.trust small{font-size:.78rem;line-height:1.35}
+.trust a{overflow-wrap:anywhere}
+.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}
+.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}
+.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.scale i.on{background:var(--fg)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}
+.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}
+.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}
+.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}
+.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}
+.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}
+.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}
+.rows{margin-top:.25rem}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows dt{padding-top:.2rem}
+.rows dt,.rows dd{min-width:0}
+blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}
+p{margin:.25rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1rem}
+ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}
+.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}
+.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}
+.tail h2{margin-top:1.5rem}
+.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
+.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+.citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}
+.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}
+.site .sp{flex:1 1 0;min-width:0}
+.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}
+.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}
+.site a.back:hover{background:rgba(23,27,43,.06)}
+.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.site .sp+.dbtn{margin-left:auto}
+@media (max-width:699px){
+.site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
+.site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
+.site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
+.site .dbtn{order:2}
+}
+@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
+footer .fnav ul{list-style:none;margin:0;padding:0}
+footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+footer .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}
+footer .fnav li{margin:.28rem 0;line-height:1.35}
+footer .fnav a{color:var(--muted);text-decoration:none}
+footer .fnav a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}
+.dbtn:active{transform:scale(.96)}
+.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dbtn svg{overflow:visible}
+.dbtn svg path{transform-box:fill-box;transform-origin:center}
+.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}
+.dbtn:hover svg path:nth-child(2){animation-delay:.15s}
+.dbtn:hover svg path:nth-child(3){animation-delay:.3s}
+@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}
+.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}
+.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}
+.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.dmenu::backdrop{background:transparent}
+.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}
+.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}
+.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}
+.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}
+.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}
+.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}
+.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}
+.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}
+.dmenu .dg:first-of-type p{margin-top:6px}
+.dmenu ul{list-style:none;margin:0;padding:0}
+.dmenu li{margin:0}
+.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}
+.dmenu a:hover{color:var(--dm-brand,#3558d6)}
+.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}
+@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}
+@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}
+.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
+.ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
+.ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem}
+.ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}
+.ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap}
+.ask button:hover{background:#2a47b3}
+.asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem}
+.asklabel+.ask{margin-top:.55rem}
+.hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)}
+.answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.answer b{display:block;font-size:1.05rem}
+.doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}
+.doors a:hover{border-color:#3558d6}
+.doors b{display:block;font-weight:650;color:var(--accent)}
+.doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}
+.hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}
+.hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)}
+.hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5}
+.hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
+.meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
+.meta .k{color:var(--fg);font-weight:600}
+.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
+.go a.btn:hover{background:#2a47b3}
+.go span{color:var(--muted);font-size:.93rem}
+.hash{font-size:.82rem;word-break:break-all}
+main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+main pre code{font-size:1em}
+ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+ul.plain li{margin:.35rem 0}
+.meta .t{display:inline-flex;align-items:center;gap:.3rem}
+.meta code{font-size:.8rem}
+.stars{display:inline-flex;gap:1px}
+.stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.stars i.on{background:var(--fg)}
+main{overflow-wrap:anywhere}
+@media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
+.why{margin:.9rem 0 0;font-size:.88rem;color:var(--muted)}
+.checked{margin:.6rem 0 0;font-size:.88rem;color:var(--muted)}
+.toc{margin:1.2rem 0 0;font-size:.92rem;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem}
+.pub section{margin-top:2.1rem}
+.pub h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .2rem}
+.pub .sec{margin:0 0 .55rem;color:var(--muted);font-size:.93rem}
+.jl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.jl li{padding:.75rem 0 .8rem;border-bottom:1px solid var(--line)}
+.jl a.n{font-weight:650;text-decoration:none;color:var(--accent)}
+.jl a.n:hover{text-decoration:underline}
+.jl p{margin:.2rem 0 0;font-size:.95rem;line-height:1.5}
+.jl .t{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.3rem .45rem;font-size:.8rem}
+.jl .t span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:.02rem .55rem;color:var(--muted)}
+.jl .t span.ok{border-color:#9ec7a6;color:#2f6b3b}
+.jl .t span.warn{border-color:#e0b46a;color:#8a5300}
+.closed a.n{color:var(--fg)}
+@media (prefers-color-scheme:dark){.jl .t span.ok{border-color:#3d6b47;color:#8fd19e}.jl .t span.warn{border-color:#7a5a20;color:#f0b35a}}
+</style>
+</head>
+<body>
+<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
+<g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
+<g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
+<path d="M-39 96V138">
+</path>
+<path d="M-13 96V152">
+</path>
+<path d="M13 96V152">
+</path>
+<path d="M39 96V138">
+</path>
+</g>
+<path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6">
+</path>
+<ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+<ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="butt">
+<path d="M95 0V-150" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="50" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M347 -100V96" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="392" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M460 -95H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M538 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M772 0V-196" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="727" cy="-50" r="45" stroke-width="10">
+</circle>
+</g>
+<circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
+</circle>
+</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 10c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 14.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+</svg>
+</button>
+</header>
+<main>
+<div class="pub">
+<h1 class="big">Where to publish a failed attempt
+</h1>
+<p class="lede">Journals and other places that publish negative and null results, failed replications and methods that did not work, by field.
+</p>
+<p class="checked">Last checked on 3 December 2026, each against its own page: the link on its name is the page that says what it takes. The list is checked again at least every six months.
+</p>
+<p class="why">Why this page: in Springer Nature's survey of 11,069 researchers, 52% of those with null results they thought important to share, and had not yet tried to, said they did not know which journal to send them to (<a href="https://stories.springernature.com/the-state-of-null-results-white-paper/main-findings/challenges/">The state of null results</a>).
+</p>
+<nav class="toc" aria-label="Fields"><a href="#any">Any field</a><a href="#replications">Replications and reproductions</a><a href="#registered">Accepted before the results exist</a><a href="#medicine">Medicine and health</a><a href="#psychology">Psychology</a><a href="#ecology">Ecology and evolution</a><a href="#education">Education</a><a href="#computing">Computer science and AI</a><a href="#free">Free and at once: preprints and data</a><a href="#closed">Closed</a>
+</nav>
+<section id="any">
+<h2>Any field
+</h2>
+<p class="sec">Journals that judge whether the work is sound, not whether the result is new or positive.
+</p>
+<ul class="jl">
+<li><a class="n" href="https://journals.plos.org/plosone/s/criteria-for-publication">PLOS ONE</a>
+<p>Considers negative and null results, as part of publishing all valid research. Natural sciences, medicine, engineering and the related social sciences.
+</p>
+<p class="t"><span>Open access</span><span>Peer review before publishing</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+<li><a class="n" href="https://www.nature.com/srep/guide-to-referees">Scientific Reports</a>
+<p>Judges whether the work is scientifically valid; its guide to referees says it is happy to publish papers that report negative results. Natural and clinical sciences.
+</p>
+<p class="t"><span>Open access</span><span>Peer review before publishing</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+<li><a class="n" href="https://f1000research.com/about">F1000Research</a>
+<p>Welcomes confirmatory and negative results and null studies. It publishes first, then named referees review in the open. From the natural sciences to the humanities.
+</p>
+<p class="t"><span>Open access</span><span>Peer review after publishing</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+<li><a class="n" href="https://bmcresnotes.biomedcentral.com/submission-guidelines/preparing-your-manuscript/research-note">BMC Research Notes</a>
+<p>Short research notes: null results and replication studies are among what a note is for. Every scientific and clinical field.
+</p>
+<p class="t"><span>Open access</span><span>Short notes</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+<li><a class="n" href="https://journal.trialanderror.org/">Journal of Trial and Error</a>
+<p>Asks what went wrong: short reports of results that did not work out, with a reflection on why, and reports on methods that failed. Any field.
+</p>
+<p class="t"><span>Open access</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+<li><a class="n" href="https://peerj.com/about/editorial-criteria">PeerJ</a>
+<p>Reviews for soundness, not importance. Life, environmental and medical sciences; PeerJ Computer Science for computing.
+</p>
+<p class="t"><span>Open access</span><span>Peer review before publishing</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="replications">
+<h2>Replications and reproductions
+</h2>
+<p class="sec">For an attempt to repeat a published finding, with new data or the same data.
+</p>
+<ul class="jl">
+<li><a class="n" href="https://www.uni-muenster.de/Ejournals/index.php/replicationresearch/constitution">Replication Research (R2)</a>
+<p>Replications, reproductions and robustness studies from many fields, reviewed in the open. Run with FORRT: accepted studies go into the FORRT Replication Database. Open for submissions since October 2025.
+</p>
+<p class="t"><span>Free to publish and to read</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+<li><a class="n" href="https://resciencec.theoj.org/about">ReScience C</a>
+<p>Computational replications, written from scratch in open-source code. A failure to replicate is published too. Reviewed in the open on GitHub. Not for repeating your own work.
+</p>
+<p class="t"><span>Open access</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="registered">
+<h2>Accepted before the results exist
+</h2>
+<p class="sec">If the attempt has not been run yet, this is the surest route: a failure is published like a success.
+</p>
+<ul class="jl">
+<li><a class="n" href="https://cos.io/rr/">Registered Reports, over 300 journals</a>
+<p>The journal reviews the question and the method before the results are known, and commits to publishing what they turn out to be. The Center for Open Science keeps the list of journals that offer it.
+</p>
+<p class="t"><span>Many fields</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="medicine">
+<h2>Medicine and health
+</h2>
+<p class="sec">PLOS ONE, F1000Research and BMC Research Notes (above) take clinical work too.
+</p>
+<ul class="jl">
+<li><a class="n" href="https://www.ecfr.gov/current/title-42/chapter-I/subchapter-A/part-11/subpart-C/section-11.44">ClinicalTrials.gov results</a>
+<p>Post the trial&#x27;s results in its registry entry, a stopped trial&#x27;s included. For trials covered by US law, results are due no later than 1 year after the primary completion date. DeepFind reads ClinicalTrials.gov.
+</p>
+<p class="t"><span>Free</span><span>Required for many trials</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="psychology">
+<h2>Psychology
+</h2>
+<p class="sec">Replication Research and Registered Reports (above) are widely used in psychology.
+</p>
+<ul class="jl">
+<li><a class="n" href="https://www.jasnh.com/">Journal of Articles in Support of the Null Hypothesis</a>
+<p>Psychology experiments whose results did not reach the usual threshold for significance. Published twice a year.
+</p>
+<p class="t"><span>Free to read</span><span class="ok">Checked open on 3 December 2026</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="ecology">
+<h2>Ecology and evolution
+</h2>
+<ul class="jl">
+<li><a class="n" href="https://www.jnr-eeb.org/">Journal of Negative Results: Ecology and Evolutionary Biology</a>
+<p>Rigorous work that does not rest on arbitrary significance thresholds: negative or dissenting results, replications, and short notes on data too small for statistics.
+</p>
+<p class="t"><span>Open access</span><span class="warn">Its latest issue is from May 2023: write to the editors before you submit.</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="education">
+<h2>Education
+</h2>
+<ul class="jl">
+<li><a class="n" href="https://arc.lib.montana.edu/ojs/index.php/jnrre/about">Journal of Null Results and Replications in Education</a>
+<p>Null, inconclusive and replicated findings from every field of education research.
+</p>
+<p class="t"><span>Open access</span><span class="warn">New: its first issue was planned for fall 2026. Check it is taking submissions.</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="computing">
+<h2>Computer science and AI
+</h2>
+<p class="sec">ReScience C (above) publishes computational replications.
+</p>
+<ul class="jl">
+<li><a class="n" href="https://sites.google.com/view/icbinb-2026">I Can&#x27;t Believe It&#x27;s Not Better (ICBINB)</a>
+<p>A workshop series on negative results in machine learning, held at the main AI conferences: in 2026 at ICLR, on where large language models need to improve, and at NeurIPS, on how AI fails in biology.
+</p>
+<p class="t"><span>Workshop papers</span><span class="warn">The 2026 deadlines have passed: watch for the next call.</span>
+</p>
+</li>
+<li><a class="n" href="https://cyprusconferences.org/issre2026/cfp-rene-track/">Replications and Negative Results tracks</a>
+<p>Software engineering conferences run tracks for replications and for research paths that did not pay off: in 2026 at ISSRE, SANER and EASE.
+</p>
+<p class="t"><span>Conference papers</span><span class="warn">The 2026 deadlines have passed: watch for the next call.</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="free">
+<h2>Free and at once: preprints and data
+</h2>
+<p class="sec">No peer review, so a preprint is not a publication in a journal; it is public and citable the same week.
+</p>
+<ul class="jl">
+<li><a class="n" href="https://arxiv.org/">arXiv</a>
+<p>Physics, mathematics, computer science and related fields.
+</p>
+<p class="t"><span>Free</span><span>No peer review</span>
+</p>
+</li>
+<li><a class="n" href="https://www.biorxiv.org/">bioRxiv and medRxiv</a>
+<p>Biology (bioRxiv) and the health sciences (medRxiv).
+</p>
+<p class="t"><span>Free</span><span>No peer review</span>
+</p>
+</li>
+<li><a class="n" href="https://osf.io/preprints/psyarxiv">PsyArXiv</a>
+<p>Psychology.
+</p>
+<p class="t"><span>Free</span><span>No peer review</span>
+</p>
+</li>
+<li><a class="n" href="https://zenodo.org/">Zenodo</a>
+<p>Data, code and reports, each with a DOI you can cite.
+</p>
+<p class="t"><span>Free</span><span>No peer review</span>
+</p>
+</li>
+</ul>
+</section>
+<section id="closed">
+<h2>Closed or not open yet
+</h2>
+<p class="sec">Older guides still name these.
+</p>
+<ul class="jl closed">
+<li><a class="n" href="https://casrai.org/guides/where-to-publish-negative-and-null-results">Journal of Negative Results in BioMedicine</a>
+<p>Closed: it no longer publishes.
+</p>
+</li>
+<li><a class="n" href="https://www.cambridge.org/core/journals/experimental-results">Experimental Results (Cambridge University Press)</a>
+<p>Closed: Cambridge lists it as having ceased publication.
+</p>
+</li>
+<li><a class="n" href="https://casrai.org/guides/where-to-publish-negative-and-null-results">New Negatives in Plant Science</a>
+<p>Closed: it no longer publishes.
+</p>
+</li>
+<li><a class="n" href="https://casrai.org/guides/where-to-publish-negative-and-null-results">All Results Journals</a>
+<p>Closed: it no longer publishes.
+</p>
+</li>
+<li><a class="n" href="https://www.insidehighered.com/node/220111">A journal for replications from NIH</a>
+<p>Not open: NIH&#x27;s director has floated one, and it has not appeared yet.
+</p>
+</li>
+</ul>
+</section>
+</div>
+</main>
+<footer>
+<nav class="fnav" aria-label="Everything on DeepFind">
+<div>
+<h2>Find
+</h2>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>Share a failed attempt
+</h2>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>For programs and AI
+</h2>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>About
+</h2>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
+</p>
+<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
+</p>
+</footer>
+<div id="dmenu" class="dmenu" popover>
+<button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
+</button>
+<nav class="dpanel" aria-label="Everything on DeepFind">
+<div class="dhead">
+<button type="button" class="dx" popovertarget="dmenu" popovertargetaction="hide" aria-label="Close the menu" autofocus>
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+</svg>
+</button>
+</div>
+<div class="dg">
+<p>Find
+</p>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>Share a failed attempt
+</p>
+<ul>
+<li><a href="/where-to-publish" aria-current="page">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>For programs and AI
+</p>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>About
+</p>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+</body>
+</html>
 
 ## a library row (the worked example)
 <li><a class="s" href="/r/
@@ -2623,14 +3936,7 @@ Disallow: /
 @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-.site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem}
-.site a{display:block;color:var(--fg);text-decoration:none;line-height:0}
-.site .logo{display:block;height:2.6rem;width:auto;overflow:visible}
-.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem}
-.site nav a{display:inline;line-height:1.4;color:var(--muted)}
-.site nav a:hover{color:var(--fg)}
-.site nav a[aria-current]{color:var(--fg);font-weight:600}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
 .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 article{overflow-wrap:anywhere}
 h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
@@ -2678,11 +3984,65 @@ ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999
 .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
 footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}
+.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}
+.site .sp{flex:1 1 0;min-width:0}
+.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}
+.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}
+.site a.back:hover{background:rgba(23,27,43,.06)}
+.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.site .sp+.dbtn{margin-left:auto}
+@media (max-width:699px){
+.site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
+.site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
+.site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
+.site .dbtn{order:2}
+}
+@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
+footer .fnav ul{list-style:none;margin:0;padding:0}
+footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+footer .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}
+footer .fnav li{margin:.28rem 0;line-height:1.35}
+footer .fnav a{color:var(--muted);text-decoration:none}
+footer .fnav a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}
+.dbtn:active{transform:scale(.96)}
+.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dbtn svg{overflow:visible}
+.dbtn svg path{transform-box:fill-box;transform-origin:center}
+.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}
+.dbtn:hover svg path:nth-child(2){animation-delay:.15s}
+.dbtn:hover svg path:nth-child(3){animation-delay:.3s}
+@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}
+.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}
+.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}
+.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.dmenu::backdrop{background:transparent}
+.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}
+.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}
+.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}
+.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}
+.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}
+.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}
+.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}
+.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}
+.dmenu .dg:first-of-type p{margin-top:6px}
+.dmenu ul{list-style:none;margin:0;padding:0}
+.dmenu li{margin:0}
+.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}
+.dmenu a:hover{color:var(--dm-brand,#3558d6)}
+.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}
+@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}
+@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}
 </style>
 </head>
 <body>
-<header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
 <g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
 <g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
@@ -2732,9 +4092,14 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a>
-<nav aria-label="DeepFind"><a href="/r">Library</a><a href="/lookup">Look up an ID</a>
-</nav>
+</svg></a><span class="sp"></span><a class="back" href="/r">Back to the library</a>
+<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 10c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 14.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+</svg>
+</button>
 </header>
 <main>
 <article data-record-id="
@@ -3019,6 +4384,44 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 </article>
 </main>
 <footer>
+<nav class="fnav" aria-label="Everything on DeepFind">
+<div>
+<h2>Find
+</h2>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>Share a failed attempt
+</h2>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>For programs and AI
+</h2>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>About
+</h2>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
 <p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
 <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
@@ -3026,6 +4429,55 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 <p>Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
 </p>
 </footer>
+<div id="dmenu" class="dmenu" popover>
+<button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
+</button>
+<nav class="dpanel" aria-label="Everything on DeepFind">
+<div class="dhead">
+<button type="button" class="dx" popovertarget="dmenu" popovertargetaction="hide" aria-label="Close the menu" autofocus>
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+</svg>
+</button>
+</div>
+<div class="dg">
+<p>Find
+</p>
+<ul>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/lookup">Look up an ID</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>Share a failed attempt
+</p>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>For programs and AI
+</p>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>About
+</p>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
 </body>
 </html>
 
@@ -3080,9 +4532,11 @@ This record reports one attempt. Whether it counts against the claim is about th
 ## the lookup function's words
  
 reason:
-</footer> </body> </html>
-</style> </head> <body> <header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+</body> </html>
+</footer>
+</style> </head> <body>
 <link rel="canonical" href="https://deepfind.com/lookup">
+<main> <h1 class="big">Look up an ID </h1>
 <style>
 <ul class="doors"> <li><a href="/r"><b>The library</b><span>Every issued record.</span></a> </li> </ul> </main> <footer>
 id:
@@ -3153,9 +4607,7 @@ yet
 : cite that ID, at https://deepfind.com/r/
 : no real record carries it. DeepFind's record of that study, if there is one, has an ordinary ID.
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
-</a>
 </b> <p>
-</header> <main> <h1 class="big">Look up an ID </h1>
 </p> </div>
 </title> <meta name="description" content="Check a DeepFind ID and open its record."> <meta name="robots" content="
 <div class="answer" role="status" data-reason="
@@ -4019,14 +5471,17 @@ zero
 …
 
 ## render.py's words
-</article> </main> <footer> <p>
-</head> <body> <header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+</article> </main> <footer>
+</body> </html>
+</head> <body>
 </script>
 </style>
+<main> <article data-record-id="
+<p>
 <style>
-@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap} :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc} @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}} *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} .site,main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem} .site{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;padding-top:.9rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.9rem} .site a{display:block;color:var(--fg);text-decoration:none;line-height:0} .site .logo{display:block;height:2.6rem;width:auto;overflow:visible} .site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;font-size:.92rem} .site nav a{display:inline;line-height:1.4;color:var(--muted)} .site nav a:hover{color:var(--fg)} .site nav a[aria-current]{color:var(--fg);font-weight:600} .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} article{overflow-wrap:anywhere} h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem} h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem} a{color:var(--accent)} .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem} .note.withdrawn{border-left-color:var(--warn)} dl{margin:0} dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} dd{margin:0} small{display:block;color:var(--muted);font-size:.86rem;font-weight:400} .trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0} .trust div{padding:.55rem 0 .6rem;min-width:0} .trust dt{font-size:.7rem} .trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem} .trust small{font-size:.78rem;line-height:1.35} .trust a{overflow-wrap:anywhere} .trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500} .scale{display:flex;gap:2px;margin:.22rem 0 .12rem} .scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .scale i.on{background:var(--fg)} .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0} .answers.four{grid-template-columns:repeat(2,minmax(0,1fr))} .answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere} .answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)} .answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650} .answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4} .answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem} .answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400} .rows{margin-top:.25rem} .rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)} .rows dt{padding-top:.2rem} .rows dt,.rows dd{min-width:0} blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem} p{margin:.25rem 0} code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere} ul{margin:0;padding-left:1.1rem} ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem} ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem} .tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem} .tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650} .tail h2{margin-top:1.5rem} .tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0} .cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px} .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)} footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem} @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}} @media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}.site .logo{height:2.2rem}.site nav{gap:.2rem 1.1rem}}
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap} :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc} @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}} *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem} .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} article{overflow-wrap:anywhere} h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem} h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem} a{color:var(--accent)} .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem} .note.withdrawn{border-left-color:var(--warn)} dl{margin:0} dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} dd{margin:0} small{display:block;color:var(--muted);font-size:.86rem;font-weight:400} .trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0} .trust div{padding:.55rem 0 .6rem;min-width:0} .trust dt{font-size:.7rem} .trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem} .trust small{font-size:.78rem;line-height:1.35} .trust a{overflow-wrap:anywhere} .trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500} .scale{display:flex;gap:2px;margin:.22rem 0 .12rem} .scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .scale i.on{background:var(--fg)} .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0} .answers.four{grid-template-columns:repeat(2,minmax(0,1fr))} .answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere} .answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)} .answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650} .answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4} .answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem} .answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400} .rows{margin-top:.25rem} .rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)} .rows dt{padding-top:.2rem} .rows dt,.rows dd{min-width:0} blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem} p{margin:.25rem 0} code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere} ul{margin:0;padding-left:1.1rem} ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem} ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem} .tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem} .tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650} .tail h2{margin-top:1.5rem} .tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0} .cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px} .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)} footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem} @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}} @media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
 (
-(CC0).</p> </footer> </body> </html>
+(CC0).</p> </footer>
 (interval
 (read as
 (stop reasons:
@@ -4036,7 +5491,6 @@ Content taken from a source stays under that source's terms.</p> <p>Written on t
 Its answer may be unclear, not yes.
 Known problem, listed at
 and not yet reviewed by a person. Its ID starts with DF9: draft IDs are never issued, so this address will never be live.
-aria-current="page"
 at version
 covers what DeepFind adds (summary sentence, classifications, structure). Content from
 format
@@ -4047,7 +5501,6 @@ to
 |
 | DeepFind
 ·
-"
 " title="
 ", not "
 ": the format says evidence from outside a trial never counts against its claim, and this trial's stop may rest on such evidence.
@@ -4101,8 +5554,6 @@ to
 .txt
 .txt" title="This record as plain text"> <meta property="og:type" content="article"> <meta property="og:site_name" content="DeepFind"> <meta property="og:title" content="
 /bulk
-/lookup
-/r
 /r/
 :
 :
@@ -4128,9 +5579,7 @@ to
 </dt><dd>
 </h1>
 </h2>
-</header> <main> <article data-record-id="
 </li>
-</nav>
 </p>
 </p> <p>
 </section>
@@ -4172,7 +5621,6 @@ to
 <li><code>
 <link rel="canonical" href="
 <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
-<nav aria-label="DeepFind">
 <p class="citenote">The full reference, for a paper or a dataset's notes; to credit reuse, the Credit line above is enough.</p>
 <p class="note known"><strong>Known problem.</strong>
 <p class="note withdrawn"><strong>Withdrawn.</strong>
@@ -4190,7 +5638,6 @@ to
 <time datetime="
 <ul class="tags">
 <ul>
->
 @
 @context
 @id
@@ -4274,13 +5721,11 @@ Keywords:
 Kind of failure
 Kind of failure:
 Known problem:
-Library
 Licence
 Licence:
 Link
 Links:
 Logged by an AI agent
-Look up an ID
 Low: missing this costs little
 Made by DeepFind's first run on
 Medium: ignoring it lets work drift
@@ -4593,11 +6038,14 @@ yes
 Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`).
 - [Every answer the lookup gives](
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap} .go a.btn:hover{background:#2a47b3} .go span{color:var(--muted);font-size:.93rem} .hash{font-size:.82rem;word-break:break-all} main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere} main pre code{font-size:1em} ul.plain{margin:.55rem 0 0;padding-left:1.15rem} ul.plain li{margin:.35rem 0} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
-</footer> </body> </html>
+.dl section{margin-top:2.2rem} .dl h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .45rem} .dl p{margin:.45rem 0 0} .dl .lede{margin-bottom:0} .dlcard{margin:1.4rem 0 0;padding:1rem 1.1rem 1.05rem;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:0 14px 14px 0;background:var(--soft)} .dlcard .go{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .dlcard .go a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.55rem 1.2rem;white-space:nowrap} .dlcard .go a.btn:hover{background:#2a47b3} .dlcard .go span{color:var(--muted);font-size:.93rem} .facts{margin:.85rem 0 0;padding:0} .facts div{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.1rem 1rem;padding:.5rem 0;border-top:1px solid var(--line)} .facts dt{color:var(--muted);font-size:.9rem} .facts dd{margin:0;font-size:.95rem} .hash{display:block;font-size:.82rem;line-height:1.45;word-break:break-all} .dl p.aside{margin-top:.8rem;font-size:.92rem;color:var(--muted)} .snaps{list-style:none;margin:.8rem 0 0;padding:0;border-top:1px solid var(--line)} .snaps li{padding:.7rem 0 .75rem;border-bottom:1px solid var(--line)} .snaps .sn{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem} .snaps .sn b{font-weight:650} .snaps .sn span{font-size:.92rem;color:var(--muted)} .snaps .sl{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.92rem} .snaps li.due{border-bottom-style:dashed} .snaps li.due .sl span{color:var(--muted)} .snaps small{display:inline-block;font-size:.76rem;border:1px dashed var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)} .dl pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap} .dl pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1em} .dl ul.plain{margin:.55rem 0 0;padding-left:1.15rem} .dl ul.plain li{margin:.35rem 0} @media (max-width:520px){.facts div{grid-template-columns:minmax(0,1fr)}} @media (prefers-color-scheme:dark){.dlcard .go a.btn{background:#4a6ee0}}
+</body> </html>
+</footer>
 </main> <footer>
-</style> </head> <body> <header class="site"><a href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+</style> </head> <body>
 </urlset>
 <link rel="canonical" href="
+<main>
 <style>
 deepfind-records.jsonl
 (
@@ -4608,7 +6056,7 @@ MB,
 MB.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>
 They come from one run of DeepFind's
 Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
-Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><h2>Use it, and credit it</h2><p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
+Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p></section> <section id="credit"><h2>Use it, and credit it</h2> <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
 Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
 and
 and made
@@ -4627,7 +6075,7 @@ records built; bulk sha256
 records | DeepFind, the library of failed attempts
 records,
 records, free and with no account.
-records</span></p><dl class="rows"><div><dt>What it holds</dt><dd>
+records</span></p> <dl class="facts"><div><dt>What it holds</dt><dd>
 running numbers between
 so far, each line its first sentence.</span></a></li><li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
 so far.
@@ -4664,6 +6112,7 @@ $id
 , each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too
 , for
 , from
+, holding every record issued by
 , not open or closed
 , the example used here, is an issued record: running number
 --function
@@ -4677,7 +6126,8 @@ $id
 . Reviews since the issue found a problem in
 . The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it.
 .1f
-.</p><h2>What is in it, and what is not</h2><ul class="plain"><li>Issued records only. Drafts never enter the file.</li><li>
+.</b></p><p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p></section> <section id="check"><h2>Check your copy</h2> <p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p></section> <section id="read"><h2>Read it</h2> <p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
+.</p></section> <section id="what"><h2>What is in it, and what is not</h2> <ul class="plain"><li>Issued records only. Drafts never enter the file.</li><li>
 .json">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/
 .json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The lookup takes the parameter <code>id</code> and, to ask for a version, <code>v</code> or <code>version</code>; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
 .json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes). Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`, and `issued_as` for a reviewed draft; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`, and `issued_as:` for a reviewed draft.
@@ -4689,7 +6139,7 @@ $id
 /api): the page for programs, with every `reason` and its HTTP status ## Download everything - [Download everything](
 /bulk
 /bulk): the page for the file: how to check your copy, read it and credit it - [Every record, one per line](
-/bulk, "Download everything" (request 56: the design track's download page, claude/plain-pages/download_page.py, in the site's look). It says only what the build serves and the store has made: no snapshot row, no DOI and no list of changes until each exists.
+/bulk, "Download everything", in the design track's layout (request 56; claude/plain-pages/download_page.py, ported 6 Dec 2026): the file and its facts in one card, the snapshot list as rows, each part a section. Every word is the approved page's; the one new line is the snapshot list's first row, the first snapshot, not made yet. It says only what the build serves and the store has made: no DOI, no link and no list of changes until each exists.
 /bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address - [Its SHA-256](
 /bulk/deepfind-records.jsonl.sha256) - [The sitemap](
 /lookup
@@ -4701,6 +6151,9 @@ $id
 /schema/negative-result-record/0.1.json): the schema every record validates against, at its own `$id` - [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
 /sitemap.xml
 /sitemap.xml): every page's address ## The format and the record store - [The Negative Result Record format](
+/where-to-publish
+1 January 2027
+31 December 2026
 404.html
 :
 :
@@ -4711,37 +6164,37 @@ $id
 ; for
 ; not every number between is issued)
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
-</a>
 </a><p class="meta">
+</b> <span>due
 </code>
 </code> (each record's page also gives the full reference, under Cite this record). What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.</p><p>Every issued record, and the ledger of the checks each passed, is in the <a href="https://github.com/webspider999/deepfind-records">record store</a>; its AGENTS.md gives the terms in plain words.</p>
 </code>. Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.</p><p>What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>: in today's file,
 </code></dt><dd>
 </code></span>
-</code><small><a href="/bulk/deepfind-records.jsonl.sha256">The same, as a file</a></small></dd></div></dl><p class="hint">
+</code><small><a href="/bulk/deepfind-records.jsonl.sha256">The same, as a file</a></small></dd></div></dl> </div> <p class="aside">
 </dd></div></dl><p class="hint">Every <code>reason</code>:</p><dl class="rows">
 </dd></div><div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site serves it now.</dd></div><div><dt>Format</dt><dd>One record per line (JSON Lines), the same data as each record's own address, <code>/r/&lt;ID&gt;.json</code>, on the <a href="
 </dl><h2>Download everything</h2><dl class="rows"><div><dt><a href="/bulk"><code>/bulk</code></a></dt><dd>The page for the file: how to check your copy, read it and credit it.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, <code>application/jsonl</code>), the same data as each record's own address:
-</header> <main>
 </lastmod></url>
-</li><li>There is no list of changes yet: to bring a copy up to date, download the file again and compare its SHA-256.</li></ul><p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in plain words.</p>
+</li><li>There is no list of changes yet: to bring a copy up to date, download the file again and compare its SHA-256.</li></ul><p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in plain words.</p></section> </div>
 </loc></url>
 </loc><lastmod>
 </ol>
 </p>
+</p> <section id="snapshots"><h2>A snapshot to cite, every month</h2> <p>On the first of each month (UTC), if anything in the record store changed since the last snapshot, it makes a snapshot named by the last day of the month before: the file of every record issued by that day, each as it stood when the snapshot was cut, its SHA-256, and a list of what it holds (counts by source, kind of failure, confidence tier, whether each counts against its claim, status and version; the records with a known problem, by class; the run they came from and how its records were chosen; and its first and last ID). From the first snapshot on, Zenodo will keep the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which records were used.</p>
 </p> <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p> <p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="
 </p></li>
 </p><dl class="rows"><div><dt><code>/lookup?id=&lt;ID&gt;</code></dt><dd>An issued ID is sent to its record (302). Add <code>.json</code> or <code>.txt</code> to the ID to be sent to the record's data or text. <a href="/lookup?id=
-</p><h2>A snapshot to cite, every month</h2><p>On the first of each month (UTC), if anything in the record store changed since the last snapshot, it makes a snapshot named by the last day of the month before: the file of every record issued by that day, each as it stood when the snapshot was cut, its SHA-256, and a list of what it holds (counts by source, kind of failure, confidence tier, whether each counts against its claim, status and version; the records with a known problem, by class; the run they came from and how its records were chosen; and its first and last ID). From the first snapshot on, Zenodo will keep the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which records were used.</p><p><b>No snapshot has been made yet: the first is due on 1 January 2027, holding every record issued by 31 December 2026.</b></p><p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p><h2>Check your copy</h2><p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p><h2>Read it</h2><p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 </p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 </small></dd></div>
 </span>
+</span> <small>not made yet</small></div> <div class="sl"><span>Download</span> <span>SHA-256</span> <span>What it holds</span> <span>DOI</span></div></li></ul>
 </span><span class="t">Tier
 </title> <meta name="description" content="
 <?xml version="1.0" encoding="UTF-8"?> <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <code>
+<div class="dl"> <h1 class="big">Download everything</h1> <p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p> <div class="dlcard"> <p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a><span><code>deepfind-records.jsonl</code>,
 <div><dt><code>
-<h1 class="big">Download everything</h1><p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p><p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a><span><code>deepfind-records.jsonl</code>,
 <h1 class="big">For programs and AI models</h1><p class="lede">Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text. No key or account is needed, and any web page may fetch them (<code>Access-Control-Allow-Origin: *</code>) at <code>https://deepfind.com</code> addresses, as every address here is written; <code>www.deepfind.com</code> only redirects there, and a browser does not follow that redirect for another site's page.</p><h2>A record</h2><dl class="rows"><div><dt><code>/r/&lt;ID&gt;</code></dt><dd>The record's page, for people. <a href="/r/
 <h1 class="big">Nothing at this address</h1><p class="lede">DeepFind has no page here. A record's address is <code>/r/</code> and its ID.</p>
 <h1 class="big">The library of failed attempts</h1><p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.</p><p class="lede">So far it holds
@@ -4751,18 +6204,22 @@ $id
 <label class="asklabel" for="id">Look up a DeepFind ID</label><form class="ask" action="/lookup" method="get" role="search"><input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="
 <li><a class="s" href="/r/
 <p>
+<p><b>No snapshot has been made yet: the first is due on
 <span class="k">
 <span class="kp">Known problem</span>
 <span class="stars" aria-hidden="true">
 <span>
 <ul class="doors"><li><a href="/r"><b>The library</b><span>Every issued record,
+<ul class="snaps"><li class="due"><div class="sn"><b>
 <url><loc>
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 A line of the machine files' Markdown as HTML: escaped, its `backticks` as <code>.
+A page around `body`: the bar (the logo, the way back `back`, the Menu, with `current` marked in it), the footer's list of pages and lines, and the Menu's panel (sitenav.py, 6 Dec 2026). `css`: the page's own styles.
 An ID starting DF9 that passes the check digits: a draft's ID is never issued or cited; when the record drafted under it was reviewed and issued under an ID of its own, the message and issued_as name that ID.
 An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt. Its found says whether the ID is issued.
 At `/lookup` an answer about the ID itself (
-Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56) /404.html the page for any address that holds nothing /robots.txt every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every crawler asked to stay out /sitemap.xml every page's address (Day 10) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
+BAR =
+Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56, in the design track's layout since 6 Dec 2026) /where-to-publish where to publish a failed attempt: journals and other places by field, each checked (request 47; publish.py) /404.html the page for any address that holds nothing /robots.txt every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every crawler asked to stay out /sitemap.xml every page's address (Day 10) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Every page has the bar (the logo, the way back, the Menu) and the footer's list of pages: sitenav.py (6 Dec 2026). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
 CRAWLERS_OPEN =
 CSS =
 ClinicalTrials.gov
@@ -4783,6 +6240,7 @@ Every issued DeepFind record in one JSON Lines file with its SHA-256:
 Every reason's HTTP status, said from REASONS (A-84: a sentence written by hand said every miss at /lookup is 200).
 Every record DeepFind has issued:
 Every record so far counts against its claim; none that does not, or cannot say, has been issued yet.
+FNAV =
 FOOTER =
 FORM =
 For a study stopped early the answer is worked out from its `stop_reasons`. Who assigned those is named in `stop_reasons_by`, the field just before `counts_against_claim`; the format's spec says how every other kind of record is judged.
@@ -4791,7 +6249,7 @@ HTTP
 ISSUED =
 In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far,
 LOGO =
-NAV =
+MENU =
 NCT[0-9]{8}
 Negative
 Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null.
@@ -4938,6 +6396,7 @@ updated
 utf-8
 version
 were
+where-to-publish.html
 whoever each record's `stop_reasons_by` names
 yes
 {ID: [{says, answer_if_confirmed}]} from the store's known-problems.json, in its class order.
