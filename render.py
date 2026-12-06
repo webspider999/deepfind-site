@@ -144,6 +144,10 @@ h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 a{color:var(--accent)}
 .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
 .note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -308,7 +312,9 @@ def known_note(r: dict) -> list[str]:
         out.append(f"Its answer to \"Does it count against the claim?\" may be \"{a.capitalize()}\", not "
                    f"\"{COUNTS[r['counts_against_claim']][0]}\": the format says evidence from outside a trial never counts "
                    "against its claim, and this trial's stop may rest on such evidence.")
-    out.append("It gets a version 2 once earlier versions can be served; until then, read it with this in mind.")
+    # round 5 (6 Dec 2026): earlier versions are served now, so a correction no longer waits on that
+    out.append("If a later version of DeepFind's mapper fixes this and passes every check, it gets a version 2, with this "
+               "version kept; until then, read it with this in mind.")
     return out
 
 
@@ -421,9 +427,151 @@ def draft_licence(r: dict) -> str:
             f"own terms: {r['source']['licence']}.")
 
 
+def version_url(r: dict, n: int | None = None) -> str:
+    return f"{r['url']}/v{n or r['version']}"
+
+
 def citation(r: dict) -> str:
+    """the version and its own address (design request 40): a citation leads to what was read, as arXiv and Zenodo do"""
     year = r["dates"]["added"][:4]
-    return f"DeepFind ({year}). Record {r['id']}, version {r['version']}: {r['summary']} {r['url']}"
+    return f"DeepFind ({year}). Record {r['id']}, version {r['version']}: {r['summary']} {version_url(r)}"
+
+
+CITE_NOTE = "The plain address, {url}, cites the record in whatever its current version is."
+
+# ---------- versions (round 5, 6 Dec 2026; design requests 40 and 41) ----------
+
+# {ID: [the store's ledger lines for it, version 1 first]}, set by build.py from ledger/issued.jsonl
+HISTORY: dict = {}
+# a field of the record, in the page's words, for "Changed:" and the Versions section
+FIELD_WORDS = {"summary": "the first line", "claim": "the claim tested", "counts_against_claim": "whether it counts against "
+               "the claim", "stop_reasons": "the stop reasons", "stop_reasons_by": "who read the stop reasons",
+               "failure_type": "the kind of failure", "failure_degree": "how bad the failure was", "failure_degree_by":
+               "who judged how bad", "transferability": "whether it would fail elsewhere", "tested_on": "what it was tested on",
+               "method": "the method", "outcome": "what happened", "confidence_tier": "the confidence", "advice": "the advice",
+               "tags": "the tags", "entities": "the entities named", "source": "where this record came from", "links": "the links",
+               "related": "the related records", "field": "the field", "subject": "the subject"}
+COUNTS_WORD = {"yes": "Yes", "no": "No", "unclear": "Unclear"}
+
+
+def version_words(r: dict, current: dict) -> str:
+    """design request 41 (3): "2, the current version, corrected on <date>"; an earlier one says it was corrected"""
+    if r["version"] != current["version"]:
+        w = f"{r['version']}, an earlier version, since corrected"
+    elif r["version"] > 1:
+        w = f"{r['version']}, the current version, corrected on {nice_date(corrected_on(r) or r['dates'].get('updated') or '')}"
+    else:
+        w = "1, the first and current version"
+    return esc(w) + ("" if r["status"] == "active" else f" · {esc(r['status'])}")
+
+
+def history(r: dict) -> list:
+    return HISTORY.get(r["id"]) or []
+
+
+def corrected_on(r: dict) -> str | None:
+    """the date of the version this record is at, when it is a correction"""
+    h = [e for e in history(r) if e.get("version") == r["version"]]
+    return h[0]["date"] if h and r["version"] > 1 else None
+
+
+def changed_words(e: dict, old: dict | None, new: dict | None) -> str:
+    """the fields a version changed, in the page's words; an answer with its from and to"""
+    out = []
+    for f in e.get("changed") or []:
+        w = FIELD_WORDS.get(f, f.replace("_", " "))
+        if f == "counts_against_claim" and old and new:
+            w += f" (from {COUNTS_WORD.get(old.get(f), old.get(f))} to {COUNTS_WORD.get(new.get(f), new.get(f))})"
+        out.append(w)
+    return "; ".join(out)
+
+
+def made_by(e: dict) -> str:
+    m = e.get("mapper")
+    return f"DeepFind's {m[len('DeepFind '):]}" if m and m.startswith("DeepFind ") else (m or "DeepFind")
+
+
+def word_diff(a: str, b: str) -> str:
+    """a short change word by word (struck through, underlined); a rewrite as Was and Now"""
+    import difflib
+    wa, wb = a.split(" "), b.split(" ")
+    sm = difflib.SequenceMatcher(a=wa, b=wb, autojunk=False)
+    if sm.ratio() < 0.5:
+        return f'<p class="was">Was: {esc(a)}</p><p>Now: {esc(b)}</p>'
+    out = []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            out.append(esc(" ".join(wa[i1:i2])))
+        if op in ("delete", "replace"):
+            out.append(f"<del>{esc(' '.join(wa[i1:i2]))}</del>")
+        if op in ("insert", "replace"):
+            out.append(f"<ins>{esc(' '.join(wb[j1:j2]))}</ins>")
+    return "<p>" + " ".join(out) + "</p>"
+
+
+def field_text(r: dict, f: str) -> str:
+    v = r.get(f)
+    if f == "outcome":
+        return (v or {}).get("description", "")
+    if f == "tested_on":
+        return (v or {}).get("description", "")
+    if f == "counts_against_claim":
+        return COUNTS_WORD.get(v, str(v))
+    if isinstance(v, list):
+        return "; ".join(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False) for x in v)
+    if isinstance(v, dict):
+        return json.dumps(v, ensure_ascii=False, sort_keys=True)
+    return "" if v is None else str(v)
+
+
+# each earlier version as published, {ID: {N: record}}, set by build.py from the store's versions/
+KEPT: dict = {}
+
+
+def version_record(r: dict, n: int) -> dict | None:
+    return r if n == r["version"] else (KEPT.get(r["id"]) or {}).get(n)
+
+
+def versions_section(r: dict, current: dict) -> str:
+    """newest first: each version, who made it, why, and what changed field by field; links to read each as it was"""
+    h = history(current)
+    if len(h) < 2:
+        return ""
+    items = []
+    for e in reversed(h):
+        n = e["version"]
+        rec = version_record(current, n)
+        here = " (this page)" if n == r["version"] else ""
+        head = (f"<b>Version {n}</b>{here}, {time_tag(e['date'])}, made by {esc(made_by(e))}"
+                + ("" if n == current["version"] else f" · {a(version_url(current, n), 'read it as it was')} · "
+                   f"{a(version_url(current, n) + '.json', 'as data')}"))
+        if n == 1:
+            items.append(f"<li>{head}<p class='why'>The first version.</p></li>")
+            continue
+        prev = version_record(current, n - 1)
+        diffs = ""
+        if rec and prev:
+            for f in e.get("changed") or []:
+                if f in ("summary", "claim", "counts_against_claim", "stop_reasons", "outcome", "tested_on"):
+                    diffs += f"<p><b>{esc(FIELD_WORDS.get(f, f).capitalize())}</b></p>" + word_diff(field_text(prev, f), field_text(rec, f))
+            rest = [FIELD_WORDS.get(f, f) for f in e.get("changed") or []
+                    if f not in ("summary", "claim", "counts_against_claim", "stop_reasons", "outcome", "tested_on")]
+            if rest:
+                diffs += f"<p>Also changed: {esc('; '.join(rest))}.</p>"
+        items.append(f"<li>{head}<p class='why'>{esc(e.get('why') or '')}</p>{diffs}</li>")
+    return '<h2 id="versions">Versions</h2><ol class="versions" reversed>' + "".join(items) + "</ol>"
+
+
+def version_links(r: dict, current: dict) -> str:
+    """RFC 5829's links between versions"""
+    n, cur = r["version"], current["version"]
+    out = [f'<link rel="version-history" href="{esc(current["url"])}/versions.json">']
+    if n != cur:
+        out.append(f'<link rel="latest-version" href="{esc(current["url"])}">')
+        out.append(f'<link rel="successor-version" href="{esc(current["url"] if n + 1 == cur else version_url(current, n + 1))}">')
+    if n > 1:
+        out.append(f'<link rel="predecessor-version" href="{esc(version_url(current, n - 1))}">')
+    return "\n".join(out)
 
 
 def rows(items: list[tuple[str, str]], cls: str = "rows") -> str:
@@ -485,7 +633,10 @@ def json_ld(r: dict) -> str:
 
 # ---------- the page ----------
 
-def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
+def render_html(r: dict, example: bool = False, draft: bool = False, current: dict | None = None) -> str:
+    """current: the record's current version, when r is an earlier one (its page at /r/<ID>/v<N>)"""
+    current = current or r
+    earlier = current is not r and r["version"] != current["version"]
     rid, url = r["id"], r["url"]
     draft = draft or is_draft(r)                 # a draft is marked as one however the page is asked for
     t_no, t_label, t_meaning = tier_info(r["confidence_tier"])
@@ -543,7 +694,23 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
                                      f'<dd>{esc(r["transferability"]["does_not_apply_when"])}</dd></div></dl>')
 
     parts = [f"<h1>{esc(r['summary'])}</h1>"]
-    if known_note(r) and not draft and not example:
+    if earlier:
+        # design request 41 (4): an earlier version says so first, and where the current one is
+        e_next = [e for e in history(current) if e["version"] > r["version"]]
+        since = "; ".join(changed_words(e, version_record(current, e["version"] - 1), version_record(current, e["version"]))
+                          for e in e_next)
+        parts.append(f'<p class="note corrected"><strong>An earlier version.</strong> This is version {r["version"]} of '
+                     f'{esc(rid)}. It has been corrected: version {current["version"]} is the current one, at '
+                     f'{a(url)}. Changed since: {esc(since)}.</p>')
+    elif r["version"] > 1 and not draft and not example:
+        # design request 41 (1): a correction that changes what a reader concludes is said under the first line
+        e = next((x for x in history(r) if x["version"] == r["version"]), None)
+        if e and e.get("material"):
+            parts.append(f'<p class="note corrected"><strong>Corrected on {time_tag(e["date"])}.</strong> This is version '
+                         f'{r["version"]}. Changed: {esc(changed_words(e, version_record(r, r["version"] - 1), r))}. '
+                         f'<a href="#versions">What changed, and why</a> · '
+                         f'{a(version_url(r, r["version"] - 1), "the previous version")}</p>')
+    if known_note(r) and not draft and not example and not earlier:
         parts.append('<p class="note known"><strong>Known problem.</strong> ' + esc(" ".join(known_note(r))) + "</p>")
     if r["status"] == "withdrawn":
         parts.append(f'<p class="note withdrawn"><strong>Withdrawn.</strong> {esc(r["withdrawal_reason"])}</p>')
@@ -656,8 +823,10 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
         rel = [(RELATION[x["relation"]], a(f"{SITE}/r/{x['id']}", x["id"])) for x in r["related"]]
         parts.append("<h2>Related records</h2>" + rows(rel))
 
-    formats = " · ".join([a(url, "Page"), a(url + ".json", "Data (JSON)"), a(url + ".txt", "Plain text"),
-                          a(BULK_URL, "All records")])
+    here = version_url(r) if earlier else url
+    formats = " · ".join([a(here, "Page"), a(here + ".json", "Data (JSON)"), a(here + ".txt", "Plain text")]
+                         + ([] if draft or example else [a(url + "/versions.json", "Every version, as data")])
+                         + [a(BULK_URL, "All records")])
     # Everything for citing and reusing the record: all of it on the page and open (rule 4), set quieter after the content.
     licence_row = (esc(draft_licence(r)) if draft else
                    a(LICENCES[r["record_licence"]][1], LICENCES[r["record_licence"]][0])
@@ -666,32 +835,35 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
     tail = ['<section class="tail"><p class="tailh">For citing and reuse</p>', "<h2>This record</h2>" + rows([
         ("ID", f"<code>{esc(rid)}</code>" + ("<small>a draft ID: never issued</small>" if draft else "")),
         ("Address", f"<code>{esc(url)}</code><small>never live: drafts are not published</small>" if draft else a(url)),
-        ("Version", f"{r['version']} · {esc(r['status'])}"),
+        ("Version", version_words(r, current)),
+    ] + ([] if draft or example else [("This version", a(version_url(r)))]) + [
         ("Licence", licence_row),
         ("Format", a(FORMAT_URL, f"Negative Result Record {r['format_version']}")),
         ("Content hash", f"<code>{esc(r['content_hash'])}</code>"
          "<small>a fingerprint of the record's content, for spotting copies and changes</small>"),
         ("Also available as", "None yet: a draft is not published" if draft else formats),
-    ]), f'<h2>Cite this record</h2><p class="cite">{esc(draft_cite(r) if draft else citation(r))}</p>'
+    ]), ("" if draft or example else versions_section(r, current)),
+        f'<h2>Cite this record</h2><p class="cite">{esc(draft_cite(r) if draft else citation(r))}</p>'
         + ("" if draft else '<p class="citenote">The full reference, for a paper or a dataset\'s notes; to credit reuse, the '
-           'Credit line above is enough.</p>'), "</section>"]
+           f'Credit line above is enough. {esc(CITE_NOTE.format(url=url))}</p>'), "</section>"]
     parts.append("".join(tail))
 
-    robots = ("noindex, nofollow" if draft else "noindex, follow" if example else
+    # an earlier version is never indexed; its links are followed only once crawlers are let in (launch.json)
+    robots = ("noindex, nofollow" if draft else "noindex, follow" if example or (earlier and CRAWLERS_OPEN) else
               "index, follow, max-snippet:-1" if CRAWLERS_OPEN else "noindex, nofollow")
+    title = (f"Version {r['version']}, since corrected: " if earlier else "") + title_of(r)
     head = f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title_of(r))}</title>
+<title>{esc(title)}</title>
 <meta name="description" content="{esc(description(r))}">
 <meta name="robots" content="{robots}">
-{"" if draft else f"""<link rel="canonical" href="{esc(url)}">
-<link rel="alternate" type="application/json" href="{esc(url)}.json" title="This record as data">
-<link rel="alternate" type="text/plain" href="{esc(url)}.txt" title="This record as plain text">
+{"" if draft else ("" if earlier else f'<link rel="canonical" href="{esc(url)}">' + chr(10)) + ("" if example else version_links(r, current) + chr(10)) + f"""<link rel="alternate" type="application/json" href="{esc(here)}.json" title="This record as data">
+<link rel="alternate" type="text/plain" href="{esc(here)}.txt" title="This record as plain text">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="DeepFind">
-<meta property="og:title" content="{esc(title_of(r).split(' | ')[0])}">
+<meta property="og:title" content="{esc(title.split(' | ')[0])}">
 <meta property="og:description" content="{esc(description(r))}">
-<meta property="og:url" content="{esc(url)}">
+<meta property="og:url" content="{esc(here)}">
 <script type="application/ld+json">
 {json_ld(r)}
 </script>"""}
@@ -708,7 +880,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
 <body>
 {sitenav.bar(LOGO, sitenav.RECORD_BACK)}
 <main>
-<article data-record-id="{esc(rid)}">
+<article data-record-id="{esc(rid)}"{' class="earlier"' if earlier else ""}>
 {body}
 </article>
 </main>
@@ -726,12 +898,25 @@ def render_html(r: dict, example: bool = False, draft: bool = False) -> str:
 
 # ---------- the text file ----------
 
-def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
+def render_txt(r: dict, example: bool = False, draft: bool = False, current: dict | None = None) -> str:
     draft = draft or is_draft(r)
+    current = current or r
+    earlier = current is not r and r["version"] != current["version"]
     t_no, _, t_meaning = tier_info(r["confidence_tier"])
     src, links, o, m = r["source"], r.get("links") or {}, r["outcome"], r.get("method") or {}
     L = [r["summary"], ""]
-    if known_note(r) and not draft and not example:
+    if earlier:
+        e_next = [e for e in history(current) if e["version"] > r["version"]]
+        since = "; ".join(changed_words(e, version_record(current, e["version"] - 1), version_record(current, e["version"]))
+                          for e in e_next)
+        L += [f"An earlier version: this is version {r['version']} of {r['id']}. It has been corrected: version "
+              f"{current['version']} is the current one, at {r['url']}. Changed since: {since}.", ""]
+    elif r["version"] > 1 and not draft and not example:
+        e = next((x for x in history(r) if x["version"] == r["version"]), None)
+        if e and e.get("material"):
+            L += [f"Corrected on {e['date']}: this is version {r['version']}. Changed: "
+                  f"{changed_words(e, version_record(r, r['version'] - 1), r)}. Why: {e.get('why') or ''}", ""]
+    if known_note(r) and not draft and not example and not earlier:
         L += ["Known problem: " + " ".join(known_note(r)), ""]
     if example:
         L += ["Example record: this ID is an example and has not been issued.", ""]
@@ -740,8 +925,9 @@ def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
     if r["status"] == "withdrawn":
         L += [f"Withdrawn: {r['withdrawal_reason']}", ""]
     L += [f"Record {r['id']}, version {r['version']}, {r['status']}",
-          f"Address: {r['url']}",
-          f"Data: {r['url']}.json",
+          f"Address: {r['url']}"] + ([] if draft or example else [f"This version: {version_url(r)}",
+                                                                  f"Every version, as data: {r['url']}/versions.json"]) + [
+          f"Data: {(version_url(r) if earlier else r['url'])}.json",
           "",
           f"Claim tested: {r['claim']}",
           f"Tested on: {r['tested_on']['description']}"]
@@ -832,6 +1018,7 @@ def render_txt(r: dict, example: bool = False, draft: bool = False) -> str:
     L += [f"Format: Negative Result Record {r['format_version']}, {FORMAT_URL}",
           "",
           draft_cite(r) if draft else f"Cite as: {citation(r)}",
+          ] + ([] if draft else [CITE_NOTE.format(url=r["url"])]) + [
           "This record reports one attempt. Whether it counts against the claim is about this attempt alone, not a verdict on the claim.",
           ""]
     return "\n".join(L)
@@ -858,6 +1045,21 @@ def with_breaks(page: str, r: dict) -> str:
             name = by.split(":", 1)[1].partition("@")[0]
             body = body.replace(esc(name), re.sub(r"([/_@])", r"\1<wbr>", esc(name)))
     return head + sep + body
+
+
+def render_version(record: dict, current: dict, outdir: Path, stored: bytes) -> dict[str, Path]:
+    """an earlier version at /r/<ID>/v<N>: its page and text say what it is; its data is the store's file, byte for byte"""
+    errors, _ = nrr.validate(record)
+    if errors:
+        raise ValueError(f"{record['id']} version {record['version']} is not valid:\n  " + "\n  ".join(errors))
+    folder = Path(outdir) / "r" / record["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    n = record["version"]
+    out = {"html": folder / f"v{n}.html", "json": folder / f"v{n}.json", "txt": folder / f"v{n}.txt"}
+    out["html"].write_text(with_breaks(render_html(record, current=current), record), encoding="utf-8")
+    out["json"].write_bytes(stored)
+    out["txt"].write_text(render_txt(record, current=current), encoding="utf-8")
+    return out
 
 
 def render(record: dict, outdir: Path, example: bool = False, draft: bool = False) -> dict[str, Path]:

@@ -153,6 +153,7 @@ CODE = [
         "ref: 4181eefa8fe0b1311dc5373a83c64e375f43c857", regex=True), "snapshot"),
 ]
 
+UNCLEAR_ONE = "DF000000009507"   # listed with an answer that may be unclear (stop_may_rest_on_another_trial, 6 Dec 2026)
 KNOWN_ONE = "DF000000001553"     # listed in known-problems.json, and its registry dates cannot tell if it was registered first
 
 OUT = [
@@ -181,7 +182,7 @@ OUT = [
     ("D12", "L-check-32", lambda d: edit(page(LATE)(d), "<blockquote>This study is intended", "<blockquote>This study was meant"),
      "aim in the source's words"),
     ("D13", "L-check-32", lambda d: edit(page(LATE)(d), ">3 Dec 2026<", ">3 Dec 2025<"), "'Taken on'"),
-    ("D14", "L-check-32", lambda d: edit(page(LATE)(d), "<dt>Version</dt><dd>1 · active", "<dt>Version</dt><dd>1 · withdrawn"),
+    ("D14", "L-check-32", lambda d: edit(page(LATE)(d), "<dt>Version</dt><dd>1, the first and current version</dd>", "<dt>Version</dt><dd>1, the first and current version · withdrawn</dd>"),
      "'Version'"),
     ("D15", "L-check-32", lambda d: edit(page(KNOWN_ONE)(d), r'<p class="note known">.*?</p>', "", regex=True),
      "known problem the store lists"),
@@ -196,7 +197,7 @@ OUT = [
     ("D20", "L-check-32", lambda d: edit(d / "public" / "llms.txt", "There is no search",
         "Records are also at deepfind.com/r/all.json. There is no search"), "every address here is written"),
     # the seventh blind read's damages that went unseen (A-91, 6 Dec 2026)
-    ("D28", "L-check-34", lambda d: edit(d / "public" / "r" / f"{KNOWN_ONE}.txt",
+    ("D28", "L-check-34", lambda d: edit(d / "public" / "r" / f"{UNCLEAR_ONE}.txt",
         r'Its answer to "Does it count against the claim\?" may be[^.]*\.', "", regex=True), "may be unclear"),
     ("D29", "L-check-34", lambda d: edit(d / "public" / "r" / "index.html", "(24 enrolled)", "(240 enrolled)"),
      "is not its record's first line"),

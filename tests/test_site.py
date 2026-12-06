@@ -365,13 +365,94 @@ def test_every_record_page_says_the_same_as_the_store(site):
         assert r["id"][:3] != "DF9"
 
 
-@needs_store
-def test_a_store_with_earlier_versions_stops_the_build(site, tmp_path):
-    out, _ = site
+V2_ID = "DF000000014454"
+
+
+def store_with_v2(tmp_path, material=True):
+    """the store with one record at version 2, made as review/issue.py --correct makes it (round 5, 6 Dec 2026): version 1
+    kept byte for byte under versions/, the record's next version re-hashed, and a "corrected" ledger line"""
     store = tmp_path / "store"
     shutil.copytree(STORE, store, ignore=shutil.ignore_patterns(".git"))
-    (store / "versions").mkdir()
-    assert any("earlier version" in e for e in check_site.check(store, out))
+    sys.path.insert(0, str(ROOT / "negative-result-record"))
+    try:
+        import nrr
+    finally:
+        sys.path.remove(str(ROOT / "negative-result-record"))
+    p = store / "records" / f"{int(V2_ID[2:12]) // 1000:07d}" / f"{V2_ID}.json"
+    first = p.read_bytes()
+    kept = store / "versions" / f"{int(V2_ID[2:12]) // 1000:07d}" / V2_ID / "v1.json"
+    kept.parent.mkdir(parents=True)
+    kept.write_bytes(first)
+    r = json.loads(first)
+    r["summary"] = r["summary"].replace("was terminated", "was stopped", 1)
+    assert r["summary"] != json.loads(first)["summary"]
+    r["version"], r["dates"]["updated"] = 2, "2026-12-06"
+    r["content_hash"] = nrr.content_hash(r)
+    p.write_text(json.dumps(r, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with open(store / "ledger" / "issued.jsonl", "a", encoding="utf-8") as fh:
+        # the keys review/issue.py's correct() writes, in its order
+        fh.write(json.dumps({"id": V2_ID, "number": int(V2_ID[2:12]), "version": 2, "event": "corrected",
+                             "date": "2026-12-06", "source": {k: r["source"].get(k) for k in ("name", "record_id", "url")},
+                             "draft_id": "DF900000000001", "content_hash": r["content_hash"], "run": "47190096579",
+                             "mapper": "DeepFind ClinicalTrials.gov mapper 0.13.1",
+                             "why": "A test: the first line says how the trial ended in other words.",
+                             "changed": ["summary"], "material": material,
+                             "checks": {"gate": "ok", "scans": "none of 43 find it (test)", "open_gold_items": "none",
+                                        "blind_read": {"verdict": "ok", "agent": "A-test"}}}, ensure_ascii=False) + "\n")
+    return store
+
+
+@needs_store
+def test_a_record_at_version_2_is_served_with_its_earlier_version_kept(tmp_path, monkeypatch):
+    """L-page-47 (6 Dec 2026): version serving was written and never run on a store holding a version 2. The built site of
+    such a store passes every check but the lookup's table, which only build.py --function writes; each way an earlier
+    version can go wrong stops it."""
+    store = store_with_v2(tmp_path)
+    out = tmp_path / "public"
+    build.build(store, out)
+    # the lookup's table as build.py --function writes it for this store, in a copy of the site's own files
+    here = tmp_path / "site"
+    shutil.copytree(ROOT, here, ignore=shutil.ignore_patterns(".git", "public", "_records", "_pydeps", "__pycache__", "tests"))
+    fn = here / "api" / "lookup.py"
+    s = fn.read_text(encoding="utf-8")
+    a, b = s.index(build.FUNCTION_START), s.index(build.FUNCTION_END) + len(build.FUNCTION_END)
+    fn.write_text(s[:a] + build.function_block(store) + s[b:], encoding="utf-8")
+    monkeypatch.setattr(check_site, "HERE", here)
+    assert check_site.check(store, out) == []
+    page = (out / "r" / f"{V2_ID}.html").read_text(encoding="utf-8")
+    assert "<dt>Version</dt><dd>2, the current version, corrected on" in page and 'id="versions"' in page
+    assert f'<link rel="predecessor-version" href="https://deepfind.com/r/{V2_ID}/v1">' in page
+    kept = store / "versions" / f"{int(V2_ID[2:12]) // 1000:07d}" / V2_ID / "v1.json"
+    assert (out / "r" / V2_ID / "v1.json").read_bytes() == kept.read_bytes()
+    old = (out / "r" / V2_ID / "v1.html").read_text(encoding="utf-8")
+    assert '<meta name="robots" content="noindex, ' in old and 'rel="canonical"' not in old
+    doc = json.loads((out / "r" / V2_ID / "versions.json").read_text(encoding="utf-8"))
+    assert doc["current_version"] == 2 and [v["version"] for v in doc["versions"]] == [1, 2]
+    # the lookup sends an earlier version to its own address, the current one to the record, a later one nowhere
+    monkeypatch.setattr(lookup, "VERSIONS", {V2_ID: 2})
+    assert lookup.answer(f"/lookup?id={V2_ID}/v1")[1].get("Location") == f"/r/{V2_ID}/v1"
+    assert lookup.answer(f"/lookup?id={V2_ID}/v2")[1].get("Location") == f"/r/{V2_ID}"
+    assert lookup.answer(f"/lookup?id={V2_ID}/v3")[0] != 302
+    damages = [
+        (out / "r" / V2_ID / "v1.json", lambda t: t.replace("was terminated", "was ended", 1), "byte for byte"),
+        (out / "r" / V2_ID / "v1.html", lambda t: re.sub(r'content="noindex, (no)?follow"', 'content="index, follow"', t),
+         "noindex"),
+        (out / "r" / V2_ID / "v1.html", lambda t: t.replace("<strong>An earlier version.</strong>", ""),
+         "earlier version"),
+        (out / "r" / V2_ID / "versions.json", lambda t: t.replace('"current_version": 2', '"current_version": 1'),
+         "versions.json is not its ledger lines"),
+        (out / "r" / f"{V2_ID}.html", lambda t: t.replace("<strong>Corrected on ", "<strong>Changed on "),
+         "is not said under its first line"),
+        (out / "r" / f"{V2_ID}.html", lambda t: t.replace("2, the current version, corrected on", "2, the current version, on"),
+         "'Version'"),
+    ]
+    for f, change, expect in damages:
+        was = f.read_text(encoding="utf-8")
+        f.write_text(change(was), encoding="utf-8")
+        assert f.read_text(encoding="utf-8") != was, f"the damage did not apply: {expect}"
+        hit = check_site.check(store, out)
+        f.write_text(was, encoding="utf-8")
+        assert any(expect in e for e in hit), (expect, hit[:5])
 
 
 def test_vercel_config():
@@ -858,7 +939,7 @@ def test_the_seventh_reads_lookup_inputs(value, status, where):
 
 
 @pytest.mark.parametrize("address,status,where", [
-    ("/r/DF000000000389/versions.json", 400, None), ("/r/DF000000000389/history", 400, None),
+    ("/r/DF000000000389/versions.json", 302, "/r/DF000000000389/versions.json"), ("/r/DF000000000389/history", 400, None),
     ("/r/DF000000000389/foo/bar", 400, None),                                # a path not served, never the record
     ("/r/DF000000000389/latest.json", 302, "/r/DF000000000389.json"),        # the current version, by name
     ("/lookup?id=DF000000000389&v=latest", 302, "/r/DF000000000389"),       # the same, as a parameter

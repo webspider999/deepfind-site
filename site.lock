@@ -1,7 +1,7 @@
 # The exact commits the site is built from. build.sh checks out these and nothing else; a change here is a reviewed commit.
 # The record store: every issued record and its ledger (public, CC BY 4.0).
 RECORDS_REPO=https://github.com/webspider999/deepfind-records
-RECORDS_COMMIT=0a0bb237df44a4b8cb8d20cd1494c30160c94ba5
+RECORDS_COMMIT=e0831b4545a3101556fc9b98e55f5fa9da91b7cf
 # The record format: nrr.py checks every record before its page is written (public, CC0).
 FORMAT_REPO=https://github.com/webspider999/negative-result-record
 FORMAT_COMMIT=4ba0775621e6847dce34a272b8788a5d67ece402

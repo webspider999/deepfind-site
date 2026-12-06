@@ -159,7 +159,9 @@ def test_no_scripts_no_outside_resources(out):
         assert "src" not in attrs
         assert not any(k.startswith("on") for k in attrs), (t, attrs)
         if t == "link":
-            assert attrs.get("rel") in ("canonical", "alternate")
+            # round 5: RFC 5829's links between versions
+            assert attrs.get("rel") in ("canonical", "alternate", "version-history", "predecessor-version",
+                                        "successor-version", "latest-version")
     assert "display:none" not in out["html"].replace(" ", "")
     # The one file a page may load is DeepFind Sans, from the same site, and the text shows at once without it
     # (font-display: swap, system fonts after it).

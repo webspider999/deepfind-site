@@ -126,10 +126,12 @@ def check(store: Path, out: Path) -> list[str]:
     n = len(stored)
     if n == 0:
         errs.append("store: no records")
-    # Earlier versions (plan, Day 8) are to be served at /r/<ID>/v<N>; the site does not build them yet, so a store that has
-    # one stops the build rather than leave a cited version unreachable.
-    if (store / "versions").exists() or any(r.get("version", 1) != 1 for _, r in stored.values()):
-        errs.append("store: holds a record's earlier version or a version above 1; serving /r/<ID>/v<N> is not built yet")
+    # Earlier versions (round 5, 6 Dec 2026; design requests 40 and 41): each kept version at /r/<ID>/v<N>, its data the
+    # store's kept file byte for byte; every record's versions.json is its ledger lines
+    errs += check_versions(stored, out, store, ledger)
+    HISTORY_LINES.clear()
+    for e in ledger:
+        HISTORY_LINES.setdefault(e["id"], []).append(e)
 
     # every record's three files
     for rid, (p, r) in sorted(stored.items()):
@@ -176,11 +178,19 @@ def check(store: Path, out: Path) -> list[str]:
         if f"tier {tn} of 5" not in page or len(set(re.findall(r"tier (\d) of 5", page))) != 1:
             errs.append(f"{rid}: its page does not give tier {tn} of 5 alone")
 
-    # nothing else under /r/ but the library
-    expected = {f"{rid}.{e}" for rid in stored for e in ("html", "json", "txt")} | {"index.html"}
+    # nothing else under /r/ but the library, each record's three files and its folder of versions
+    expected = {f"{rid}.{e}" for rid in stored for e in ("html", "json", "txt")} | {"index.html"} | set(stored)
     found = {f.name for f in (out / "r").iterdir()}
     for extra in sorted(found - expected):
         errs.append(f"/r/{extra}: a file under /r/ that is not an issued record")
+    for rid, (_, r) in stored.items():
+        d_ = out / "r" / rid
+        want = {"versions.json"} | {f"v{k}.{e}" for k in range(1, r["version"]) for e in ("html", "json", "txt")}
+        have = {f.name for f in d_.iterdir()} if d_.is_dir() else set()
+        for extra in sorted(have - want):
+            errs.append(f"/r/{rid}/{extra}: a file under the record's folder that is not one of its versions")
+        for miss in sorted(want - have):
+            errs.append(f"/r/{rid}/{miss}: missing")
 
     # no draft ID anywhere; every ID shown on a site page is issued (or one of the two reserved examples, in the lookup only)
     for f in out.rglob("*"):
@@ -220,7 +230,7 @@ def check(store: Path, out: Path) -> list[str]:
         allowed |= {r["trials_read"], r["records"]}
     # the library's list is the records' own first lines (the record checks govern those), so it is left out here
     texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>', " ", f.read_text(encoding="utf-8"), flags=re.S))
-             for f in out.rglob("*.html") if not re.fullmatch(r"DF\d{12}\.html", f.name)}
+             for f in out.rglob("*.html") if not re.fullmatch(r"r/DF\d{12}(?:/v\d+)?\.html", str(f.relative_to(out)))}
     # /where-to-publish is about other places: the kinds of result and the sources it names are what journals and preprint
     # servers take, not what DeepFind holds. Its sentences that speak of DeepFind are held like any page's (6 Dec 2026).
     if (out / "where-to-publish.html").is_file():
@@ -231,9 +241,9 @@ def check(store: Path, out: Path) -> list[str]:
         texts["/where-to-publish.html"] = " ".join(s.strip() for s in said if "DeepFind" in s)
     # a record's own page and text: only DeepFind's template words (the footer, the text's last line) are held to this;
     # the rest is the record, which the record checks govern
-    for f in sorted((out / "r").glob("DF*.html")):
+    for f in sorted((out / "r").glob("DF*.html")) + sorted((out / "r").glob("DF*/v*.html")):   # and earlier versions (round 5)
         foot = re.search(r"<footer>.*?</footer>", f.read_text(encoding="utf-8"), re.S)
-        texts[f"/r/{f.name} footer"] = visible(foot.group(0) if foot else "")
+        texts[f"/{f.relative_to(out)} footer"] = visible(foot.group(0) if foot else "")
     for f in sorted((out / "r").glob("DF*.txt")):
         texts[f"/r/{f.name} last line"] = f.read_text(encoding="utf-8").rstrip().splitlines()[-1]
     # the machine files a model or crawler reads first are held to the same (Day 10; L-page-17: a check as wide as its lesson)
@@ -387,7 +397,8 @@ def check(store: Path, out: Path) -> list[str]:
         if path == "/":
             return (out / "index.html").is_file()
         p = out / path.lstrip("/")
-        return p.is_file() or (p.with_suffix(".html").is_file() if not p.suffix else False) or (p / "index.html").is_file()
+        return (p.is_file() or (p.with_suffix(".html").is_file() if not p.suffix else False) or (p / "index.html").is_file()
+                or current_version_address(out, path))
 
     for f in out.rglob("*.html"):
         s = f.read_text(encoding="utf-8")
@@ -466,7 +477,7 @@ def check_bar(out: Path, mod=None) -> list[str]:
         pages["/lookup"] = mod.answer("/lookup")[2].decode("utf-8")
         pages["/lookup?id=DF000000000000"] = mod.answer("/lookup?id=DF000000000000")[2].decode("utf-8")
     for name, s in pages.items():
-        record = re.fullmatch(r"r/DF\d{12}\.html", name)
+        record = re.fullmatch(r"r/DF\d{12}(?:/v\d+)?\.html", name)     # an earlier version is a record's page too
         home = name == "index.html"
         bars = re.findall(r'<header class="site">(.*?)</header>', s, re.S)
         if len(bars) != 1:
@@ -640,6 +651,9 @@ def check_shown(stored: dict, out: Path) -> list[str]:
     return errs
 
 
+HISTORY_LINES: dict = {}   # each record's ledger lines, version 1 first; filled by check() from the store's ledger
+
+
 def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
     """Every other row the page and text show, held to the record's own field by the check's own formatting (sixth blind
     read, A-90: sample size, the end date, the design, descriptions, the licence, the citation and more could change in
@@ -684,11 +698,11 @@ def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
         q = re.search(r"<dt>What it set out to do, in the source&#x27;s words</dt><dd><blockquote>(.*?)</blockquote>", h, re.S)
         if not q or html.unescape(q.group(1)) != aim:
             errs.append(f"{rid}: its page does not give the source's aim in the source's words")
-    want("Version", f"{r['version']} · {r['status']}")
+    want("Version", version_row(r, HISTORY_LINES.get(rid, [])))
     if r["content_hash"] not in rows.get("Content hash", ""):
         errs.append(f"{rid}: its page does not give its content hash")
     cite = re.search(r'<p class="cite">(.*?)</p>', h, re.S)
-    own = f"DeepFind ({r['dates']['added'][:4]}). Record {rid}, version {r['version']}: {r['summary']} {r['url']}"
+    own = f"DeepFind ({r['dates']['added'][:4]}). Record {rid}, version {r['version']}: {r['summary']} {r['url']}/v{r['version']}"
     if not cite or text_of(cite.group(1)) != re.sub(r"\s+", " ", own):
         errs.append(f"{rid}: its page's citation is not the record's own (ID, version, summary, address)")
     # the rest of the text, line by line, and the rest of the page's rows (eighth blind read, A-92: twenty text lines and
@@ -889,7 +903,81 @@ def served(out: Path, url: str) -> bool:
     if path in ("/lookup", "/"):
         return path == "/lookup" or (out / "index.html").is_file()
     p = out / path.lstrip("/")
-    return p.is_file() or (not p.suffix and p.with_suffix(".html").is_file()) or (p / "index.html").is_file()
+    return (p.is_file() or (not p.suffix and p.with_suffix(".html").is_file()) or (p / "index.html").is_file()
+            or current_version_address(out, path))
+
+
+def current_version_address(out: Path, path: str) -> bool:
+    """/r/<ID>/v<N> of a record's current version: the lookup sends it to /r/<ID> (round 5; check_answers holds that)"""
+    m = re.fullmatch(r"/r/(DF\d{12})/v(\d+)(\.json|\.txt)?", path)
+    f = out / "r" / f"{m.group(1)}.json" if m else None
+    return bool(f and f.is_file() and json.loads(f.read_text(encoding="utf-8"))["version"] == int(m.group(2)))
+
+
+def version_row(r: dict, ledger_lines: list) -> str:
+    """what the page's Version row says (design request 41), by the check's own wording"""
+    if r["version"] > 1:
+        e = next(x for x in ledger_lines if x["version"] == r["version"])
+        w = f"{r['version']}, the current version, corrected on {shown_date(e['date'])}"
+    else:
+        w = "1, the first and current version"
+    return w + ("" if r["status"] == "active" else f" · {r['status']}")
+
+
+def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[str]:
+    """every earlier version served as kept, said to be earlier, kept out of search indexes and pointing to the current one;
+    every record's versions.json its ledger lines; the current page linked to the version before it"""
+    errs = []
+    by_id: dict = {}
+    for e in ledger:
+        by_id.setdefault(e["id"], []).append(e)
+    for rid, (p, r) in sorted(stored.items()):
+        lines = by_id.get(rid, [])
+        if [e["version"] for e in lines] != list(range(1, r["version"] + 1)):
+            errs.append(f"{rid}: its ledger lines are not versions 1 to {r['version']}")
+            continue
+        vf = out / "r" / rid / "versions.json"
+        if vf.is_file():
+            doc = json.loads(vf.read_text(encoding="utf-8"))
+            if doc.get("current_version") != r["version"] or [v["version"] for v in doc.get("versions", [])] != \
+                    list(range(1, r["version"] + 1)) or any(v["content_hash"] != e["content_hash"] or v.get("why") != e.get("why")
+                                                           or v.get("changed") != e.get("changed")
+                                                           for v, e in zip(doc["versions"], lines)):
+                errs.append(f"{rid}: versions.json is not its ledger lines")
+        page = (out / "r" / f"{rid}.html").read_text(encoding="utf-8") if (out / "r" / f"{rid}.html").is_file() else ""
+        if f'<link rel="version-history" href="{SITE}/r/{rid}/versions.json">' not in page:
+            errs.append(f"{rid}: its page does not link its version history")
+        if r["version"] > 1:
+            if f'<link rel="predecessor-version" href="{SITE}/r/{rid}/v{r["version"] - 1}">' not in page:
+                errs.append(f"{rid}: its page does not link the version before it")
+            if 'id="versions"' not in page:
+                errs.append(f"{rid}: its page has no Versions section")
+            e = lines[-1]
+            if e.get("material") and f"<strong>Corrected on " not in page:
+                errs.append(f"{rid}: a correction of what a reader concludes is not said under its first line")
+        for k in range(1, r["version"]):
+            kept = store / "versions" / f"{int(rid[2:12]) // 1000:07d}" / rid / f"v{k}.json"
+            vj, vh, vt = (out / "r" / rid / f"v{k}.{x}" for x in ("json", "html", "txt"))
+            if not kept.is_file() or not vj.is_file() or vj.read_bytes() != kept.read_bytes():
+                errs.append(f"{rid}/v{k}.json: not the store's kept version byte for byte")
+                continue
+            old = json.loads(kept.read_text(encoding="utf-8"))
+            h = vh.read_text(encoding="utf-8") if vh.is_file() else ""
+            t = re.search(r"<title>(.*?)</title>", h, re.S)
+            if not t or not html.unescape(t.group(1)).startswith(f"Version {k}, since corrected: "):
+                errs.append(f"{rid}/v{k}: its title does not start 'Version {k}, since corrected:'")
+            follow = "follow" if launch_open() else "nofollow"
+            if f'<meta name="robots" content="noindex, {follow}">' not in h or 'rel="canonical"' in h:
+                errs.append(f"{rid}/v{k}: an earlier version is not noindex, {follow} with no canonical link")
+            if "<strong>An earlier version.</strong>" not in h or f'<link rel="latest-version" href="{SITE}/r/{rid}">' not in h:
+                errs.append(f"{rid}/v{k}: does not say it is an earlier version and where the current one is")
+            h1 = re.search(r"<h1>(.*?)</h1>", h, re.S)
+            if not h1 or html.unescape(h1.group(1)) != old["summary"]:
+                errs.append(f"{rid}/v{k}: its first line is not that version's summary")
+            tl = vt.read_text(encoding="utf-8").splitlines() if vt.is_file() else [""]
+            if tl[0] != old["summary"] or not any(x.startswith(f"An earlier version: this is version {k} of {rid}.") for x in tl):
+                errs.append(f"{rid}/v{k}.txt: does not open with that version's summary and say it is an earlier version")
+    return errs
 
 
 def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) -> list[str]:
@@ -1154,7 +1242,9 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
         own += [x for x in txt.splitlines() if rid in x]
         for line in own:
             st, hd, _ = mod.answer("/lookup?id=" + quote(line))
-            if st != 302 or hd.get("Location") not in (f"/r/{rid}", f"/r/{rid}.json", f"/r/{rid}.txt"):
+            # a line naming its version history goes to it (round 5), any other to the record
+            to = (f"/r/{rid}/versions.json",) if f"/r/{rid}/versions.json" in line else (f"/r/{rid}", f"/r/{rid}.json", f"/r/{rid}.txt")
+            if st != 302 or hd.get("Location") not in to:
                 errs.append(f"{rid}: the lookup does not take its own line back to it ({line[:60]!r}: {st})")
                 break
 
@@ -1239,10 +1329,15 @@ def site_text(store: Path, out: Path) -> str:
         return "\n".join(x.strip() for x in re.split(r"(?=<(?!/?(?:a|b|i|em|code|span|small|wbr)\b))|\n", t) if x.strip())
 
     parts = []
-    built = sorted(f for f in out.rglob("*") if f.is_file() and not re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name)
-                   and f.suffix not in (".woff2", ".jsonl"))
+
+    def own(f: Path) -> bool:
+        # a record's files, and its versions under /r/<ID>/ (round 5): the store decides them, check_versions holds them,
+        # and their words are render.py's and build.py's, approved below
+        rel = str(f.relative_to(out))
+        return bool(re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name) or re.fullmatch(r"r/DF\d{12}/.+", rel))
+    built = sorted(f for f in out.rglob("*") if f.is_file() and not own(f) and f.suffix not in (".woff2", ".jsonl"))
     parts.append("## files\n" + "\n".join(sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file()
-                                                    and not re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name))))
+                                                    and not own(f))))
     for f in built:
         parts.append(f"## /{f.relative_to(out)}\n" + norm(f.read_text(encoding="utf-8")))
     parts.append("## a library row (the worked example)\n" + norm(row, store_values=False))

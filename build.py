@@ -165,6 +165,40 @@ def set_ledger(store: Path) -> None:
     LEDGER["unclear"] = len({i for c in kp["classes"].values() if c.get("answer_if_confirmed") == "unclear" for i in c["ids"]})
 
 
+def load_history(store: Path) -> None:
+    """round 5 (6 Dec 2026): each record's ledger lines, version 1 first, and every earlier version as published, kept by
+    the store at versions/<number // 1000>/<ID>/v<N>.json (design requests 40 and 41)"""
+    render.HISTORY.clear()
+    render.KEPT.clear()
+    for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines():
+        if x.strip():
+            e = json.loads(x)
+            render.HISTORY.setdefault(e["id"], []).append(e)
+    for p in sorted((store / "versions").rglob("v*.json")) if (store / "versions").is_dir() else []:
+        r = json.loads(p.read_text(encoding="utf-8"))
+        render.KEPT.setdefault(r["id"], {})[r["version"]] = r
+
+
+def versions_doc(current: dict) -> dict:
+    """/r/<ID>/versions.json: each version's address, data, content hash, who made it, why and what changed"""
+    out = []
+    for e in render.history(current):
+        n = e["version"]
+        at = render.SITE + f"/r/{current['id']}" + ("" if n == current["version"] else f"/v{n}")
+        out.append({"version": n, "address": at, "data": at + ".json", "content_hash": e["content_hash"], "date": e["date"],
+                    "made_by": {"kind": "import", "name": e.get("mapper")}, "why": e.get("why"),
+                    "changed": e.get("changed"), "material": e.get("material"),
+                    "current": n == current["version"]})
+    return {"id": current["id"], "current_version": current["version"], "status": current["status"],
+            "about": "Every version of this DeepFind record, newest last. An earlier version keeps its own address, "
+                     "/r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. "
+                     "made_by names the step that made each version; why says why it differs from the one before; changed "
+                     "lists the record's fields that differ; material is true when any of them is a field a reader concludes "
+                     "from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the "
+                     "advice).",
+            "versions": out}
+
+
 def first_issued(store: Path) -> str:
     lines = [json.loads(x) for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     return min(lines, key=lambda x: x["number"])["id"]
@@ -317,6 +351,7 @@ def build(store: Path, out: Path) -> dict:
     (out / "r").mkdir(parents=True)
     EXAMPLE["id"] = first_issued(store)
     set_ledger(store)
+    load_history(store)
     render.KNOWN = known_by_record(store)
     render.CRAWLERS_OPEN = crawlers_open()
     pairs = load_records(store)
@@ -326,6 +361,13 @@ def build(store: Path, out: Path) -> dict:
         stored = p.read_bytes()
         if files["json"].read_bytes() != stored:            # the data at the address is the store's record, byte for byte
             raise SystemExit(f"{r['id']}: the data written differs from the store's file")
+        # every earlier version at its own address, its data the store's kept file byte for byte (design request 40)
+        for n, old in sorted((render.KEPT.get(r["id"]) or {}).items()):
+            kept = store / "versions" / f"{int(r['id'][2:12]) // 1000:07d}" / r["id"] / f"v{n}.json"
+            render.render_version(old, r, out, kept.read_bytes())
+        (out / "r" / r["id"]).mkdir(exist_ok=True)
+        (out / "r" / r["id"] / "versions.json").write_text(json.dumps(versions_doc(r), ensure_ascii=False, indent=1) + "\n",
+                                                          encoding="utf-8")
     n = len(records)
     held = holdings(records)
     # the store's known-problems.json, byte for byte, where a program reading records finds it (A-91: only on GitHub)
@@ -658,6 +700,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 
 - [A record as data]({site}/r/{ex}.json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it
 - [A record as plain text]({site}/r/{ex}.txt): `/r/<ID>.txt`
+- [Every version of a record]({site}/r/{ex}/versions.json): `/r/<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text)
 - [A record's page]({site}/r/{ex}): `/r/<ID>`, for people
 - [The library]({site}/r): every issued record, its first line and its ID
 
@@ -696,7 +739,14 @@ There is no search for programs yet: to find records on a topic, read the librar
             f'<a href="{render.FORMAT_URL}">Negative Result Record</a> format 0.1: exactly the file the record store holds. '
             f'<a href="/r/{ex}.json">Example</a></dd></div>'
             f'<div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/{ex}.txt">Example</a></dd></div>'
-            "<div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record\'s first version, sent to the record itself: every record is still at its first version.</dd></div>"
+            + ("<div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record\'s first version, sent to the record itself: every "
+               "record is still at its first version.</dd></div>" if {r["version"] for r in records} == {1} else
+               "<div><dt><code>/r/&lt;ID&gt;/v&lt;N&gt;</code></dt><dd>An earlier version as it was issued: its page, its data "
+               "(<code>.json</code>, byte for byte the file the record store keeps) and its text (<code>.txt</code>). "
+               "The current version\'s number sends to the record itself.</dd></div>")
+            + f'<div><dt><code>/r/&lt;ID&gt;/versions.json</code></dt><dd>Every version of the record, as data: each one\'s '
+            f'address, content hash, date, who made it, and for a correction why and what changed. '
+            f'<a href="/r/{ex}/versions.json">Example</a></dd></div>'
             '<div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl>'
             "<h2>Check an ID</h2>"
             f"<p>{esc(id_line(ex))}</p>"
@@ -774,6 +824,7 @@ def function_block(store: Path) -> str:
                       f"EXAMPLE_ID = {EXAMPLE['id']!r}",
                       f"DRAFTS = {drafts_issued(store)!r}",
                       f"SOURCE_IDS = {source_ids(store)!r}",
+                      f"VERSIONS = {current_versions(store)!r}",
                       f"CRAWLERS_OPEN = {crawlers_open()!r}",
                       FUNCTION_END])
 
@@ -787,6 +838,16 @@ def source_ids(store: Path) -> dict:
         if re.fullmatch(r"NCT[0-9]{8}", r["source"]["record_id"]):
             out[r["source"]["record_id"]] = r["id"]
     return dict(sorted(out.items()))
+
+
+def current_versions(store: Path) -> dict:
+    """ID -> its current version, for records past version 1 (round 5): the lookup sends an earlier version to its address"""
+    out = {}
+    for f in sorted((store / "records").rglob("DF*.json")):
+        r = json.loads(f.read_text(encoding="utf-8"))
+        if r["version"] > 1:
+            out[r["id"]] = r["version"]
+    return out
 
 
 def drafts_issued(store: Path) -> dict:

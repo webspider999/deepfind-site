@@ -39,6 +39,10 @@ h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 a{color:var(--accent)}
 .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
 .note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -375,6 +379,10 @@ h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 a{color:var(--accent)}
 .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
 .note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -608,6 +616,13 @@ main{overflow-wrap:anywhere}
 </dd>
 </div>
 <div>
+<dt><code>/r/&lt;ID&gt;/versions.json</code>
+</dt>
+<dd>Every version of the record, as data: each one's address, content hash, date, who made it, and for a correction why and what changed. <a href="/r/
+<ID>/versions.json">Example</a>
+</dd>
+</div>
+<div>
 <dt><code>/r</code>
 </dt>
 <dd>The library: every issued record, its first line and its ID.
@@ -753,7 +768,7 @@ main{overflow-wrap:anywhere}
 </h2>
 <p>These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 156 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 49 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 139 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 5 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </p>
 <p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>. Who assigned those from the registry&#x27;s stop reason is named in <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>: in every record so far, a model, named with its version, which can misread a stop reason. For a <code>yes</code>, DeepFind&#x27;s fixed rules on the registry&#x27;s own words also had to agree with that reading, and before its ID was issued each record passed a model&#x27;s check against the registry and a blind read; the record itself names only the classifier. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. The categories in <code>stop_reasons</code> are the classifier&#x27;s: <code>Negative</code> means the trial was stopped for lack of efficacy or futility, nothing more. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 </p>
@@ -891,6 +906,10 @@ h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 a{color:var(--accent)}
 .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
 .note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -1138,7 +1157,7 @@ main{overflow-wrap:anywhere}
 <ID> to
 <ID>). Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 156 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 49 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 139 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 5 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </dd>
 </div>
 <div>
@@ -1439,6 +1458,10 @@ h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 a{color:var(--accent)}
 .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
 .note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -1644,7 +1667,7 @@ main{overflow-wrap:anywhere}
 <p class="lede">So far it holds
 <HOLDINGS>. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 156 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 49 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 139 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 5 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </p>
 <label class="asklabel" for="id">Look up a DeepFind ID
 </label>
@@ -1768,102 +1791,14 @@ main{overflow-wrap:anywhere}
 {
 "about": "Issued DeepFind records with a known problem, by class: what a reader may get wrong (says), how it was found, and, where the class may make the record's answer wrong, the answer the format gives if a reading of the record confirms it (answer_if_confirmed): the format says evidence from outside a trial never counts against its claim. The record itself still carries its first answer, which the format's validator works out from the classifier's stop reasons. Version 2 of each listed record says what the reading found; where the stop rests on another trial or the programme, it records that as format 0.1.3 lets DeepFind's named rules do (the stop reason Another Study, replacing the classifier's, with the evidence named in the outcome), which the validator works out as unclear. This file is also served at https://deepfind.com/known-problems.json. withdrawn_listings gives every listing found wrong and taken out, with why. lesson is an ID in DeepFind's internal lesson banks; says is complete without it. Every listed record gets version 2 once serving earlier versions is built; until then read a listed record with its problem in mind. A record not listed has no known problem, which is not proof it has none.",
 "made_by": "deepfind-pipeline review/known_problems.py",
-"records_with_a_known_problem": 156,
+"records_with_a_known_problem": 139,
 "issued": 240,
 "classes": {
 "stop_may_rest_on_another_trial": {
 "lesson": "L-ctgov-62",
 "found_by": "scan, to be read",
-"says": "Counts against its claim on a stop that may rest on another trial of the same drug or on the programme's decision, not on this trial's own result: its stop names the programme, the sponsor's or company's decision or other trials; or, within six months of it, another trial of the same drug, one few organisations test, gives the same uncommon stop reason; or, within six months of it, the same organisation stopped another trial of the same drug, one few organisations test, for a reason that is not about running the trial, or anyone stopped a trial of it naming a regulator or a market withdrawal; or it extends earlier trials of the drug and stopped for lack of efficacy. The format says evidence from outside a trial never counts against its claim, so if the stop rests on such evidence the record's answer is unclear, not yes.",
+"says": "Counts against its claim on a stop whose own reason names evidence or a decision beyond this trial: another or a parent trial, the programme or the drug's development being stopped, every trial of the drug, or a regulator's demand or a market withdrawal; or it extends earlier trials of the drug, stopped for lack of efficacy, and its reason names nothing of its own. The format says evidence from outside a trial never counts against its claim, so if the stop rests on such evidence the record's answer is unclear, not yes.",
 "ids": [
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
 "
 <ID>",
 "
@@ -2187,26 +2122,6 @@ main{overflow-wrap:anywhere}
 "says": "The registry holds posted results that the record does not show.",
 "ids": [
 "
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
-<ID>",
-"
 <ID>"
 ]
 },
@@ -2385,10 +2300,6 @@ main{overflow-wrap:anywhere}
 "
 <ID>",
 "
-<ID>",
-"
-<ID>",
-"
 <ID>"
 ]
 },
@@ -2464,7 +2375,7 @@ main{overflow-wrap:anywhere}
 },
 "stop_of_one_cohort_read_as_the_trial": {
 "lesson": "L-ctgov-44",
-"found_by": "read by a person or a blind read",
+"found_by": "scan, to be read",
 "says": "Its stop covered one cohort or part of the trial, and the record reads it as the whole trial's.",
 "ids": [
 "
@@ -2473,7 +2384,7 @@ main{overflow-wrap:anywhere}
 },
 "two_records_share_a_claim": {
 "lesson": "L-ctgov-61",
-"found_by": "read by a person or a blind read",
+"found_by": "scan, exact",
 "says": "Two records state the same claim word for word, so a reader cannot tell them apart by it.",
 "ids": [
 "
@@ -2513,10 +2424,10 @@ main{overflow-wrap:anywhere}
 <ID>"
 ],
 "reason": "Each registered an outcome about whether the drug works as a secondary outcome (a response rate, progression-free survival, a disease activity score), so its stop for lack of efficacy may rest on its own result: the class now holds only trials that registered no such outcome.
-<ID>,
 <ID> and
 <ID> are listed under stop_may_rest_on_another_trial instead (
-<ID> from 6 Dec 2026, after the eighth blind read found it in no class).",
+<ID> from 6 Dec 2026, after the eighth blind read found it in no class);
+<ID> was until the blind read A-93 found its stop rested on its own data.",
 "found_by": "read by DeepFind's build",
 "date": "2026-12-06"
 },
@@ -2561,6 +2472,144 @@ main{overflow-wrap:anywhere}
 "reason": "Its stop names the chemoradiotherapy's toxicity itself, so the stop is not read as the operation's by mistake.",
 "found_by": "read by a blind read",
 "date": "2026-12-06"
+},
+{
+"class": "stop_may_rest_on_another_trial",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+],
+"date": "2026-12-06",
+"found_by": "read by a blind read",
+"reason": "A blind read with each registry entry open (A-93) found these listed on the registry's other entries, not on what their own stop reason says: the stop rested on the trial's own data (its own committee, interim analysis, data, people, acronym or study code); or on a decision taken on several trials of the drug, this one's data among them, so the evidence is its own as well; or the match ran through a drug given beside the tested one, a laboratory procedure or a trial in another disease; or \"terminated by the Sponsor\", \"decided to terminate\" and \"voluntarily\" said who stopped it, not on what. The class now lists only a stop whose own reason names evidence or a decision beyond the trial, and an extension stopped for lack of efficacy whose reason names nothing of its own. Their answer, yes, stands."
+},
+{
+"class": "posted_result_not_shown",
+"ids": [
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>",
+"
+<ID>"
+],
+"date": "2026-12-06",
+"found_by": "read by DeepFind's build",
+"reason": "Their registry entries hold posted results with no participant analysed for any primary outcome, so there are no numbers to show, and each record says so (\"with no participants analysed for the first primary outcome\"). The class now lists only records whose registry entry holds numbers they do not show."
+},
+{
+"class": "two_treatments_read_as_one",
+"ids": [
+"
+<ID>",
+"
+<ID>"
+],
+"date": "2026-12-06",
+"found_by": "read by DeepFind's build",
+"reason": "
+<ID> names one treatment, the registry's own name with commas in it, in quotation marks (\"Vicryl-plus, monocryl-plus, PDS-plus (Triclosan-coated Sutures)\");
+<ID> says the two were given \"(each in arms of its own)\". Neither can be read as one combined treatment. The class no longer lists a quoted name or a claim that says how the arms gave them."
 }
 ]
 }
@@ -2571,7 +2620,7 @@ main{overflow-wrap:anywhere}
 <HOLDINGS>.
 These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind's ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model's check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 156 of the 240, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 49 of them the answer may be `unclear`, not the `yes` they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason. These counts are not a rate for stopped trials in general.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model's check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 139 of the 240, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 5 of them the answer may be `unclear`, not the `yes` they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason. These counts are not a rate for stopped trials in general.
 Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far, a model, named with its version, which can misread a stop reason. For a `yes`, DeepFind's fixed rules on the registry's own words also had to agree with that reading, and before its ID was issued each record passed a model's check against the registry and a blind read; the record itself names only the classifier. The registry's own words are kept in `source.original_labels.whyStopped`. The categories in `stop_reasons` are the classifier's: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 <ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
@@ -2586,6 +2635,11 @@ There is no search for programs yet: to find records on a topic, read the librar
 - [A record as plain text](https://deepfind.com/r/
 <ID>.txt): `/r/
 <ID>.txt`
+- [Every version of a record](https://deepfind.com/r/
+<ID>/versions.json): `/r/
+<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/
+<ID>/v
+<N>` (`.json` for its data as issued, `.txt` for its text)
 - [A record's page](https://deepfind.com/r/
 <ID>): `/r/
 <ID>`, for people
@@ -2633,6 +2687,10 @@ h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 a{color:var(--accent)}
 .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
 .note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -2836,7 +2894,7 @@ main{overflow-wrap:anywhere}
 <p class="lede">Every record DeepFind has issued:
 <HOLDINGS>. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
 <N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 156 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 49 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Reviews since the issue found a problem in 139 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 5 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
 </p>
 <ROWS>
 </main>
@@ -3285,6 +3343,10 @@ h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 a{color:var(--accent)}
 .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
 .note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -3944,6 +4006,10 @@ h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 a{color:var(--accent)}
 .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
 .note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -4338,7 +4404,7 @@ footer .fnav a:hover{color:var(--fg);text-decoration:underline}
 <div>
 <dt>Version
 </dt>
-<dd>1 · active
+<dd>1, the first and current version
 </dd>
 </div>
 <div>
@@ -4376,9 +4442,10 @@ footer .fnav a:hover{color:var(--fg);text-decoration:underline}
 </h2>
 <p class="cite">DeepFind (2026). Record
 <ID>, version 1: The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer&#x27;s disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed). https://deepfind.com/r/
-<ID>
+<ID>/v1
 </p>
-<p class="citenote">The full reference, for a paper or a dataset's notes; to credit reuse, the Credit line above is enough.
+<p class="citenote">The full reference, for a paper or a dataset's notes; to credit reuse, the Credit line above is enough. The plain address, https://deepfind.com/r/
+<ID>, cites the record in whatever its current version is.
 </p>
 </section>
 </article>
@@ -4526,7 +4593,9 @@ Credit: DeepFind record
 Format: Negative Result Record 0.1, https://github.com/webspider999/negative-result-record
 Cite as: DeepFind (2026). Record
 <ID>, version 1: The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed). https://deepfind.com/r/
-<ID>
+<ID>/v1
+The plain address, https://deepfind.com/r/
+<ID>, cites the record in whatever its current version is.
 This record reports one attempt. Whether it counts against the claim is about this attempt alone, not a verdict on the claim.
 
 ## the lookup function's words
@@ -4541,6 +4610,7 @@ reason:
 <ul class="doors"> <li><a href="/r"><b>The library</b><span>Every issued record.</span></a> </li> </ul> </main> <footer>
 id:
 issued:
+Its earlier versions are at /r/
 data-issued-as="
 fails the ID check
 has no version
@@ -4548,6 +4618,7 @@ is a ClinicalTrials.gov number: DeepFind has issued no record of that trial so f
 is a draft ID
 is issued, but its record did not load
 is never issued
+to /r/
 yet
 | DeepFind
 "
@@ -4583,6 +4654,7 @@ yet
 )|(?:
 *
 +
+, at /r/
 -
 .
 .
@@ -4593,6 +4665,10 @@ yet
 /;,
 /[A-Z0-9]
 /r/
+/v
+/v1
+/versions
+/versions.json
 0
 1
 10
@@ -5110,7 +5186,6 @@ DF[ \-]?((?:[0-9][ \-]?){11}[0-9])
 DF[0-9]{12}
 DeepFind does not serve
 Each ClinicalTrials.gov number of an issued record, written as that record's ID (A-91, A-92).
-Every DeepFind record is at version 1 so far; its current version is at /r/
 Every ID in s, anywhere and however written (A-86, the fourth blind read: an ID after a '?' or '#' in prose, or written with spaces inside a sentence, was missed): DF and 12 digits, a space or dash allowed between any two, run together or not, never part of a longer run of digits. (ID, start, end) in order.
 I
 IDs starting DF9 belong to drafts, which are never published as records or cited. No record has been issued from this draft; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) says which draft each issued ID came from.
@@ -5123,6 +5198,7 @@ IV
 IX
 Issued only if this exact ID is the one the store issued for its running number (L-page-24: the number alone is not the ID).
 It is the ID of
+Its current version is version
 Its last two digits do not match the ten before them, so it was mistyped or made up. The check catches every single wrong digit and every swap of two neighbouring digits. Copy the ID again from where you found it.
 Its running number is 0, which DeepFind never issues. Check the digits.
 LATEST
@@ -5398,6 +5474,7 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 [0-9]+(?:ST|ND|RD|TH)
 [0-9]+(?:\.[0-9]+)*
 [0-9]+(?:\.[0-9]+)?
+[0-9]{1,6}
 [?#]
 [?&;](?:V|VERSIONS?|VER|REV|REVISION)=([^&#;\s]*)
 [?&]ID=$
@@ -5479,12 +5556,14 @@ zero
 <main> <article data-record-id="
 <p>
 <style>
-@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap} :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc} @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}} *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem} .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} article{overflow-wrap:anywhere} h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem} h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem} a{color:var(--accent)} .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem} .note.withdrawn{border-left-color:var(--warn)} dl{margin:0} dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} dd{margin:0} small{display:block;color:var(--muted);font-size:.86rem;font-weight:400} .trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0} .trust div{padding:.55rem 0 .6rem;min-width:0} .trust dt{font-size:.7rem} .trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem} .trust small{font-size:.78rem;line-height:1.35} .trust a{overflow-wrap:anywhere} .trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500} .scale{display:flex;gap:2px;margin:.22rem 0 .12rem} .scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .scale i.on{background:var(--fg)} .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0} .answers.four{grid-template-columns:repeat(2,minmax(0,1fr))} .answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere} .answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)} .answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650} .answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4} .answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem} .answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400} .rows{margin-top:.25rem} .rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)} .rows dt{padding-top:.2rem} .rows dt,.rows dd{min-width:0} blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem} p{margin:.25rem 0} code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere} ul{margin:0;padding-left:1.1rem} ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem} ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem} .tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem} .tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650} .tail h2{margin-top:1.5rem} .tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0} .cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px} .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)} footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem} @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}} @media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap} :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc} @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}} *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem} .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} article{overflow-wrap:anywhere} h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem} h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem} a{color:var(--accent)} .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem} .note.withdrawn{border-left-color:var(--warn)} .note.corrected{border-left-color:var(--accent)} article.earlier{border-left:3px dashed var(--accent);padding-left:1rem} .versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c} .versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)} dl{margin:0} dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} dd{margin:0} small{display:block;color:var(--muted);font-size:.86rem;font-weight:400} .trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0} .trust div{padding:.55rem 0 .6rem;min-width:0} .trust dt{font-size:.7rem} .trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem} .trust small{font-size:.78rem;line-height:1.35} .trust a{overflow-wrap:anywhere} .trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500} .scale{display:flex;gap:2px;margin:.22rem 0 .12rem} .scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .scale i.on{background:var(--fg)} .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0} .answers.four{grid-template-columns:repeat(2,minmax(0,1fr))} .answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere} .answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)} .answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650} .answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4} .answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem} .answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400} .rows{margin-top:.25rem} .rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)} .rows dt{padding-top:.2rem} .rows dt,.rows dd{min-width:0} blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem} p{margin:.25rem 0} code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere} ul{margin:0;padding-left:1.1rem} ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem} ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem} .tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem} .tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650} .tail h2{margin-top:1.5rem} .tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0} .cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px} .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)} footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem} @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}} @media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
 (
 (CC0).</p> </footer>
+(from
 (interval
 (read as
 (stop reasons:
+(this page)
 (tier
 <small>
 Content taken from a source stays under that source's terms.</p> <p>Written on the
@@ -5492,21 +5571,26 @@ Its answer may be unclear, not yes.
 Known problem, listed at
 and not yet reviewed by a person. Its ID starts with DF9: draft IDs are never issued, so this address will never be live.
 at version
+class="earlier"
 covers what DeepFind adds (summary sentence, classifications, structure). Content from
 format
 is a draft ID (DF9...): drafts are never published. Use --draft for a review copy, which says it is a draft and is kept out of search indexes.
+is not valid:
+is the current one, at
+of
 of 5:
 stays under its own terms:
 to
+version
 |
 | DeepFind
 ·
+"
 " title="
 ", not "
 ": the format says evidence from outside a trial never counts against its claim, and this trial's stop may rest on such evidence.
 ">
 ">
-"> <link rel="alternate" type="application/json" href="
 "> <meta name="robots" content="
 "> <meta property="og:description" content="
 "> <meta property="og:url" content="
@@ -5523,11 +5607,15 @@ to
 ):
 ,
 ,
+, an earlier version, since corrected
 , and
 , and as
 , by the registry's dates
 , from the source's text
 , imported from
+, made by
+, since corrected:
+, the current version, corrected on
 , version
 -
 -
@@ -5546,8 +5634,15 @@ to
 --example
 .
 .
+. <a href="#versions">What changed, and why</a> ·
+. Changed since:
+. Changed:
 . Claim tested:
 . Content from
+. It has been corrected: version
+. Why:
+.</p>
+.</strong> This is version
 .html
 .json
 .json" title="This record as data"> <link rel="alternate" type="text/plain" href="
@@ -5555,9 +5650,14 @@ to
 .txt" title="This record as plain text"> <meta property="og:type" content="article"> <meta property="og:site_name" content="DeepFind"> <meta property="og:title" content="
 /bulk
 /r/
+/v
+/versions.json
+/versions.json">
+1, the first and current version
 :
 :
 : reuse them freely, including for training AI models, and credit each by its ID and link.
+: this is version
 ;
 ; assigned by
 ; judged by
@@ -5565,6 +5665,8 @@ to
 <!doctype html> <html lang="en"> <head>
 </
 </a>
+</b>
+</b></p>
 </blockquote>
 </blockquote><small>The aim as the source registered it, not a result.</small>
 </code>
@@ -5575,13 +5677,17 @@ to
 </dd></div>
 </dd></div></dl>
 </dd></div><div><dt>Deposited by</dt><dd>
+</del>
 </dl>
 </dt><dd>
 </h1>
 </h2>
+</ins>
 </li>
+</ol>
 </p>
 </p> <p>
+</p><p>Now:
 </section>
 </small>
 </small></dd></div><div><dt>Added</dt><dd>
@@ -5594,15 +5700,18 @@ to
 <\/
 <a class="sid" href="
 <a href="
+<b>Version
 <blockquote>
 <body
 <code class="sid">
 <code>
+<del>
 <div class="wide"><dt>Where it does not apply,
 <div><dt>
 <dl class="
 <dl class="trust" aria-label="Who stands behind this record"><div><dt>Confidence</dt><dd>
 <h1>
+<h2 id="versions">Versions</h2><ol class="versions" reversed>
 <h2>Advice from
 <h2>Cite this record</h2><p class="cite">
 <h2>How it was pulled out of the paper</h2>
@@ -5617,15 +5726,29 @@ to
 <h2>Where this record came from</h2>
 <i class="on"></i>
 <i></i>
+<ins>
 <li>
 <li><code>
+<link rel="alternate" type="application/json" href="
 <link rel="canonical" href="
+<link rel="latest-version" href="
+<link rel="predecessor-version" href="
+<link rel="successor-version" href="
+<link rel="version-history" href="
 <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
-<p class="citenote">The full reference, for a paper or a dataset's notes; to credit reuse, the Credit line above is enough.</p>
+<p class="citenote">The full reference, for a paper or a dataset's notes; to credit reuse, the Credit line above is enough.
+<p class="note corrected"><strong>An earlier version.</strong> This is version
+<p class="note corrected"><strong>Corrected on
 <p class="note known"><strong>Known problem.</strong>
 <p class="note withdrawn"><strong>Withdrawn.</strong>
 <p class="note"><strong>Draft record.</strong>
 <p class="note"><strong>Example page.</strong> This ID is an example and has not been issued.</p>
+<p class="was">Was:
+<p class='why'>
+<p class='why'>The first version.</p></li>
+<p>
+<p><b>
+<p>Also changed:
 <section class="tail"><p class="tailh">For citing and reuse</p>
 <small>
 <small>Credit:
@@ -5638,6 +5761,7 @@ to
 <time datetime="
 <ul class="tags">
 <ul>
+>
 @
 @context
 @id
@@ -5651,6 +5775,7 @@ Advice (given by
 All records
 Also available as
 An AI agent
+An earlier version: this is version
 Artifact: an earlier positive result came from an artifact
 CC BY 4.0
 CC-BY-4.0
@@ -5667,6 +5792,7 @@ Content hash
 Content hash:
 Contradicted: the result went against the claim
 Contradicts
+Corrected on
 CreativeWork
 Credit:
 Data
@@ -5675,9 +5801,11 @@ Data:
 DataDownload
 Dataset
 DeepFind
+DeepFind
 DeepFind (
 DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 DeepFind record
+DeepFind's
 DeepFind's fixed rules,
 Deposited
 Deposited by:
@@ -5696,6 +5824,8 @@ Effect:
 Ended
 Entered by a person
 Entity:
+Every version, as data
+Every version, as data:
 Example record: this ID is an example and has not been issued.
 Extraction model:
 Field
@@ -5711,9 +5841,9 @@ How bad was the failure?
 How it got here
 How it got here:
 ID
+If a later version of DeepFind's mapper fixes this and passes every check, it gets a version 2, with this version kept; until then, read it with this in mind.
 Imported from a structured source
 Inconclusive: the test could not tell either way
-It gets a version 2 once earlier versions can be served; until then, read it with this in mind.
 Its answer to "Does it count against the claim?" may be "
 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
 Keywords
@@ -5761,6 +5891,7 @@ Prompt version
 Prompt version:
 Published
 Pulled out of a paper by a model
+RFC 5829's links between versions
 Recommended
 Recommended instead
 Record
@@ -5792,14 +5923,18 @@ Supersedes
 Taken on
 Tested on:
 The answer to "Does it count against the claim?", what it means for this record, and who worked it out.
+The plain address, {url}, cites the record in whatever its current version is.
 The source's own codes
 The summary, and for a record with a known problem a note of it: what a search result, a link preview and the page's structured data carry (seventh blind read, A-91: none of them said a record had a known problem).
 This draft is not released: no person has reviewed it, so it is not for citing, reuse or training AI models yet. Issued records are
 This record reports one attempt. Whether it counts against the claim is about this attempt alone, not a verdict on the claim.
+This version
+This version:
 Try it again as it was
 Unclear
 Unstable: the result did not hold steady
 Updated:
+Version
 Version
 What
 What DeepFind changed
@@ -5823,25 +5958,30 @@ Would it fail elsewhere too?
 Yes
 \1<wbr>
 \b(safe|safely|safety|tolerab\w*|harm\w*|adverse|side[- ]effects?|toxicit\w*)\b
+_
 __main__
 a classifier,
 a model,
 a person at DeepFind
 a person at DeepFind, from the source's text
 a second identified researcher puts their name to it
+a short change word by word (struck through, underlined); a rewrite as Was and Now
 abandon_route
 abandoned
 about
+active
 added
 advice
 agent
 agent_log
 ai_agent
+an earlier version at /r/<ID>/v<N>: its page and text say what it is; its data is the store's file, byte for byte
 answer_if_confirmed
 answers
 answers four
 application/json
 artifact_driven
+as data
 as the depositor judges it
 as the depositor reports it
 as the source judges it
@@ -5849,6 +5989,7 @@ briefSummary
 broad
 by
 change_method
+changed
 changes
 citation
 claim
@@ -5865,15 +6006,19 @@ creativeWorkStatus
 creator
 creditText
 curated
+current: the record's current version, when r is an earlier one (its page at /r/<ID>/v<N>)
 data
+date
 dateCreated
 dateModified
 dates
+delete
 deposit
 deposited
 depositor
 description
 design
+design request 41 (3): "2, the current version, corrected on <date>"; an earlier one says it was corrected
 distribution
 does_not_apply_when
 dose, model, protocol, equipment or software environment
@@ -5881,6 +6026,7 @@ draft_notice
 effect
 encodingFormat
 entities
+equal
 evidence_location
 evidence_quote
 extraction
@@ -5895,6 +6041,7 @@ first submitted to the registry on or before the day the study started
 format_version
 from the source's own result
 high_risk_false_progress
+how bad the failure was
 html
 http://
 https://
@@ -5911,6 +6058,7 @@ in the depositor's words
 in the source's words
 inconclusive
 index, follow, max-snippet:-1
+insert
 interval_high
 interval_level
 interval_low
@@ -5925,6 +6073,8 @@ licence
 license
 links
 low_risk_omission
+mapper
+material
 measure
 medium_risk_drift
 method
@@ -5935,6 +6085,7 @@ model
 name
 narrow_claim
 negative-result-record
+newest first: each version, who made it, why, and what changed field by field; links to read each as it was
 no
 noindex, follow
 noindex, nofollow
@@ -5962,6 +6113,7 @@ prompt_version
 published
 publisher
 r
+read it as it was
 recommended_action
 recommended_alternative
 record
@@ -5972,6 +6124,7 @@ registration
 registry
 related
 relation
+replace
 report
 reproduced
 result
@@ -6001,21 +6154,39 @@ stopped for lack of efficacy or futility
 stopped for safety or side effects
 stopped for what a model read as safety or side effects; the registry's own words say what was seen
 stopped_early
+subject
 summary
 supersedes
 tags
 tested_on
 tested_work
 text/plain
+the advice
+the claim tested
 the claim was tested and did not hold
 the claim was tested and did not hold, or what was tested did harm
+the confidence
+the date of the version this record is at, when it is a correction
 the depositor
+the entities named
+the field
+the fields a version changed, in the page's words; an answer with its from and to
+the first line
+the kind of failure
+the links
+the method
+the previous version
 the registry's completion date
 the registry's dates cannot tell whether it was submitted before the study started
+the related records
 the same failure was found again by an independent team
 the source
 the source does not say
 the source does not say enough to tell
+the stop reasons
+the subject
+the tags
+the version and its own address (design request 40): a citation leads to what was read, as arXiv and Zenodo do
 this sample, population or dataset
 transferability
 txt
@@ -6026,8 +6197,17 @@ unstable
 updated
 url
 utf-8
+v
 value
 version
+what happened
+what it was tested on
+where this record came from
+whether it counts against the claim
+whether it would fail elsewhere
+who judged how bad
+who read the stop reasons
+why
 withdrawal_reason
 withdrawn
 worked out from the stop reason
@@ -6128,12 +6308,13 @@ $id
 .1f
 .</b></p><p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p></section> <section id="check"><h2>Check your copy</h2> <p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p></section> <section id="read"><h2>Read it</h2> <p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 .</p></section> <section id="what"><h2>What is in it, and what is not</h2> <ul class="plain"><li>Issued records only. Drafts never enter the file.</li><li>
+.json
 .json">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/
 .json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The lookup takes the parameter <code>id</code> and, to ask for a version, <code>v</code> or <code>version</code>; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
 .json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes). Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`, and `issued_as` for a reviewed draft; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`, and `issued_as:` for a reviewed draft.
 .json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it - [A record as plain text](
-.txt">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record's first version, sent to the record itself: every record is still at its first version.</dd></div><div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl><h2>Check an ID</h2><p>
-.txt): `/r/<ID>.txt` - [A record's page](
+.txt">Example</a></dd></div>
+.txt): `/r/<ID>.txt` - [Every version of a record](
 /
 /api
 /api): the page for programs, with every `reason` and its HTTP status ## Download everything - [Download everything](
@@ -6147,11 +6328,16 @@ $id
 /r
 /r): every issued record, its first line and its ID ## Checking an ID - [Look up an ID](
 /r/
+/r/<ID>/versions.json: each version's address, data, content hash, who made it, why and what changed
 /schema/
 /schema/negative-result-record/0.1.json): the schema every record validates against, at its own `$id` - [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
 /sitemap.xml
 /sitemap.xml): every page's address ## The format and the record store - [The Negative Result Record format](
+/v
+/versions.json">Example</a></dd></div><div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl><h2>Check an ID</h2><p>
+/versions.json): `/r/<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text) - [A record's page](
 /where-to-publish
+07d
 1 January 2027
 31 December 2026
 404.html
@@ -6195,6 +6381,9 @@ $id
 <code>
 <div class="dl"> <h1 class="big">Download everything</h1> <p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p> <div class="dlcard"> <p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a><span><code>deepfind-records.jsonl</code>,
 <div><dt><code>
+<div><dt><code>/r/&lt;ID&gt;/v&lt;N&gt;</code></dt><dd>An earlier version as it was issued: its page, its data (<code>.json</code>, byte for byte the file the record store keeps) and its text (<code>.txt</code>). The current version's number sends to the record itself.</dd></div>
+<div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record's first version, sent to the record itself: every record is still at its first version.</dd></div>
+<div><dt><code>/r/&lt;ID&gt;/versions.json</code></dt><dd>Every version of the record, as data: each one's address, content hash, date, who made it, and for a correction why and what changed. <a href="/r/
 <h1 class="big">For programs and AI models</h1><p class="lede">Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text. No key or account is needed, and any web page may fetch them (<code>Access-Control-Allow-Origin: *</code>) at <code>https://deepfind.com</code> addresses, as every address here is written; <code>www.deepfind.com</code> only redirects there, and a browser does not follow that redirect for another site's page.</p><h2>A record</h2><dl class="rows"><div><dt><code>/r/&lt;ID&gt;</code></dt><dd>The record's page, for people. <a href="/r/
 <h1 class="big">Nothing at this address</h1><p class="lede">DeepFind has no page here. A record's address is <code>/r/</code> and its ID.</p>
 <h1 class="big">The library of failed attempts</h1><p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.</p><p class="lede">So far it holds
@@ -6240,12 +6429,14 @@ Every issued DeepFind record in one JSON Lines file with its SHA-256:
 Every reason's HTTP status, said from REASONS (A-84: a sentence written by hand said every miss at /lookup is 200).
 Every record DeepFind has issued:
 Every record so far counts against its claim; none that does not, or cannot say, has been issued yet.
+Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
 FNAV =
 FOOTER =
 FORM =
 For a study stopped early the answer is worked out from its `stop_reasons`. Who assigned those is named in `stop_reasons_by`, the field just before `counts_against_claim`; the format's spec says how every other kind of record is judged.
 For programs and AI models | DeepFind
 HTTP
+ID -> its current version, for records past version 1 (round 5): the lookup sends an earlier version to its address
 ISSUED =
 In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far,
 LOGO =
@@ -6270,6 +6461,7 @@ The store's issued running numbers (its ledger) as closed ranges: [(3, 242)] for
 These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
 User-agent: * Allow: / Sitemap:
 User-agent: * Disallow: /
+VERSIONS =
 Well formed, but no record has this ID yet.
 What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never defined). The example is the store's first issued record.
 What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said all 240 count against their claim, so a model could take the file for a cross-section of stopped trials).
@@ -6286,6 +6478,7 @@ abandoned
 about
 active
 added
+address
 all
 answer_if_confirmed
 api
@@ -6295,15 +6488,21 @@ attempt
 attempts
 bulk
 bulk_sha256
+changed
 changes
 classes
 clinical trial
 clinical trials
 closed
 confidence_tier
+content_hash
 counts_against_claim
 crawlers
 curated
+current
+current_version
+data
+date
 dates
 deepfind-records.jsonl
 deepfind-records.jsonl.sha256
@@ -6319,10 +6518,12 @@ field
 fonts
 id
 ids
+import
 index, follow
 index.html
 issued.jsonl
 json
+kind
 known
 known-problems.json
 lack of efficacy or futility
@@ -6333,6 +6534,9 @@ ledger
 licence
 llms.txt
 lookup.py
+made_by
+mapper
+material
 method_dead_end
 model
 name
@@ -6356,6 +6560,7 @@ records_with_a_known_problem
 reserved_not_issued
 robots.txt
 robots.txt, sitemap.xml, llms.txt and the page for programs (/api): what crawlers, models and programs read first. Each says only what the build itself serves; check_site.py holds them to the built files and to the store.
+round 5 (6 Dec 2026): each record's ledger lines, version 1 first, and every earlier version as published, kept by the store at versions/<number // 1000>/<ID>/v<N>.json (design requests 40 and 41)
 rules
 run
 running numbers
@@ -6394,10 +6599,15 @@ under /r/
 unknown_form
 updated
 utf-8
+v
+v*.json
 version
+versions
+versions.json
 were
 where-to-publish.html
 whoever each record's `stop_reasons_by` names
+why
 yes
 {ID: [{says, answer_if_confirmed}]} from the store's known-problems.json, in its class order.
 …</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>Every page's address.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div><div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt><dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl><p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p><h2>Using the records</h2><p>
