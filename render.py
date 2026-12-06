@@ -581,7 +581,9 @@ def rows(items: list[tuple[str, str]], cls: str = "rows") -> str:
 
 # ---------- structured data for search engines and crawlers ----------
 
-def json_ld(r: dict) -> str:
+def json_ld(r: dict, earlier: bool = False) -> str:
+    """schema.org data for the page. An earlier version's page describes that version at its own address, never the
+    current record's (A-95: all 66 version 1 pages gave the current record's @id, url and files with version 1's words)"""
     src = r["source"]
     based_on = {"@type": "CreativeWork", "name": src["name"], "license": src["licence"]}
     if src.get("record_id"):
@@ -595,11 +597,12 @@ def json_ld(r: dict) -> str:
             creator["@id"] = dep["id"]
     else:
         creator = {"@type": "Organization", "name": dep.get("name") or "DeepFind"}
+    here = version_url(r) if earlier else r["url"]
     data = {
         "@context": "https://schema.org",
         "@type": "Dataset",
-        "@id": r["url"],
-        "url": r["url"],
+        "@id": here,
+        "url": here,
         "identifier": r["id"],
         "name": title_of(r).split(" | ")[0],
         "description": description(r),
@@ -613,10 +616,12 @@ def json_ld(r: dict) -> str:
         "copyrightNotice": licence_scope(r),
         "isAccessibleForFree": True,
         "distribution": [
-            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": r["url"] + ".json"},
-            {"@type": "DataDownload", "encodingFormat": "text/plain", "contentUrl": r["url"] + ".txt"},
+            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": here + ".json"},
+            {"@type": "DataDownload", "encodingFormat": "text/plain", "contentUrl": here + ".txt"},
         ],
     }
+    if earlier:
+        data["isPartOf"] = {"@type": "Dataset", "@id": r["url"], "url": r["url"]}   # the record, at its current version
     if r["dates"].get("updated"):
         data["dateModified"] = r["dates"]["updated"]
     if r.get("tags"):
@@ -849,7 +854,9 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     parts.append("".join(tail))
 
     # an earlier version is never indexed; its links are followed only once crawlers are let in (launch.json)
+    # a record with a known problem stays out of indexes once crawlers are let in, until it is clean (Web, 6 Dec 2026)
     robots = ("noindex, nofollow" if draft else "noindex, follow" if example or (earlier and CRAWLERS_OPEN) else
+              "noindex, follow" if CRAWLERS_OPEN and KNOWN.get(r["id"]) else
               "index, follow, max-snippet:-1" if CRAWLERS_OPEN else "noindex, nofollow")
     title = (f"Version {r['version']}, since corrected: " if earlier else "") + title_of(r)
     head = f"""<meta charset="utf-8">
@@ -865,7 +872,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
 <meta property="og:description" content="{esc(description(r))}">
 <meta property="og:url" content="{esc(here)}">
 <script type="application/ld+json">
-{json_ld(r)}
+{json_ld(r, earlier)}
 </script>"""}
 <style>
 {CSS}

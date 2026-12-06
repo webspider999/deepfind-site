@@ -16,7 +16,7 @@ byte for byte as stored, the plain text), and the pages around them:
   /404.html     the page for any address that holds nothing
   /robots.txt   every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every
                 crawler asked to stay out
-  /sitemap.xml  every page's address (Day 10)
+  /sitemap.xml  every page search engines may index (Day 10; earlier versions and listed records left out)
   /llms.txt     how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout)
   /api          every address a program uses, and every answer the ID lookup gives (Day 10)
 /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json).
@@ -53,9 +53,20 @@ def crawlers_open() -> bool:
     return state == "open"
 
 
-def robots_txt(site: str) -> str:
+ROBOTS_NOTE = ("# Earlier versions of corrected records, and records listed in /known-problems.json, are kept out of "
+               "indexes until each is clean; so is the bulk file, which holds every record, while any is listed.")
+
+
+def robots_txt(site: str, listed=()) -> str:
+    """open: every crawler welcome, but not to earlier versions (their pages, data and text) or to the records listed
+    with a known problem, which stay out until each is clean (Web, 6 Dec 2026; A-95: opened, an earlier version's data
+    read as the current record); closed: every crawler asked to stay out"""
     if crawlers_open():
-        return f"User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n"
+        rules = ["User-agent: *", ROBOTS_NOTE, "Allow: /", "Disallow: /r/*/v", "Allow: /r/*/versions.json"]
+        rules += [f"Disallow: /r/{i}" for i in sorted(listed)]
+        if listed:      # the bulk file holds the listed records too, with no mark (a program reading /bulk is told)
+            rules.append("Disallow: /bulk/deepfind-records.jsonl")
+        return "\n".join(rules) + f"\n\nSitemap: {site}/sitemap.xml\n"
     return "User-agent: *\nDisallow: /\n"
 EXTRA_CSS = """
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
@@ -195,7 +206,7 @@ def versions_doc(current: dict) -> dict:
             "about": "Every version of this DeepFind record, newest last. An earlier version keeps its own address, "
                      "/r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. "
                      "made_by names the step that made each version; why says why it differs from the one before; changed "
-                     "lists the record's fields that differ; material is true when any of them is a field a reader concludes "
+                     "lists the record's fields that differ, but for its dates, which change with every version; material is true when any of them is a field a reader concludes "
                      "from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the "
                      "advice).",
             "versions": out}
@@ -584,7 +595,9 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
         '<section id="what"><h2>What is in it, and what is not</h2>\n'
         '<ul class="plain"><li>Issued records only. Drafts never enter the file.</li>'
         f"<li>{now}</li>"
-        "<li>There is no list of changes yet: to bring a copy up to date, download the file again and compare its SHA-256.</li></ul>"
+        "<li>There is no single list of changes yet. Every record lists its own versions at <code>/r/&lt;ID&gt;/versions.json</code>, "
+        "and the record store's ledger (<code>ledger/issued.jsonl</code> on GitHub) has a line for every record issued and "
+        "every correction, with its date. To bring a copy up to date, download the file again and compare its SHA-256.</li></ul>"
         '<p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> '
         "on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in "
         "plain words.</p></section>\n"
@@ -664,8 +677,10 @@ ID_FIELD = ("`id` is the ID as read from what was asked, not proof a record has 
             "issued ID asked for plainly is sent to its record); `found` says the same, kept for programs that read it; "
             "for a draft that was reviewed and issued, `issued_as` gives the ID it was issued as. Only what is attached to "
             "the ID is read as part of the request: an ending or a version right after it on the same line (`/v2`, `@v2`, "
-            "`.2`, ` version 2`, ` version two`, ` second version`, ` rev 2`, ` edition 2`), or a version parameter in the "
-            "ID's own address: `v`, `version`, `versions`, `ver`, `rev` or `revision`, in any case at `/lookup`; on a "
+            "`.2`, ` version 2`, ` version two`, ` second version`, ` rev 2`, ` edition 2`, ` - v2`, ` [v2]`, "
+            "` latest version`, ` previous version`, ` original version`), or a version parameter in the ID's own address: "
+            "`v`, `version`, `versions`, `ver`, `rev` or `revision`, its value a number, `v2`, a word (`two`, `second`), "
+            "`latest` or `previous`, in any case at `/lookup`; on a "
             "record's own file (`/r/<ID>.json?v=2`) only all lower case, all capitals or a capital first are read. A "
             "ClinicalTrials.gov number of an issued record is read as that record's ID; letters run on to an ID's twelve "
             "digits answer `unknown_form`")
@@ -682,11 +697,15 @@ def machine_files(out: Path, records: list, held: str, n: int, size: int, digest
     Each says only what the build itself serves; check_site.py holds them to the built files and to the store."""
     ex = EXAMPLE["id"]
     site = render.SITE
-    (out / "robots.txt").write_text(robots_txt(site), encoding="utf-8")
+    listed = sorted(i for i, k in render.KNOWN.items() if k)
+    (out / "robots.txt").write_text(robots_txt(site, listed), encoding="utf-8")
 
-    # sitemap: the site's pages, then every issued record's page, newest number last; lastmod only where a record says it
+    # sitemap: the site's pages, then every issued record's page that search engines may index, newest number last (a
+    # record listed in known-problems.json stays out until it is clean); lastmod only where a record says it
     urls = [f"<url><loc>{site}{p}</loc></url>" for p in SITE_PAGES]
     for r in records:
+        if r["id"] in listed:
+            continue
         when = r["dates"].get("updated") or r["dates"]["added"]
         urls.append(f"<url><loc>{site}/r/{r['id']}</loc><lastmod>{when}</lastmod></url>")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -726,7 +745,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 - [Download everything]({site}/bulk): the page for the file: how to check your copy, read it and credit it
 - [Every record, one per line]({site}/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
-- [The sitemap]({site}/sitemap.xml): every page's address
+- [The sitemap]({site}/sitemap.xml): every page search engines may index: the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 
 ## The format and the record store
 
@@ -770,7 +789,7 @@ There is no search for programs yet: to find records on a topic, read the librar
             "citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the "
             "page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and "
             "<code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The "
-            "lookup takes the parameter <code>id</code> and, to ask for a version, <code>v</code> or <code>version</code>; "
+            "lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters above; "
             "<code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data "
             "holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and "
             f"<code>issued_as</code> for a reviewed draft. {code(ID_FIELD)}. {code(statuses_md())}</dd></div></dl>"
@@ -781,7 +800,7 @@ There is no search for programs yet: to find records on a topic, read the librar
             '<div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, '
             f"<code>application/jsonl</code>), the same data as each record's own address: {n:,} records, {size / 1e6:.1f} MB.</dd></div>"
             f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
-            '<div><dt><code>/sitemap.xml</code></dt><dd>Every page\'s address.</dd></div>'
+            '<div><dt><code>/sitemap.xml</code></dt><dd>Every page search engines may index: the site\'s pages and each record\'s current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div>'
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
             '<div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt>'
             "<dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl>"

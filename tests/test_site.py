@@ -1176,7 +1176,9 @@ def test_the_machine_files_say_only_what_the_site_serves(site):
     else:  # launch.json: served before crawlers are let in (Web, 5 Dec 2026, 15:56)
         assert robots == "User-agent: *\nDisallow: /\n"
     n = sum(1 for _ in (STORE / "records").rglob("*.json"))
-    assert (out / "sitemap.xml").read_text().count("<url>") == n + len(check_site.SITE_PAGES)
+    listed = check_site.listed_ids(out)          # a listed record stays out of the sitemap until it is clean (Web, 6 Dec 2026)
+    assert listed and all(f"/r/{i}</loc>" not in (out / "sitemap.xml").read_text() for i in listed)
+    assert (out / "sitemap.xml").read_text().count("<url>") == n - len(listed) + len(check_site.SITE_PAGES)
     assert check_site.check_machine_files(out, {p.stem: (p, json.loads(p.read_text())) for p in (STORE / "records").rglob("*.json")}) == []
     # nothing on the page for programs promises what is not built: no search API, no key, no snapshot yet
     api = (out / "api.html").read_text()
@@ -1375,10 +1377,15 @@ def test_robots_follows_the_launch_state_both_ways(site, tmp_path, monkeypatch, 
     monkeypatch.setattr(check_site, "launch_open", lambda: is_open)
     monkeypatch.setattr(build, "crawlers_open", lambda: is_open)
     robots = copy / "robots.txt"
-    robots.write_text(build.robots_txt("https://deepfind.com"))
+    listed = check_site.listed_ids(copy)            # opened, each listed record by its own line (Web, 6 Dec 2026)
+    robots.write_text(build.robots_txt("https://deepfind.com", listed))
     assert not [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")]
+    if is_open:                                     # a listed record let back in, or the bulk file, is seen
+        for line in (f"Disallow: /r/{min(listed)}\n", "Disallow: /bulk/deepfind-records.jsonl\n"):
+            robots.write_text(build.robots_txt("https://deepfind.com", listed).replace(line, ""))
+            assert [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")], line
     monkeypatch.setattr(build, "crawlers_open", lambda: not is_open)
-    robots.write_text(build.robots_txt("https://deepfind.com"))
+    robots.write_text(build.robots_txt("https://deepfind.com", listed))
     assert [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")]
 
 
@@ -1388,3 +1395,45 @@ def test_the_launch_state_is_open_or_closed_and_vercel_json_agrees():
     assert state["opens_when"] if state["crawlers"] == "closed" else state["was"]    # closed says when it opens; open, what it was
     assert check_site.check_headers() == []
 
+
+
+# ---------- the ninth blind read's lookup inputs (A-95, 6 Dec 2026) ----------
+# a corrected record and one still at version 1, read from what the function holds (L-page-19, L-page-48)
+CORRECTED = min((i for i, n in lookup.VERSIONS.items() if n == 2), default=None)
+FIRST_ONLY = next((i for i in sorted(lookup.SOURCE_IDS.values()) if i not in lookup.VERSIONS), None)
+
+
+@pytest.mark.skipif(CORRECTED is None or FIRST_ONLY is None, reason="needs a record at version 2 and one at version 1")
+@pytest.mark.parametrize("value,status,where", [
+    # a separator, bracket or quote before the version kept the version and the ending (5a)
+    ("/lookup?id={c} – version 1.json", 302, "/r/{c}/v1.json"), ("/lookup?id={c} [v1].json", 302, "/r/{c}/v1.json"),
+    ("/lookup?id={c} - v1.txt", 302, "/r/{c}/v1.txt"), ("/lookup?id={c} / v1", 302, "/r/{c}/v1"),
+    ("/lookup?id={c} {{v1}}", 302, "/r/{c}/v1"), ("/lookup?id={c} <v1>", 302, "/r/{c}/v1"),
+    ('/lookup?id={c} "v1"', 302, "/r/{c}/v1"), ("/lookup?id={c} `v1`", 302, "/r/{c}/v1"),
+    ("/lookup?id={c} @ 1", 302, "/r/{c}/v1"), ("/lookup?id={f} [v2].json", 404, None),
+    # "latest" never serves an earlier version (5b)
+    ("/r/{c}/v1/latest.json", 400, None), ("/r/{c}/v1?v=latest", 400, None), ("/lookup?id={c} v1 latest version", 400, None),
+    ("/r/{c}/latest", 302, "/r/{c}"),
+    # the version before, the original, a parameter written as after an ID (5c)
+    ("/lookup?id={c} previous version", 302, "/r/{c}/v1"), ("/lookup?id={c} earlier version", 302, "/r/{c}/v1"),
+    ("/lookup?id={c} original version", 302, "/r/{c}/v1"), ("/lookup?id={f} previous version", 404, None),
+    ("/lookup?id={c}&v=v1", 302, "/r/{c}/v1"), ("/lookup?id={c}&v=first", 302, "/r/{c}/v1"),
+    ("/lookup?id={c}&version=one", 302, "/r/{c}/v1"),
+    # a path parameter is never "DeepFind's fault" (5d)
+    ("/r/{f};v=2", 404, None), ("/r/{f};jsessionid=abc", 302, "/r/{f}"), ("/r/{f}.json;x", 302, "/r/{f}.json"),
+    # "version-1" is version 1; "v-1" stays a minus (5e)
+    ("/r/{c}/version-1", 302, "/r/{c}/v1"), ("/r/{f}/v-1", 404, None),
+    # the list of versions is data only, whichever version was named (5f)
+    ("/r/{c}/versions.txt", 404, None), ("/r/{c}/v1/versions.json", 302, "/r/{c}/versions.json"),
+    ("/r/{c}/versions.json?v=1", 302, "/r/{c}/versions.json"),
+    # an earlier version's own address reaching the function: its file did not load, never a redirect to itself (5g)
+    ("/r/{c}/v1", 503, None), ("/r/{c}/v1.json", 503, None),
+    # prose round an ID is not a version
+    ("/lookup?id=see {f} previous trial", 302, "/r/{f}"), ("/lookup?id={f} latest results", 302, "/r/{f}"),
+])
+def test_the_ninth_reads_lookup_inputs(value, status, where):
+    st, headers, body = get(value.format(c=CORRECTED, f=FIRST_ONLY))
+    assert st == status and headers.get("Location") == (where.format(c=CORRECTED, f=FIRST_ONLY) if where else None), \
+        (st, headers, body[:200])
+    if value.endswith("versions.txt"):
+        assert "served as data only" in body and "does not serve" not in body

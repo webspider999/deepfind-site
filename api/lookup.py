@@ -23,7 +23,7 @@ import re
 import unicodedata
 from http.server import BaseHTTPRequestHandler
 import urllib.parse
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlsplit
 
 # --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
 CSS = "@font-face{font-family:\"DeepFind Sans\";src:url(\"/fonts/DeepFindSans.woff2\") format(\"woff2\");font-weight:100 800;font-style:normal;font-display:swap}\n:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}\n@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 \"DeepFind Sans\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\nmain,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}\n.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\narticle{overflow-wrap:anywhere}\nh1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}\nh2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}\na{color:var(--accent)}\n.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}\n.note.withdrawn{border-left-color:var(--warn)}\n.note.corrected{border-left-color:var(--accent)}\narticle.earlier{border-left:3px dashed var(--accent);padding-left:1rem}\n.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}\n.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}\ndl{margin:0}\ndt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}\ndd{margin:0}\nsmall{display:block;color:var(--muted);font-size:.86rem;font-weight:400}\n.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}\n.trust div{padding:.55rem 0 .6rem;min-width:0}\n.trust dt{font-size:.7rem}\n.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}\n.trust small{font-size:.78rem;line-height:1.35}\n.trust a{overflow-wrap:anywhere}\n.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}\n.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}\n.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}\n.scale i.on{background:var(--fg)}\n.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}\n.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}\n.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}\n.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}\n.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}\n.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}\n.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}\n.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}\n.rows{margin-top:.25rem}\n.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}\n.rows dt{padding-top:.2rem}\n.rows dt,.rows dd{min-width:0}\nblockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}\np{margin:.25rem 0}\ncode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}\nul{margin:0;padding-left:1.1rem}\nul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}\nul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}\n.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}\n.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}\n.tail h2{margin-top:1.5rem}\n.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}\n.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}\n.citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}\nfooter{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}\n@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}\n@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}\n:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}\n.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}\n.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}\n.site .sp{flex:1 1 0;min-width:0}\n.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}\n.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}\n.site a.back:hover{background:rgba(23,27,43,.06)}\n.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}\n.site .sp+.dbtn{margin-left:auto}\n@media (max-width:699px){\n  .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}\n  .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}\n  .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}\n  .site .dbtn{order:2}\n}\n@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}\nfooter .fnav ul{list-style:none;margin:0;padding:0}\nfooter .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}\nfooter .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}\nfooter .fnav li{margin:.28rem 0;line-height:1.35}\nfooter .fnav a{color:var(--muted);text-decoration:none}\nfooter .fnav a:hover{color:var(--fg);text-decoration:underline}\n@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}\n.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}\n.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}\n.dbtn:active{transform:scale(.96)}\n.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}\n.dbtn svg{overflow:visible}\n.dbtn svg path{transform-box:fill-box;transform-origin:center}\n.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}\n.dbtn:hover svg path:nth-child(2){animation-delay:.15s}\n.dbtn:hover svg path:nth-child(3){animation-delay:.3s}\n@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}\n.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}\n.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}\n.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}\n.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}\n.dmenu::backdrop{background:transparent}\n.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}\n.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}\n.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}\n.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}\n.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}\n.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}\n.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}\n.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}\n.dmenu .dg:first-of-type p{margin-top:6px}\n.dmenu ul{list-style:none;margin:0;padding:0}\n.dmenu li{margin:0}\n.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}\n.dmenu a:hover{color:var(--dm-brand,#3558d6)}\n.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}\n@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}\n@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}\n.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}\n.lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}\n.ask{display:flex;gap:.5rem;margin:1.2rem 0 0}\n.ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem}\n.ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}\n.ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap}\n.ask button:hover{background:#2a47b3}\n.asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem}\n.asklabel+.ask{margin-top:.55rem}\n.hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)}\n.answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)}\n.answer b{display:block;font-size:1.05rem}\n.doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}\n.doors a:hover{border-color:#3558d6}\n.doors b{display:block;font-weight:650;color:var(--accent)}\n.doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}\n.hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}\n.hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)}\n.hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5}\n.hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}\n.meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}\n.meta .k{color:var(--fg);font-weight:600}\n.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}\n.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}\n.go a.btn:hover{background:#2a47b3}\n.go span{color:var(--muted);font-size:.93rem}\n.hash{font-size:.82rem;word-break:break-all}\nmain pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}\nmain pre code{font-size:1em}\nul.plain{margin:.55rem 0 0;padding-left:1.15rem}\nul.plain li{margin:.35rem 0}\n.meta .t{display:inline-flex;align-items:center;gap:.3rem}\n.meta code{font-size:.8rem}\n.stars{display:inline-flex;gap:1px}\n.stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}\n.stars i.on{background:var(--fg)}\nmain{overflow-wrap:anywhere}\n@media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}\n@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}"
@@ -133,20 +133,53 @@ VNAME = r"(?:VERSIONS?|VERS\.?|VER|V+|REV(?:ISION)?|EDITION|ED\.)"
 _WORD = "|".join(list(NUMBER_WORDS) + sorted(ROMAN, key=len, reverse=True) + ["[0-9]+(?:\\.[0-9]+)*"])
 _ORD = "|".join(list(ORDINALS) + ["[0-9]+(?:ST|ND|RD|TH)"])
 # each version after the ID on its line, as many as there are (A-92: "v1 v2" read the first and served version 1)
-TAIL = re.compile(r"\x00([^\s\x00]*)((?:[ \t]+\(?(?:" + VNAME + r"[ \t/=:._]*(?:" + _WORD + r")"
-                  r"|(?:" + _ORD + r")[ \t]+VERSION)(?![0-9A-Z]|\.[0-9])\)?(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)*)")
-VERSION_IN = re.compile(r"(?:^|[/@._\-(\s;,&?])" + VNAME + r"[\s/=:._]*([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)"
-                        r"|[/@.:]([0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)")
+# a version named by a word, after the ID: "latest version", "previous version" (A-95: "previous", "earlier" and
+# "original version" served the current one; "/v1/latest.json" served version 1)
+NAMED_VERSION = r"(?:(?:LATEST|CURRENT|NEWEST|PREVIOUS|EARLIER|PRIOR|OLDER|ORIGINAL)[ \t]+VERSION)"
+# a separator or an opening mark may come before the version, and its closing mark after it (A-95: "- v1", "/ v1", "[v1]",
+# "{v1}", "<v1>", '"v1"', "`v1`" and "@ 1" lost the version and the ending, and the current page was served)
+OPEN_MARK, CLOSE_MARK = r"(?:[\-/:@][ \t]*)?[(\[{<\"'`]?", r"[)\]}>\"'`]?"
+TAIL = re.compile(r"\x00([^\s\x00]*)((?:[ \t]+" + OPEN_MARK + r"(?:" + VNAME + r"(?:[ \t/=:._]*|-)(?:" + _WORD + r")"
+                  r"|(?:" + _ORD + r")[ \t]+VERSION|" + NAMED_VERSION + r"|(?<=@)[ \t]*[0-9]+|(?<=@)[0-9]+)"
+                  r"(?![0-9A-Z]|\.[0-9])" + CLOSE_MARK + r"(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)*)")
+# after a whole word ("version-1", "rev-2") a hyphen is a separator; after a bare "v" ("v-1") it is a minus, kept as
+# written, so it is never served as version 1 (A-95: "/version-1" answered "no version -1")
+VERSION_IN = re.compile(r"(?:^|[/@._\-(\s;,&?\[{<\"'`])" + VNAME + r"(?:(?<=[A-Z]{2})-|[\s/=:._]*)([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)"
+                        r"|[/@.:](?:(?<=@)[ \t]*)?([0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)")
 # a version parameter, under any of its names (A-91: &ver=2 and &revision=2 gave version 1 with nothing said)
 VERSION_KEYS = ("v", "version", "versions", "ver", "rev", "revision")
 PARAM_VERSION = re.compile(r"[?&;](?:V|VERSIONS?|VER|REV|REVISION)=([^&#;\s]*)")
-CURRENT = ("LATEST", "CURRENT")      # the current version, asked for by name (A-91: &v=latest 404, /latest 302)
+CURRENT = ("LATEST", "CURRENT", "NEWEST")     # the current version, asked for by name (A-91: &v=latest 404, /latest 302)
+BEFORE = ("PREVIOUS", "EARLIER", "PRIOR", "OLDER")   # the version before the current one, by name (A-95)
+
+
+def param_version(v: str):
+    """a version given as a parameter's value, read as the same version written after an ID (A-95: &v=v1 said 'has no
+    version v1' and pointed to /v1; &v=first and &version=one gave 404): 'latest' and 'previous' are markers the answer
+    resolves for the record asked for; None for an empty value"""
+    t = v.strip().upper()
+    if not t:
+        return None
+    if t in CURRENT:
+        return "latest"
+    if t in BEFORE:
+        return "previous"
+    if t == "ORIGINAL":
+        return "1"
+    bare = re.sub(r"^" + VNAME + r"[\s._:=\-]*", "", t)
+    if bare and bare != t:
+        t = bare
+    elif t in ROMAN and len(t) > 1:              # "II", "IV"; never a lone "V" or "X"
+        return ROMAN[t]
+    t = NUMBER_WORDS.get(t) or ORDINALS.get(t) or re.sub(r"^([0-9]+)(?:ST|ND|RD|TH)$", r"\1", t)
+    return version_of(t)
 
 
 def words_to_numbers(t: str) -> str:
     """'VERSION TWO' -> 'VERSION 2', 'SECOND VERSION' / '2ND VERSION' -> 'VERSION 2', so one reading serves them all"""
     t = re.sub(r"\b(" + _ORD + r")[ \t]+VERSION", lambda m: "VERSION " + ORDINALS.get(m.group(1), re.sub(r"[A-Z]+$", "",
                                                                                                     m.group(1))), t)
+    t = re.sub(r"\bORIGINAL[ \t]+VERSION", "VERSION 1", t)
     t = re.sub(r"(" + VNAME + r"[ \t/=:._]*)(" + "|".join(NUMBER_WORDS) + r")\b",
                lambda m: m.group(1) + NUMBER_WORDS[m.group(2)], t)
     return re.sub(r"(" + VNAME + r"[ \t/=:._]+)(" + "|".join(sorted(ROMAN, key=len, reverse=True)) + r")\b",
@@ -214,6 +247,10 @@ def read_ask(raw: str) -> tuple[list[str], set, str, str]:
         tail = words_to_numbers(path + (m.group(2) or ""))
         endings += [e.lower() for e in ENDING.findall(tail)]
         versions |= {version_of((a or b).rstrip(".+-")) for a, b in VERSION_IN.findall(tail)}
+        if re.search(r"(?:^|/)(?:" + "|".join(CURRENT) + r")(?=/|\.|$)|(?:" + "|".join(CURRENT) + r")[ \t]+VERSION", tail):
+            versions.add("latest")
+        if re.search(r"(?:" + "|".join(BEFORE) + r")[ \t]+VERSION", tail):
+            versions.add("previous")
         # anything else under the ID's address is a path DeepFind does not serve, never the record (A-91: /versions.json,
         # /history, /foo/bar went to the record); /latest and /current name the current version
         rest = VERSION_IN.sub("", ENDING.sub("", words_to_numbers(path))).rstrip("/;,")
@@ -227,7 +264,7 @@ def read_ask(raw: str) -> tuple[list[str], set, str, str]:
             unknown = "+" + glued.group(0).lower()
         # a version parameter counts only in the ID's own word, an address's query (A-90: a YouTube link's ?v= anywhere
         # in the text was read as a version)
-        versions |= {version_of(p) for p in PARAM_VERSION.findall("?" + query) if p and p not in CURRENT} if query else set()
+        versions |= {param_version(p) for p in PARAM_VERSION.findall("?" + query) if param_version(p)} if query else set()
         word_case = orig_masked[m.start(1) + len(lead):m.start(1) + len(lead) + len(path)] if orig_masked else ""
         prose = bool(re.match(r"(?:[/@][Vv]?[0-9]+)?\.[A-Z][a-z]", word_case))      # ".The": a sentence, not an ending
         codes = [c for c in re.findall(r"\.([A-Z][A-Z0-9]{0,5})(?=$|[?#/.])", path.split("#")[0])
@@ -394,13 +431,12 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     rewrite's query merged in (seen on the deployment, 3 Dec: /r/DF000099999920.txt?missing=1&id=DF000099999920.txt%20),
     so the path decides. Every answer keeps the form asked for (.json, .txt or a page) and its place: a miss is HTTP 200 at
     /lookup and 404 under /r/; two IDs or two versions are 400 in both (A-83, A-84)."""
-    u = urlparse(path_and_query)
+    u = urlsplit(path_and_query)               # never urlparse: it moves a path's ";..." out of the path (A-95)
     q = parse_qs(u.query)
     path = unquote(u.path)
     ids = [v for k, vs in q.items() if k.lower() == "id" for v in vs]   # ?ID= as ?id= (A-86); `path` is gone
     # a version asked for as the request's own parameter, at /lookup and under /r/ alike (A-87: &v=2 gave version 1)
-    asked = {version_of(v.strip()) for k, vs in q.items() if k.lower() in VERSION_KEYS for v in vs
-             if v.strip() and v.strip().upper() not in CURRENT}
+    asked = {param_version(v) for k, vs in q.items() if k.lower() in VERSION_KEYS for v in vs if param_version(v)}
     under_r = path.startswith("/r/") or (q.get("missing") or [""])[0] == "1"
     if path.startswith("/r/"):
         raws = [path[3:]]
@@ -429,6 +465,12 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     form = next(iter(lasts)) if len(lasts) == 1 and lasts <= {"json", "txt"} else ""
     if len(found) > 1:                                 # two different IDs, in one value or several: answer neither
         return reply(400, form, "This address carries two different IDs", "Look up one ID at a time.", "two_ids", None, "")
+    # "latest" and "previous" name a version of the record asked for (A-95: /v1/latest.json served version 1)
+    only = next(iter(found)) if len(found) == 1 else None
+    if versions & {"latest", "previous"}:
+        cur_v = VERSIONS.get(only, 1) if only else 1
+        versions = {str(cur_v) if v == "latest" else (str(cur_v - 1) if cur_v > 1 else v) if v == "previous" else v
+                    for v in versions}
     if len(versions) > 1:
         return reply(400, form, "This address asks for two different versions", "Ask for one version at a time.",
                      "two_versions", next(iter(found)) if found else None, "")
@@ -441,7 +483,12 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
                      "so far.")
         return reply(404 if under_r else 200, form, head, text, "not_an_id", None, shown)
     ids = found
-    if unknown == "/versions" and form in ("", "json") and not versions:
+    if unknown == "/versions" and form == "txt":                     # the versions are data only (A-95)
+        df_id, verdict = next(iter(ids.items()))
+        if verdict == "ok" and issued(df_id):
+            return reply(404 if under_r else 200, "txt", f"{df_id}'s versions are served as data only",
+                         f"Every version of it is listed at /r/{df_id}/versions.json.", "unknown_form", df_id, shown)
+    if unknown == "/versions" and form in ("", "json"):              # every version is in it, whichever was named
         # round 5: every record's versions, as data (/r/<ID>/versions.json, a static file; reached here from text)
         df_id, verdict = next(iter(ids.items()))
         if verdict == "ok" and issued(df_id):
@@ -462,10 +509,18 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
             shown_n = n if len(n) <= 12 else n[:12] + "\u2026"
             had = (f" Its earlier versions are at /r/{df_id}/v1" + (f" to /r/{df_id}/v{cur - 1}" if cur > 2 else "") + "."
                    if cur > 1 else "")
+            if n == "previous":
+                return reply(404, form, f"{df_id} has no earlier version", f"It is at version 1, its first, at "
+                             f"/r/{canonical}.", "no_such_version", df_id, df_id, found=True)
             return reply(404, form, f"{df_id} has no version {shown_n}", f"Its current version is version {cur}, at "
                          f"/r/{canonical}.{had}", "no_such_version", df_id, df_id, found=True)
         if n is not None and int(n) < cur:             # an earlier version, kept at its own address for good
-            return 302, {"Location": f"/r/{df_id}/v{int(n)}" + (f".{form}" if form else ""), "Cache-Control": "no-store"}, b""
+            at = f"/r/{df_id}/v{int(n)}" + (f".{form}" if form else "")
+            if u.path == at:                           # its own address reached here: its file did not load (A-95: a
+                return reply(503, form, f"Version {int(n)} of {df_id} is kept, but it did not load",   # redirect to itself)
+                             "This is DeepFind's fault, not the ID's. Try again in a moment.", "not_served", df_id, df_id,
+                             found=True)
+            return 302, {"Location": at, "Cache-Control": "no-store"}, b""
         if n is None and u.path == f"/r/{canonical}":  # the record's own address reached here: its file was not
             # served. Vercel hands over the address asked for (read off the deployment, 3 Dec), so a direct call to
             # /api/lookup?missing=1&id=<ID> is a caller's, and goes to the record (3 Dec); if the platform ever handed over

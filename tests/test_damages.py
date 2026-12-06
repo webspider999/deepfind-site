@@ -156,6 +156,9 @@ CODE = [
      "recheck every entry"),
     ("S17", "L-check-23", lambda d: edit(d / "_records" / ".github" / "workflows" / "snapshot.yml", r"ref: [0-9a-f]{40}",
         "ref: 4181eefa8fe0b1311dc5373a83c64e375f43c857", regex=True), "snapshot"),
+    # the ninth blind read (A-95, 6 Dec 2026): an earlier version's structured data gave the current record's address
+    ("C09", "L-check-43", lambda d: edit(d / "render.py", 'here = version_url(r) if earlier else r["url"]', 'here = r["url"]'),
+     "its structured data does not describe version 1 at its own address"),
 ]
 
 def _kp() -> dict:
@@ -176,6 +179,12 @@ UNREGISTERED_ONE = _first({json.loads(p.read_text(encoding="utf-8"))["id"] for p
                            if "preregistered" in (json.loads(p.read_text(encoding="utf-8")).get("method") or {})
                            and json.loads(p.read_text(encoding="utf-8"))["method"]["preregistered"] is None and json.loads(p.read_text(encoding="utf-8"))["source"]["name"] == "ClinicalTrials.gov"},
                           "DF000000001553") if (STORE / "records").is_dir() else "DF000000001553"
+
+# a corrected record whose correction changed what a reader concludes, and one whose did not (A-95), from the ledger
+_LEDGER = [json.loads(x) for x in (STORE / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()] \
+    if (STORE / "ledger" / "issued.jsonl").is_file() else []
+CORR = _first({e["id"] for e in _LEDGER if e.get("version") == 2 and e.get("material")}, "DF000000001068")
+PLAIN_CORR = _first({e["id"] for e in _LEDGER if e.get("version") == 2 and not e.get("material")}, "DF000000001456")
 
 OUT = [
     # the sixth blind read's damages that went unseen (A-90, 5 Dec 2026): every row a record's page or text shows is now
@@ -257,6 +266,41 @@ OUT = [
      "marked as having a known problem"),
     ("D33", "L-check-34", lambda d: edit(page(KNOWN_ONE)(d), r'(<meta name="description" content="[^"]*?) Known problem[^"]*"',
         r'\1"', regex=True), "description is not its summary with its known problem"),
+    # the ninth blind read's version and index damages that went unseen (A-95, 6 Dec 2026)
+    ("V01", "L-check-43", lambda d: edit(d / "public" / "r" / CORR / "versions.json", '"material": true', '"material": false'),
+     "versions.json is not its ledger lines"),
+    ("V02", "L-check-43", lambda d: edit(d / "public" / "r" / CORR / "versions.json",
+        f'"address": "https://deepfind.com/r/{CORR}/v1"', f'"address": "https://deepfind.com/r/{CORR}"'),
+     "versions.json is not its ledger lines"),
+    ("V03", "L-check-43", lambda d: (d / "public" / "r" / CORR / "versions.json").unlink(), f"{CORR}: no versions.json"),
+    ("V04", "L-check-43", lambda d: edit(page(PLAIN_CORR)(d), "</main>",
+        '<p class="note corrected"><strong>Corrected on 6 Dec 2026.</strong></p></main>'), "but its ledger says not"),
+    ("V05", "L-check-43", lambda d: edit(page(CORR)(d), "<p class='why'>The first version.</p>", ""),
+     f"{CORR}: its Versions section's reasons are not its ledger's"),
+    ("V06", "L-check-43", lambda d: edit(d / "public" / "r" / f"{CORR}.txt", "Corrected on ", "Changed on "),
+     f"{CORR}.txt: does not say when and why it was corrected"),
+    ("V07", "L-check-43", lambda d: edit(d / "public" / "r" / CORR / "v1.txt", r"(Changed since: )[^;.]*; ", r"\1",
+        regex=True), f"{CORR}/v1: does not name every field changed since"),
+    ("V08", "L-check-43", lambda d: edit(d / "public" / "r" / CORR / "v1.html", '"isPartOf": {', '"partOf": {'),
+     f"{CORR}/v1: its structured data does not describe version 1"),
+    ("V09", "L-check-43", lambda d: edit(d / "public" / "r" / CORR / "v1.html",
+        f'"@id": "https://deepfind.com/r/{CORR}/v1"', f'"@id": "https://deepfind.com/r/{CORR}"'),
+     f"{CORR}/v1: its structured data does not describe version 1"),
+    ("V10", "L-check-43", lambda d: edit(d / "public" / "r" / CORR / "v1.html", f"Record {CORR}, version 1:",
+        f"Record {CORR}, version 2:"), f"{CORR}/v1: its cite line does not name version 1"),
+    ("V11", "L-check-43", lambda d: edit(d / "public" / "r" / CORR / "v1.html", "<p class='why'>The first version.</p>", ""),
+     f"{CORR}/v1: its Versions section's reasons are not its ledger's"),
+    # a record listed in known-problems.json stays out of the sitemap until it is clean (Web, 6 Dec 2026)
+    ("V12", "L-check-43", lambda d: edit(d / "public" / "sitemap.xml", "</urlset>",
+        f"<url><loc>https://deepfind.com/r/{KNOWN_ONE}</loc></url></urlset>"), "sitemap.xml: lists"),
+    # and, once crawlers are let in, out of robots.txt's allowed addresses and out of indexes
+    *([("V13", "L-check-43", lambda d: edit(d / "public" / "robots.txt", f"Disallow: /r/{KNOWN_ONE}\n", ""), "robots.txt"),
+       ("V14", "L-check-43", lambda d: edit(page(KNOWN_ONE)(d), 'name="robots" content="noindex, follow"',
+           'name="robots" content="index, follow, max-snippet:-1"'), "not 'noindex, follow'"),
+       ("V15", "L-check-43", lambda d: edit(d / "public" / "robots.txt", "Disallow: /r/*/v\n", ""), "robots.txt"),
+       ("V16", "L-check-43", lambda d: edit(d / "public" / "robots.txt", "Disallow: /bulk/deepfind-records.jsonl\n", ""),
+        "robots.txt")]
+      if OPEN else []),
     ("S01", "L-page-17", lambda d: edit(d / "public" / "index.html", "</main>",
         "<p>It also holds null results from psychology.</p></main>"), "differs from site-text.txt"),
     ("S02", "L-page-20", lambda d: edit(d / "public" / "api.html", "CC BY 4.0", "CC BY 2.0"), "differs from site-text.txt"),

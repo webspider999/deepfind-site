@@ -157,7 +157,7 @@ def check(store: Path, out: Path) -> list[str]:
             errs.append(f"{rid}: the text's first line is not the record's summary")
         # the page's robots tag says what the header says for the launch state (A-90: "index" in the page while every
         # response said noindex, nofollow; A-92: the pages around the records too, checked in check_robots)
-        want_robots = "index, follow, max-snippet:-1" if launch_open() else "noindex, nofollow"
+        want_robots = robots_wanted(f"r/{rid}.html", listed_ids(out))
         if f'<meta name="robots" content="{want_robots}">' not in h:
             errs.append(f"{rid}: an issued record's page does not carry robots {want_robots!r}, as launch.json and the "
                         "headers say" + (" (kept out of search indexes)" if launch_open() else ""))
@@ -437,7 +437,15 @@ STORE_KP: list = []
 FORMAT_DIR = Path(__file__).resolve().parent / "negative-result-record"   # build.sh fetches the format here
 
 
-def robots_wanted(rel: str) -> str | None:
+def listed_ids(out: Path) -> set:
+    """the records listed in the built known-problems.json (held byte for byte to the store's in check())"""
+    f = out / "known-problems.json"
+    if not f.is_file():
+        return set()
+    return {i for c in json.loads(f.read_text(encoding="utf-8")).get("classes", {}).values() for i in c.get("ids", [])}
+
+
+def robots_wanted(rel: str, listed: set = frozenset()) -> str | None:
     """the robots tag a built page must carry in the launch state launch.json gives, or None for an earlier version's
     page, which check_versions holds ("noindex, follow" open, "noindex, nofollow" closed)"""
     if not launch_open():
@@ -445,7 +453,8 @@ def robots_wanted(rel: str) -> str | None:
     if re.fullmatch(r"r/DF\d{12}/v\d+\.html", rel):
         return None
     if re.fullmatch(r"r/DF\d{12}\.html", rel):
-        return "index, follow, max-snippet:-1"
+        # a record with a known problem stays out of indexes until it is clean (Web, 6 Dec 2026)
+        return "noindex, follow" if rel[2:16] in listed else "index, follow, max-snippet:-1"
     if rel == "404.html":
         return "noindex"
     return "index, follow"
@@ -455,9 +464,10 @@ def check_robots(out: Path) -> list[str]:
     """Every built page's robots tag is what launch.json and the headers say, in either state (A-92: the home page, /api,
     /bulk and /r said index, follow while closed; L-check-41: open, nothing held the pages around the records)."""
     errs = []
+    listed = listed_ids(out)
     for f in sorted(out.rglob("*.html")):
         rel = f.relative_to(out).as_posix()
-        want = robots_wanted(rel)
+        want = robots_wanted(rel, listed)
         m = re.search(r'<meta name="robots" content="([^"]*)">', f.read_text(encoding="utf-8"))
         if want is not None and (not m or m.group(1) != want):
             errs.append(f"{rel}: its robots tag is {m.group(1) if m else None!r}, not {want!r}, as launch.json "
@@ -829,8 +839,19 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
     # launch.json keeps crawlers closed (Web, 5 Dec 2026, 15:56), exactly every crawler asked to stay out
     robots = (out / "robots.txt").read_text(encoding="utf-8") if (out / "robots.txt").is_file() else ""
     if launch_open():
-        if robots != f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n":
-            errs.append("robots.txt: is not exactly every crawler welcome and the sitemap")
+        # every crawler welcome, but not to earlier versions or to the records listed with a known problem (Web, 6 Dec
+        # 2026; A-95), each listed record by its own line; then the sitemap
+        # and, while any record is listed, the bulk file, which holds them unmarked
+        held = sorted(listed_ids(out))
+        want_robots = ("User-agent: *\n# Earlier versions of corrected records, and records listed in /known-problems.json, "
+                       "are kept out of indexes until each is clean; so is the bulk file, which holds every record, while "
+                       "any is listed.\nAllow: /\nDisallow: /r/*/v\nAllow: /r/*/versions.json\n"
+                       + "".join(f"Disallow: /r/{i}\n" for i in held)
+                       + ("Disallow: /bulk/deepfind-records.jsonl\n" if held else "")
+                       + f"\nSitemap: {SITE}/sitemap.xml\n")
+        if robots != want_robots:
+            errs.append("robots.txt: is not exactly every crawler welcome but to earlier versions and listed records, and "
+                        "the sitemap")
     elif robots != "User-agent: *\nDisallow: /\n":
         errs.append("robots.txt: crawlers are closed (launch.json) but it is not exactly every crawler asked to stay out")
 
@@ -848,7 +869,8 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
         if root.tag != ns + "urlset":
             errs.append("sitemap.xml: its root is not a sitemaps.org urlset")
         locs = [u.findtext(ns + "loc") or "" for u in root.findall(ns + "url")]
-        want = [SITE + p for p in SITE_PAGES] + [f"{SITE}/r/{rid}" for rid in sorted(stored)]
+        listed = listed_ids(out)        # a listed record stays out of the sitemap until it is clean (Web, 6 Dec 2026)
+        want = [SITE + p for p in SITE_PAGES] + [f"{SITE}/r/{rid}" for rid in sorted(stored) if rid not in listed]
         if locs != want:
             extra, gone = sorted(set(locs) - set(want)), sorted(set(want) - set(locs))
             errs.append(f"sitemap.xml: lists {len(locs)} addresses; want {len(want)} (extra {extra[:3]}, missing {gone[:3]})")
@@ -960,6 +982,16 @@ def check_docs(stored: dict, here: Path = HERE) -> list[str]:
     return errs
 
 
+FIELD_WORDS_CHECK = {"summary": "the first line", "claim": "the claim tested", "counts_against_claim": "whether it counts "
+                     "against the claim", "stop_reasons": "the stop reasons", "stop_reasons_by": "who read the stop reasons",
+                     "failure_type": "the kind of failure", "failure_degree": "how bad the failure was", "failure_degree_by":
+                     "who judged how bad", "transferability": "whether it would fail elsewhere", "tested_on": "what it was "
+                     "tested on", "method": "the method", "outcome": "what happened", "confidence_tier": "the confidence",
+                     "advice": "the advice", "tags": "the tags", "entities": "the entities named", "source": "where this "
+                     "record came from", "links": "the links", "related": "the related records", "field": "the field",
+                     "subject": "the subject"}
+
+
 def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[str]:
     """every earlier version served as kept, said to be earlier, kept out of search indexes and pointing to the current one;
     every record's versions.json its ledger lines; the current page linked to the version before it"""
@@ -975,11 +1007,21 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
         vf = out / "r" / rid / "versions.json"
         if vf.is_file():
             doc = json.loads(vf.read_text(encoding="utf-8"))
-            if doc.get("current_version") != r["version"] or [v["version"] for v in doc.get("versions", [])] != \
-                    list(range(1, r["version"] + 1)) or any(v["content_hash"] != e["content_hash"] or v.get("why") != e.get("why")
-                                                           or v.get("changed") != e.get("changed")
-                                                           for v, e in zip(doc["versions"], lines)):
+            # every field of every version, from the ledger (A-95: material, addresses, dates, made_by, current and the
+            # data link could each change unseen)
+            want_v = []
+            for e in lines:
+                n = e["version"]
+                at = f"{SITE}/r/{rid}" + ("" if n == r["version"] else f"/v{n}")
+                want_v.append({"version": n, "address": at, "data": at + ".json", "content_hash": e["content_hash"],
+                               "date": e["date"], "made_by": {"kind": "import", "name": e.get("mapper")},
+                               "why": e.get("why"), "changed": e.get("changed"), "material": e.get("material"),
+                               "current": n == r["version"]})
+            if doc.get("id") != rid or doc.get("current_version") != r["version"] or doc.get("status") != r["status"] \
+                    or doc.get("versions") != want_v:
                 errs.append(f"{rid}: versions.json is not its ledger lines")
+        else:
+            errs.append(f"{rid}: no versions.json")
         page = (out / "r" / f"{rid}.html").read_text(encoding="utf-8") if (out / "r" / f"{rid}.html").is_file() else ""
         if f'<link rel="version-history" href="{SITE}/r/{rid}/versions.json">' not in page:
             errs.append(f"{rid}: its page does not link its version history")
@@ -991,6 +1033,20 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             e = lines[-1]
             if e.get("material") and f"<strong>Corrected on " not in page:
                 errs.append(f"{rid}: a correction of what a reader concludes is not said under its first line")
+            if not e.get("material") and "<strong>Corrected on " in page:
+                errs.append(f"{rid}: says it was corrected in what a reader concludes, but its ledger says not")
+            # the Versions section's reasons are the ledger's, newest first (A-95: a reason swapped or removed passed)
+            got = [html.unescape(x) for x in re.findall(r"<p class='why'>(.*?)</p>", page, re.S)]
+            want_w = [x.get("why") or "" for x in reversed(lines[1:])] + ["The first version."]
+            if got != want_w:
+                errs.append(f"{rid}: its Versions section's reasons are not its ledger's")
+            # the text file says what the page says (A-95: the "Corrected on" line dropped from the text passed)
+            txt = (out / "r" / f"{rid}.txt").read_text(encoding="utf-8") if (out / "r" / f"{rid}.txt").is_file() else ""
+            words = [FIELD_WORDS_CHECK.get(f, f.replace("_", " ")) for f in e.get("changed") or []]
+            if e.get("material") and not any(
+                    x.startswith(f"Corrected on {e['date']}: this is version {r['version']}. Changed: ")
+                    and x.endswith(f"Why: {e.get('why') or ''}") and all(w in x for w in words) for x in txt.splitlines()):
+                errs.append(f"{rid}.txt: does not say when and why it was corrected, and what changed, as its ledger does")
         for k in range(1, r["version"]):
             kept = store / "versions" / f"{int(rid[2:12]) // 1000:07d}" / rid / f"v{k}.json"
             vj, vh, vt = (out / "r" / rid / f"v{k}.{x}" for x in ("json", "html", "txt"))
@@ -1013,6 +1069,33 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             tl = vt.read_text(encoding="utf-8").splitlines() if vt.is_file() else [""]
             if tl[0] != old["summary"] or not any(x.startswith(f"An earlier version: this is version {k} of {rid}.") for x in tl):
                 errs.append(f"{rid}/v{k}.txt: does not open with that version's summary and say it is an earlier version")
+            # what changed since, in the page's words, from the ledger (A-95: "Changed since" edited passed)
+            since = [FIELD_WORDS_CHECK.get(f, f.replace("_", " ")) for x in lines if x["version"] > k for f in x.get("changed") or []]
+            note = next((x for x in tl if x.startswith(f"An earlier version: this is version {k} of {rid}.")), "")
+            if not all(w in note for w in since) or not all(w in h for w in (html.escape(w, quote=True) for w in since)):
+                errs.append(f"{rid}/v{k}: does not name every field changed since, as its ledger does")
+            # its structured data describes this version at its own address, part of the record (A-95: all 66 gave the
+            # current record's @id, url and files with version 1's words)
+            vurl = f"{SITE}/r/{rid}/v{k}"
+            ld = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', h, re.S)
+            try:
+                d = json.loads(ld.group(1)) if ld else {}
+            except ValueError:
+                d = {}
+            if d.get("@id") != vurl or d.get("url") != vurl or d.get("version") != k \
+                    or [x.get("contentUrl") for x in d.get("distribution", [])] != [vurl + ".json", vurl + ".txt"] \
+                    or (d.get("isPartOf") or {}).get("@id") != f"{SITE}/r/{rid}" \
+                    or not str(d.get("description", "")).startswith(old["summary"]):
+                errs.append(f"{rid}/v{k}: its structured data does not describe version {k} at its own address")
+            # its cite line names this version and its own address (A-95: a v1 cite made /v2 passed)
+            cite = re.search(r'<p class="cite">(.*?)</p>', h, re.S)
+            if not cite or f"Record {rid}, version {k}:" not in html.unescape(cite.group(1)) \
+                    or not html.unescape(cite.group(1)).rstrip().endswith(vurl):
+                errs.append(f"{rid}/v{k}: its cite line does not name version {k} and its own address")
+            # its Versions section carries the same reasons
+            gotv = [html.unescape(x) for x in re.findall(r"<p class='why'>(.*?)</p>", h, re.S)]
+            if gotv != [x.get("why") or "" for x in reversed(lines[1:])] + ["The first version."]:
+                errs.append(f"{rid}/v{k}: its Versions section's reasons are not its ledger's")
     return errs
 
 
