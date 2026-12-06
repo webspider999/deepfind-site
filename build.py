@@ -155,8 +155,10 @@ EXAMPLE = {"id": "DF000000000389"}   # set from the store by build() and functio
 
 
 def set_ledger(store: Path) -> None:
-    LEDGER["runs"] = {json.loads(x).get("run") for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines()
-                      if x.strip()}
+    lines = [json.loads(x) for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    # the runs that issued IDs (version 1), and the corrections since, by run (round 5, 6 Dec 2026: the first version 2s)
+    LEDGER["runs"] = {e.get("run") for e in lines if e.get("version", 1) == 1}
+    LEDGER["corrected"] = collections.Counter(e.get("run") for e in lines if e.get("event") == "corrected")
     p = store / "ledger" / "runs.json"
     LEDGER["about"] = {r["run"]: r for r in json.loads(p.read_text(encoding="utf-8"))["runs"]} if p.is_file() else {}
     k = store / "known-problems.json"            # the issued records with a known problem (the store, 5 Dec 2026)
@@ -248,7 +250,7 @@ def holdings(records: list) -> str:
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
-LEDGER = {"runs": set(), "about": {}, "known": 0, "unclear": 0}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
+LEDGER = {"runs": set(), "about": {}, "known": 0, "unclear": 0, "corrected": collections.Counter()}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
 STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
 
@@ -267,8 +269,10 @@ def verdicts(records: list) -> str:
     mappers = {m.group(1) for r in records
                for m in [re.search(r"DeepFind .+? mapper ([0-9][0-9.]*[0-9])", r["source"].get("changes") or "")] if m}
     sources = {r["source"]["name"] for r in records}
-    if len(runs) == 1 and len(mappers) == 1 and len(sources) == 1:
+    if len(runs) == 1 and len(sources) == 1 and (len(mappers) == 1 or (LEDGER["about"].get(next(iter(runs))) or {}).get("mapper")):
         about = LEDGER["about"].get(next(iter(runs)))
+        if about and about.get("mapper"):            # the issuing run's mapper; corrections name theirs below (round 5)
+            mappers = {about["mapper"].rsplit(" ", 1)[-1]}
         unit = "trials" if next(iter(sources)) == "ClinicalTrials.gov" else "entries"
         if about and set(c) == {"yes"} and about.get("selection"):
             # the run's own figures and how these were chosen from them, step by step (the store's ledger/runs.json; A-86,
@@ -281,6 +285,14 @@ def verdicts(records: list) -> str:
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
                     f"{about['counts_against_claim']['yes']:,} of them counting against their claim. How these were chosen "
                     f"from those, with the number left after each step: {steps}")
+            for run, n in sorted(LEDGER["corrected"].items()):
+                fix = LEDGER["about"].get(run) or {}
+                if fix:
+                    out += (f". Since then {n:,} have been corrected, each to a new version made by DeepFind's "
+                            f"{next(iter(sources))} mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read "
+                            f"{fix['trials_read']:,} {unit} and made {fix['records']:,} records, "
+                            f"{fix['counts_against_claim']['yes']:,} of them counting against their claim) and passed the "
+                            "same checks; each earlier version stays at its own address")
             if LEDGER["known"]:
                 out += (f". Reviews since the issue found a problem in {LEDGER['known']:,} of the {len(records):,}, each listed "
                         "by class, with what a reader may get wrong, in `known-problems.json` "

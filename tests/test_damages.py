@@ -153,8 +153,24 @@ CODE = [
         "ref: 4181eefa8fe0b1311dc5373a83c64e375f43c857", regex=True), "snapshot"),
 ]
 
-UNCLEAR_ONE = "DF000000009507"   # listed with an answer that may be unclear (stop_may_rest_on_another_trial, 6 Dec 2026)
-KNOWN_ONE = "DF000000001553"     # listed in known-problems.json, and its registry dates cannot tell if it was registered first
+def _kp() -> dict:
+    f = STORE / "known-problems.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {"classes": {}}
+
+
+def _first(ids, fallback):
+    return sorted(ids)[0] if ids else fallback
+
+
+# Each example is read from the store, never named (L-page-19 again, 6 Dec 2026: DF000000001553 left every class with its
+# version 2, and three damages that named it stopped applying)
+UNCLEAR_ONE = _first({i for c in _kp()["classes"].values() if c.get("answer_if_confirmed") for i in c["ids"]}, "DF000000009507")
+KNOWN_ONE = _first({i for c in _kp()["classes"].values() for i in c["ids"]}, "DF000000001553")
+# a record whose registry dates cannot tell if it was registered first (D17)
+UNREGISTERED_ONE = _first({json.loads(p.read_text(encoding="utf-8"))["id"] for p in (STORE / "records").rglob("*.json")
+                           if "preregistered" in (json.loads(p.read_text(encoding="utf-8")).get("method") or {})
+                           and json.loads(p.read_text(encoding="utf-8"))["method"]["preregistered"] is None and json.loads(p.read_text(encoding="utf-8"))["source"]["name"] == "ClinicalTrials.gov"},
+                          "DF000000001553") if (STORE / "records").is_dir() else "DF000000001553"
 
 OUT = [
     # the sixth blind read's damages that went unseen (A-90, 5 Dec 2026): every row a record's page or text shows is now
@@ -188,7 +204,7 @@ OUT = [
      "known problem the store lists"),
     ("D16", "L-check-32", lambda d: edit(d / "public" / "r" / f"{KNOWN_ONE}.txt", r"(?m)^Known problem: .*\n", "", regex=True),
      "known problem the store lists"),
-    ("D17", "L-check-32", lambda d: edit(page(KNOWN_ONE)(d), r"(<dt>Registered in advance</dt><dd>)not known", r"\1no",
+    ("D17", "L-check-32", lambda d: edit(page(UNREGISTERED_ONE)(d), r"(<dt>Registered in advance</dt><dd>)not known", r"\1no",
         regex=True), "'Registered in advance' is not known"),
     ("D18", "L-check-32", lambda d: edit(page(LATE)(d), 'name="robots" content="noindex, nofollow"',
         'name="robots" content="index, follow, max-snippet:-1"'), "does not carry robots"),

@@ -1008,7 +1008,8 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
         break
 
     # 2. every reason the pages list, in every place and form, as the function answers it
-    first = recs[0]["id"]
+    # the probes ask for version 2 as a version that does not exist: a record still at version 1 (round 5, 6 Dec 2026)
+    first = next((r["id"] for r in recs if r["version"] == 1), recs[0]["id"])
     wrong = next(first[:-1] + str(d) for d in range(10) if not nrr.id_valid(first[:-1] + str(d)))
     draft = nrr.id_make(9_000_000_001)
     unissued = nrr.id_make(max(numbers) + 1)
@@ -1034,7 +1035,8 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
         elif reason == "not_served":
             q = f"/r/{first}{e}"
         elif reason == "two_ids":
-            q = f"/lookup?id={first}{e}&id={recs[1]['id']}{e}" if place == "lookup" else f"/r/{first},{recs[1]['id']}{e}"
+            other = next(r["id"] for r in recs if r["id"] != first)
+            q = f"/lookup?id={first}{e}&id={other}{e}" if place == "lookup" else f"/r/{first},{other}{e}"
         elif reason == "unknown_form":
             q = f"/lookup?id={first}.xml{e}" if place == "lookup" else f"/r/{first}.xml{e}"
         else:

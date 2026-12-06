@@ -365,7 +365,11 @@ def test_every_record_page_says_the_same_as_the_store(site):
         assert r["id"][:3] != "DF9"
 
 
-V2_ID = "DF000000014454"
+# a record still at version 1 whose first line says "was terminated", read from the store (L-page-19)
+V2_ID = next((json.loads(p.read_text(encoding="utf-8"))["id"] for p in sorted((STORE / "records").rglob("*.json"))
+              if json.loads(p.read_text(encoding="utf-8"))["version"] == 1
+              and "was terminated" in json.loads(p.read_text(encoding="utf-8"))["summary"]), "DF000000014454") \
+    if (STORE / "records").is_dir() else "DF000000014454"
 
 
 def store_with_v2(tmp_path, material=True):
