@@ -22,6 +22,7 @@ import json
 import re
 import unicodedata
 from http.server import BaseHTTPRequestHandler
+import urllib.parse
 from urllib.parse import parse_qs, unquote, urlparse
 
 # --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
@@ -79,10 +80,21 @@ SUPERSCRIPTS = dict.fromkeys(map(ord, "\u00b2\u00b3\u00b9\u2070\u2071\u2074\u207
                                      "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"), " ")
 
 
+# an address pasted whole carries its value percent-encoded, a space as "+" (A-92: the search box's own address,
+# "?id=DF+0000+0000+0389", and "%44%46…" were not read); the format's id_read decodes the same
+ADDRESS_VALUE = re.compile(r"(?i)((?:https?://)?(?:www\.)?deepfind\.com/(?:lookup|r)\S*|[?&]id=\S*)")
+
+
+def decode_addresses(raw: str) -> str:
+    return ADDRESS_VALUE.sub(lambda m: urllib.parse.unquote_plus(m.group(0)) if re.search(r"%[0-9A-Fa-f]{2}|\+", m.group(0))
+                             else m.group(0), raw or "")
+
+
 def ascii_form(raw: str) -> str:
-    """What was typed or pasted, as plain ASCII where it can be: fullwidth letters and digits (NFKC), digits of any script
-    (Arabic-Indic, Devanagari, ...) as 0-9, invisible characters dropped. Anything else is left as it is."""
-    s = unicodedata.normalize("NFKC", (raw or "").translate(SUPERSCRIPTS)).translate(INVISIBLE).translate(DASHES)
+    """What was typed or pasted, as plain ASCII where it can be: deepfind.com addresses decoded, fullwidth letters and
+    digits (NFKC), digits of any script (Arabic-Indic, Devanagari, ...) as 0-9, invisible characters dropped. Anything else
+    is left as it is."""
+    s = unicodedata.normalize("NFKC", decode_addresses(raw).translate(SUPERSCRIPTS)).translate(INVISIBLE).translate(DASHES)
     return "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in s)
 
 
@@ -112,15 +124,19 @@ SPACED_ID = re.compile(r"DF[ \-]?((?:[0-9][ \-]?){11}[0-9])")
 # number or word ("version two", "second version", "2nd version", "rev 2", "revision 2").
 NUMBER_WORDS = {w: str(i) for i, w in enumerate("ZERO ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN".split())}
 ORDINALS = {w: str(i) for i, w in enumerate("ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH".split())}
-_WORD = "|".join(list(NUMBER_WORDS) + ["[0-9]+(?:\\.[0-9]+)*"])
+ROMAN = {"I": "1", "II": "2", "III": "3", "IV": "4", "V": "5", "VI": "6", "VII": "7", "VIII": "8", "IX": "9", "X": "10"}
+# every name a version goes by after an ID (A-92: "vers. 2", "edition 2", "version II" gave version 1 with nothing said)
+VNAME = r"(?:VERSIONS?|VERS\.?|VER|V+|REV(?:ISION)?|EDITION|ED\.)"
+_WORD = "|".join(list(NUMBER_WORDS) + sorted(ROMAN, key=len, reverse=True) + ["[0-9]+(?:\\.[0-9]+)*"])
 _ORD = "|".join(list(ORDINALS) + ["[0-9]+(?:ST|ND|RD|TH)"])
-TAIL = re.compile(r"\x00([^\s\x00]*)([ \t]+\(?(?:(?:VERSIONS?|VER|V+|REV(?:ISION)?)[ \t/=:._]*(?:" + _WORD + r")"
-                  r"|(?:" + _ORD + r")[ \t]+VERSION)(?![0-9A-Z]|\.[0-9])(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)?")
-VERSION_IN = re.compile(r"(?:^|[/@._\-(\s])(?:VERSIONS?|VER|V+|REV(?:ISION)?)[\s/=:._]*([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)"
+# each version after the ID on its line, as many as there are (A-92: "v1 v2" read the first and served version 1)
+TAIL = re.compile(r"\x00([^\s\x00]*)((?:[ \t]+\(?(?:" + VNAME + r"[ \t/=:._]*(?:" + _WORD + r")"
+                  r"|(?:" + _ORD + r")[ \t]+VERSION)(?![0-9A-Z]|\.[0-9])\)?(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)*)")
+VERSION_IN = re.compile(r"(?:^|[/@._\-(\s;,&?])" + VNAME + r"[\s/=:._]*([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)"
                         r"|[/@.:]([0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)")
 # a version parameter, under any of its names (A-91: &ver=2 and &revision=2 gave version 1 with nothing said)
-VERSION_KEYS = ("v", "version", "ver", "rev", "revision")
-PARAM_VERSION = re.compile(r"[?&](?:V|VERSION|VER|REV|REVISION)=([^&#\s]*)")
+VERSION_KEYS = ("v", "version", "versions", "ver", "rev", "revision")
+PARAM_VERSION = re.compile(r"[?&;](?:V|VERSIONS?|VER|REV|REVISION)=([^&#;\s]*)")
 CURRENT = ("LATEST", "CURRENT")      # the current version, asked for by name (A-91: &v=latest 404, /latest 302)
 
 
@@ -128,8 +144,10 @@ def words_to_numbers(t: str) -> str:
     """'VERSION TWO' -> 'VERSION 2', 'SECOND VERSION' / '2ND VERSION' -> 'VERSION 2', so one reading serves them all"""
     t = re.sub(r"\b(" + _ORD + r")[ \t]+VERSION", lambda m: "VERSION " + ORDINALS.get(m.group(1), re.sub(r"[A-Z]+$", "",
                                                                                                     m.group(1))), t)
-    return re.sub(r"((?:VERSIONS?|VER|V+|REV(?:ISION)?)[ \t/=:._]*)(" + "|".join(NUMBER_WORDS) + r")\b",
-                  lambda m: m.group(1) + NUMBER_WORDS[m.group(2)], t)
+    t = re.sub(r"(" + VNAME + r"[ \t/=:._]*)(" + "|".join(NUMBER_WORDS) + r")\b",
+               lambda m: m.group(1) + NUMBER_WORDS[m.group(2)], t)
+    return re.sub(r"(" + VNAME + r"[ \t/=:._]+)(" + "|".join(sorted(ROMAN, key=len, reverse=True)) + r")\b",
+                  lambda m: m.group(1) + ROMAN[m.group(2)], t)
 # an ending is a short code in the ID's own word, before the next ending, a query, a slash or its end: ".xml", ".csv";
 # never the start of a sentence (".The trial") or a version (".v2")
 
@@ -180,18 +198,30 @@ def read_ask(raw: str) -> tuple[list[str], set, str, str]:
         # only the run of address characters right after the ID (and any closing marks round it: "[ID](...).txt",
         # "`ID`.json") belongs to it: "](https://..." of a Markdown link or ", see" of a sentence does not (".COM" of the
         # link was read as an ending)
-        lead, path = re.match(r"([)\]\"'>*`\u300d\u300f\u3011\u3015\u3009\u300b\u2019\u201d\u00bb\u203a]*)([./@:A-Z0-9_\-+]*)",
+        lead, path = re.match(r"([)\]\"'>*`\u300d\u300f\u3011\u3015\u3009\u300b\u2019\u201d\u00bb\u203a]*)([./@:;,=A-Z0-9_\-+]*)",
                               path.split("#")[0]).groups()
         query = query if lead + path == word.partition("?")[0].split("#")[0] else ""
+        # a pasted lookup address: its query continues after the ID ("…?id=ID&v=2") or came before it ("…?v=2&id=ID")
+        # (A-92: both served version 1)
+        if word.startswith("&"):
+            query = word[1:].split("#")[0]
+        before = re.search(r"(\S*)$", masked[:m.start()]).group(1)
+        if "?" in before and re.search(r"[?&]ID=$", before):
+            query = before.split("?", 1)[1] + "&" + query
         tail = words_to_numbers(path + (m.group(2) or ""))
         endings += [e.lower() for e in ENDING.findall(tail)]
         versions |= {version_of((a or b).rstrip(".+-")) for a, b in VERSION_IN.findall(tail)}
         # anything else under the ID's address is a path DeepFind does not serve, never the record (A-91: /versions.json,
         # /history, /foo/bar went to the record); /latest and /current name the current version
-        rest = VERSION_IN.sub("", ENDING.sub("", path)).rstrip("/")
+        rest = VERSION_IN.sub("", ENDING.sub("", words_to_numbers(path))).rstrip("/;,")
         rest = re.sub(r"/(?:" + "|".join(CURRENT) + r")(?=/|$)", "", rest)
         if re.search(r"/[A-Z0-9]", rest) and not unknown:
             unknown = "/" + rest.split("/")[1].lower()
+        # letters run on to the ID's twelve digits are not part of any request DeepFind reads (A-92: DF000000000389A
+        # and DF000000000389x.json went to the record)
+        glued = re.match(r"[A-Z][A-Z0-9]*", path)
+        if glued and not unknown and not VERSION_IN.match("/" + glued.group(0)):
+            unknown = "+" + glued.group(0).lower()
         # a version parameter counts only in the ID's own word, an address's query (A-90: a YouTube link's ?v= anywhere
         # in the text was read as a version)
         versions |= {version_of(p) for p in PARAM_VERSION.findall("?" + query) if p and p not in CURRENT} if query else set()
@@ -205,6 +235,12 @@ def read_ask(raw: str) -> tuple[list[str], set, str, str]:
         m = re.search(r"\.(JSON|TXT|HTML)/?$", s.strip())
         endings += [m.group(1).lower()] if m else []
     return [t for t, _, _ in found], versions, (endings[-1] if endings else ""), unknown
+
+
+def map_registry_numbers(raw: str) -> str:
+    """Each ClinicalTrials.gov number of an issued record, written as that record's ID (A-91, A-92)."""
+    return re.sub(r"(?i)(?<![A-Z0-9])NCT([0-9]{8})(?![0-9])",
+                  lambda m: SOURCE_IDS.get("NCT" + m.group(1), m.group(0)), ascii_form(raw))
 
 
 def version_of(v: str) -> str:
@@ -369,6 +405,10 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
         raws = [""]
     else:                                              # /lookup on its own: the form
         return 200, HTML_HEAD, page("Look up a DeepFind ID | DeepFind", "").encode("utf-8")
+    # a ClinicalTrials.gov number of an issued record is read as that record's ID, before anything else, so a version, an
+    # ending or a second record beside it is read as for any ID (A-92: "NCT00023881&v=2" said DeepFind has no record of
+    # that trial; "DF000000000389 (NCT00040144)" went to one of two records)
+    raws = [map_registry_numbers(x) for x in raws]
     found, versions, lasts, unknown = {}, set(asked), set(), ""
     for x in raws:
         clean = record_part(x)                         # a value that is an ID however written: lower case, digits of
@@ -389,11 +429,7 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
                      "two_versions", next(iter(found)) if found else None, "")
     shown = raws[0].strip()
     if not found:                                      # nothing in it is an ID
-        # a ClinicalTrials.gov number DeepFind has issued a record of goes to that record (A-91: "not a DeepFind ID")
         ncts = set(re.findall(r"NCT[0-9]{8}(?![0-9])", ascii_form(" ".join(raws)).upper()))
-        if len(ncts) == 1 and next(iter(ncts)) in SOURCE_IDS and not versions and not unknown:
-            return 302, {"Location": f"/r/{SOURCE_IDS[next(iter(ncts))]}" + (f".{form}" if form else ""),
-                         "Cache-Control": "no-store"}, b""
         head, text = message("", "shape")
         if len(ncts) == 1:
             text += (f" {next(iter(ncts))} is a ClinicalTrials.gov number: DeepFind has issued no record of that trial "
@@ -402,7 +438,8 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
     ids = found
     if unknown:                                        # an ending DeepFind does not serve: say so, never guess the form
         df_id = next(iter(ids))
-        what = unknown[:13] if unknown.startswith("/") else "." + unknown[:12]
+        what = (unknown[:13] if unknown.startswith("/") else f"letters run on to an ID ({unknown[1:13]})"
+                if unknown.startswith("+") else "." + unknown[:12])
         return reply(400, form, f"DeepFind does not serve {what}",
                      f"A record is served as a page (/r/{df_id}), as data (.json) or as plain text (.txt).",
                      "unknown_form", df_id, shown)

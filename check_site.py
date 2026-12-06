@@ -53,6 +53,7 @@ SHOWN_SCOPE = {"broad": "Probably", "setup_bound": "Not necessarily: tied to thi
                "sample_bound": "Not necessarily: tied to this sample", "unknown": "Not stated"}
 SHOWN_LICENCE = {"CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/"}
 SHOWN_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+SHOWN_PERFORMED_BY = {"humans": "People", "ai_agent": "An AI agent", "mixed": "People and AI agents", "unknown": "Not stated"}
 SHOWN_REGISTERED_UNKNOWN = "the registry's dates cannot tell whether it was submitted before the study started"
 
 
@@ -152,7 +153,7 @@ def check(store: Path, out: Path) -> list[str]:
         if text.read_text(encoding="utf-8").splitlines()[0] != r["summary"]:
             errs.append(f"{rid}: the text's first line is not the record's summary")
         # the page's robots tag says what the header says for the launch state (A-90: "index" in the page while every
-        # response said noindex, nofollow)
+        # response said noindex, nofollow; A-92: the pages around the records too, checked in check_robots)
         want_robots = "index, follow, max-snippet:-1" if launch_open() else "noindex, nofollow"
         if f'<meta name="robots" content="{want_robots}">' not in h:
             errs.append(f"{rid}: an issued record's page does not carry robots {want_robots!r}, as launch.json and the "
@@ -362,6 +363,7 @@ def check(store: Path, out: Path) -> list[str]:
     STORE_KP[:] = [store / "known-problems.json"]
     errs += check_shown(stored, out)
     errs += check_library(stored, out)
+    errs += check_robots(out)
     errs += check_pasted(out)
     kp_src, kp_out = store / "known-problems.json", out / "known-problems.json"
     if kp_src.is_file() and (not kp_out.is_file() or kp_out.read_bytes() != kp_src.read_bytes()):
@@ -396,19 +398,33 @@ def shown_meaning(r: dict, render) -> str:
     v, reasons = r["counts_against_claim"], r.get("stop_reasons") or []
     if v != "yes":
         return render.COUNTS[v][1]
+    # the check's own words, not render's (A-92: a change to render's wording could only be seen by the text approval)
     neg, safe = "Negative" in reasons, "Safety and Side Effects" in reasons
     if neg and safe:
-        return f"{render.YES_NEGATIVE}, and {render.YES_SAFETY}"
+        return "stopped for lack of efficacy or futility, and stopped for safety or side effects"
     if neg:
-        return render.YES_NEGATIVE
+        return "stopped for lack of efficacy or futility"
     if safe:
-        return render.YES_SAFETY_HARM if SHOWN_SAFETY_CLAIM.search(r["claim"]) else render.YES_SAFETY_ONLY
+        harm = "stopped for what a model read as safety or side effects; the registry's own words say what was seen"
+        return harm if SHOWN_SAFETY_CLAIM.search(r["claim"]) else harm + "; the outcome the claim is about may never have been measured"
     return render.COUNTS["yes"][1] if r["failure_type"] == "opposite_result" else "the claim was tested and did not hold"
 
 
 NULL_ID = ("not_an_id", "two_ids")      # the answers whose id is null
 STORE_KP: list = []
 FORMAT_DIR = Path(__file__).resolve().parent / "negative-result-record"   # build.sh fetches the format here
+
+
+def check_robots(out: Path) -> list[str]:
+    """Every built page's robots tag is what launch.json and the headers say: closed, noindex, nofollow (A-92: the home
+    page, /api, /bulk and /r said index, follow)."""
+    errs = []
+    for f in sorted(out.rglob("*.html")):
+        m = re.search(r'<meta name="robots" content="([^"]*)">', f.read_text(encoding="utf-8"))
+        if not launch_open() and (not m or m.group(1) != "noindex, nofollow"):
+            errs.append(f"{f.relative_to(out)}: its robots tag is {m.group(1) if m else None!r}, not 'noindex, nofollow' "
+                        "while launch.json keeps crawlers closed")
+    return errs
 
 
 def check_library(stored: dict, out: Path) -> list[str]:
@@ -422,6 +438,12 @@ def check_library(stored: dict, out: Path) -> list[str]:
             if rid in stored and html.unescape(text) != stored[rid][1]["summary"]]
     if sorted(rid for rid, _ in rows) != sorted(stored):
         errs.append("/r: its rows are not exactly the issued records")
+    marked = set(re.findall(r'href="/r/(DF\d{12})">[^<]*</a><p class="meta">(?:(?!</p>).)*<span class="kp">Known problem</span>',
+                            f.read_text(encoding="utf-8")))
+    listed = {i for c in (json.loads(STORE_KP[0].read_text(encoding="utf-8"))["classes"].values()
+                          if STORE_KP and STORE_KP[0].is_file() else []) for i in c["ids"]}
+    if marked != listed:
+        errs.append(f"/r: the rows marked as having a known problem ({len(marked)}) are not the store's list ({len(listed)})")
     return errs
 
 
@@ -439,9 +461,10 @@ def check_pasted(out: Path) -> list[str]:
     for form in json.loads(f.read_text(encoding="utf-8"))["forms"]:
         st, hd, _ = mod.answer("/lookup?id=" + quote(form["pasted"], safe=""))
         to = hd.get("Location", "") if st == 302 else ""
-        if form["id"] and not re.fullmatch(rf"/r/{form['id']}(\.json|\.txt)?", to):
-            errs.append(f"api/lookup.py: {form['pasted']!r} answers {st} {to}, not the record {form['id']} as the format reads it")
-        if not form["id"] and to.startswith("/r/DF"):
+        want = form["id"] or form.get("lookup_id")      # a registry number: no ID for the format, its record for the lookup
+        if want and not re.fullmatch(rf"/r/{want}(\.json|\.txt)?", to):
+            errs.append(f"api/lookup.py: {form['pasted']!r} answers {st} {to}, not the record {want} as the list gives it")
+        if not want and to.startswith("/r/DF"):
             errs.append(f"api/lookup.py: {form['pasted']!r} goes to {to}; the format reads no ID in it")
     return errs      # the store's known-problems.json, set by check() before check_shown reads it
 
@@ -589,6 +612,51 @@ def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
     own = f"DeepFind ({r['dates']['added'][:4]}). Record {rid}, version {r['version']}: {r['summary']} {r['url']}"
     if not cite or text_of(cite.group(1)) != re.sub(r"\s+", " ", own):
         errs.append(f"{rid}: its page's citation is not the record's own (ID, version, summary, address)")
+    # the rest of the text, line by line, and the rest of the page's rows (eighth blind read, A-92: twenty text lines and
+    # six page rows, and render.py dropping a record's last keyword, passed every check)
+    def label(v):
+        return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+    want_lines = [f"Record {rid}, version {r['version']}, {r['status']}", f"Tested on: {tested['description']}",
+                  f"- source's own ID: {src['record_id']}", f"- source's terms: {src['licence']}",
+                  f"- taken on: {src['retrieved']}", f"Added: {r['dates']['added']}", f"Content hash: {r['content_hash']}",
+                  f"Work done by: {r['performed_by']}"]
+    if src.get("url"):
+        want_lines.append(f"- link: {src['url']}")
+    if r.get("field"):
+        want_lines.append(f"Field: {r['field']}")
+    if r.get("tags"):
+        want_lines.append(f"Keywords: {'; '.join(r['tags'])}")
+    for e in r.get("entities", []):
+        want_lines.append(f"Entity: {e['name']} ({e['type']}" + (f", {e['id']})" if e.get("id") else ")"))
+    for k, u in (r.get("links") or {}).items():
+        want_lines.append(f"- {k.replace('_', ' ').capitalize()}: {u}")
+    for x in want_lines:
+        if x not in lines:
+            errs.append(f"{rid}: its text does not have the line {x[:70]!r} its data gives")
+    for k, v in ((src.get("original_labels") or {}).items()):
+        if f"- source label {k}: {label(v)}" not in t:
+            errs.append(f"{rid}: its text does not give the source's label {k} as its data does")
+    if not any(x.startswith(f"Licence: {r['record_licence']} (") for x in lines):
+        errs.append(f"{rid}: its text does not give its licence as its data does")
+    if not any(x.startswith("Deposited by: ") and r["depositor"]["name"] in x for x in lines):
+        errs.append(f"{rid}: its text does not name its depositor as its data does")
+    want("Field", r.get("field")) if r.get("field") else None
+    want("Work done by", SHOWN_PERFORMED_BY[r["performed_by"]])
+    kw = re.search(r"<dt>Keywords</dt><dd><ul class=\"tags\">(.*?)</ul>", h, re.S)
+    if r.get("tags") and (not kw or [html.unescape(x) for x in re.findall(r"<li>(.*?)</li>", kw.group(1))] != r["tags"]):
+        errs.append(f"{rid}: its page's keywords are not its data's")
+    shown_ents = [(text_of(n), text_of(i)) for n, i in re.findall(r"<div><dt>(?:Condition|Drug|Device|Method|Biological|"
+                  r"Gene|Organism|Other|Behaviour|Procedure)</dt><dd>(.*?)(?:<small>(.*?)</small>)?</dd></div>", h, re.S)]
+    if shown_ents != [(e["name"], e.get("id") or "") for e in r.get("entities", [])]:
+        errs.append(f"{rid}: its page's entities are not its data's")
+    if src.get("url") and f'<dt>Link</dt><dd><a href="{html.escape(src["url"])}">' not in h:
+        errs.append(f"{rid}: its page's Link row is not its source's address")
+    codes = re.search(r"<dt>The source&#x27;s own codes</dt><dd><ul>(.*?)</ul>", h, re.S)
+    shown_codes = dict((html.unescape(k), html.unescape(v)) for k, v in
+                       re.findall(r"<li><code>(.*?)</code>: <code>(.*?)</code></li>", codes.group(1) if codes else "", re.S))
+    for k, v in (src.get("original_labels") or {}).items():
+        if k in shown_codes and shown_codes[k] != label(v):
+            errs.append(f"{rid}: its page shows the source's code {k} as {shown_codes[k][:30]!r}, not its data's")
     # the summary, and for a listed record the note of its known problem (A-91: no machine channel said it)
     want_d = r["summary"] + (f" Known problem, listed at {SITE}/known-problems.json." +
                              (" Its answer may be unclear, not yes." if any(k.get("answer_if_confirmed") for k in known)
@@ -1130,7 +1198,7 @@ RESERVED = {"/library", "/guide", "/add", "/where-to-publish", "/search", "/priv
 # /r/:path+, not :path*, so the library (/r) is left alone, and each case a person types, since a query key matches by case
 # (A-90: /r?v=1 answered "not a DeepFind ID"; /r/<ID>.json?V=2 served version 1)
 # every name the lookup reads a version under, as it is likely written (A-91: &ver=2 and &revision=2 gave version 1)
-VERSION_KEY_SPELLINGS = tuple(dict.fromkeys(s for k in ("v", "version", "ver", "rev", "revision")
+VERSION_KEY_SPELLINGS = tuple(dict.fromkeys(s for k in ("v", "version", "versions", "ver", "rev", "revision")
                                             for s in (k, k.capitalize(), k.upper())))
 VERSION_REDIRECTS = [{"source": "/r/:path+", "has": [{"type": "query", "key": k}], "destination": "/lookup?id=:path+&missing=1",
                       "permanent": False} for k in VERSION_KEY_SPELLINGS]

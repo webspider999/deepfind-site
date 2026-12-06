@@ -76,12 +76,14 @@ def scope_judge(r) -> str | None:
     if r["transferability"]["scope"] == "unknown":
         return None
     return "as the depositor judges it" if r["origin"] in ("deposit", "agent_log") else "as the source judges it"
-# A stopped study's reasons say which way a "yes" went. A safety stop counts because of the harm. When the claim is
+# A stopped study's reasons say which way a "yes" went, as a model read them. When the claim is
 # about something else (an efficacy outcome), that outcome may never have been measured, and the page says so; since
 # ClinicalTrials.gov mapper 0.7 a safety stop's claim is that the treatment can be used safely as tested (Day 7).
 YES_NEGATIVE = "stopped for lack of efficacy or futility"
 YES_SAFETY = "stopped for safety or side effects"
-YES_SAFETY_HARM = "stopped for safety or side effects: it counts because of the harm"
+# never "because of the harm": a registry's words often do not say the harm was the treatment's (A-92: DF000000008828,
+# "a single, unexpected serious event" in a placebo-controlled trial)
+YES_SAFETY_HARM = "stopped for what a model read as safety or side effects; the registry's own words say what was seen"
 YES_SAFETY_ONLY = YES_SAFETY_HARM + "; the outcome the claim is about may never have been measured"
 SAFETY_CLAIM = re.compile(r"\b(safe|safely|safety|tolerab\w*|harm\w*|adverse|side[- ]effects?|toxicit\w*)\b", re.I)
 TIERS = [

@@ -868,6 +868,30 @@ def test_paths_and_version_names_the_seventh_read_tried(address, status, where):
     assert st == status and headers.get("Location") == where, (st, headers)
 
 
+# Eighth blind read, 6 Dec 2026 (A-92): what each of its inputs got, and what it gets now
+@pytest.mark.parametrize("value,status,where", [
+    ("NCT00023881&v=2", 404, None), ("NCT00023881.xml", 400, None), ("NCT00023881/v2", 404, None),
+    ("NCT00023881/history", 400, None),                                       # a registry number read as its record's ID
+    ("NCT00040144 DF000000000389", 400, None), ("DF000000000389 (NCT00040144)", 400, None),   # two records named
+    ("DF000000000389 (NCT00023881)", 302, "/r/DF000000000389"),               # the same record twice
+    ("https://deepfind.com/lookup?id=DF000000000389&v=2", 404, None),         # a pasted lookup address's own query
+    ("https://deepfind.com/lookup?v=2&id=DF000000000389", 404, None),
+    ("DF000000000389 v1 v2", 400, None), ("DF000000000389 version II", 404, None), ("DF000000000389 vers. 2", 404, None),
+    ("DF000000000389 edition 2", 404, None), ("DF000000000389;v=2", 404, None), ("DF000000000389,v2", 404, None),
+    ("https://deepfind.com/r/DF000000000389?versions=2", 404, None),
+    ("DF000000000389A", 400, None), ("DF000000000389x.json", 400, None),      # letters run on to an ID
+    ("https://deepfind.com/lookup?id=DF+0000+0000+0389", 302, "/r/DF000000000389"),   # the search box's own address
+])
+def test_the_eighth_reads_lookup_inputs(value, status, where):
+    st, headers, _ = get("/lookup?id=" + quote(value))
+    assert st == status and headers.get("Location") == where, (st, headers)
+
+
+def test_a_registry_number_with_a_version_is_read_as_its_records():
+    assert get("/lookup?id=NCT00023881&version=1")[1].get("Location") == "/r/DF000000000389"
+    assert get("/r/NCT00023881?v=2")[0] == 404
+
+
 def test_two_versions_gives_the_id_asked_about():                          # A-90: its id was null though one ID was asked
     _, _, body = get("/lookup?id=" + quote("DF000000000389/v1/v2.json"))
     data = json.loads(body)

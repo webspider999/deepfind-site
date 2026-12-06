@@ -195,10 +195,11 @@ def _stopped(reasons, counts, by="model:opentargets/clinical_trial_stop_reasons@
 
 
 def test_counts_says_only_what_the_stop_reason_can_tell(tmp_path):
-    # A safety stop counts because of the harm; it is never shown as "tested and did not hold".
+    # A safety stop is never shown as "tested and did not hold", and never "because of the harm": the registry's words often
+    # do not say the harm was the treatment's (A-92: DF000000008828, "a single, unexpected serious event").
     page = render.render(_stopped(["Safety and Side Effects"], "yes"), tmp_path / "a")["html"].read_text()
     text = html.unescape(re.sub(r"<[^>]+>", " ", page))
-    assert "stopped for safety or side effects: it counts because of the harm" in text
+    assert "stopped for what a model read as safety or side effects; the registry's own words say what was seen" in text
     assert "did not hold" not in text
     # A stop for money or recruitment does not bear on the claim; it is never shown as "never tested".
     page = render.render(_stopped(["Insufficient Enrolment"], "no"), tmp_path / "b")["html"].read_text()
@@ -423,7 +424,7 @@ def test_day7_rules_as_judge_and_a_safety_claim():
     r = _copy.deepcopy(TRIAL)
     r["stop_reasons"] = ["Safety and Side Effects"]
     r["claim"] = "In Test Condition, Testdrug-A can be used safely as tested in this trial."
-    assert render.counts_text(r)[1] == "stopped for safety or side effects: it counts because of the harm"
+    assert render.counts_text(r)[1] == "stopped for what a model read as safety or side effects; the registry's own words say what was seen"
     r["claim"] = "Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer's disease."
     assert render.counts_text(r)[1].endswith("the outcome the claim is about may never have been measured")
 

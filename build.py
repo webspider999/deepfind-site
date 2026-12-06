@@ -112,6 +112,8 @@ def stars(n: int) -> str:
 
 
 def shell(title: str, desc: str, body: str, current: str | None = None, robots: str = "index, follow", canonical: str = "") -> str:
+    if not crawlers_open():                            # every page says what the headers say while closed (A-92)
+        robots = "noindex, nofollow"
     canon = f'\n<link rel="canonical" href="{esc(canonical)}">' if canonical else ""
     return f"""<!doctype html>
 <html lang="en">
@@ -172,7 +174,9 @@ def row(r: dict) -> str:
     meta = (f'<span class="k">{esc(render.FAILURE_TYPE[r["failure_type"]])}</span>'
             f'<span class="t">Tier {n} of 5: {esc(tier.lower())} {stars(n)}</span>'
             + (f'<span>{esc(r["field"])}</span>' if r.get("field") else "")
-            + f'<span>{esc(r["source"]["name"])} · <code>{esc(r["id"])}</code></span>')
+            + f'<span>{esc(r["source"]["name"])} · <code>{esc(r["id"])}</code></span>'
+            # a record with a known problem says so in the list too (A-92: none of the 157 was marked in /r)
+            + ('<span class="kp">Known problem</span>' if render.KNOWN.get(r["id"]) else ""))
     return f'<li><a class="s" href="/r/{esc(r["id"])}">{esc(r["summary"])}</a><p class="meta">{meta}</p></li>'
 
 
@@ -537,8 +541,12 @@ ID_FIELD = ("`id` is the ID as read from what was asked, not proof a record has 
             "`two_ids`); `issued` is true whenever that ID is issued, whatever else was wrong with the request (an "
             "issued ID asked for plainly is sent to its record); `found` says the same, kept for programs that read it; "
             "for a draft that was reviewed and issued, `issued_as` gives the ID it was issued as. Only what is attached to "
-            "the ID is read as part of the request: an ending or a version right after it (`/v2`, `@v2`, ` version 2`), "
-            "or a `v` or `version` parameter")
+            "the ID is read as part of the request: an ending or a version right after it on the same line (`/v2`, `@v2`, "
+            "`.2`, ` version 2`, ` version two`, ` second version`, ` rev 2`, ` edition 2`), or a version parameter in the "
+            "ID's own address: `v`, `version`, `versions`, `ver`, `rev` or `revision`, in any case at `/lookup`; on a "
+            "record's own file (`/r/<ID>.json?v=2`) only all lower case, all capitals or a capital first are read. A "
+            "ClinicalTrials.gov number of an issued record is read as that record's ID; letters run on to an ID's twelve "
+            "digits answer `unknown_form`")
 
 
 def status_text(at_lookup: int | None, under_r: int | None) -> str:
