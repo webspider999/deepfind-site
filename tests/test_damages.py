@@ -20,6 +20,11 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "_records"
 pytestmark = pytest.mark.skipif(not (STORE / "records").is_dir(), reason="run build.sh first: it fetches the store")
+# the launch state, read from launch.json, so a damage to a robots tag applies open or closed (L-check-41: three damages
+# replaced the closed state's words and stopped applying once crawlers were let in)
+OPEN = json.loads((Path(__file__).resolve().parent.parent / "launch.json").read_text(encoding="utf-8"))["crawlers"] == "open"
+ROBOTS_RECORD = "index, follow, max-snippet:-1" if OPEN else "noindex, nofollow"
+ROBOTS_PAGE = "index, follow" if OPEN else "noindex, nofollow"
 LATE = "DF000000014454"          # a record far past the first 30 files the address check once read
 
 
@@ -134,7 +139,7 @@ CODE = [
         "return f'<li><a class=\"s\" href=\"/r/{esc(r[\"id\"])}\">{esc(r[\"summary\"][:297])}</a>"),
      "is not its record's first line"),
     ("D35", "L-check-34", lambda d: edit(d / "api" / "lookup.py", 'if CRAWLERS_OPEN else "noindex, nofollow"',
-        'if True else "noindex, nofollow"'), "the lookup's own page does not carry robots"),
+        'if not CRAWLERS_OPEN else "noindex, nofollow"'), "the lookup's own page does not carry robots"),
     ("D36", "L-check-34", lambda d: edit(d / "api" / "lookup.py", "SUPERSCRIPTS = dict.fromkeys(map(ord, \"\\u00b2",
         "SUPERSCRIPTS = dict.fromkeys(map(ord, \"\\u2070"), "not the record DF000000000389 as the list gives it"),
     ("D42", "L-check-35", lambda d: edit(d / "render.py", '"".join(f"<li>{esc(t)}</li>" for t in r["tags"])',
@@ -206,8 +211,9 @@ OUT = [
      "known problem the store lists"),
     ("D17", "L-check-32", lambda d: edit(page(UNREGISTERED_ONE)(d), r"(<dt>Registered in advance</dt><dd>)not known", r"\1no",
         regex=True), "'Registered in advance' is not known"),
-    ("D18", "L-check-32", lambda d: edit(page(LATE)(d), 'name="robots" content="noindex, nofollow"',
-        'name="robots" content="index, follow, max-snippet:-1"'), "does not carry robots"),
+    ("D18", "L-check-32", lambda d: edit(page(LATE)(d), f'name="robots" content="{ROBOTS_RECORD}"',
+        'name="robots" content="index, follow, max-snippet:-1"' if not OPEN else 'name="robots" content="noindex"'),
+     "does not carry robots"),
     ("D19", "L-check-32", lambda d: edit(d / "public" / "index.html", "</main>",
         "<p>Every record is at www.deepfind.com/records/all.</p></main>"), "every address here is written"),
     ("D20", "L-check-32", lambda d: edit(d / "public" / "llms.txt", "There is no search",
@@ -241,8 +247,12 @@ OUT = [
         f"Record {LATE}, version 1, withdrawn"), "does not have the line"),
     ("D39", "L-check-35", lambda d: edit(page(LATE)(d), "<dt>Field</dt><dd>Medicine", "<dt>Field</dt><dd>Psychology"),
      "'Field'"),
-    ("D40", "L-check-35", lambda d: edit(d / "public" / "index.html", 'name="robots" content="noindex, nofollow"',
-        'name="robots" content="index, follow"'), "not 'noindex, nofollow'"),
+    ("D40", "L-check-35", lambda d: edit(d / "public" / "index.html", f'name="robots" content="{ROBOTS_PAGE}"',
+        'name="robots" content="noindex, nofollow"' if OPEN else 'name="robots" content="index, follow"'),
+     f"not {ROBOTS_PAGE!r}"),
+    ("D52", "L-check-41", lambda d: edit(d / "public" / "404.html",
+        'name="robots" content="noindex"' if OPEN else 'name="robots" content="noindex, nofollow"',
+        'name="robots" content="index, follow"'), "404.html: its robots tag is"),
     ("D41", "L-check-35", lambda d: edit(d / "public" / "r" / "index.html", '<span class="kp">Known problem</span>', ""),
      "marked as having a known problem"),
     ("D33", "L-check-34", lambda d: edit(page(KNOWN_ONE)(d), r'(<meta name="description" content="[^"]*?) Known problem[^"]*"',

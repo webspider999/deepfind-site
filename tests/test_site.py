@@ -1384,6 +1384,7 @@ def test_robots_follows_the_launch_state_both_ways(site, tmp_path, monkeypatch, 
 
 def test_the_launch_state_is_open_or_closed_and_vercel_json_agrees():
     state = json.loads((ROOT / "launch.json").read_text())
-    assert state["crawlers"] in ("open", "closed") and state["since"] and state["opens_when"]
+    assert state["crawlers"] in ("open", "closed") and state["since"] and state["decided_by"] and state["why"]
+    assert state["opens_when"] if state["crawlers"] == "closed" else state["was"]    # closed says when it opens; open, what it was
     assert check_site.check_headers() == []
 

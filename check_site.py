@@ -437,15 +437,31 @@ STORE_KP: list = []
 FORMAT_DIR = Path(__file__).resolve().parent / "negative-result-record"   # build.sh fetches the format here
 
 
+def robots_wanted(rel: str) -> str | None:
+    """the robots tag a built page must carry in the launch state launch.json gives, or None for an earlier version's
+    page, which check_versions holds ("noindex, follow" open, "noindex, nofollow" closed)"""
+    if not launch_open():
+        return "noindex, nofollow"
+    if re.fullmatch(r"r/DF\d{12}/v\d+\.html", rel):
+        return None
+    if re.fullmatch(r"r/DF\d{12}\.html", rel):
+        return "index, follow, max-snippet:-1"
+    if rel == "404.html":
+        return "noindex"
+    return "index, follow"
+
+
 def check_robots(out: Path) -> list[str]:
-    """Every built page's robots tag is what launch.json and the headers say: closed, noindex, nofollow (A-92: the home
-    page, /api, /bulk and /r said index, follow)."""
+    """Every built page's robots tag is what launch.json and the headers say, in either state (A-92: the home page, /api,
+    /bulk and /r said index, follow while closed; L-check-41: open, nothing held the pages around the records)."""
     errs = []
     for f in sorted(out.rglob("*.html")):
+        rel = f.relative_to(out).as_posix()
+        want = robots_wanted(rel)
         m = re.search(r'<meta name="robots" content="([^"]*)">', f.read_text(encoding="utf-8"))
-        if not launch_open() and (not m or m.group(1) != "noindex, nofollow"):
-            errs.append(f"{f.relative_to(out)}: its robots tag is {m.group(1) if m else None!r}, not 'noindex, nofollow' "
-                        "while launch.json keeps crawlers closed")
+        if want is not None and (not m or m.group(1) != want):
+            errs.append(f"{rel}: its robots tag is {m.group(1) if m else None!r}, not {want!r}, as launch.json "
+                        f"({'open' if launch_open() else 'closed'}) and the headers say")
     return errs
 
 
