@@ -174,6 +174,9 @@ def _first(ids, fallback):
 # version 2, and three damages that named it stopped applying)
 UNCLEAR_ONE = _first({i for c in _kp()["classes"].values() if c.get("answer_if_confirmed") for i in c["ids"]}, "DF000000009507")
 KNOWN_ONE = _first({i for c in _kp()["classes"].values() for i in c["ids"]}, "DF000000001553")
+# a record no class lists, whose page says the record tag of the launch state (D18; L-page-19 again, 6 Dec 2026, evening:
+# DF000000014454 was listed by name, and opened its tag became "noindex, follow", so D18 stopped applying)
+UNLISTED_ONE = _first(set(ids()) - {i for c in _kp()["classes"].values() for i in c["ids"]}, "DF000000000389")
 # a record whose registry dates cannot tell if it was registered first (D17)
 UNREGISTERED_ONE = _first({json.loads(p.read_text(encoding="utf-8"))["id"] for p in (STORE / "records").rglob("*.json")
                            if "preregistered" in (json.loads(p.read_text(encoding="utf-8")).get("method") or {})
@@ -220,7 +223,7 @@ OUT = [
      "known problem the store lists"),
     ("D17", "L-check-32", lambda d: edit(page(UNREGISTERED_ONE)(d), r"(<dt>Registered in advance</dt><dd>)not known", r"\1no",
         regex=True), "'Registered in advance' is not known"),
-    ("D18", "L-check-32", lambda d: edit(page(LATE)(d), f'name="robots" content="{ROBOTS_RECORD}"',
+    ("D18", "L-check-32", lambda d: edit(page(UNLISTED_ONE)(d), f'name="robots" content="{ROBOTS_RECORD}"',
         'name="robots" content="index, follow, max-snippet:-1"' if not OPEN else 'name="robots" content="noindex"'),
      "does not carry robots"),
     ("D19", "L-check-32", lambda d: edit(d / "public" / "index.html", "</main>",
