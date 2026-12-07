@@ -41,6 +41,12 @@ import render  # noqa: E402
 import sitenav  # noqa: E402
 import publish  # noqa: E402
 
+# Vercel Web Analytics script (injected before </body>)
+ANALYTICS_SCRIPT = '''<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>'''
+
 TIER = {c: (name, i) for i, (c, name, _) in enumerate(render.TIERS, start=1)}
 
 
@@ -146,6 +152,7 @@ def shell(title: str, desc: str, body: str, current: str | None = None, robots: 
 {FOOTER}
 </footer>
 {sitenav.menu(current)}
+{ANALYTICS_SCRIPT}
 </body>
 </html>
 """

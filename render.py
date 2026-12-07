@@ -33,6 +33,11 @@ if str(HERE) not in sys.path:
 import sitenav  # noqa: E402  the bar, the Menu and the footer's list on every page (6 Dec 2026)
 
 SITE = "https://deepfind.com"
+# Vercel Web Analytics script (injected before </body>)
+ANALYTICS_SCRIPT = '''<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>'''
 # The site bar's links (design request 28). The design asks for Search, Library and Guide; until search and the guide are
 # built (Day 11) the bar links only pages that exist, so no link leads nowhere: the library of issued records and the ID
 # lookup (Day 9). The site sets this list; a link is (address, words).
@@ -891,6 +896,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
 <p>Written on the {a(FORMAT_URL, "Negative Result Record")} format {esc(r['format_version'])} (CC0).</p>
 </footer>
 {sitenav.menu()}
+{ANALYTICS_SCRIPT}
 </body>
 </html>
 """
