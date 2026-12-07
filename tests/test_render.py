@@ -154,8 +154,11 @@ def test_no_scripts_no_outside_resources(out):
     tags = parse(out["html"]).tags
     scripts = [a for t, a in tags if t == "script"]
     assert scripts == [{"type": "application/ld+json"}]
+    # one form, the bar's search box (Day 11, request 50): a GET to /search, which needs no script
+    assert [a for t, a in tags if t == "form"] == [{"class": "ps", "action": "/search", "method": "get", "role": "search"}]
+    assert [a.get("name") for t, a in tags if t == "input"] == ["q"]
     for t, attrs in tags:
-        assert t not in ("img", "iframe", "object", "embed", "form", "input", "dialog", "details", "noscript")
+        assert t not in ("img", "iframe", "object", "embed", "dialog", "details", "noscript")
         assert "src" not in attrs
         assert not any(k.startswith("on") for k in attrs), (t, attrs)
         if t == "link":
@@ -168,9 +171,10 @@ def test_no_scripts_no_outside_resources(out):
     assert re.findall(r"url\(([^)]*)\)", out["html"]) == ['"/fonts/DeepFindSans.woff2"']
     assert "font-display:swap" in out["html"] and '"DeepFind Sans",system-ui' in out["html"]
     # the record's own page stays under 20 KB; the bar's styles, the Menu and the footer's list, the same on every page
-    # (the design's, requests 48 to 54, 6 Dec 2026), add about 7 KB and are held to that
-    shared = len((sitenav.CSS + sitenav.menu() + sitenav.footer_nav()).encode())
-    assert len(out["html"].encode()) - shared < 20_000 and shared < 7_500
+    # (the design's, requests 48 to 54, 6 Dec 2026), add about 7 KB, and the bar's search box (Day 11, request 50) about
+    # 1.5 KB more: held to 9 KB together
+    shared = len((sitenav.CSS + sitenav.BOX + sitenav.menu() + sitenav.footer_nav()).encode())
+    assert len(out["html"].encode()) - shared < 20_000 and shared < 9_000
 
 
 # Rule 5: trust visible at a glance: tier, source, date, depositor
@@ -420,7 +424,8 @@ def test_the_logo_is_drawn_in_the_page_and_the_name_stays_text(out):
     assert "library of failed" not in bar        # design request 25: the site's line left the bar for the footer
     # the bar is the logo, the way back and the Menu (the port of the design's bar, 6 Dec 2026); the pages it once listed
     # are in the Menu and the footer
-    assert '<a class="back" href="/r">Back to the library</a>' in bar and 'popovertarget="dmenu"' in bar and "<nav" not in bar
+    assert '<a class="back" href="/library">Back to the library</a>' in bar and 'popovertarget="dmenu"' in bar and "<nav" not in bar
+    assert bar.count(sitenav.BOX) == 1 and bar.count("<form") == 1    # the search box (Day 11, request 50)
     assert 'stroke="currentColor"' in bar          # the letters follow the text colour, dark mode included
 
 
@@ -464,20 +469,27 @@ def test_the_sites_line_opens_the_footer_after_its_list_of_pages_that_exist(out)
     assert foot.lstrip().startswith(sitenav.footer_nav() + f"\n<p>{html.escape(render.SITE_LINE)}</p>")
     assert 'class="home" href="/" aria-label="DeepFind, home"' in out["html"]
     assert out["html"].count('<div id="dmenu" class="dmenu" popover>') == 1 and "<script>" not in out["html"]
-    assert sitenav.menu("/r").count('aria-current="page"') == 1 and sitenav.menu().count('aria-current="page"') == 0
+    assert sitenav.menu("/library").count('aria-current="page"') == 1 and sitenav.menu().count('aria-current="page"') == 0
 
 
 def test_the_menu_and_the_footer_list_only_live_pages_and_nothing_from_the_prototypes():
     # Web, 6 Dec 2026, 00:58: "Find: Library (/r), and Look up an ID until Day 11. For programs and AI: Download everything
     # (/bulk), API (/api). About: What DeepFind is. Leave out 'Add a failed attempt' until /add exists, the search box until
     # /search exists, and every 'to come' line"; /where-to-publish joins "Share a failed attempt" once it is live
-    assert sitenav.GROUPS == [("Find", [("Library", "/r"), ("Look up an ID", "/lookup")]),
+    # Day 11 (6 Dec 2026, night): Search, the Library and the Guide are live, and the search box takes IDs, so "Look up an
+    # ID" is in no Menu (request 49); "What DeepFind is" is the guide's first part
+    assert sitenav.GROUPS == [("Find", [("Search", "/search"), ("Library", "/library"), ("Guide", "/guide")]),
                               ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
                               ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api")]),
-                              ("About", [("What DeepFind is", "/")])]
+                              ("About", [("What DeepFind is", "/guide#g1")])]
     for part in (sitenav.bar(render.LOGO), sitenav.menu(), sitenav.footer_nav(), sitenav.CSS):
-        for word in ("to come", "claude.ai", "Prototype", "Add a failed attempt", "search", "Search", "<script"):
+        for word in ("to come", "claude.ai", "Prototype", "Add a failed attempt", "Look up an ID", "<script"):
             assert word not in part, word
+    assert sitenav.BOX in sitenav.bar(render.LOGO) and "<form" not in sitenav.bar(render.LOGO, sitenav.HOME_BACK, False)
+    assert [sitenav.has_box(p) for p in ("/", "/search", "/search?q=x", "/404", "/r/DF000000000389", "/library", "/guide")] == \
+        [False, False, False, False, True, True, True]
+    assert sitenav.back_for("/search?q=x") == sitenav.SEARCH_BACK and sitenav.back_for("/r") == sitenav.RECORD_BACK
+    assert sitenav.back_for("/library/kinds/stopped-early") == sitenav.RECORD_BACK and sitenav.back_for("/") is None
     assert sitenav.bar(render.LOGO, None).count('class="back"') == 0          # the home page has no way back
     # the Menu slides in from the right and back out; with less motion asked for it fades where it stands
     assert ".dmenu .dpanel{" in sitenav.CSS and "transform:translateX(100%)" in sitenav.CSS

@@ -33,6 +33,7 @@ import json
 import re
 import shutil
 import sys
+import urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -139,9 +140,10 @@ def stars(n: int) -> str:
 
 
 def shell(title: str, desc: str, body: str, current: str | None = None, robots: str = "index, follow", canonical: str = "",
-          back: tuple[str, str] | None = sitenav.HOME_BACK, css: str = "") -> str:
+          back: tuple[str, str] | None = sitenav.HOME_BACK, css: str = "", box: bool = True) -> str:
     """A page around `body`: the bar (the logo, the way back `back`, the Menu, with `current` marked in it), the footer's
-    list of pages and lines, and the Menu's panel (sitenav.py, 6 Dec 2026). `css`: the page's own styles."""
+    list of pages and lines, and the Menu's panel (sitenav.py, 6 Dec 2026). `css`: the page's own styles. `box`: the bar's
+    search box, left out on a page that has its own (Day 11; L-design-44)."""
     if not crawlers_open():                            # every page says what the headers say while closed (A-92)
         robots = "noindex, nofollow"
     canon = f'\n<link rel="canonical" href="{esc(canonical)}">' if canonical else ""
@@ -159,7 +161,7 @@ def shell(title: str, desc: str, body: str, current: str | None = None, robots: 
 </style>
 </head>
 <body>
-{sitenav.bar(render.LOGO, back)}
+{sitenav.bar(render.LOGO, back, box)}
 <main>
 {body}
 </main>
@@ -410,36 +412,55 @@ def build(store: Path, out: Path) -> dict:
         (out / "known-problems.json").write_bytes((store / "known-problems.json").read_bytes())
 
     # /r: the library of issued records
-    body = ('<h1 class="big">The library</h1>'
+    body = ('<p class="crumbs"><a href="/library">Library</a></p><h1 class="big">Every record</h1>'
             f'<p class="lede">Every record DeepFind has issued: {esc(held)}. {code(verdicts(records))} Each line is the record\'s first '
             "sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, "
             "from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): "
             "how far the record is backed, not how well anything tested worked.</p>"
             f'<ol class="hits">{"".join(row(r) for r in records)}</ol>')
-    (out / "r" / "index.html").write_text(shell(f"The library: {n:,} records | DeepFind, the library of failed attempts",
-                                                f"Every record DeepFind has issued: {n:,} so far.", body, "/r",
-                                                canonical=render.SITE + "/r"), encoding="utf-8")
+    (out / "r" / "index.html").write_text(shell(f"Every record: {n:,} records | DeepFind, the library of failed attempts",
+                                                f"Every record DeepFind has issued: {n:,} so far.", body, "/library",
+                                                canonical=render.SITE + "/r", back=sitenav.RECORD_BACK, css=SEARCH_CSS),
+                                          encoding="utf-8")
+
+    # /library: the library's front page; its lists are answered by api/lookup.py (Day 11)
+    (out / "library.html").write_text(shell(f"The library: every field, kind of failure and source | DeepFind",
+                                            "Browse DeepFind by field, kind of failure, confidence and source, with how many "
+                                            "records each holds.", library_body(records, held), "/library",
+                                            canonical=render.SITE + "/library", css=SEARCH_CSS), encoding="utf-8")
+
+    # /guide: how DeepFind works (design request 13)
+    (out / "guide.html").write_text(shell("How DeepFind works: the guide | DeepFind",
+                                          "What DeepFind is, why failures matter, how to search, how to read an attempt, the "
+                                          "kinds of failure, confidence from 1 to 5, and citing and reuse.",
+                                          guide_body(records, held), "/guide", canonical=render.SITE + "/guide",
+                                          css=SEARCH_CSS), encoding="utf-8")
 
     # /: what DeepFind is, the lookup, the way in
     body = ('<h1 class="big">The library of failed attempts</h1>'
             '<p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source '
             "records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can "
             f"read.</p><p class=\"lede\">So far it holds {esc(held)}. {code(verdicts(records))}</p>"
-            + lookup_form()
+            + search_form(label=True) + try_line()
             + '<ul class="doors">'
-            f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
+            '<li><a href="/library"><b>The library</b><span>Every field, kind of failure, confidence tier and source, with how '
+            "many records each holds.</span></a></li>"
+            '<li><a href="/guide"><b>How DeepFind works</b><span>What a record says, how to search, confidence from 1 to 5, '
+            "and citing and reuse.</span></a></li>"
             f'<li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li>'
             f'<li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li>'
             "</ul>")
     (out / "index.html").write_text(shell("DeepFind, the library of failed attempts",
                                           f"DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds {held}.",
-                                          body, "/", canonical=render.SITE + "/", back=None), encoding="utf-8")
+                                          body, "/", canonical=render.SITE + "/", back=None, css=SEARCH_CSS, box=False),
+                                    encoding="utf-8")
 
     # /404.html
     (out / "404.html").write_text(shell("Nothing at this address | DeepFind", "Nothing at this address.",
                                         '<h1 class="big">Nothing at this address</h1><p class="lede">DeepFind has no page here. '
-                                        "A record's address is <code>/r/</code> and its ID.</p>" + lookup_form(),
-                                        robots="noindex"), encoding="utf-8")
+                                        "A record's address is <code>/r/</code> and its ID. Search below, or type an ID "
+                                        "into the box to go to its record.</p>" + search_form(label=True),
+                                        robots="noindex", css=SEARCH_CSS, box=False), encoding="utf-8")
 
     # /bulk/: every issued record in one file
     (out / "bulk").mkdir()
@@ -651,7 +672,338 @@ BULK_CSS = """
 """
 
 
-SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap (check_site.py)
+# ---------------------------------------------------------------- Day 11: the search, the library and the guide (6 Dec 2026)
+# The design track's plain pages (claude/plain-pages/build_plain.py; design requests 6, 7, 13, 18, 19, 29, 49 and 50), on
+# the live records. The search and the library's lists are answered by api/lookup.py, beside the lookup, so an ID typed
+# into the search is read by the lookup's own code and nowhere else (request 49); what they need from the store (INDEX,
+# LISTS) and the pages' look and words are written into it by build.py --function. The guide and the library's front page
+# are built here. Every list names only what the store holds (L-page-9): no kind, tier or source with no record.
+SEARCH_EXAMPLES = ("breast cancer", "bevacizumab", "COVID-19", "is bevacizumab safe", "whether aspirin works")
+CLAIM_VERB = re.compile(r" (?:meets this trial's primary outcome|can be used safely as tested|shows a benefit)\b")
+CONDITIONS = "Conditions listed in the registry: "
+NOT_A_VERDICT = "Each reports what happened in one attempt, not a verdict: none of them answers that question by itself."
+KIND_MEANS = {"stopped_early": "The study ended before it could finish. Most stopped studies did not stop because the idea "
+                               "failed, so each one says whether it counts against the claim."}
+TIER_MEANS = {"registry": "It is on file in an official registry or a curated database."}
+SOURCE_MEANS = {"ClinicalTrials.gov": "Medical trials that stopped early, from the US registry of clinical studies."}
+DIM_NAMES = {"fields": "Fields", "kinds": "Kinds of failure", "confidence": "Confidence", "sources": "Sources"}
+DIM_LEDES = {"fields": "Every field DeepFind's records are in, with how many records each holds.",
+             "kinds": "The kinds of failure DeepFind's records hold so far.",
+             "confidence": "Who stands behind a record, from 1 to 5.", "sources": "Where the records came from."}
+SEARCH_CSS = """
+.try{margin:.8rem 0 0;font-size:.92rem;color:var(--muted)}
+.try a{white-space:nowrap}
+.asked{margin:1.9rem 0 0;color:var(--muted);font-size:.92rem}
+.ans h1{margin:.15rem 0 .35rem;font-size:1.65rem;line-height:1.25}
+.sub{margin:0 0 .2rem;color:var(--muted)}
+.split{margin:.35rem 0 0;font-size:.95rem}
+.refine{margin:1.3rem 0 0}
+.wrow{display:flex;gap:.5rem}
+.refine input[type=search]{flex:1;min-width:0;font:inherit;font-size:.95rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.5rem 1rem}
+.refine input[type=search]:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}
+.refine button{font:inherit;font-weight:600;font-size:.93rem;color:var(--accent);background:transparent;border:1px solid #c9ccd3;border-radius:999px;padding:.42rem 1.1rem;cursor:pointer;white-space:nowrap}
+.refine button:hover{border-color:#3558d6}
+.refine details{margin:.65rem 0 0;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.refine summary{cursor:pointer;padding:.6rem .95rem;font-weight:600;font-size:.95rem;color:var(--accent)}
+.refine details[open] summary{border-bottom:1px solid var(--line)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1.2rem;padding:.75rem .95rem .9rem}
+.pick fieldset{border:0;margin:0;padding:0;min-width:0}
+.pick legend{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0;margin-bottom:.3rem}
+.pick label{display:flex;gap:.5rem;align-items:baseline;font-size:.93rem;padding:.12rem 0}
+.pick label.off{color:var(--muted)}
+.pick label span{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.pick input{accent-color:#3558d6;margin:0;flex:none;transform:translateY(.1rem)}
+.pick .gob{grid-column:1/-1;margin:.35rem 0 0}
+.order{margin:1.1rem 0 0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.2rem .9rem}
+.order b{color:var(--fg);font-weight:600}
+.showing{margin:.7rem 0 0;font-size:.92rem}
+.hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)}
+.none{color:var(--muted);padding:.8rem 0}
+.pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)}
+.pager a{font-weight:600}
+.crumbs{margin:1.6rem 0 0;font-size:.9rem;color:var(--muted)}
+.crumbs a{color:var(--muted)}
+.toc{margin:1.2rem 0 0;font-size:.92rem;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem}
+.tiles{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}
+.tiles a:hover{border-color:#3558d6}
+.tiles b{display:block;font-weight:650;color:var(--accent)}
+.tiles .n{display:block;color:var(--fg);font-size:.9rem;margin-top:.1rem;font-variant-numeric:tabular-nums}
+.tiles .d{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}
+.tiles.every{grid-template-columns:minmax(0,1fr);margin-top:1rem}
+.tiles .stars{margin:.1rem 0 .25rem}
+section>h2:first-child{margin-top:2.2rem}
+.gtoc{margin:1rem 0 0;padding-left:1.4rem;columns:2;column-gap:2rem}
+.gtoc li{padding:.1rem 0}
+.guide .part{margin:2.8rem 0 0;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:.2rem 0 .7rem}
+.guide p{margin:.55rem 0}
+.terms div{padding:.5rem 0;border-bottom:1px solid var(--line)}
+.terms div:first-child{border-top:1px solid var(--line)}
+.terms dt{font-size:.98rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650}
+.terms dd{margin:.1rem 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:.9rem 0}
+.stats div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.75rem .9rem .85rem}
+.stats b{display:block;font-size:1.2rem;font-weight:650;line-height:1.25}
+.stats span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.25rem}
+.guide .next{margin:1.1rem 0 0;font-size:.95rem}
+.next a{font-weight:600}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.every{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.ans h1{font-size:1.4rem}.pick,.stats{grid-template-columns:minmax(0,1fr)}.gtoc{columns:1}}
+@media (max-width:340px){.tiles{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-color-scheme:dark){.refine input[type=search],.refine button{border-color:#4a4d55}}
+""".strip()
+
+
+def search_form(value: str = "", label: bool = True) -> str:
+    """The search box of the home page, the search page, an answer and the 404 page (the design's ask_form). It takes IDs
+    too: anything the lookup reads as an ID gets the lookup's own answer (request 49)."""
+    return (('<label class="asklabel" for="q">Has this been tried?</label>' if label else "")
+            + '<form class="ask" action="/search" method="get" role="search">'
+            + ("" if label else '<label class="bn" for="q">Has this been tried? Describe what you want to try</label>')
+            + f'<input id="q" name="q" type="search" placeholder="What do you want to try?" value="{esc(value)}" autocomplete="off">'
+            '<button type="submit">Search</button></form>')
+
+
+def search_url(q: str) -> str:
+    return "/search?" + urllib.parse.urlencode({"q": q})
+
+
+def try_line() -> str:
+    return ('<p class="try">For example: ' + " · ".join(f'<a href="{esc(search_url(q))}">{esc(q)}</a>' for q in SEARCH_EXAMPLES)
+            + "</p>")
+
+
+def claim_tried(claim: str) -> str:
+    """What a claim says was tried: the trial's title and what it gave, up to the claim's own verb, never its outcome. A
+    claim in no form known here stops the build, so a new mapper's wording cannot slip its outcome into the search."""
+    parts = CLAIM_VERB.split(claim, maxsplit=1)
+    if len(parts) != 2:
+        raise SystemExit(f"a claim in a form the search does not know: {claim[:90]!r}")
+    return parts[0]
+
+
+def search_index(records: list) -> list:
+    """INDEX for api/lookup.py: every issued record at its current version (the store holds only current files in records/),
+    in ID order, with what a question must match (w: what was tried, d: the conditions, t: the tags, f: the field), what
+    "search within" reads (hay), its row as the library shows it (h) and what /search.json gives."""
+    out = []
+    for r in records:
+        if r.get("status", "active") != "active":
+            continue
+        on = r["tested_on"]["description"]
+        out.append({"i": r["id"], "v": r["version"], "s": r["summary"], "w": claim_tried(r["claim"]),
+                    "d": on[len(CONDITIONS):] if on.startswith(CONDITIONS) else on, "t": " ".join(r.get("tags") or []),
+                    "f": r.get("field") or "", "k": r["failure_type"], "r": r["confidence_tier"],
+                    "a": r["counts_against_claim"], "o": r["source"]["name"], "kp": bool(render.KNOWN.get(r["id"])),
+                    "hay": " ".join(str(x or "") for x in (r["claim"], on, r["outcome"]["description"],
+                                                            (r.get("transferability") or {}).get("does_not_apply_when"))),
+                    "h": row(r)})
+    return out
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-") or "none"
+
+
+def library_lists(records: list) -> dict:
+    """/library/<dimension>/<value> -> (dimension, value, label, lede, stars): one list for every value the store holds."""
+    out = {}
+    for dim, key in (("fields", lambda r: r.get("field") or ""), ("kinds", lambda r: r["failure_type"]),
+                     ("confidence", lambda r: r["confidence_tier"]), ("sources", lambda r: r["source"]["name"])):
+        for v in sorted({key(r) for r in records}):
+            label = (render.FAILURE_TYPE[v] if dim == "kinds" else TIER[v][0] if dim == "confidence"
+                     else (v or "No field given"))
+            lede = {"kinds": KIND_MEANS, "confidence": TIER_MEANS, "sources": SOURCE_MEANS}.get(dim, {}).get(v, "")
+            out[f"/library/{dim}/{slug(v)}"] = (dim, v, label, lede, TIER[v][1] if dim == "confidence" else 0)
+    return out
+
+
+def library_body(records: list, held: str) -> str:
+    """/library: every field, kind of failure, confidence tier and source the store holds, with how many records each."""
+    lists = library_lists(records)
+    secs = []
+    for dim in ("fields", "kinds", "confidence", "sources"):
+        key = {"fields": lambda r: r.get("field") or "", "kinds": lambda r: r["failure_type"],
+               "confidence": lambda r: r["confidence_tier"], "sources": lambda r: r["source"]["name"]}[dim]
+        tiles = []
+        for path, (d, v, label, lede, star) in lists.items():
+            if d != dim:
+                continue
+            n = sum(1 for r in records if key(r) == v)
+            tiles.append(f'<li><a href="{esc(path)}">{stars(star) if star else ""}<b>{esc(label)}</b>'
+                         f'<span class="n">{n:,} record{"" if n == 1 else "s"}</span>'
+                         + (f'<span class="d">{esc(lede)}</span>' if lede else "") + "</a></li>")
+        secs.append(f'<section id="{dim}"><h2>{esc(DIM_NAMES[dim])}</h2><p class="lede">{esc(DIM_LEDES[dim])} Open one to list its '
+                    f'records.</p><ul class="tiles">{"".join(tiles)}</ul></section>')
+    n = len(records)
+    return ('<h1 class="big">The library</h1>'
+            '<p class="lede">Every field, kind of failure, confidence tier and source in DeepFind, with how many records each '
+            f"holds. So far it holds {esc(held)}. {code(verdicts(records))}</p>"
+            '<nav class="toc" aria-label="Parts of the library"><a href="#fields">Fields</a><a href="#kinds">Kinds of failure</a>'
+            '<a href="#confidence">Confidence</a><a href="#sources">Sources</a></nav>'
+            f'<ul class="tiles every"><li><a href="/r"><b>Every record</b><span class="n">{n:,} records</span><span class="d">'
+            "Everything DeepFind has issued, in one list, each line its first sentence.</span></a></li></ul>" + "".join(secs))
+
+
+def search_home(held: str) -> str:
+    """/search before a question (the design's search.html, with what the library holds in place of kinds it does not)."""
+    return ('<h1 class="big">The library of failed attempts</h1>'
+            '<p class="lede">Describe what you want to try, and DeepFind lists every attempt on record and whether each one '
+            f"counts against the idea. So far it holds {esc(held)}.</p>"
+            + search_form(label=True) + try_line()
+            + '<ul class="doors"><li><a href="/library"><b>Browse the library</b><span>Every field, kind of failure, confidence '
+            'tier and source, with how many records each holds.</span></a></li><li><a href="/guide"><b>How DeepFind works</b>'
+            "<span>What a record says, how to search, confidence from 1 to 5, and citing and reuse.</span></a></li></ul>")
+
+
+NO_RECORD_DOORS = ('<ul class="doors"><li><a href="/library"><b>Browse the library</b><span>See every field, kind of failure and '
+                   'source DeepFind holds, and the records in each.</span></a></li><li><a href="/guide#g3"><b>How to search</b>'
+                   "<span>Name the drug, the condition or the trial itself; every word that names it has to be on record."
+                   '</span></a></li><li><a href="/where-to-publish"><b>Where to publish a failed attempt</b><span>Journals and '
+                   "other places, by field, that take this work.</span></a></li></ul>")
+
+
+def guide_body(records: list, held: str) -> str:
+    """/guide: the front door's guide as a plain page (design request 13; the design's guide_body), with what is not live
+    left out: the part on Kelp and the front page's sheet come with the front door at / (Web, 6 Dec, 10:12). What DeepFind
+    is says what the library holds so far, from the records (L-page-9)."""
+    kinds = sorted({r["failure_type"] for r in records})
+    tiers = sorted({r["confidence_tier"] for r in records}, key=lambda t: TIER[t][1])
+    one_kind = len(kinds) == 1
+    G = [
+        ("What DeepFind is", [
+            ("p", "DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records "
+                  "it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model "
+                  "can read."),
+            ("p", f"So far it holds {held}. {verdicts(records)}"),
+            ("p", "Science keeps what worked and throws away what did not. A failed attempt is rarely written up, so the next "
+                  "person, and now the next AI agent, tries the same thing and pays for it again."),
+            ("p", "It is for researchers deciding what to try next, and for AI models and agents that need to know what has "
+                  "already failed. You search it before you start: has this been tried, and what happened?")]),
+        ("Why failures matter", [
+            ("p", "The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative "
+                  "Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of "
+                  "records of failed attempts, each written on a fixed form, and made every agent read the bank and take or "
+                  "reject each relevant record before trying anything new."),
+            ("stats", [
+                ("31.6% to 47.4%", "Tasks passed on a science coding benchmark of 38 tasks: a plain attempt, against a retry given "
+                                   "one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%."),
+                ("0 of 3 to 3 of 3", "Maths-physics test tasks solved, three tests of one nonlinear equation. With no bank, none. "
+                                     "With a bank of what had worked, one. With the bank of what had failed, all three."),
+                ("28% less", "Memory handed to the next attempt after three failed rounds: one record distilled from them took "
+                             "795 tokens, the raw notes 1,109. A record from a single round took 296. That is the memory handed "
+                             "over, not the whole cost of a run."),
+                ("0 of 4 to 2 of 4", "A bank built on one problem helped on a different one, though on one of the four tasks it misled.")]),
+            ("p", "What DeepFind takes from it:"),
+            ("dl", [
+                ("A failure is paid for once", "Once it is on record, a failed route is a known limit. The next attempt is steered "
+                                               "to ground nobody has covered."),
+                ("Worth little to one, a lot to all", "A failed route is of small use to whoever hit it and of great use to "
+                                                      "everyone who would have hit it next. That is why it has to be shared to matter."),
+                ("Failures say what successes cannot", "In the study a bank holding only what had worked solved one test in three. "
+                                                       "The failures were what made the difference: as the study puts it, "
+                                                       "negative records “warn where the transfer breaks”."),
+                ("Small to keep, cheap to reuse", "A bounded record on a fixed form carries the lesson in less space than the raw logs."),
+                ("Written by someone other than whoever failed", "In the study a separate curator wrote each record, which keeps an attempt "
+                                                                 "from marking its own work. DeepFind says on every record who judged what.")]),
+            ("p", "The study's bank belonged to one project at a time. DeepFind is the same idea made public, permanent and "
+                  "citable, and open to any field. From the study it took two things onto its own form: how bad a failure was, and "
+                  "advice kept apart with whoever gave it named."),
+            ("p", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for "
+                  "the people and agents who use it has not been measured yet; the same with-and-without test is planned."),
+            ("src", "Read the study", "https://arxiv.org/abs/2606.21024", "arXiv:2606.21024, ICML 2026 AI4Research Workshop")]),
+        ("How to search", [
+            ("p", "Type what you want to try into the search box, in your own words: a drug, a condition, a trial's name. "
+                  "Press Enter."),
+            ("p", "To open a record you already know, type its ID (DF and 12 digits) into the same box. A real ID goes straight "
+                  "to its record. If a digit is wrong or two neighbouring digits are swapped, the box says so instead of searching."),
+            ("p", "An attempt is listed only when every word that names what you asked is in what it tried: the trial's title, "
+                  "what it gave, its conditions or the record's tags. Words that describe rather than name, such as safe, "
+                  "effective, trial or study, are set aside. What a trial measured and why it stopped are not searched, so a "
+                  "word that only names an outcome finds nothing."),
+            ("p", "The answer says how many attempts are on record and lists every one, in two lists: those that count against "
+                  "the claim, and those that do not count or are unclear. “Yes” answers only “Has this been tried?”: asked "
+                  "another question, such as whether something is safe, the answer lists the attempts found, since none of "
+                  "them answers it by itself."),
+            ("dl", [("Choose which attempts to show", "Pick which kinds of failure are listed, among the attempts that count against the claim."),
+                    ("Do not count, or unclear", "Attempts that ended for a reason that does not bear on the claim, such as money "
+                                                 "or recruitment, and attempts where the source does not say enough to tell. They "
+                                                 "are kept apart, not hidden."),
+                    ("Search within", "Narrow the attempts already found by typing more words."),
+                    ("Sorted by", "Best match first. Or highest confidence first, or lowest."),
+                    ("The library", "Every field, kind of failure, confidence tier and source, with how many records each "
+                                    "holds. Open one to list its records.")]),
+            ("p", "Open any attempt to read its full record. Programs ask the same question at /search.json?q= and get the "
+                  "answer as data; the page For programs and AI models has the details.")]),
+        ("Reading an attempt", [
+            ("p", "Each attempt in an answer is one sentence saying what was tested, on what, what happened and how sure. Under "
+                  "it are its kind of failure, its confidence, its field, its source and its DeepFind ID, and “Known problem” "
+                  "when reviews since it was issued found something a reader may get wrong; its page says what."),
+            ("p", "A record's own page answers three questions first."),
+            ("dl", [("Does it count against the claim?", "Yes: the claim was tested and did not hold, or a safety problem "
+                                                         "stopped it. No: it ended for a reason that does not bear on the claim, such "
+                                                         "as money or recruitment. Or unclear: the source does not say enough to "
+                                                         "tell. Under the answer it says how that was worked out."),
+                    ("Kind of failure", "How it failed. For a stopped study, the reason it stopped and who assigned that reason."),
+                    ("Would it fail elsewhere too?", "Whether the failure is likely to carry over, or is tied to the setup or "
+                                                     "the sample it was run on, as the source judges it. It is a judgment, not "
+                                                     "a check: confidence says how far a record has been checked.")]),
+            ("p", "Below those come the claim, what it was tested on, the method, what happened, and where the record came from.")]),
+        ("Kinds of failure", [
+            ("p", "The record format names seven kinds of failure. " + (
+                "So far every record DeepFind holds is one kind:" if one_kind else "So far DeepFind's records hold these:")),
+            ("dl", [(render.FAILURE_TYPE[k], KIND_MEANS.get(k, "")) for k in kinds]),
+            ("p", "One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea.")]),
+        ("Confidence, 1 to 5", [
+            ("p", "Confidence says who stands behind a record, shown as a word and as stars out of five: from 1 (one depositor, "
+                  "a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same "
+                  "failure again). " + ("So far every record is at one tier:" if len(tiers) == 1 else "So far the records are at these tiers:")),
+            ("dl", [(f"{TIER[t][1]} of 5: {TIER[t][0]}", TIER_MEANS.get(t, "")) for t in tiers]),
+            ("p", "Confidence is not the strength of the evidence. For that, look at what it was tested on and how many.")]),
+        ("Citing and reuse", [
+            ("p", "Every record has a permanent ID that starts with DF, and its own address. Its last two digits are check "
+                  "digits, so the search box catches every single wrong digit and every swap of two neighbouring digits in an "
+                  "ID typed into it."),
+            ("p", "Records are free to reuse under the CC BY 4.0 licence, including for training AI models. Credit the record "
+                  "by its ID and link. Content taken from a source stays under that source's own terms."),
+            ("p", "At the foot of each record are the line to cite it by and the same record as data."),
+            ("p", "To use many records at once, Download everything in the Menu gives every issued record in one file, and from "
+                  "1 January 2027 a snapshot each month with its own DOI to cite."),
+            ("p", "A draft, whose ID starts with DF9, cannot be cited or reused: no person has reviewed it and its ID is never "
+                  "issued. Until it is issued, cite its source.")]),
+    ]
+    n = len(G)
+    toc = '<ol class="gtoc">' + "".join(f'<li><a href="#g{i + 1}">{esc(t)}</a></li>' for i, (t, _) in enumerate(G)) + "</ol>"
+    out = ['<div class="guide" id="top"><h1 class="big">How DeepFind works</h1>',
+           f'<p class="lede">The guide, in {n} parts.</p>', toc]
+    for i, (title, blocks) in enumerate(G):
+        out.append(f'<section id="g{i + 1}"><p class="part">Part {i + 1} of {n}</p><h2 class="gh">{esc(title)}</h2>')
+        for b in blocks:
+            if b[0] == "p":
+                out.append(f"<p>{code(b[1])}</p>")
+            elif b[0] == "dl":
+                out.append('<dl class="terms">' + "".join(f"<div><dt>{esc(t)}</dt><dd>{esc(d)}</dd></div>" for t, d in b[1]) + "</dl>")
+            elif b[0] == "stats":
+                out.append('<div class="stats">' + "".join(f"<div><b>{esc(t)}</b><span>{esc(d)}</span></div>" for t, d in b[1]) + "</div>")
+            elif b[0] == "src":
+                out.append(f'<p><a href="{esc(b[2])}">{esc(b[1])}</a> ({esc(b[3])})</p>')
+        out.append(f'<p class="next"><a href="#g{i + 2}">Next: {esc(G[i + 1][0])}</a></p>' if i + 1 < n
+                   else '<p class="next"><a href="#top">Back to the top</a></p>')
+        out.append("</section>")
+    out.append("</div>")
+    return "\n".join(out)
+
+
+SEARCH_JSON = ("`/search.json?q=<what you want to try>`, the answer as data: `answer` (`yes`; `found` when what is asked is "
+               "not whether something was tried, such as whether it is safe; or `none`), `headline`, `count`, "
+               "`words_matched`, and `ids` and `records` in the order shown, best match first. A record is found only "
+               "when every word that names something is in what it tried: its trial's title and what it gave, the "
+               "registry's conditions or its tags; what a trial measured and why it stopped are not searched. An ID in "
+               "`q` gets the ID lookup's own answer instead, as data")
+
+
+SITE_PAGES = ("/", "/search", "/library", "/guide", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap, then the library's lists (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
@@ -715,7 +1067,7 @@ def machine_files(out: Path, records: list, held: str, n: int, size: int, digest
 
     # sitemap: the site's pages, then every issued record's page that search engines may index, newest number last (a
     # record listed in known-problems.json stays out until it is clean); lastmod only where a record says it
-    urls = [f"<url><loc>{site}{p}</loc></url>" for p in SITE_PAGES]
+    urls = [f"<url><loc>{site}{p}</loc></url>" for p in SITE_PAGES + tuple(library_lists(records))]
     for r in records:
         if r["id"] in listed:
             continue
@@ -738,7 +1090,11 @@ Read the whole record, not only its first line. `counts_against_claim` says whet
 
 Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record {ex}, {site}/r/{ex}". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 
-There is no search for programs yet: to find records on a topic, read the library or the file of every record.
+## Searching
+
+- [Has this been tried?]({site}{search_url(SEARCH_EXAMPLES[1]).replace("/search?", "/search.json?")}): {SEARCH_JSON}. The same answer is a page at `/search?q=`.
+- [The library]({site}/library): the records counted by field, kind of failure, confidence and source; each count is a list at `/library/<dimension>/<value>`
+- [The guide]({site}/guide): how DeepFind works, for people
 
 ## A record
 
@@ -746,7 +1102,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 - [A record as plain text]({site}/r/{ex}.txt): `/r/<ID>.txt`
 - [Every version of a record]({site}/r/{ex}/versions.json): `/r/<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text)
 - [A record's page]({site}/r/{ex}): `/r/<ID>`, for people
-- [The library]({site}/r): every issued record, its first line and its ID
+- [Every record]({site}/r): every issued record, its first line and its ID
 
 ## Checking an ID
 
@@ -791,7 +1147,7 @@ There is no search for programs yet: to find records on a topic, read the librar
             + f'<div><dt><code>/r/&lt;ID&gt;/versions.json</code></dt><dd>Every version of the record, as data: each one\'s '
             f'address, content hash, date, who made it, and for a correction why and what changed. '
             f'<a href="/r/{ex}/versions.json">Example</a></dd></div>'
-            '<div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl>'
+            '<div><dt><code>/r</code></dt><dd>Every issued record, its first line and its ID.</dd></div></dl>'
             "<h2>Check an ID</h2>"
             f"<p>{esc(id_line(ex))}</p>"
             '<dl class="rows">'
@@ -817,7 +1173,13 @@ There is no search for programs yet: to find records on a topic, read the librar
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
             '<div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt>'
             "<dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl>"
-            "<p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p>"
+            "<h2>Search</h2><dl class=\"rows\">"
+            f'<div><dt><code>/search?q=&lt;words&gt;</code></dt><dd>“Has this been tried?”, as a page: every attempt on record for '
+            f'what is asked, in two lists, best match first. <a href="{esc(search_url(SEARCH_EXAMPLES[1]))}">Example</a></dd></div>'
+            f'<div><dt><code>/search.json?q=&lt;words&gt;</code></dt><dd>The same answer as data: {code(SEARCH_JSON.split(", the answer as data: ", 1)[1])}. '
+            f'<a href="{esc(search_url(SEARCH_EXAMPLES[1]).replace("/search?", "/search.json?"))}">Example</a></dd></div>'
+            '<div><dt><code>/library</code></dt><dd>The records counted by field, kind of failure, confidence and source; each '
+            "count is a list at <code>/library/&lt;dimension&gt;/&lt;value&gt;</code>, ordered by confidence, 50 to a page.</dd></div></dl>"
             "<h2>Using the records</h2>"
             f"<p>{esc(COVERAGE)} {code(verdicts(records))}</p>"
             "<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts "
@@ -856,6 +1218,13 @@ def issued_ranges(store: Path) -> list[tuple[int, int]]:
 
 def function_block(store: Path) -> str:
     EXAMPLE["id"] = first_issued(store)
+    set_ledger(store)
+    render.KNOWN = known_by_record(store)
+    records = [r for _, r in load_records(store)]
+    held = holdings(records)
+    index = search_index(records)
+    kinds = {k: render.FAILURE_TYPE[k] for k in sorted({r["failure_type"] for r in records})}
+    tiers = {t: TIER[t] for t in sorted({r["confidence_tier"] for r in records})}
     return "\n".join([FUNCTION_START,
                       f"CSS = {json.dumps(render.CSS + chr(10) + EXTRA_CSS)}",
                       f"LOGO = {json.dumps(render.LOGO)}",
@@ -870,6 +1239,23 @@ def function_block(store: Path) -> str:
                       f"SOURCE_IDS = {source_ids(store)!r}",
                       f"VERSIONS = {current_versions(store)!r}",
                       f"CRAWLERS_OPEN = {crawlers_open()!r}",
+                      f"SCSS = {json.dumps(SEARCH_CSS)}",
+                      f"BAR_SEARCH = {json.dumps(sitenav.bar(render.LOGO, sitenav.HOME_BACK, False))}",
+                      f"BAR_ANSWER = {json.dumps(sitenav.bar(render.LOGO, sitenav.SEARCH_BACK, False))}",
+                      f"BAR_LIST = {json.dumps(sitenav.bar(render.LOGO, sitenav.RECORD_BACK))}",
+                      f"MENU_SEARCH = {json.dumps(sitenav.menu('/search'))}",
+                      f"MENU_LIBRARY = {json.dumps(sitenav.menu('/library'))}",
+                      f"ASK = {json.dumps(search_form(label=False))}",
+                      f"SEARCH_HOME = {json.dumps(search_home(held))}",
+                      f"NO_RECORD_DOORS = {json.dumps(NO_RECORD_DOORS)}",
+                      f"NOT_A_VERDICT = {json.dumps(NOT_A_VERDICT)}",
+                      f"HELD = {json.dumps(held)}",
+                      f"EXAMPLE_QS = {list(SEARCH_EXAMPLES)!r}",
+                      f"KINDS = {kinds!r}",
+                      f"TIERS = {tiers!r}",
+                      f"DIM_NAMES = {DIM_NAMES!r}",
+                      f"LISTS = {library_lists(records)!r}",
+                      f"INDEX = json.loads({json.dumps(json.dumps(index, ensure_ascii=False, separators=(',', ':')), ensure_ascii=False)})",
                       FUNCTION_END])
 
 

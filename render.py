@@ -33,9 +33,8 @@ if str(HERE) not in sys.path:
 import sitenav  # noqa: E402  the bar, the Menu and the footer's list on every page (6 Dec 2026)
 
 SITE = "https://deepfind.com"
-# The site bar's links (design request 28). The design asks for Search, Library and Guide; until search and the guide are
-# built (Day 11) the bar links only pages that exist, so no link leads nowhere: the library of issued records and the ID
-# lookup (Day 9). The site sets this list; a link is (address, words).
+# The site bar's links (design request 28), superseded by request 48: the bar is sitenav.py's (the logo, the search box
+# since Day 11, the way back, the Menu), and the Menu and the footer list the pages that exist.
 # The site's line, first in every footer (design request 25, as revised 3 Dec). Audit of 3 Dec: "not a verdict on the claim"
 # beside "Does it count against the claim? Yes" read as a contradiction to a model; the line now says what the Yes is about.
 SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. "

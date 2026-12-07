@@ -97,7 +97,7 @@ def get(path):
 def test_lookup_alone_is_the_form():
     status, headers, body = get("/lookup")
     assert status == 200 and '<form class="ask" action="/lookup"' in body
-    assert '<a href="/lookup" aria-current="page">Look up an ID</a>' in body           # in the Menu (6 Dec 2026)
+    assert "Look up an ID</a>" not in body and '<a href="/search">Search</a>' in body   # Day 11: the search box takes IDs (request 49)
     assert '<a class="back" href="/">Back to DeepFind</a>' in body and '<nav class="fnav"' in body
     assert '<link rel="canonical" href="https://deepfind.com/lookup">' in body
 
@@ -312,7 +312,8 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
     elif damage == "broken_link":
         (copy / "index.html").write_text((copy / "index.html").read_text().replace('href="/bulk"', 'href="/bulk2"', 1))
     elif damage == "count_wrong":
-        (copy / "index.html").write_text(re.sub(r"\d[\d,]* so far", "999,999 so far", (copy / "index.html").read_text(), count=1))
+        # the home page's holdings since Day 11 (its door no longer says "N so far")
+        (copy / "index.html").write_text(re.sub(r"\d[\d,]* clinical trials", "999,999 clinical trials", (copy / "index.html").read_text(), count=1))
     elif damage == "canonical_wrong":
         page.write_text(page.read_text().replace(f'href="https://deepfind.com/r/{rid}"', 'href="https://deepfind.com/r/x"', 1))
     elif damage == "kind_not_held":
@@ -877,7 +878,7 @@ def test_the_approved_text_holds_for_any_store(site):
 # Seventh check of 3 Dec 2026: fixed numbers, generated words, templates and every string are approved
 @needs_store
 @pytest.mark.parametrize("where,old,new", [
-    ("index.html", "DF and 12 digits", "DF and 10 digits"),
+    ("index.html", "What a record says, how to search", "What a record claims, how to search"),   # Day 11: the home page's ID hint went with its ID box
     ("index.html", "CC BY 4.0", "CC BY 2.0"),
     ("r/index.html", "from 1 (one depositor", "from 1 (one checked depositor"),
     ("index.html", "</svg>", "<text>peer-reviewed</text></svg>"),
@@ -1122,7 +1123,7 @@ def test_the_check_catches_damage_to_the_machine_files(site, tmp_path, damage, e
     elif damage == "robots_disallows":
         robots.write_text(robots.read_text() + "Disallow: /r/\n")
     elif damage == "llms_dead_link":
-        llms.write_text(llms.read_text() + "\n- [Search](https://deepfind.com/search): search records\n")
+        llms.write_text(llms.read_text() + "\n- [Search](https://deepfind.com/searching): search records\n")   # /search is served since Day 11
     elif damage == "llms_off_site_link":
         llms.write_text(llms.read_text() + "\n- [Mirror](https://example.org/deepfind): a copy\n")
     elif damage == "llms_no_h1":
@@ -1178,11 +1179,13 @@ def test_the_machine_files_say_only_what_the_site_serves(site):
     n = sum(1 for _ in (STORE / "records").rglob("*.json"))
     listed = check_site.listed_ids(out)          # a listed record stays out of the sitemap until it is clean (Web, 6 Dec 2026)
     assert listed and all(f"/r/{i}</loc>" not in (out / "sitemap.xml").read_text() for i in listed)
-    assert (out / "sitemap.xml").read_text().count("<url>") == n - len(listed) + len(check_site.SITE_PAGES)
+    assert (out / "sitemap.xml").read_text().count("<url>") == n - len(listed) + len(check_site.SITE_PAGES) + \
+        len(check_site.function_paths()) - 2          # the library's lists (Day 11), not /search and /search.json
     assert check_site.check_machine_files(out, {p.stem: (p, json.loads(p.read_text())) for p in (STORE / "records").rglob("*.json")}) == []
-    # nothing on the page for programs promises what is not built: no search API, no key, no snapshot yet
+    # nothing on the page for programs promises what is not built: no key, no snapshot yet; the search for programs is
+    # live since Day 11 (/search.json), and no page says there is none
     api = (out / "api.html").read_text()
-    assert "There is no search for programs yet" in api and "snapshot" not in api.lower() and "DOI" not in api
+    assert "/search.json?q=" in api and "no search" not in api and "snapshot" not in api.lower() and "DOI" not in api
 
 
 # The blind read of Day 10 (A-83, 5 Dec 2026): what it found, each a damage the check must now catch.
@@ -1212,7 +1215,7 @@ def test_the_check_catches_what_the_blind_read_found(site, tmp_path, damage, exp
     elif damage == "credit_wrong_address":
         llms.write_text(llms.read_text().replace(f"/r/{rid}\"", f"/r/{id_of(4)}\"", 1))
     elif damage == "llms_bare_dead_url":
-        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/search for more.\n")
+        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/searching for more.\n")
     elif damage == "llms_field_after":
         llms.write_text(llms.read_text() + "\nThe field after it says who judged that.\n")
     elif damage == "llms_no_coverage":

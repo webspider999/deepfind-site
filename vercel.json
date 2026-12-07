@@ -203,6 +203,18 @@
     {
       "source": "/r/:id+",
       "destination": "/api/lookup?missing=1&id=:id+"
+    },
+    {
+      "source": "/search",
+      "destination": "/api/lookup"
+    },
+    {
+      "source": "/search.json",
+      "destination": "/api/lookup"
+    },
+    {
+      "source": "/library/:path+",
+      "destination": "/api/lookup"
     }
   ],
   "headers": [

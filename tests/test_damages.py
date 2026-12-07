@@ -149,8 +149,9 @@ CODE = [
      "'NCT00023881' answers 200"),
     # the port of the design's bar, Menu, footer, /bulk and /where-to-publish (6 Dec 2026): a page listed that does not
     # exist, a page that loses its Menu, and a list of journals left past its recheck
-    ("D44", "L-page-46", lambda d: edit(d / "sitenav.py", '("Find", [("Library", "/r"), ("Look up an ID", "/lookup")]),',
-        '("Find", [("Search", "/search"), ("Library", "/r"), ("Look up an ID", "/lookup")]),'), "which this site does not serve"),
+    ("D44", "L-page-46", lambda d: edit(d / "sitenav.py", '("Find", [("Search", "/search"), ("Library", "/library"), ("Guide", "/guide")]),',
+        '("Find", [("Search", "/search"), ("Library", "/library"), ("Withdrawn records", "/library/withdrawn"), ("Guide", "/guide")]),'),
+     "which this site does not serve"),
     ("D45", "L-page-46", lambda d: edit(d / "render.py", "{sitenav.menu()}\n</body>", "</body>"), "Menu panels"),
     ("D46", "L-page-46", lambda d: edit(d / "publish.py", "CHECKED = datetime.date(2026, 12, 3)", "CHECKED = datetime.date(2026, 5, 1)"),
      "recheck every entry"),
@@ -228,8 +229,8 @@ OUT = [
      "does not carry robots"),
     ("D19", "L-check-32", lambda d: edit(d / "public" / "index.html", "</main>",
         "<p>Every record is at www.deepfind.com/records/all.</p></main>"), "every address here is written"),
-    ("D20", "L-check-32", lambda d: edit(d / "public" / "llms.txt", "There is no search",
-        "Records are also at deepfind.com/r/all.json. There is no search"), "every address here is written"),
+    ("D20", "L-check-32", lambda d: edit(d / "public" / "llms.txt", "Cite an ID exactly as it is;",
+        "Records are also at deepfind.com/r/all.json. Cite an ID exactly as it is;"), "every address here is written"),
     # the seventh blind read's damages that went unseen (A-91, 6 Dec 2026)
     ("D28", "L-check-34", lambda d: edit(d / "public" / "r" / f"{UNCLEAR_ONE}.txt",
         r'Its answer to "Does it count against the claim\?" (?:may be|is)[^.]*\.', "", regex=True), "does not say the answer"),
@@ -244,7 +245,7 @@ OUT = [
     ("D47", "L-page-46", lambda d: edit(d / "public" / "bulk" / "index.html", '<li><a href="/api">API</a></li>',
         '<li><a href="/api">API</a></li><li><span class="soon">Add DeepFind to your AI <small>to come</small></span></li>'),
      "'to come' line"),
-    ("D48", "L-page-46", lambda d: edit(page(LATE)(d), '<a class="back" href="/r">Back to the library</a>',
+    ("D48", "L-page-46", lambda d: edit(page(LATE)(d), '<a class="back" href="/library">Back to the library</a>',
         '<a class="back" href="/">Back to DeepFind</a>'), "its way back"),
     ("D49", "L-page-46", lambda d: edit(d / "public" / "api.html", '<li><a href="/bulk">Download everything</a></li>', ""),
      "its footer lists"),
@@ -367,16 +368,44 @@ OUT = [
      "page title is not what happened"),
     ("S13", "L-page-14", lambda d: edit(page(LATE)(d), r'"name": "[^"]*?\. Claim tested: ', '"name": "', regex=True),
      "JSON-LD name"),
-    ("S14", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "There is no search",
-        "The field after counts_against_claim says who judged it. There is no search"), "differs from site-text.txt"),
-    ("S15", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "There is no search",
-        "`transferability` names who judged it. There is no search"), "differs from site-text.txt"),
+    ("S14", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "Cite an ID exactly as it is;",
+        "The field after counts_against_claim says who judged it. Cite an ID exactly as it is;"), "differs from site-text.txt"),
+    ("S15", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "Cite an ID exactly as it is;",
+        "`transferability` names who judged it. Cite an ID exactly as it is;"), "differs from site-text.txt"),
     ("S16", "L-check-23", lambda d: (lambda f: f.write_bytes(f.read_bytes().replace(b'"title"', b'"title" ', 1)))(
         d / "public" / "schema" / "negative-result-record" / "0.1.json"), "schema is not served at its own $id"),
     ("S30", "L-check-20", lambda d: (lambda f: (f.write_bytes(f.read_bytes().replace(b"was terminated", b"was completed", 1)),
         (d / "public" / "bulk" / "deepfind-records.jsonl.sha256").write_text(
             __import__("hashlib").sha256(f.read_bytes()).hexdigest() + "  deepfind-records.jsonl\n")))(
         d / "public" / "bulk" / "deepfind-records.jsonl"), "bulk"),
+]
+
+
+# Day 11 (6 Dec 2026, night): the search and the library, each damage one of the lessons the plan named
+# (claude/loop/briefs/day11-plan.md). The function is damaged where Vercel runs it, api/lookup.py.
+FN = lambda d: d / "api" / "lookup.py"
+CODE += [
+    ("X01", "L-search-1", lambda d: edit(FN(d), '"safe safely safety ', '"'), "does not set aside"),
+    ("X02", "L-search-4", lambda d: edit(FN(d), '_r["_m"] = _words(" ".join((_r["w"], _r["d"], _r["t"])))',
+                                         '_r["_m"] = _words(" ".join((_r["w"], _r["d"], _r["t"], _r["s"])))'), "it should not"),
+    ("X03", "L-search-3", lambda d: edit(FN(d), 'return bool(re.match(r"^\\s*(is|are|', 'return False and bool(re.match(r"^\\s*(is|are|'),
+     "says 'Yes. We found"),
+    ("X04", "request 49", lambda d: edit(FN(d), 'if not (isinstance(looked, Reply) and looked.reason == "not_an_id"):',
+                                         "if False:"), "is not the lookup's answer"),
+    ("X08", "request 49", lambda d: edit(d / "sitenav.py", '("Guide", "/guide")]),', '("Guide", "/guide"), ("Look up an ID", "/lookup")]),'),
+     "in no Menu"),
+    ("X09", "L-page-41", lambda d: edit(FN(d), '\\"kp\\":true', '\\"kp\\":false'), "marks a known problem"),
+    ("X10", "L-check-43", lambda d: edit(FN(d), 'rows = [(0, r) for r in INDEX if r[key] == value]',
+                                         'rows = [(0, r) for r in INDEX if r[key] == value][1:]'), "records over"),
+] + ([("X07", "L-check-41", lambda d: edit(FN(d), 'BAR_ANSWER, MENU_SEARCH, "noindex, follow").encode("utf-8")',
+                                          'BAR_ANSWER, MENU_SEARCH, "index, follow").encode("utf-8")'), "an answer is noindex, follow")]
+     if OPEN else [])
+OUT += [
+    ("X05", "L-check-43", lambda d: edit(d / "public" / "library.html", r'(<a href="/library/kinds/[^"]+">.*?<span class="n">)([\d,]+)',
+                                         lambda m: m.group(1) + str(int(m.group(2).replace(",", "")) - 1), regex=True),
+     "does not count its"),
+    ("X06", "L-page-9", lambda d: edit(d / "public" / "guide.html", "</main>", "<p>It holds failed replications too.</p></main>"),
+     "(failed_replication)"),
 ]
 
 

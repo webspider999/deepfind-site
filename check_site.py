@@ -26,6 +26,7 @@ import json
 import ast
 import importlib.util
 import re
+import unicodedata
 import sys
 from pathlib import Path
 
@@ -89,9 +90,11 @@ SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b
                 "ISRCTN": r"ISRCTN", "Cochrane": r"Cochrane", "WHO ICTRP": r"ICTRP", "PMC": r"\b(?:Europe )?PMC\b",
                 "OpenAlex": r"OpenAlex", "Semantic Scholar": r"Semantic Scholar", "Retraction Watch": r"Retraction Watch",
                 "FDA": r"\bFDA\b", "EMA": r"\bEMA\b", "NIH": r"\bNIH\b"}
-# A name that is also a source, used in a role that is not one: Zenodo as the archive of the store's snapshots (request 56).
-# Only these exact phrases are set aside; any other mention still needs a record from it.
-NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo will keep the record store as it stood|Zenodo also gives all the snapshots"}
+# A name that is also a source, used in a role that is not one: Zenodo as the archive of the store's snapshots (request 56);
+# arXiv as where the guide's study is read (Hanchun Wang's, arXiv:2606.21024; Day 11). Only these exact phrases are set
+# aside; any other mention still needs a record from it.
+NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo will keep the record store as it stood|Zenodo also gives all the snapshots",
+                 "arXiv": r"\(arXiv:2606\.21024, ICML 2026 AI4Research Workshop\)"}
 ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
                 "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
 COUNT_WORDS = (r"(\d[\d,]*) (?:so far|issued (?:DeepFind )?records|DeepFind records|records|clinical trials|stopped trials|trials|attempts|replications|"
@@ -255,9 +258,10 @@ def check(store: Path, out: Path) -> list[str]:
             texts[f"/{f.name}"] = f.read_text(encoding="utf-8")
     fn = HERE / "api" / "lookup.py"
     tree = ast.parse(fn.read_text(encoding="utf-8"))
-    # the reserved examples are described as reserved, not as held: their descriptions are left out
+    # the reserved examples are described as reserved, not as held: their descriptions are left out; and the search's INDEX
+    # is the store's records themselves (Day 11), which the store's own checks hold, not words DeepFind writes about them
     examples = {id(x) for node in ast.walk(tree) if isinstance(node, ast.Assign)
-                and any(getattr(t, "id", "") == "EXAMPLES" for t in node.targets) for x in ast.walk(node.value)}
+                and any(getattr(t, "id", "") in ("EXAMPLES", "INDEX") for t in node.targets) for x in ast.walk(node.value)}
     texts["api/lookup.py"] = " ".join(x.value for x in ast.walk(tree) if isinstance(x, ast.Constant)
                                       and isinstance(x.value, str) and id(x) not in examples)
     for where, text in texts.items():
@@ -387,6 +391,7 @@ def check(store: Path, out: Path) -> list[str]:
     errs += check_library(stored, out)
     errs += check_robots(out)
     errs += check_bar(out, mod)
+    errs += check_search(stored, out, mod)
     errs += check_pasted(out)
     kp_src, kp_out = store / "known-problems.json", out / "known-problems.json"
     if kp_src.is_file() and (not kp_out.is_file() or kp_out.read_bytes() != kp_src.read_bytes()):
@@ -395,7 +400,7 @@ def check(store: Path, out: Path) -> list[str]:
     # every link inside the site leads somewhere
     def exists(path: str) -> bool:
         path = path.split("#")[0].split("?")[0]
-        if path in ("/lookup",):
+        if path in ("/lookup",) or path in function_paths():
             return True
         if path == "/":
             return (out / "index.html").is_file()
@@ -414,7 +419,33 @@ def check(store: Path, out: Path) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ the machine files (Day 10)
-SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
+SITE_PAGES = ("/", "/search", "/library", "/guide", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
+
+
+@functools.lru_cache(maxsize=None)
+def function_module():
+    """api/lookup.py as Vercel loads it: alone, by its path."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("deepfind_function_checked", HERE / "api" / "lookup.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def build_examples() -> tuple:
+    """The searches the home page and /search offer as examples (build.SEARCH_EXAMPLES)."""
+    sys.path.insert(0, str(HERE))
+    try:
+        import build
+    finally:
+        sys.path.remove(str(HERE))
+    return build.SEARCH_EXAMPLES
+
+
+def function_paths() -> tuple:
+    """The addresses api/lookup.py answers besides /lookup and /r/ (Day 11): the search and each of the library's lists, in
+    the order the sitemap gives the lists."""
+    return ("/search", "/search.json") + tuple(function_module().LISTS)
 
 
 def shown_meaning(r: dict, render) -> str:
@@ -508,7 +539,7 @@ def served_paths(out: Path) -> list[str]:
     for v in sorted(out.glob("r/DF*/versions.json")):
         doc = json.loads(v.read_text(encoding="utf-8"))
         paths.append(f"/r/{doc['id']}/v{doc['current_version']}")
-    return paths
+    return paths + list(function_paths())
 
 
 def listed_ids(out: Path) -> set:
@@ -551,10 +582,11 @@ def check_robots(out: Path) -> list[str]:
 
 # What only the design's prototypes have, and the live site must not (the hand-off, claude/handoff/README.md, 6 Dec 2026):
 # the dark "Prototype" strip, the "All screens" index, links to claude.ai, "to come", and links or buttons to pages that do
-# not exist yet: the search box until /search, "Add a failed attempt" until /add, claim and co-sign until /claim.
+# not exist yet: "Add a failed attempt" until /add, claim and co-sign until /claim (the search box is the site's own since
+# Day 11; only a link to the prototype's search page is the prototype's).
 PROTOTYPE_ONLY = [(r'class="proto"', "the prototype's strip"), (r">\s*Prototype\b", "the word Prototype"),
                   (r"All screens", "the prototype's index of screens"), (r"claude\.ai", "a link to claude.ai"),
-                  (r"\bto come\b", "a 'to come' line"), (r'name="q"|/search\b|search\.html', "a search box or link"),
+                  (r"\bto come\b", "a 'to come' line"), (r"search\.html", "a link to the prototype's search page"),
                   (r"Add a failed attempt|\bhref=\"/add\b", "'Add a failed attempt'"),
                   (r"Claim a record|Co-sign a record|\bhref=\"/claim\b", "claim or co-sign")]
 
@@ -573,13 +605,16 @@ def check_bar(out: Path, mod=None) -> list[str]:
     for t, h in want:
         if not served(out, h):
             errs.append(f"sitenav.py: lists {t!r} at {h}, which this site does not serve")
+        if h.split("?")[0] == "/lookup":           # Day 11: the search box takes IDs, so the lookup is for programs only
+            errs.append(f"sitenav.py: lists {t!r}; the search box takes IDs, so /lookup is in no Menu (request 49)")
     pages = {str(f.relative_to(out)): f.read_text(encoding="utf-8") for f in sorted(out.rglob("*.html"))}
-    if mod is not None:                                # the lookup's own pages: its form, and an answer
-        pages["/lookup"] = mod.answer("/lookup")[2].decode("utf-8")
-        pages["/lookup?id=DF000000000000"] = mod.answer("/lookup?id=DF000000000000")[2].decode("utf-8")
+    if mod is not None:                                # the function's own pages: the lookup's form and an answer; the
+        for q in ("/lookup", "/lookup?id=DF000000000000", "/search", "/search?q=" + quote(build_examples()[0]),   # search,
+                  "/search?q=" + quote(build_examples()[-1]), "/search?q=DF000000000000") + function_paths()[2:]:   # its lists
+            pages[q] = mod.answer(q)[2].decode("utf-8")
     for name, s in pages.items():
-        record = re.fullmatch(r"r/DF\d{12}(?:/v\d+)?\.html", name)     # an earlier version is a record's page too
-        home = name == "index.html"
+        path = name if name.startswith("/") else "/" + re.sub(r"(?:^|/)index\.html$", "", name).removesuffix(".html")
+        path = path if path != "/" or name == "index.html" else "/"
         bars = re.findall(r'<header class="site">(.*?)</header>', s, re.S)
         if len(bars) != 1:
             errs.append(f"{name}: has {len(bars)} bars, not one")
@@ -588,11 +623,16 @@ def check_bar(out: Path, mod=None) -> list[str]:
         if not b.startswith('<a class="home" href="/" aria-label="DeepFind, home">'):
             errs.append(f"{name}: its bar does not open with the logo, to /")
         backs = re.findall(r'<a class="back" href="([^"]*)">([^<]*)</a>', b)
-        should = [] if home else [sitenav.RECORD_BACK if record else sitenav.HOME_BACK]
+        back = sitenav.back_for(path)
+        should = [back] if back else []
         if backs != should:
             errs.append(f"{name}: its way back is {backs}, not {should}")
+        if sitenav.has_box(path):                      # the bar's search box (Day 11), but on the pages with their own
+            if b.count(sitenav.BOX) != 1:
+                errs.append(f"{name}: its bar has not the site's search box")
+            b = b.replace(sitenav.BOX, "", 1)
         if b.count('popovertarget="dmenu"') != 1 or "<nav" in b or "<form" in b:
-            errs.append(f"{name}: its bar is not the logo, the way back and the Menu alone")
+            errs.append(f"{name}: its bar is not the logo, the search box, the way back and the Menu alone")
         panel = re.findall(r'<div id="dmenu" class="dmenu" popover>(.*?)</nav></div>', s, re.S)
         foot = re.findall(r'<footer>\s*<nav class="fnav"[^>]*>(.*?)</nav>', s, re.S)
         if len(panel) != 1 or len(foot) != 1:
@@ -614,6 +654,148 @@ def check_bar(out: Path, mod=None) -> list[str]:
         for rx, what in PROTOTYPE_ONLY:
             if re.search(rx, re.sub(r"<(style|svg)\b.*?</\1>", " ", s, flags=re.S)):
                 errs.append(f"{name}: carries {what}, which only the prototypes have")
+    return errs
+
+
+# The search (Day 11), held to its rules as this check reads them, apart from api/lookup.py: a record is found for a question
+# when every word of it that names something starts a word of what the record tried (its claim up to the claim's own verb),
+# the registry's conditions or its tags, or of its field; never its summary or outcome (L-search-4). These words name nothing
+# and must be set aside, or "safe" finds the claims' own "can be used safely" (L-search-1's mechanism):
+MUST_SET_ASIDE = {"safe", "safely", "safety", "effective", "efficacy", "trial", "trials", "study", "studies", "whether", "works",
+                  "tried", "work"}
+CLAIM_VERB = re.compile(r" (?:meets this trial's primary outcome|can be used safely as tested|shows a benefit)\b")
+
+
+def search_words(s: str) -> list:
+    t = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode("ascii").lower()
+    return [w for w in re.split(r"[^a-z0-9]+", t) if w]
+
+
+def check_search(stored: dict, out: Path, mod) -> list[str]:
+    """What the search and the library's lists answer, held to the store: which records each question finds (every record
+    that should, none that should not), the headline, the order shown and given as data, the known-problem marks, the counts,
+    the examples the home page offers, and each page's robots for the launch state (L-check-41)."""
+    errs = []
+    missing = MUST_SET_ASIDE - set(mod.SET_ASIDE)
+    if missing:
+        errs.append(f"api/lookup.py: the search does not set aside {sorted(missing)}, words that name nothing")
+    listed = listed_ids(out)
+    if sorted(r["i"] for r in mod.INDEX) != sorted(stored):
+        errs.append("api/lookup.py: the search's INDEX is not every issued record, once each; run build.py --function")
+    for r in mod.INDEX:
+        if r["i"] in stored and (r["v"] != stored[r["i"]][1]["version"] or r["a"] != stored[r["i"]][1]["counts_against_claim"]):
+            errs.append(f"api/lookup.py: {r['i']} is in the search at version {r['v']}, not its current one")
+        if ('class="kp"' in r["h"]) != (r["i"] in listed) or r["kp"] != (r["i"] in listed):
+            errs.append(f"api/lookup.py: {r['i']}'s row in the search marks a known problem as known-problems.json does not")
+    recs = {}
+    for rid, (_, r) in stored.items():
+        parts = CLAIM_VERB.split(r["claim"], maxsplit=1)
+        if len(parts) != 2:
+            errs.append(f"{rid}: its claim has no verb the search knows; what it tried cannot be told from its outcome")
+            continue
+        on = r["tested_on"]["description"]
+        cond = on.split("Conditions listed in the registry: ", 1)[-1]
+        recs[rid] = (search_words(" ".join((parts[0], cond, " ".join(r.get("tags") or [])))), search_words(r.get("field") or ""),
+                     r)
+    aside = set(mod.SET_ASIDE)
+
+    def want(q: str) -> set:
+        asked = []
+        for x in search_words(q)[:32]:
+            st = x[:-1] if len(x) > 3 and x.endswith("s") and not x.endswith("ss") else x
+            if len(x) > 2 and x not in aside and st not in asked:
+                asked.append(st)
+        if not asked:
+            return set()
+        return {rid for rid, (m, f, _) in recs.items() if all(any(t.startswith(x) for t in m + f) for x in asked)}
+
+    tags = sorted({t for _, (_, r) in stored.items() for t in (r.get("tags") or [])})
+    tried_words = {w for m, _, _ in recs.values() for w in m}
+    told = sorted({w for _, (_, r) in stored.items() for w in search_words(r["summary"] + " " + r["outcome"]["description"])
+                   if len(w) > 5 and w.isalpha() and w not in aside and not any(t.startswith(w[:-1] if w.endswith("s") else w)
+                                                                                for t in tried_words)})
+    questions = list(build_examples()) + tags + told[:40] + [f"is {t} safe" for t in tags[:20]] + [f"has {t} been tried" for t in tags[:20]]
+    open_ = launch_open()
+    for q in questions:
+        st, hd, b = mod.answer("/search.json?q=" + quote(q, safe=""))
+        if st != 200 or "application/json" not in hd.get("Content-Type", ""):
+            if q in tags and re.search(r"(?i)\bNCT[0-9]{8}\b|\bDF[0-9 -]{12}", q):
+                continue                                     # a tag that reads as an ID gets the lookup's answer
+            errs.append(f"/search.json?q={q}: answers {st} {hd.get('Content-Type')}, not the search's data")
+            continue
+        d = json.loads(b)
+        should = want(q)
+        if set(d["ids"]) != should or d["count"] != len(should):
+            errs.append(f"/search?q={q}: finds {sorted(set(d['ids']) - should)[:3]} it should not and misses "
+                        f"{sorted(should - set(d['ids']))[:3]} ({d['count']} against {len(should)})")
+        nt = bool(re.match(r"^\s*(is|are|was|were|does|do|did|can|could|should|will|would|has|have|had)\b", q, re.I)) and \
+            not re.search(r"\b(tr(y|ied|ies|ying)|attempt|tested|test)\b", q, re.I)
+        head = ("No record of this yet." if not should else ("We found " if nt else "Yes. We found ")
+                + f"{len(should):,} attempt{'' if len(should) == 1 else 's'}.")
+        if d["headline"] != head:
+            errs.append(f"/search?q={q}: says {d['headline']!r}, not {head!r}")
+        for x in d["records"]:
+            if x["known_problem"] != (x["id"] in listed):
+                errs.append(f"/search.json?q={q}: {x['id']} known_problem is {x['known_problem']}; known-problems.json says otherwise")
+        if q in questions[:len(build_examples())] or q in tags[:5]:
+            page = mod.answer("/search?q=" + quote(q, safe=""))[2].decode("utf-8")
+            shown = re.findall(r'<li><a class="s" href="/r/(DF\d{12})">', page)
+            if shown[:50] != d["ids"][:50]:
+                errs.append(f"/search?q={q}: the page lists {shown[:3]}..., the data {d['ids'][:3]}...: not one order")
+            for rid in shown:
+                row = re.search(r'<li><a class="s" href="/r/' + rid + r'">.*?</li>', page, re.S).group(0)
+                if ('class="kp"' in row) != (rid in listed):
+                    errs.append(f"/search?q={q}: {rid}'s row marks a known problem {'it does not have' if rid not in listed else 'not'}")
+            robots = re.search(r'name="robots" content="([^"]*)"', page).group(1)
+            if robots != ("noindex, follow" if open_ else "noindex, nofollow"):
+                errs.append(f"/search?q={q}: robots {robots!r}; an answer is noindex, follow (noindex, nofollow while closed)")
+    # an ID typed into the search is the lookup's own answer, never searched (request 49): the first issued ID however
+    # written, one that fails its check digits, a draft's and the issued record's registry number
+    first = sorted(stored)[0]
+    bad = first[:12] + ("%02d" % ((int(first[12:]) + 1) % 97 or 2))
+    reg = stored[first][1]["source"]["record_id"]
+    for typed in (first, first.lower(), f"DeepFind record {first}", bad, reg, f"{first} v1"):
+        for path in ("/search?q=", "/search.json?q="):
+            got, own = mod.answer(path + quote(typed, safe="")), mod.answer("/lookup?id=" + quote(typed, safe=""),
+                                                                            force="json" if ".json" in path else "")
+            if got[0] != own[0] or got[1].get("Location") != own[1].get("Location") or \
+                    (".json" in path and got[2] != own[2]) or \
+                    (".json" not in path and getattr(own, "reason", None) and f'data-reason="{own.reason}"' not in got[2].decode()):
+                errs.append(f"{path}{typed}: is not the lookup's answer ({got[0]} {got[1].get('Location', '')} against "
+                            f"{own[0]} {own[1].get('Location', '')})")
+    ex = build_examples()
+    kinds = [json.loads(mod.answer("/search.json?q=" + quote(q, safe=""))[2])["answer"] for q in ex]
+    if kinds[:3] != ["yes"] * 3 or kinds[3] != "found" or kinds[4] != "none":
+        errs.append(f"build.SEARCH_EXAMPLES: answer {kinds}; the home page offers three found, one question that is not "
+                    "whether it was tried, and one with no record: choose examples the records answer so")
+    page = mod.answer("/search")[2].decode("utf-8")
+    robots = re.search(r'name="robots" content="([^"]*)"', page).group(1)
+    if robots != ("index, follow" if open_ else "noindex, nofollow"):
+        errs.append(f"/search: robots {robots!r}, not as launch.json says")
+    # the library's lists: each counts and lists exactly the store's records with its value
+    for path, (dim, value, label, _, _) in mod.LISTS.items():
+        key = {"fields": lambda r: r.get("field") or "", "kinds": lambda r: r["failure_type"],
+               "confidence": lambda r: r["confidence_tier"], "sources": lambda r: r["source"]["name"]}[dim]
+        should = sorted(rid for rid, (_, r) in stored.items() if key(r) == value)
+        got, page_n = [], 1
+        while True:
+            st, _, b = mod.answer(f"{path}?page={page_n}" if page_n > 1 else path)
+            page = b.decode("utf-8")
+            got += re.findall(r'<li><a class="s" href="/r/(DF\d{12})">', page)
+            if st != 200 or 'rel="next"' not in page or page_n > 50:
+                break
+            page_n += 1
+        if sorted(got) != should:
+            errs.append(f"{path}: lists {len(got)} records over {page_n} pages; the store has {len(should)} with {label}")
+        first = mod.answer(path)[2].decode("utf-8")
+        if f"{len(should):,} record{'' if len(should) == 1 else 's'}." not in first:
+            errs.append(f"{path}: does not say it lists {len(should):,} records")
+        if not re.search(r'name="robots" content="' + ("index, follow" if open_ else "noindex, nofollow") + '"', first):
+            errs.append(f"{path}: its robots are not as launch.json says for a list")
+        lib = (out / "library.html").read_text(encoding="utf-8")
+        tile = re.search(r'<a href="' + re.escape(path) + r'">.*?<span class="n">([\d,]+) records?</span>', lib, re.S)
+        if not tile or int(tile.group(1).replace(",", "")) != len(should):
+            errs.append(f"library.html: the tile for {path} does not count its {len(should)} records")
     return errs
 
 
@@ -937,7 +1119,7 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
 
     def exists(path: str) -> bool:
         path = path.split("#")[0].split("?")[0]
-        if path == "/lookup":
+        if path == "/lookup" or path in function_paths():
             return True
         if path == "/":
             return (out / "index.html").is_file()
@@ -995,7 +1177,8 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
             errs.append("sitemap.xml: its root is not a sitemaps.org urlset")
         locs = [u.findtext(ns + "loc") or "" for u in root.findall(ns + "url")]
         listed = listed_ids(out)        # a listed record stays out of the sitemap until it is clean (Web, 6 Dec 2026)
-        want = [SITE + p for p in SITE_PAGES] + [f"{SITE}/r/{rid}" for rid in sorted(stored) if rid not in listed]
+        want = ([SITE + p for p in SITE_PAGES] + [SITE + p for p in function_paths()[2:]]
+                + [f"{SITE}/r/{rid}" for rid in sorted(stored) if rid not in listed])
         if locs != want:
             extra, gone = sorted(set(locs) - set(want)), sorted(set(want) - set(locs))
             errs.append(f"sitemap.xml: lists {len(locs)} addresses; want {len(want)} (extra {extra[:3]}, missing {gone[:3]})")
@@ -1064,8 +1247,8 @@ def served(out: Path, url: str) -> bool:
     address the lookup answers."""
     path = url[len(SITE):] if url.startswith(SITE) else url
     path = (path or "/").split("#")[0].split("?")[0]
-    if path in ("/lookup", "/"):
-        return path == "/lookup" or (out / "index.html").is_file()
+    if path in ("/lookup", "/") or path in function_paths():
+        return path != "/" or (out / "index.html").is_file()
     p = out / path.lstrip("/")
     return (p.is_file() or (not p.suffix and p.with_suffix(".html").is_file()) or (p / "index.html").is_file()
             or current_version_address(out, path))
@@ -1642,7 +1825,10 @@ def site_text(store: Path, out: Path) -> str:
     parts.append("## a record's text (the worked example)\n" + norm(example_txt, store_values=False))
     tree = ast.parse((HERE / "api" / "lookup.py").read_text(encoding="utf-8"))
     block = {id(x) for node in ast.walk(tree) if isinstance(node, ast.Assign)
-             and any(getattr(t, "id", "") in ("CSS", "LOGO", "BAR", "MENU", "FNAV", "FOOTER", "FORM", "ISSUED", "EXAMPLE_ID") for t in node.targets)
+             and any(getattr(t, "id", "") in ("CSS", "LOGO", "BAR", "MENU", "FNAV", "FOOTER", "FORM", "ISSUED", "EXAMPLE_ID",
+                                              "SCSS", "BAR_SEARCH", "BAR_ANSWER", "BAR_LIST", "MENU_SEARCH", "MENU_LIBRARY",
+                                              "ASK", "SEARCH_HOME", "NO_RECORD_DOORS", "NOT_A_VERDICT", "HELD", "INDEX", "LISTS")
+                     for t in node.targets)
              for x in ast.walk(node.value)}
     strings = sorted({x.value for x in ast.walk(tree) if isinstance(x, ast.Constant) and isinstance(x.value, str)
                       and id(x) not in block and x.value.strip()})
@@ -1694,7 +1880,7 @@ RESERVED = {"/library", "/guide", "/add", "/where-to-publish", "/search", "/priv
 # the file first and rewrites never run for it, so ?v=2 gave version 1 (A-87, L-page-35). Redirects run before files: a
 # request under /r/ with a v or version parameter goes to the lookup, which answers it as under /r/ (missing=1); the
 # parameter goes with it. These two, exactly, are the only redirects allowed to take /r/ addresses, and only with it.
-# /r/:path+, not :path*, so the library (/r) is left alone, and each case a person types, since a query key matches by case
+# /r/:path+, not :path*, so every record's list (/r) is left alone, and each case a person types, since a query key matches by case
 # (A-90: /r?v=1 answered "not a DeepFind ID"; /r/<ID>.json?V=2 served version 1)
 # every name the lookup reads a version under, as it is likely written (A-91: &ver=2 and &revision=2 gave version 1)
 VERSION_KEY_SPELLINGS = tuple(dict.fromkeys(s for k in ("v", "version", "versions", "ver", "rev", "revision")
@@ -1704,7 +1890,10 @@ VERSION_REDIRECTS = [{"source": "/r/:path+", "has": [{"type": "query", "key": k}
 # the rewrites, exactly and in order (A-90: a rule inserted before the lookup's would serve another record's data for every
 # miss under /r/, and the test read them into a dict, keeping the last duplicate where Vercel takes the first match)
 REWRITES = [{"source": "/lookup", "destination": "/api/lookup"},
-            {"source": "/r/:id+", "destination": "/api/lookup?missing=1&id=:id+"}]
+            {"source": "/r/:id+", "destination": "/api/lookup?missing=1&id=:id+"},
+            {"source": "/search", "destination": "/api/lookup"},          # Day 11: the search and the library's lists, answered
+            {"source": "/search.json", "destination": "/api/lookup"},     # by the same function, which reads the path asked for
+            {"source": "/library/:path+", "destination": "/api/lookup"}]
 
 
 def redirect_pattern(source: str):
