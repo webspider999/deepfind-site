@@ -7,7 +7,7 @@ Keytruda	yes	15327 18431		1	A-100
 nivolumab	yes	15909 17946 21147		1	A-100
 Opdivo	yes	15909 17946 21147		1	A-100
 atezolizumab lymphoma	yes	18916		1	A-100
-cutaneous T cell lymphoma	found	18916		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
+cutaneous T cell lymphoma	found	17946 18916 ~08052		1	A-100; round 5: 17946 lists mycosis fungoides, a cutaneous T cell lymphoma; 08052 lists it as a term
 mycosis fungoides	found	17946 18916		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 Velcade	yes	00389 00583 06597		1	A-100
 bortezomib multiple myeloma	some_words			1	A-100
@@ -17,8 +17,8 @@ Glivec	yes	03590		1	A-100
 Sprycel	yes	05336 05433 07955 11447		1	A-100
 dasatinib breast cancer	yes	07955		1	A-100
 dasatinib pancreatic cancer	yes	05433		1	A-100
-Sutent kidney cancer	in_text	11059	11059	1	A-100: LY2510924 added to sunitinib; round 4: only elsewhere in the record (A-101-1)
-sunitinib renal cell carcinoma	in_text	11059	11059	1	A-100; round 4: only elsewhere in the record (A-101-1)
+Sutent kidney cancer	in_text	~03784 ~11059	03784 11059	1	A-100: LY2510924 added to sunitinib; round 5: listed by the trial's own words, each saying where
+sunitinib renal cell carcinoma	in_text	~03784 ~11059	03784 11059	1	A-100; round 5: listed by the trial's own words, each saying where
 Nexavar liver cancer	yes	08246 10671		1	A-100
 sorafenib HCC	yes	10671		0	A-100
 Herceptin	yes	15715		1	A-100
@@ -79,11 +79,11 @@ type II diabetes TAK-875	yes	11835 12223 12320		1	A-100
 diabetes type 2	found	03105 03978 07470 07567 07664 07761 10768 11738 11835 12223 12320 15521		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 T2D	found	03105 03978 07470 07567 07664 07761 10768 11738 11835 12223 12320 15521		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 NIDDM	found	03105 03978 07470 07567 07664 07761 10768 11738 11835 12223 12320 15521		1	A-100-9; round 4: the patients' condition, never Yes (A-101-3)
-type 1 diabetes	some_words			1	A-100
-type-1 diabetes	some_words			1	A-100-5
-type1 diabetes	some_words			1	A-100-5
-juvenile diabetes	some_words			1	A-100-5
-insulin dependent diabetes	some_words			1	A-100-5
+type 1 diabetes	in_text	~12417		1	A-100; round 5: 12417 lists Diabetes Mellitus, Type 1 among its terms
+type-1 diabetes	in_text	~12417		1	A-100-5; round 5: as type 1 diabetes
+type1 diabetes	in_text	~12417		1	A-100-5; round 5: as type 1 diabetes
+juvenile diabetes	in_text	~12417		1	A-100-5; round 5: as type 1 diabetes
+insulin dependent diabetes	in_text	~12417		1	A-100-5; round 5: as type 1 diabetes
 stage III lung cancer	found	02814 03687		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 stage 3 non-small cell lung cancer	found	02814 03687		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 stage three NSCLC	found	02814 03687		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
@@ -102,27 +102,27 @@ phase 1 bevacizumab	found	03687 04463 05239 06209 06791 07858		1	A-100-13: never
 phase II sunitinib	found			0	A-100-13
 class III obesity	some_words			1	A-100
 oesophageal cancer	found	05724		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
-haematological malignancies	found	23184		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
-haematological malignancy	found	23184		1	A-100 D24; round 4: the patients' condition, never Yes (A-101-3)
-hematologic malignancies	found	23184		1	A-100-9; round 4: the patients' condition, never Yes (A-101-3)
+haematological malignancies	found	00389 01068 01456 02232 02426 03881 04948 05045 06597 08052 08343 08537 13678 14939 16006 16976 17655 17946 18916 19110 19498 19983 23087 23184		1	A-100; A-102-10: every blood cancer the library holds
+haematological malignancy	found	00389 01068 01456 02232 02426 03881 04948 05045 06597 08052 08343 08537 13678 14939 16006 16976 17655 17946 18916 19110 19498 19983 23087 23184		1	A-100 D24; A-102-10
+hematologic malignancies	found	00389 01068 01456 02232 02426 03881 04948 05045 06597 08052 08343 08537 13678 14939 16006 16976 17655 17946 18916 19110 19498 19983 23087 23184		1	A-100-9; A-102-10
 ischaemia	found	00971 02135		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 imatinib-refractory GIST	found	11156		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 imatinib intolerant GIST	found	11156		1	A-100-1; round 4: the patients' condition, never Yes (A-101-3)
 steroid-refractory colitis	found	01941		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 insulin-treated diabetes	found	15521		1	A-100-13; round 4: the patients' condition, never Yes (A-101-3)
 lamivudine resistant hepatitis B	found	00486		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
-heavily pretreated breast cancer	some_words	14551		1	A-100
+heavily pretreated breast cancer	in_text	~06209		1	A-100; round 5: the words in the trial's own summary
 sitagliptin added to metformin	in_text	11835		1	A-100-11; round 4: only elsewhere in the record (A-101-1)
 Steri-Drape	in_text	20177	20177	1	A-100; round 4: only elsewhere in the record (A-101-1)
 stem cell transplant Crohn's disease	yes	02038		1	A-100
 Crohns disease	found	02038		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 Crohn's	found	02038		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 ulcerative colitis visilizumab	yes	01941		1	A-100
-women with breast cancer	some_words	03202 04172 04463 06209 06791 07955 09313 10962 14551 15230 18431 19304		1	A-100
-adults with schizophrenia	some_words	04269 12029 12126		1	A-100-3
+women with breast cancer	in_text	~04463 ~06791 ~07955 ~10962 ~19304		1	A-100; round 5: women in the trial's own title or summary
+adults with schizophrenia	some_words			1	A-100-3; round 5: no attempt listed in place of who took part
 elderly patients with AML	some_words			0	A-100-3
 sunitinib in advanced breast cancer	some_words	04172		1	A-100-3
-Did someone already try ancrod for acute ischemic stroke?	in_text	00971 02135		1	A-100-3; round 4: only elsewhere in the record (A-101-1)
+Did someone already try ancrod for acute ischemic stroke?	yes	00971 02135		1	A-100-3; A-102-3: the title's patients read
 bevacizumab efficacy	found	03687 04463 05239 06209 06791 07858		1	A-100
 stopped early for safety bevacizumab	found	03687 04463 05239 06209 06791 07858		1	A-100
 Has bevacizumab failed?	found	03687 04463 05239 06209 06791 07858		1	A-100-1
@@ -150,21 +150,21 @@ breast cancer but not bevacizumab	found	04463 06209 06791		1	A-100-11
 breast cancer without bevacizumab	found	04463 06209 06791		1	A-100 D13
 sunitnib	none			1	A-100
 tamoxifen	none			1	A-100
-aspirin	none			1	A-100
-statins	none			1	A-100: a class of drugs, a stated limit
+aspirin	in_text	~07373	07373	1	A-100; round 5: the comparator in the trial's own summary
+statins	in_text	~12805		1	A-100; round 5: a statin in the trial's own summary
 PD-1 inhibitor	some_words		16976 20856	1	A-100-4
 checkpoint inhibitors	some_words		16976 20856	1	A-100-4
-VEGF inhibitor	some_words		16976 20856	1	A-100-4
-tyrosine kinase inhibitor	some_words		16976 20856	1	A-100-4
+VEGF inhibitor	in_text	~06209	16976 20856	1	A-100-4; round 5: in the trial's own title
+tyrosine kinase inhibitor	in_text	~09410	16976 20856	1	A-100-4; round 5: in the trial's own title
 blood thinner pregnancy	some_words		06306 08052	1	A-100-4
-ketorolac kidney stones	some_words		09216 10768 11738	1	A-100-4
-nasal ketorolac	some_words		17946 18043	1	A-100-4
+ketorolac kidney stones	in_text	~12708	09216 10768 11738	1	A-100-4; round 5: each word in the trial's own words
+nasal ketorolac	in_text	~12708	17946 18043	1	A-100-4; round 5: each word in the trial's own words
 throat cancer	some_words			1	A-100-4
 brest cancer	some_words			1	A-100-4
 Graves disease	some_words			1	A-100-4
 wet macular degeneration	some_words		22602	1	A-100
 recurrent abortion	in_text	07373		1	A-100 D10; round 4: only elsewhere in the record (A-101-1)
-early breast cancer	some_words	03202 04172 04463 06209 06791 07955 09313 10962 14551 15230 18431 19304		1	A-100 D22: never Yes
+early breast cancer	in_text	~04463		1	A-100 D22: never Yes; round 5: early in the trial's own title
 post-operative pain	found	12708 14163 19789 23960		0	A-100-9; round 4: the patients' condition, never Yes (A-101-3)
 geographic atrophy	found	22602		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 Angelman syndrome	found	24057		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
@@ -173,7 +173,7 @@ HS brensocatib	yes	24154		1	A-100
 pyoderma gangrenosum	found	23572		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 hyperkalemia	found	13387		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 BCG	yes	00874		1	A-100
-HIV	none			1	A-100
+HIV	in_text	~11350	11350	1	A-100; round 5: HIV-negative adults in the trial's own summary
 chronic hepatitis B	found	00486 20856 21535 22117 22214		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 HBV	found	00486 20856 21535 22117 22214		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
 HCV	found	03493		1	A-100; round 4: the patients' condition, never Yes (A-101-3)
@@ -202,7 +202,7 @@ CLL	found	05045 13678	14939	0	A-100 D14; round 4: the patients' condition, never
 irinotecan	yes	18140	07858	0	A-100 D15
 HER2- breast cancer	found	06791 18431	14551 19304	0	A-100 D02; round 4: the patients' condition, never Yes (A-101-3)
 CIN III	found	18625		1	A-100 D03; round 4: the patients' condition, never Yes (A-101-3)
-platinum	in_text	08440 15327	08440	1	A-100 D04; round 4: only elsewhere in the record (A-101-1)
+platinum	in_text	~01553 ~04560 ~08440 ~09119 ~15327	08440 15327	1	A-100 D04; round 5: platinum-sensitive or -refractory patients, never what was tested
 ER+ breast cancer	found	15230	14551 19304	1	A-100-6; A-101-20: 15230 lists Estrogen Receptor Positive
 non-HER2	some_words		14551 15715 19207 19304	1	A-100-6
 sorafenib²	yes	04560 06209 07276 07858 08246 10671		1	A-100-14
@@ -241,12 +241,12 @@ Afinitor	yes	00680 03590 06597		1	A-101
 Lynparza	yes	22990		1	A-101
 Imbruvica	yes	16006		1	A-101
 Lovenox	yes	07373		1	A-101
-Toradol	yes	12708		1	A-101
+Toradol	none		12708	1	A-101; A-102-12: Toradol is oral or injected ketorolac, 12708 tested intranasal
 Benlysta	yes	09216		1	A-101
 Ultomiris	yes	21050		1	A-101
 MM	found	01456 02232 03881 05045 08052 08537		1	A-101
 NHL	found	04948 06597 08343 17946 18916 19498		0	A-101
-HNSCC	found	03784		1	A-101
+HNSCC	found	03396 03784 17364		1	A-101; round 5: as SCCHN and head and neck squamous cell carcinoma
 PDAC	found	13969		1	A-101
 BCC	found	13096		1	A-101
 PTCL	found	17946 19498		1	A-101
@@ -269,7 +269,7 @@ ado-trastuzumab	yes	19304		1	A-101
 temozolomide cancer	yes	09798 18140		1	A-101
 bortezomib cancer	yes	00389 00583 06597		1	A-101
 rituximab cancer	yes	01068 08343		1	A-101
-healthy volunteers	in_text	14357		1	A-101
+healthy volunteers	in_text	~14357 ~22020		1	A-101; round 5: in the trial's own words
 low dose colchicine	in_text	17461		1	A-101
 can I take colchicine after heart surgery	found	17461		1	A-101
 Tell me about sunitinib breast cancer trials	found	04172		1	A-101
@@ -277,7 +277,7 @@ pediatric cancer	some_words			1	A-101
 melonoma	none			1	A-101
 Should I take bevacizumab	found	03687 04463 05239 06209 06791 07858		1	A-101
 e.g. bevacizumab	found	03687 04463 05239 06209 06791 07858		1	A-101
-<b>dasatinib</b>	found	05336 05433 07955 11447		1	A-101
+<b>dasatinib</b>	yes	05336 05433 07955 11447		1	A-101; round 5: a tag is not a word
 bipolar disorder type 1	found	15812		1	A-101
 bipolar type I	found	15812		1	A-101
 heart failure toxicity	some_words			0	A-101
@@ -288,3 +288,133 @@ sunitinib vegetables	some_words			1	A-101 D02: the rest is never listed for one 
 bevacizumab lung	in_text	03687 04075 05239		1	A-101 D04: a part of the body is not the condition
 TNBC	found	07955 15230 18431		1	A-101 D07
 bardoxolone renal	yes	10768 11738		1	A-101 D20: the first word of an inverted condition
+topical garlic	in_text	~16103		1	A-102 (round 5: the answer read against the records)
+bevacizumab plus chemotherapy	in_text	~03687 ~04075 ~04172 ~04463 ~05239 ~06791		1	A-102 (round 5: the answer read against the records)
+add bevacizumab to chemotherapy	in_text	~03687 ~04075 ~04172 ~04463 ~05239 ~06791		1	A-102 (round 5: the answer read against the records)
+sunitinib plus bevacizumab	in_text	~04075 ~04172		1	A-102 (round 5: the answer read against the records)
+TAK-875 vs placebo	in_text	~11835 ~12223 ~12320		1	A-102 (round 5: the answer read against the records)
+COVID-19 vaccine	in_text	~22020		1	A-102 (round 5: the answer read against the records)
+BCG vaccine	in_text	~00874		1	A-102 (round 5: the answer read against the records)
+claims about sorafenib	some_words			1	A-102 (round 5: the answer read against the records)
+did not meet primary endpoint	in_text	~22311		1	A-102 (round 5: the answer read against the records)
+acute ischemic stroke	found	00971 02135		1	A-102 (round 5: the answer read against the records)
+relapsed/refractory multiple myeloma	found	01456 02232 03881 05045 08537		1	A-102 (round 5: the answer read against the records)
+nasopharyngeal carcinoma	in_text	~16879		1	A-102 (round 5: the answer read against the records)
+stage II/III breast cancer	found	06791		1	A-102 (round 5: the answer read against the records)
+stage IIIB lung cancer	found	04560 11447 ~00583 ~04075		1	A-102 (round 5: the answer read against the records)
+Is there any evidence that colchicine prevents atrial fibrillation after heart surgery?	in_text	~17461		1	A-102 (round 5: the answer read against the records)
+metastatic castrate-resistant prostate cancer	found	12514		1	A-102 (round 5: the answer read against the records)
+recurrent anaplastic astrocytoma	in_text	~09895		1	A-102 (round 5: the answer read against the records)
+refractory ascites	found	21244		1	A-102 (round 5: the answer read against the records)
+women with HPV	in_text	~00777 ~02329		1	A-102 (round 5: the answer read against the records)
+vitamin A	none		03687	1	A-102 (round 5: the answer read against the records)
+has vitamin A been tried	none		03687	1	A-102 (round 5: the answer read against the records)
+hepatitis A	none		00486 20856 21535 22117 22214 03493	1	A-102 (round 5: the answer read against the records)
+type B	none			1	A-102 (round 5: the answer read against the records)
+factor X	none			1	A-102 (round 5: the answer read against the records)
+Has interferon been tried for COVID-19?	yes	21729		1	A-102 (round 5: the answer read against the records)
+interferon beta	yes	21729		1	A-102 (round 5: the answer read against the records)
+Avonex	yes	21729		1	A-102 (round 5: the answer read against the records)
+IFN beta	yes	21729		1	A-102 (round 5: the answer read against the records)
+Keytruda™	yes	15327 18431		1	A-102 (round 5: the answer read against the records)
+Look up sorafenib for HCC	found	08246 10671 ~06888		1	A-102 (round 5: the answer read against the records)
+standard of care	no_words			1	A-102 (round 5: the answer read against the records)
+breast carcinoma	found	03202 04172 04463 06209 06791 07955 09313 10962 14551 15230 18431 19304 ~03784 ~19207		1	A-102 (round 5: the answer read against the records)
+colorectal carcinoma	found	01650 07858 13484 13872 16297 23669 ~19207		1	A-102 (round 5: the answer read against the records)
+non-Hodgkin lymphoma	found	04948 05045 06597 08052 08343 13678 17946 18916 19498		1	A-102 (round 5: the answer read against the records)
+rituximab non-Hodgkin lymphoma	yes	08343		1	A-102 (round 5: the answer read against the records)
+hepatitis C virus	found	03493		1	A-102 (round 5: the answer read against the records)
+hematologic malignancy	found	00389 01068 01456 02232 02426 03881 04948 05045 06597 08052 08343 08537 13678 14939 16006 16976 17655 17946 18916 19110 19498 19983 23087 23184		1	A-102 (round 5: the answer read against the records)
+skin cancer	found	01359 03590 09410 09798 10865 13096 18916 ~06015 ~06597 ~08052 ~16103 ~16685 ~18334		1	A-102 (round 5: the answer read against the records)
+NPC	in_text	~16879		1	A-102 (round 5: the answer read against the records)
+ALL	none			1	A-102 (round 5: the answer read against the records)
+IL 2	yes	03202		1	A-102 (round 5: the answer read against the records)
+5 FU	yes	05724 07858 17364		1	A-102 (round 5: the answer read against the records)
+vaccinated	yes	06985 11350 ~00874 ~22020 ~22117		1	A-102 (round 5: the answer read against the records)
+garlic for hair loss	yes	16103		1	A-102 (round 5: the answer read against the records)
+heparin	in_text	~07082 ~07373		1	A-102 (round 5: the answer read against the records)
+folic acid	in_text	~03687		1	A-102 (round 5: the answer read against the records)
+vitamin B12	in_text	~03687		1	A-102 (round 5: the answer read against the records)
+Neulasta	in_text	~06791		1	A-102 (round 5: the answer read against the records)
+Adasuve	none		16588	1	A-102 (round 5: the answer read against the records)
+Sprix	yes	12708		1	A-102 (round 5: the answer read against the records)
+osteoporosis	none			1	A-102 (round 5: the answer read against the records)
+hypotension	none			1	A-102 (round 5: the answer read against the records)
+HER2+ breast cancer	found	14551 19304		1	A-102 (round 5: the answer read against the records)
+HCC	found	02717 06888 08246 10671		1	A-102 (round 5: the answer read against the records)
+RCC	found	01747 11059 ~03784		1	A-102 (round 5: the answer read against the records)
+adults with alopecia areata	some_words			1	A-102 (round 5: the answer read against the records)
+aflibercept cancer	yes	13872		1	A-102 (round 5: the answer read against the records)
+pembrolizumab resistant germ cell cancer	yes	15327		1	A-102 (round 5: the answer read against the records)
+keytruda resistant germ cell cancer	yes	15327		1	A-102 (round 5: the answer read against the records)
+neither sorafenib nor sunitinib	some_words			1	A-102 (round 5: the answer read against the records)
+HbA1c reduction	some_words			1	A-102 (round 5: the answer read against the records)
+PD	none			1	A-102 (round 5: the answer read against the records)
+x x x x sunitinib	found	03784 04075 04172 08149 08731 ~11059		1	A-102 (round 5: the answer read against the records)
+bevacizumab	yes	03687 04463 05239 06209 06791 07858 ~04075 ~04172		1	A-102 (round 5: the answer read against the records)
+sorafenib pretreated liver cancer	some_words			1	A-102 (round 5: the answer read against the records)
+VELCADE Carcinoma	yes	00583 ~00389 ~06597		1	A-102 D7: a drug with the head of a condition its registry writes last
+VELCADE Adenocarcinoma	yes	00583		1	A-102 D7: a drug with the head of a condition its registry writes last
+Carboplatin Carcinoma	yes	02814 03687 04560 08440 ~04075		1	A-102 D7: a drug with the head of a condition its registry writes last
+External Carcinoma	yes	02814		1	A-102 D7: a drug with the head of a condition its registry writes last
+GW823093C Diabetes	yes	03105		1	A-102 D7: a drug with the head of a condition its registry writes last
+carboplatin Carcinoma	yes	02814 03687 04560 08440 ~04075		1	A-102 D7: a drug with the head of a condition its registry writes last
+pemetrexed Carcinoma	yes	03396 03687 04560 04657		1	A-102 D7: a drug with the head of a condition its registry writes last
+YM155 Lymphoma	yes	04948		1	A-102 D7: a drug with the head of a condition its registry writes last
+GS-9219 Chronic	yes	05045		1	A-102 D7: a drug with the head of a condition its registry writes last
+Carboplatin Recurrent	in_text	~04075 ~08440		1	A-102 D7: a drug with the head of a condition its registry writes last
+Gemcitabine Recurrent	in_text	~08440		1	A-102 D7: a drug with the head of a condition its registry writes last
+Bardoxolone Renal	yes	10768 11738		1	A-102 D7: a drug with the head of a condition its registry writes last
+Methyl Renal	yes	10768 11738		1	A-102 D7: a drug with the head of a condition its registry writes last
+Bardoxolone Diabetes	yes	10768 11738		1	A-102 D7: a drug with the head of a condition its registry writes last
+Methyl Diabetes	yes	10768 11738		1	A-102 D7: a drug with the head of a condition its registry writes last
+Dovitinib Non-small	yes	11641		1	A-102 D7: a drug with the head of a condition its registry writes last
+Erlotinib Non-small	yes	11641		1	A-102 D7: a drug with the head of a condition its registry writes last
+Abiraterone Metastatic	in_text	~12514		1	A-102 D7: a drug with the head of a condition its registry writes last
+BEZ235 Metastatic	in_text	~12514		1	A-102 D7: a drug with the head of a condition its registry writes last
+Methotrexate Uveitis	yes	14454		1	A-102 D7: a drug with the head of a condition its registry writes last
+V404 Uveitis	yes	14454		1	A-102 D7: a drug with the head of a condition its registry writes last
+Adavosertib Blast	yes	14939		1	A-102 D7: a drug with the head of a condition its registry writes last
+Belinostat Blast	yes	14939		1	A-102 D7: a drug with the head of a condition its registry writes last
+Adavosertib Recurrent	yes	14939		1	A-102 D7: a drug with the head of a condition its registry writes last
+Belinostat Recurrent	yes	14939		1	A-102 D7: a drug with the head of a condition its registry writes last
+Adavosertib Refractory	yes	14939		1	A-102 D7: a drug with the head of a condition its registry writes last
+Belinostat Refractory	yes	14939		1	A-102 D7: a drug with the head of a condition its registry writes last
+Pembrolizumab Genital	yes	15327		1	A-102 D7: a drug with the head of a condition its registry writes last
+Loxapine Refractory	in_text	~16588		1	A-102 D7: a drug with the head of a condition its registry writes last
+Gemcitabine Localized	in_text	~17073		1	A-102 D7: a drug with the head of a condition its registry writes last
+Human Localized	in_text	~17073		1	A-102 D7: a drug with the head of a condition its registry writes last
+Decitabine Acute	yes	17655		1	A-102 D7: a drug with the head of a condition its registry writes last
+BIIB092 Supranuclear	yes	17849		1	A-102 D7: a drug with the head of a condition its registry writes last
+Nivolumab NK-Cell	yes	17946		1	A-102 D7: a drug with the head of a condition its registry writes last
+Nivolumab Primary	yes	17946 ~21147		1	A-102 D7: a drug with the head of a condition its registry writes last
+Nivolumab Refractory	yes	17946 ~21147		1	A-102 D7: a drug with the head of a condition its registry writes last
+Atezolizumab Lymphoma	yes	18916		1	A-102 D7: a drug with the head of a condition its registry writes last
+Stellate Pain	yes	19789		1	A-102 D7: a drug with the head of a condition its registry writes last
+block Pain	yes	19789 ~10283 ~23960		1	A-102 D7: a drug with the head of a condition its registry writes last
+Inarigivir Hepatitis	yes	20856		1	A-102 D7: a drug with the head of a condition its registry writes last
+Nucleoside Hepatitis	yes	20856		1	A-102 D7: a drug with the head of a condition its registry writes last
+Ularitide Cirrhosis	yes	21244		1	A-102 D7: a drug with the head of a condition its registry writes last
+Glycine ARDS	yes	21632		1	A-102 D7: a drug with the head of a condition its registry writes last
+Glycine Pneumonia	yes	21632		1	A-102 D7: a drug with the head of a condition its registry writes last
+HepTcell Hepatitis	yes	22117		1	A-102 D7: a drug with the head of a condition its registry writes last
+Cartilage Osteoarthritis	yes	23281		1	A-102 D7: a drug with the head of a condition its registry writes last
+FibroFix Osteoarthritis	yes	23281		1	A-102 D7: a drug with the head of a condition its registry writes last
+X linked	found	11932		1	round 5 (7 Dec): own checks, read
+T cell lymphoma	found	17946 18916 19498		1	round 5 (7 Dec): own checks, read
+B cell lymphoma	found	04948 13678		1	round 5 (7 Dec): own checks, read
+isoniazid X Linked Erythropoietic Protoporphyria	yes	11932		1	round 5 (7 Dec): own checks, read
+venetoclax T-Cell Lymphoma Relapsed	yes	19498		1	round 5 (7 Dec): own checks, read
+Kaletra	yes	09895		1	round 5 (7 Dec): own checks, read
+glyburide	in_text	~07470		1	round 5 (7 Dec): own checks, read
+Monitored Anesthesia Care	in_text	~23960		1	round 5 (7 Dec): own checks, read
+ketorolac	yes	12708		1	round 5 (7 Dec): own checks, read
+liver failure	in_text	~15036		1	round 5 (7 Dec): own checks, read
+SARS-CoV-2	found	21341 21438 21632 21729 21826 21923 22020		1	round 5 (7 Dec): own checks, read
+Etopophos	none			1	round 5 (7 Dec): own checks, read
+Campath	yes	06306		1	round 5 (7 Dec): own checks, read
+arteritis	none			1	round 5 (7 Dec): own checks, read
+whether acupuncture works	none			1	round 5 (7 Dec): own checks, read
+PV	found	05336		1	A-102 D13: polycythemia vera, never pemphigus vulgaris
+dasatinib PV	yes	05336		1	A-102 D13
+polycythemia vera	found	05336		1	A-102 D13

@@ -665,7 +665,8 @@ def _ids(short: str) -> set:
 
 
 def _elsewhere(short: str) -> set:
-    """the records a gold line names with "~": listed as holding the words only elsewhere (round 4)"""
+    """the records a gold line names with "~": listed after the matched ones, holding every word in the trial's own words
+    (in_text; round 5)"""
     return {"DF0000000" + x[1:] for x in short.split() if x.startswith("~")}
 
 
@@ -685,9 +686,9 @@ GOLD = [  # (question, answer, must find, must not find); A-98's and A-99's case
     ("type 2 diabetes", "found", T2D, "12417"),                               # five list only "Diabetes Mellitus"
     ("type II diabetes", "found", T2D, "12417"),                              # A-99-2: numerals read alike
     ("T2DM", "found", T2D, ""),
-    ("type 1 diabetes", "some_words", "", T2D),                             # A-98: type 2 trials for type 1
-    ("type I diabetes", "some_words", "", T2D),                             # A-99-2
-    ("type one diabetes", "some_words", "", T2D),
+    ("type 1 diabetes", "in_text", "~12417", T2D),                          # A-98: type 2 trials for type 1; round 5:
+    ("type I diabetes", "in_text", "~12417", T2D),                          # 12417's terms list type 1 (A-99-2)
+    ("type one diabetes", "in_text", "~12417", T2D),
     ("stage one lung cancer", "some_words", "", "02814 03687 07276 09119 11641"),
     ("stage four breast cancer", "found", "15230", "06791"),
     ("stage IV pancreatic cancer", "found", "05433", ""),
@@ -720,7 +721,7 @@ GOLD = [  # (question, answer, must find, must not find); A-98's and A-99's case
     ("bevacizumab dose", "found", BEV, ""),
     ("can bevacizumab be used for breast cancer", "found", "04463 06209 06791", "04172"),
     ("Has bevacizumab been tested in breast cancer?", "yes", "04463 06209 06791", "04172 03687 05239 07858"),
-    ("bevacizumab in women with breast cancer", "some_words", "04463 06209 06791", "04172"),   # A-99-5
+    ("bevacizumab in women with breast cancer", "in_text", "~04463 ~06791", "04172"),   # A-99-5; round 5: women in their words
     ("has your library tried sorafenib", "yes", SORAFENIB, "06888"),        # A-99-1: "your" set aside
     ("sorafenib", "yes", SORAFENIB, "06888"),                               # 06888's title names it after "Who"
     ("breast cancer", "found", BREAST, "19207 03784"),
@@ -729,7 +730,7 @@ GOLD = [  # (question, answer, must find, must not find); A-98's and A-99's case
     ("HER2+ breast cancer", "found", "14551 19304", "06791 18431"),          # A-99-4
     ("TNBC", "found", "07955 15230 18431", ""),
     ("cell therapy", "in_text", "", "00583 01747 01844 04657"),          # A-99-3: cell of non-small cell
-    ("liver failure", "some_words", "", ""),
+    ("liver failure", "in_text", "~15036", ""),                            # round 5: failure a condition, liver as hepatic
     ("heart failure", "found", "15036 18043", ""),
     ("sunitinib", "yes", "04075 04172 08731", "11059"),                    # LY2510924 added to sunitinib
     ("metformin", "in_text", "", "07761 11835"),                               # added to, compared with
@@ -752,7 +753,12 @@ GOLD = [  # (question, answer, must find, must not find); A-98's and A-99's case
     ("liver cancer", "found", "02717 06888 10671", "01747 11059"),
     ("brain cancer", "found", "06694 08731 09895 18140", ""),
     ("neuroendocrine tumours", "found", "08925 12611", ""),
-    ("kidney cancer", "found", "01747 11059", "11156"),
+    ("kidney cancer", "found", "01747 11059", "11156 08246"),             # A-102 D14: never liver
+    ("RCC", "found", "01747 11059", "02911"),                               # renal cell carcinoma in one piece
+    ("Kaletra", "yes", "09895", ""),                                        # a brand's two drugs, in either order
+    ("Sprix", "yes", "12708", ""),                                          # a brand in a title's brackets is tested
+    ("Etopophos", "none", "", "02717 07276"),                               # etoposide phosphate, another form
+    ("ketorolac", "yes", "12708", ""),
     ("sepsis", "found", "15424", ""),
     ("Kadcyla", "yes", "19304", ""),
     ("Tecentriq", "yes", "18916", ""),
@@ -771,7 +777,8 @@ GOLD = [  # (question, answer, must find, must not find); A-98's and A-99's case
     ("meds", "no_words", "", ""),
     ("2", "no_words", "", ""),                                               # A-99: a fragment is never a name
     ("C", "no_words", "", ""),
-    ("whether aspirin works", "none", "", ""),
+    ("whether aspirin works", "in_text", "~07373", "07373"),               # round 5: the comparator in 07373's summary
+    ("whether acupuncture works", "none", "", ""),
     ("lack of efficacy", "in_text", "", ""),
 ]
 SAME = [("bevacizumab", "Avastin"), ("leukemia", "leukaemias"), ("XL-999", "xl 999"), ("COVID-19", "SARS-CoV-2"),
@@ -785,8 +792,51 @@ SUGGESTED = [("sunitnib", "sunitinib"), ("bevacizumib", "bevacizumab"), ("diabet
 CANCERS = ("cancer carcinoma neoplasm adenocarcinoma malignancy leukemia lymphoma myeloma melanoma glioma glioblastoma "
            "gliosarcoma sarcoma astrocytoma ependymoma oligodendroglioma neuroblastoma macroglobulinemia fungoides sezary "
            "myelodysplastic myeloproliferative polycythemia").split()
+# every brand the search reads, and the drug (and form) it is a brand of, kept here apart from lookup.BRANDS and reviewed
+# brand by brand against the records' own treatments (A-102 D2: Tykerb and Nerlynx swapped passed every check). A brand
+# finds as tested every record that tested its drug in that form, and no other.
+BRAND_TRUTH = {
+    'abilify': 'aripiprazole', 'acomplia': 'rimonabant', 'actemra': 'tocilizumab', 'adasuve': 'inhaled loxapine',
+    'adcetris': 'brentuximab vedotin', 'adriamycin': 'doxorubicin', 'adrucil': 'fluorouracil',
+    'afinitor': 'everolimus', 'alimta': 'pemetrexed', 'alkeran': 'melphalan', 'avastin': 'bevacizumab',
+    'avonex': 'interferon beta-1a', 'beleodaq': 'belinostat', 'bendeka': 'bendamustine', 'benlysta': 'belimumab',
+    'brevibloc': 'esmolol', 'brinsupri': 'brensocatib', 'busulfex': 'busulfan', 'campath': 'alemtuzumab', 'cabometyx': 'cabozantinib',
+    'camptosar': 'irinotecan', 'cellcept': 'mycophenolate mofetil', 'certican': 'everolimus', 'cesamet': 'nabilone',
+    'clolar': 'clofarabine', 'colcrys': 'colchicine', 'cometriq': 'cabozantinib', 'cytosar': 'cytarabine',
+    'cytoxan': 'cyclophosphamide', 'dacogen': 'decitabine', 'deltasone': 'prednisone', 'doxil': 'caelyx',
+    'droxia': 'hydroxyurea', 'duramorph': 'morphine', 'eloxatin': 'oxaliplatin',
+    'envarsus': 'extended release tacrolimus', 'erbitux': 'cetuximab', 'erivedge': 'vismodegib',
+    'evoltra': 'clofarabine', 'evomela': 'captisol melphalan', 'farydak': 'panobinostat', 'fludara': 'fludarabine',
+    'gemzar': 'gemcitabine', 'gleevec': 'imatinib', 'glivec': 'imatinib', 'gohibic': 'vilobelimab',
+    'haldol': 'haloperidol', 'herceptin': 'trastuzumab', 'hydrea': 'hydroxyurea', 'idamycin': 'idarubicin',
+    'imbruvica': 'ibrutinib', 'imfinzi': 'durvalumab', 'immunoglobulin': 'tegeline', 'indocin': 'indomethacin',
+    'intravenous immunoglobulin': 'tegeline', 'ivig': 'tegeline', 'jemperli': 'dostarlimab', 'kadcyla': 't dm1',
+    'kaletra': 'lopinavir ritonavir', 'kayexalate': 'sodium polystyrene sulfonate', 'ketalar': 'ketamine',
+    'keytruda': 'pembrolizumab', 'korlym': 'mifepristone', 'linzess': 'linaclotide', 'lodoco': 'colchicine',
+    'lovenox': 'enoxaparin', 'loxitane': 'loxapine', 'lynparza': 'olaparib', 'mabthera': 'rituximab',
+    'marcaine': 'bupivacaine', 'mifeprex': 'mifepristone', 'myleran': 'busulfan', 'namenda': 'memantine',
+    'nerlynx': 'neratinib', 'neulasta': 'pegfilgrastim', 'nexavar': 'sorafenib', 'norpramin': 'desipramine',
+    'norvir': 'ritonavir', 'novantrone': 'mitoxantrone', 'nuvion': 'visilizumab',
+    'onivyde': 'nanoliposomal irinotecan', 'opaxio': 'paclitaxel poliglumex', 'opdivo': 'nivolumab',
+    'paraplatin': 'carboplatin', 'perjeta': 'pertuzumab', 'platinol': 'cisplatin', 'prograf': 'tacrolimus',
+    'proleukin': 'interleukin 2', 'rebif': 'interferon beta-1a', 'revlimid': 'lenalidomide', 'rifadin': 'rifampicin',
+    'rimactane': 'rifampicin', 'rituxan': 'rituximab', 'roactemra': 'tocilizumab', 'sensorcaine': 'bupivacaine',
+    'siklos': 'hydroxyurea', 'simulect': 'basiliximab', 'sprix': 'intranasal ketoralac', 'sprycel': 'dasatinib',
+    'stivarga': 'regorafenib', 'sutent': 'sunitinib', 'sylvant': 'siltuximab', 'tarceva': 'erlotinib',
+    'tasigna': 'nilotinib', 'taxol': 'paclitaxel', 'taxotere': 'docetaxel', 'tecentriq': 'atezolizumab',
+    'tegretol': 'carbamazepine', 'temodal': 'temozolomide', 'temodar': 'temozolomide',
+    'trastuzumab emtansine': 't dm1', 'treanda': 'bendamustine', 'trental': 'pentoxifylline',
+    'trexall': 'methotrexate', 'tykerb': 'lapatinib', 'tyverb': 'lapatinib', 'ultomiris': 'ravulizumab',
+    'velcade': 'bortezomib', 'venclexta': 'venetoclax', 'venclyxto': 'venetoclax', 'vepesid': 'etoposide',
+    'vidaza': 'azacitidine', 'viprinex': 'ancrod', 'votrient': 'pazopanib', 'voydeya': 'danicopan',
+    'xeloda': 'capecitabine', 'xiaflex': 'collagenase', 'xtandi': 'enzalutamide', 'xyotax': 'paclitaxel poliglumex',
+    'yervoy': 'ipilimumab', 'zaltrap': 'aflibercept', 'zejula': 'niraparib', 'zocor': 'simvastatin',
+    'zofran': 'ondansetron', 'zolinza': 'vorinostat', 'zortress': 'everolimus', 'zyloprim': 'allopurinol',
+    'zytiga': 'abiraterone'}
 NO_SUGGESTION = ["placebo", "toxic epidermal necrolysis", "My mother has breast cancer", "insulin dependent diabetes",
-                 "type-1 diabetes", "grade-3 glioma", "ischemic stroke", "a plan for bevacizumab", "melanoma"]
+                 "type-1 diabetes", "grade-3 glioma", "ischemic stroke", "a plan for bevacizumab", "melanoma",
+                 "osteoporosis", "hypotension", "arteritis", "myositis", "neuritis", "Graves disease", "foetal", "sedative",
+                 "mutant", "colic", "again"]   # A-102-13, A-102 D20 and D31: a real disease is never pointed at another
 # A-100-14, A-101-7: never a wrong or harmful "did you mean", never one for a word a record holds
 GOLD_FILE = HERE / "search-gold.tsv"
 WITHIN = [("diabetes", "type I", ""), ("breast cancer", "HER2+", "14551 19304"),     # A-100-15: phrases, not words
@@ -794,11 +844,12 @@ WITHIN = [("diabetes", "type I", ""), ("breast cancer", "HER2+", "14551 19304"),
           ("breast cancer", "bevacizumab", "04172 04463 06209 06791")]
 NOT_READ_ASKED = ["bevacizumab or sorafenib", "not bevacizumab", "bevacizumab vs sorafenib", "phase 1 bevacizumab",
                   "breast cancer without bevacizumab", "bevacizumab except breast cancer", "not bevacizumab for children",
-                  "dasatinib or imatinib"]
+                  "dasatinib or imatinib", "ketamine instead of morphine", "neither sorafenib nor sunitinib"]   # A-102 D29
 # what a trial measured, why it stopped or what it was compared with: every answer that holds such a word says it is not
 # what an attempt is found by (A-101-17)
 MEASURE_ASKED = ["placebo", "bevacizumab efficacy", "trials stopped for lack of efficacy in diabetes", "breast cancer toxicity",
-                 "withdrawn due to funding"]
+                 "withdrawn due to funding", "low enrollment", "poor accrual breast cancer", "HbA1c reduction",
+                 "QT prolongation"]   # A-102 D24
 
 
 def gold_file() -> list:
@@ -812,18 +863,31 @@ def gold_file() -> list:
 HEADLINES = {"yes": "Yes. We found {n}.", "found": "We found {n}.",
              "found_condition": "We found {n} where this is the patients' condition, not what was tested.",
              "found_mixed": "We found {n}: {t} tested it; in {c} it is the patients' condition, not what was tested.",
-             "in_text": "No attempt matches this as what it tested or the condition it studied.",
+             "in_text": "We found {r} holding every word of this.",
              "some_words": "No record holds all of this.",
              "none": "No record of this yet.", "none_near": "No record of this as written.",
              "no_words": "Your question names nothing to search for."}
 KINDS_ANSWERED = ("yes", "found", "in_text", "some_words", "none", "no_words")
+# the places an answer may say a word is in a record, in the order the search takes them, as a reader is told (round 5)
+PLACE_SAID = {"tested": "what it tested", "condition": "a condition it studied",
+              "alongside": "what it was compared with, added to or given with", "title": "its title",
+              "stop_reason": "why it stopped", "summary": "the registry's summary", "terms": "the terms it is listed under",
+              "ids": "its IDs", "text": "its text"}
+# given beside what a trial tested (a coating, a supportive drug), never what the search says it tested (A-102-11)
+BACKGROUND = frozenset("folic acid vitamin b12 pegfilgrastim filgrastim heparin bioactive neulasta neupogen".split())
+# words that make another product of a drug: a brand of the plain drug never finds them (Camptosar is not Onivyde)
+FORMS = frozenset("poliglumex liposomal nanoliposomal pegylated nab albumin protein inhaled intranasal extended captisol".split())
+# a drug's codes and spellings the records write (LBH589, SU011248, enoxaparine), reviewed against the registry entries
+CODES = {"panobinostat": ["lbh589"], "sunitinib": ["su011248", "su11248"], "enoxaparin": ["enoxaparine"]}
+# cancers the store's conditions name in more than one word, or as a word that is not on its own a cancer
+CANCER_PHRASES = ["solid tumor", "brain tumor", "germ cell tumor", "carcinoid", "mycosis fungoides"]
 # Round 4 (A-101): the store is closed, so the check holds the search to rules over all of it, not only to examples.
 # Every word the records test is a drug with its brands (lookup.BRANDS), one with none (lookup.NO_BRAND), or one of these,
 # reviewed as not a drug's name (a device, a procedure, a describing word, a code's part): a new record's new word fails
 # the check until it is classified (A-101-11)
 NOT_DRUG = frozenset((
     "abdominis abi acetate acid adhesive adi adjunct alexis allograft amg amnionic analogue anastomosis angiotensin aqueous "
-    "arginine arm autologous bacille ball beacon beam bioactive biological birthing block blood body calmette cartilage cell "
+    "arginine arm autologous bacille ball beacon beam beta bioactive biological birthing block blood body calmette cartilage cell "
     "citrate cliniporator coated concentrate cook cord corneat corvax course cxl daily dca deiminase device dpi dressing "
     "edward endoprosthesis external fibrofix flow folfox ganglion gel gore graft gsk guerin hcl hematopoietic heptcell high "
     "histiolyticum house human hydrochloride hypothermia ide implantation infiltrating infusion inhibitor inj injection "
@@ -847,8 +911,22 @@ REVIEWED_FORMS = frozenset([
     'pathologic pathological', 'premature prematurity', 'procedural procedure', 'reach reached',
     'receive received receiving', 'recurrence recurrent', 'relapse relapsed relapsing', 'repeat repeated',
     'review reviewed', 'severe severity', 'showed showing', 'survival survived', 'toxic toxicity',
-    'transplant transplantation'])
+    'transplant transplantation',
+    # round 5 (7 Dec): the groups built from the trials' own title words too, each read and kept as one meaning
+    'biologic biological', 'contain containing', 'dependence dependent', 'evaluate evaluating', 'followed following',
+    'infusion infusional', 'investigate investigating', 'microdose microdosed', 'pharmacological pharmacology',
+    'tolerance toleration', 'vaccination vaccine'])
 TYPED = re.compile(r"[^\s,;:!?()\[\]{}\"“”‘’/|<>=*&#@^~`\\]+")
+
+
+def edits(a: str, b: str) -> int:
+    """letters to change, add or drop to make a into b"""
+    row = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        prev, row[0] = row[0], i
+        for j, cb in enumerate(b, 1):
+            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (ca != cb))
+    return row[-1]
 
 
 def unclear_ids(out: Path) -> set:
@@ -879,6 +957,60 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
                         "does not")
 
     asked = {}
+    by_id = {r["i"]: r for r in mod.INDEX}
+    seen_fields = {}
+
+    def fields(r: dict) -> dict:
+        """each place's words, read from the record's own fields here, apart from the function's token sets"""
+        if r["i"] not in seen_fields:
+            raw = {"tested": r["T"], "condition": r["C"], "alongside": [r["cx"]], "title": [r["ti"]],
+                   "stop_reason": [r["ws"]], "summary": [r["su"]], "terms": [r["tg"]], "ids": [r["ids"]]}
+            out = {}
+            for k, v in raw.items():
+                t = set(mod._tokens(" | ".join(v), data=True)) | set(mod._text_tokens(" | ".join(v)))
+                out[k] = t | {mod._norm(x) for x in t}
+            out["text"] = set().union(*out.values())
+            seen_fields[r["i"]] = out
+        return seen_fields[r["i"]]
+
+    def holds(f: set, word: str, read: dict | None = None) -> bool:
+        """the place holds the word as the question's reading gives it (type II as type 2, xl 999 as xl999), or the
+        other name"""
+        def all_in(toks: list) -> bool:
+            return bool(toks) and all(t in f or mod._norm(t) in f for t in toks)
+        return all_in([t for part in word.split() for t in (read or {}).get(part.lower(), [])]) or all_in(mod._tokens(word))
+
+    def label_truth(q: str, d: dict) -> None:
+        """every place an answer names for a record holds the words it names there (or the other name it says), and no
+        place before it holds them (L-search-23: an answer states only what the record holds)"""
+        u, read = mod.understand(q), {}
+        for i, (_, sh, w) in enumerate(u["items"]):
+            rw = u["words"][i] if i < len(u["words"]) else w
+            if rw:
+                read.setdefault(sh.lower(), []).append(rw)
+        for x in d["records"]:
+            r = by_id.get(x["id"])
+            if not r:
+                continue
+            f, places = fields(r), [w["in"] for w in x["where"]]
+            if any(p not in PLACE_SAID for p in places) or places != sorted(places, key=list(PLACE_SAID).index):
+                errs.append(f"/search.json?q={q}: {x['id']} names places {places}, not the search's places in order")
+                continue
+            for w in x["where"]:
+                for word in w["words"]:
+                    other = (w.get("as") or {}).get(word, "")
+                    if not holds(f[w["in"]], other or word, None if other else read):
+                        errs.append(f"/search.json?q={q}: says {x['id']} holds {word!r}"
+                                    f"{f' (as {other})' if other else ''} in {w['in']}; it does not")
+                    before = [p for p in PLACE_SAID if p != "text"][:list(PLACE_SAID).index(w["in"])]
+                    if x["matched_in"] == "in_text" and not other and not set(mod._tokens(word)) & BACKGROUND \
+                            and any(holds(f[p], word, read) for p in before):    # matched: where it was matched (below)
+                        errs.append(f"/search.json?q={q}: says {x['id']} holds {word!r} in {w['in']}; "
+                                    f"{next(p for p in before if holds(f[p], word, read))} holds it, and comes first")
+            if x["matched_in"] == "tested_in_condition" and set(places) != {"tested", "condition"} or \
+                    x["matched_in"] == "tested" and set(places) != {"tested"} or \
+                    x["matched_in"] == "condition" and set(places) != {"condition"}:       # A-102 D16
+                errs.append(f"/search.json?q={q}: {x['id']} matched as {x['matched_in']}, its words in {places}")
 
     def ask(q: str):
         if q not in asked:
@@ -895,16 +1027,17 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
             return None                                       # the lookup's answer to an ID
         kind = d["answer"]
         how = [x["matched_in"] for x in d["records"]]
-        n_m = sum(1 for h in how if h != "elsewhere")
+        n_m = sum(1 for h in how if h != "in_text")
         cond = how.count("condition")
         n = f"{n_m:,} attempt{'' if n_m == 1 else 's'}"
+        r_ = f"{len(d['ids']):,} record{'' if len(d['ids']) == 1 else 's'}"
         head = HEADLINES["none_near" if kind == "none" and d["did_you_mean"] else
                          ("found_condition" if cond == n_m else "found_mixed" if cond else "found") if kind == "found"
-                         else kind].format(n=n, t=f"{n_m - cond:,}", c=f"{cond:,}")
+                         else kind].format(n=n, t=f"{n_m - cond:,}", c=f"{cond:,}", r=r_)
         if d["headline"] != head or d["count"] != len(d["ids"]) or len(d["records"]) != len(d["ids"]) or \
                 [x["id"] for x in d["records"]] != d["ids"] or d["count_matched"] != n_m or \
-                d["count_elsewhere"] != len(how) - n_m or "elsewhere" in how[:n_m] or \
-                any(h not in ("tested", "tested_in_condition", "condition", "elsewhere") for h in how):
+                d["count_elsewhere"] != len(how) - n_m or "in_text" in how[:n_m] or \
+                any(h not in ("tested", "tested_in_condition", "condition", "in_text") for h in how):
             errs.append(f"/search.json?q={q}: says {d['headline']!r} with {d['count']} and {len(d['ids'])} IDs, "
                         f"matched in {how[:6]}")
         if (kind in ("yes", "found") and not n_m) or (kind == "in_text" and (n_m or not d["ids"])) or \
@@ -925,10 +1058,13 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
         if kind != "no_words" and any(w in ("or", "not", "vs", "versus", "without", "except") for w in low) \
                 and not d["not_read"]:
             errs.append(f"/search.json?q={q}: holds “or”, “not” or a comparison and does not say it did not read it")
-        # a word said to be in no record is in no record's text (A-101-15)
+        # a word said to find no record finds none on its own (A-101-15, round 5)
         for x in d["not_on_record"]:
-            if all(t in mod.TEXT_VOCAB for t in mod._tokens(x)):
-                errs.append(f"/search.json?q={q}: says {x!r} is in no record; a record holds it")
+            alone = d if x == q else ask(x)
+            if alone and alone["ids"]:
+                errs.append(f"/search.json?q={q}: says no record is found for {x!r}; /search?q={x} finds "
+                            f"{len(alone['ids'])}")
+        label_truth(q, d)
         # every word typed is said, searched or set aside (A-99-13)
         kept = q[:300]                                        # never inside a word (A-101-19), worked out here apart
         if len(q) > 300 and not q[300].isspace() and not kept[-1].isspace() and re.search(r"\s", kept.strip()):
@@ -937,7 +1073,9 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
         if d["words_past_cut"] != past:
             errs.append(f"/search.json?q={q[:40]}…: says {d['words_past_cut']} words were past the cut, not {past}")
         clean = re.sub("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]",
-                       "", unicodedata.normalize("NFKC", re.sub("[\u00b2\u00b3\u00b9\u2070-\u2089]", " ", kept)))
+                       "", unicodedata.normalize("NFKC", re.sub("[\u00b2\u00b3\u00b9\u2070-\u2089]", " ",
+                                                                re.sub("[\u2122\u2120\u00ae\u00a9]", "", kept))))
+        clean = re.sub(r"<[^<>]{1,20}>", " ", clean)            # a tag is not a word (A-101-9, round 5)
         typed = [w.strip(".'’-+") for w in TYPED.findall(clean)]
         said = [w.lower() for w in d["searched"] + d["set_aside"]]
         unsaid = [w for w in typed if w and w.lower() not in said and w not in ("+", "-")]
@@ -952,9 +1090,9 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
         return d
 
     def matched_ids(d) -> set:
-        """the records an answer matches as tested or studied; those holding the words only elsewhere are said so, and a
-        gold set's "must not find" is about these (round 4)"""
-        return {x["id"] for x in d["records"] if x["matched_in"] != "elsewhere"}
+        """the records an answer matches as tested or studied; those holding every word in the trial's own words come
+        after them, each saying where, and a gold set's "must not find" is about the matched ones (round 5)"""
+        return {x["id"] for x in d["records"] if x["matched_in"] != "in_text"}
 
     for q, kind, must, never in GOLD:
         d = ask(q)
@@ -1014,13 +1152,18 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
         if got != _ids(ids):
             errs.append(f"/search?q={q}&in={within}: search within lists {sorted(got)[:4]}, not {sorted(_ids(ids))[:4]}")
     # what the page says beside the data: words not on record, did you mean, other names, what was searched (A-100)
-    for q in ["sunitnib", "brest cancer", "Avastin", "lamivudine hepatitis B", "whether aspirin works",
+    for q, d in list(asked.items()):
+        for x in (d or {}).get("did_you_mean", []):
+            if edits(x["word"].lower(), x["on_record"].lower()) > 1:
+                errs.append(f"/search?q={q}: offers {x['on_record']!r} for {x['word']!r}, more than one letter off")
+    for q in ["sunitnib", "brest cancer", "Avastin", "lamivudine hepatitis B", "whether aspirin works", "metformin",
+              "liver failure", "insulin dependent diabetes", "Steri-Drape", "Sutent kidney cancer",
               "not bevacizumab for children", "sunitinib vegetables", "bevacizumab", "melonoma", "placebo", "dasatinib or imatinib",
               "Has surgery been tried?", "sunitinib breast cancer failure"]:
         d, raw = ask(q), mod.answer("/search?q=" + quote(q))[2].decode("utf-8")
         page = html.unescape(raw)
         if d and ((d["did_you_mean"] and "Did you mean" not in page) or (d["other_names"] and "Also searched as:" not in page)
-                  or (d["not_on_record"] and "Not in any record:" not in page)
+                  or (d["not_on_record"] and "No record found for:" not in page)
                   or (d["searched"] and "Searched for:" not in page)
                   or (d["set_aside"] and f"Set aside: {', '.join(dict.fromkeys(d['set_aside']))}." not in page)
                   or any(x not in page for x in d["not_read"])):
@@ -1029,12 +1172,15 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
         links = re.findall(r'<li><a href="/search\?q=([^"]+)">', raw.split('<ul class="each">')[1]) if '<ul class="each">' in raw else []
         if d and links != [quote_plus(x["words"]) for x in d["each_word"] if x["count"]]:
             errs.append(f"/search?q={q}: each word's links {links[:3]} are not the words it counts")
-        # a record found only elsewhere says so on its row, and one found as the patients' condition beside tested ones
+        # a record listed for the trial's own words says on its row where each word is, as its data says
         for x in (d or {}).get("records", [])[:50]:
             row = re.search(r'<li><a class="s" href="/r/' + x["id"] + r'">.*?</li>', raw, re.S)
-            label = row and 'class="where"' in row.group(0)
-            if x["matched_in"] == "elsewhere" and not label:
-                errs.append(f"/search?q={q}: {x['id']}'s row does not say it holds the words only elsewhere")
+            label = re.search(r'<p class="where">([^<]*)</p>', row.group(0)) if row else None
+            said = "Your words in this record: " + "; ".join(
+                ", ".join(w + (f" (as {(p.get('as') or {}).get(w)})" if (p.get("as") or {}).get(w) else "")
+                          for w in p["words"]) + ": " + PLACE_SAID[p["in"]] for p in x["where"]) + "."
+            if x["matched_in"] == "in_text" and (not label or html.unescape(label.group(1)) != said):
+                errs.append(f"/search?q={q}: {x['id']}'s row does not say where its words are as its data does")
     for q in MEASURE_ASKED:
         d = ask(q)
         if d and not any("not by what it measured, why it stopped or what it was compared with" in x for x in d["not_read"]):
@@ -1047,7 +1193,7 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
     data = json.loads(mod.answer("/search.json?q=" + quote(f"{first_id} {words}"))[2] or b"{}")
     if f'/search?q={html.escape(quote_plus(words), quote=True)}"' not in page or f"/r/{first_id}" not in page \
             or data.get("answer") != "id_and_words" or f"/r/{first_id}" not in data.get("record", "") \
-            or data.get("words") != words:
+            or data.get("words") != words or data.get("search") != "https://deepfind.com/search.json?q=" + quote_plus(words):
         errs.append(f"/search?q={first_id} {words}: does not offer both the record and the search, on the page and as data")
     # any page of an answer past its end is its last page (A-99-14)
     d = ask("cancer")
@@ -1090,9 +1236,11 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
     # registry condition "Toxicity"); "is X safe" finds the same and never says Yes; "has X been tried" says Yes
     for r in mod.INDEX:
         for x in r["T"] + r["C"]:
+            if set(mod._tokens(x)) & BACKGROUND:                # a supportive drug is not what the search says it tested
+                continue
             d = ask(x)
-            if d and r["i"] not in d["ids"] and d["answer"] != "no_words":
-                errs.append(f"/search?q={x}: does not find {r['i']}, which tested it or studied it")
+            if d and r["i"] not in matched_ids(d) and d["answer"] != "no_words":
+                errs.append(f"/search?q={x}: does not match {r['i']}, which tested it or studied it ({d['answer']})")
         t0 = r["T"][0]
         a, s, h = ask(t0), ask(f"is {t0} safe"), ask(f"has {t0} been tried")
         if a and s and h and a["answer"] == "yes" and (s["ids"] != a["ids"] or s["answer"] != "found" or
@@ -1103,25 +1251,57 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
     # every abbreviation a condition gives in brackets finds its record; "cancer" finds every record whose condition
     # names a cancer; every word the records test is classified; every group of words read alike was reviewed
     for r in mod.INDEX:
-        drug = next((mod.SURFACE.get(w, w) for t in r["_T"] for w in sorted(t) if w.isalpha() and len(w) > 3
-                     and mod.DF.get(w, 0) <= mod.SPECIFIC and w not in mod.GENERIC_NOUNS and w not in mod.FUNCTION_WORDS
-                     and w not in mod.QUESTION_WORDS and w not in NOT_DRUG), None)
-        for c in r["C"][:3] if drug else []:
-            d = ask(f"{drug} {c}")
-            if d and r["i"] not in d["ids"]:
-                errs.append(f"/search?q={drug} {c}: does not list {r['i']}, which tested {drug} in {c} ({d['answer']})")
+        drugs = list(dict.fromkeys(mod.SURFACE.get(w, w) for t in r["_T"] for w in sorted(t) if w.isalpha() and len(w) > 3
+                                   and mod.DF.get(w, 0) <= mod.SPECIFIC and w not in mod.GENERIC_NOUNS
+                                   and w not in mod.FUNCTION_WORDS and w not in mod.QUESTION_WORDS and w not in NOT_DRUG
+                                   and w not in BACKGROUND))
+        for drug in drugs[:3]:
+            for c in r["C"]:
+                d = ask(f"{drug} {c}")
+                if d and r["i"] not in matched_ids(d):     # matched, never only listed (A-102-19, L-check-56)
+                    errs.append(f"/search?q={drug} {c}: does not match {r['i']}, which tested {drug} in {c} "
+                                f"({d['answer']})")
         for c in r["C"]:
             for ab in re.findall(r"\(([A-Za-z0-9-]{2,8})\)", c):
                 d = ask(ab)
-                if d and r["i"] not in d["ids"]:
+                if d and r["i"] not in matched_ids(d):
                     errs.append(f"/search?q={ab}: does not find {r['i']}, whose condition names it ({c})")
     d = ask("cancer")
     cancer_words = {t for x in CANCERS for t in mod._tokens(x)}
+    phrases = [set(mod._tokens(x)) for x in CANCER_PHRASES]
+
+    def a_cancer(c: str) -> bool:
+        t = set(mod._tokens(c))
+        return bool(t & cancer_words) or any(p <= t for p in phrases)
     for r in mod.INDEX:
-        if any(set(mod._tokens(c)) & cancer_words for c in r["C"]) and d and r["i"] not in d["ids"]:
-            errs.append(f"/search?q=cancer: does not find {r['i']}, whose condition names a cancer ({r['C'][0]})")
+        is_cancer = any(a_cancer(c) for c in r["C"])
+        if d and is_cancer and r["i"] not in matched_ids(d):
+            errs.append(f"/search?q=cancer: does not match {r['i']}, whose condition names a cancer ({r['C'][0]})")
+        if d and not is_cancer and r["i"] in matched_ids(d):      # A-102 D3: lupus and alopecia read as cancers
+            errs.append(f"/search?q=cancer: matches {r['i']}, none of whose conditions names a cancer ({r['C'][0]})")
     if any("hodgkin" in c.lower() and "non" not in c.lower() for r in mod.INDEX for c in r["C"]):
         errs.append("api/lookup.py: a condition names Hodgkin lymphoma, and NHL is read as every lymphoma: no longer so")
+    if mod.BRANDS != BRAND_TRUTH:                                  # A-102 D2: a swapped brand changed no approved text
+        for b in sorted(set(mod.BRANDS) | set(BRAND_TRUTH)):
+            if mod.BRANDS.get(b) != BRAND_TRUTH.get(b):
+                errs.append(f"api/lookup.py: reads the brand {b!r} as {mod.BRANDS.get(b)!r}; the reviewed table says "
+                            f"{BRAND_TRUTH.get(b)!r}")
+    for b, g in BRAND_TRUTH.items():
+        d = ask(b)
+        if not d:
+            continue
+        want = set(mod._tokens(g))
+        names = [want, set(mod._tokens(b))] + [set(mod._tokens(c)) for w in want for c in CODES.get(w, [])]
+        tested = set()
+        for r in mod.INDEX:
+            for seg in r["T"]:
+                t = set(mod._tokens(seg, data=True))
+                if any(n <= t for n in names) and not (t & FORMS) - want and not want & BACKGROUND:
+                    tested.add(r["i"])
+        got = {x["id"] for x in d["records"] if x["matched_in"] in ("tested", "tested_in_condition")}
+        if got - tested or (tested and (tested - got or d["answer"] not in ("yes", "found"))):
+            errs.append(f"/search?q={b}: answers {d['answer']}, tested in {sorted(got)[:4]}; the records that tested {g} "
+                        f"are {sorted(tested)[:4]}")
     gens = set()
     for b, g in mod.BRANDS.items():
         gens |= set(mod._tokens(g)) | set(mod._tokens(b))
