@@ -53,25 +53,30 @@ def crawlers_open() -> bool:
     return state == "open"
 
 
-ROBOTS_NOTE = ("# Every page may be read; a page DeepFind doubts says noindex itself. Not to be crawled: what carries no "
-               "such mark, that is every earlier version's data and text, the data, text and version list of each record "
-               "listed in /known-problems.json until it is clean, and, while any record is listed, the bulk file.")
+ROBOTS_NOTE = ("# Every page may be read; a page DeepFind doubts says noindex itself. Not to be crawled, each by its own "
+               "line: every earlier version's data and text, the data, text and version list of each record listed in "
+               "/known-problems.json until it is clean, and, while any record is listed, the bulk file and its SHA-256.")
 
 
-def robots_txt(site: str, listed=()) -> str:
+def robots_txt(site: str, listed=(), earlier=()) -> str:
     """open: every page may be read, and the pages DeepFind doubts (earlier versions, records listed with a known
-    problem) say noindex themselves, which a crawler can see only if it may fetch them (A-96: blocked, their noindex was
-    never read, and a record listed after it was indexed could not be taken out); the files with no such mark may not be
-    fetched: earlier versions' data and text, each listed record's data, text and version list (its own line, longer than
-    the rule that opens every versions.json), and the bulk file while any record is listed (Web, 6 Dec 2026: keep all
-    listed records out of search indexes until each is clean). Closed: every crawler asked to stay out."""
+    problem) say noindex themselves, which a crawler can see only if it may fetch them (A-96); the files with no such mark
+    may not be fetched: each earlier version's data and text, each listed record's data, text and version list, and the
+    bulk file while any record is listed (Web, 6 Dec 2026: keep all listed records out of search indexes until each is
+    clean). Only Disallow lines, each a plain path, no Allow and no wildcard, so every reading of robots.txt agrees: the
+    longest match of RFC 9309 and Google, the matched length of Python's parser, and the first match of the 1994 draft
+    (A-97: Allow: /r/*/versions.json won over a listed record's own line in Python's reading). earlier: (ID, N) for each
+    earlier version. Closed: every crawler asked to stay out."""
     if crawlers_open():
-        rules = ["User-agent: *", ROBOTS_NOTE, "Allow: /", "Disallow: /r/*/v*.json", "Disallow: /r/*/v*.txt",
-                 "Allow: /r/*/versions.json"]
+        rules = ["User-agent: *", ROBOTS_NOTE]
+        for i, n in sorted(earlier):
+            rules += [f"Disallow: /r/{i}/v{n}.json", f"Disallow: /r/{i}/v{n}.txt"]
         for i in sorted(listed):
             rules += [f"Disallow: /r/{i}.json", f"Disallow: /r/{i}.txt", f"Disallow: /r/{i}/versions.json"]
         if listed:      # the bulk file holds the listed records too, with no mark (a program reading /bulk is told)
             rules.append("Disallow: /bulk/deepfind-records.jsonl")
+        if len(rules) == 2:
+            rules.append("Disallow:")      # nothing kept out: an empty rule, as RFC 9309 writes "allow everything"
         return "\n".join(rules) + f"\n\nSitemap: {site}/sitemap.xml\n"
     return "User-agent: *\nDisallow: /\n"
 EXTRA_CSS = """
@@ -705,7 +710,8 @@ def machine_files(out: Path, records: list, held: str, n: int, size: int, digest
     ex = EXAMPLE["id"]
     site = render.SITE
     listed = sorted(i for i, k in render.KNOWN.items() if k)
-    (out / "robots.txt").write_text(robots_txt(site, listed), encoding="utf-8")
+    earlier = [(r["id"], n) for r in records for n in range(1, r["version"])]
+    (out / "robots.txt").write_text(robots_txt(site, listed, earlier), encoding="utf-8")
 
     # sitemap: the site's pages, then every issued record's page that search engines may index, newest number last (a
     # record listed in known-problems.json stays out until it is clean); lastmod only where a record says it

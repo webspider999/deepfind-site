@@ -129,6 +129,7 @@ def check(store: Path, out: Path) -> list[str]:
     # Earlier versions (round 5, 6 Dec 2026; design requests 40 and 41): each kept version at /r/<ID>/v<N>, its data the
     # store's kept file byte for byte; every record's versions.json is its ledger lines
     errs += check_versions(stored, out, store, ledger)
+    errs += check_dates(out)
     errs += check_docs(stored)
     HISTORY_LINES.clear()
     for e in ledger:
@@ -464,6 +465,14 @@ def robots_allows(rules: list, path: str) -> bool:
     return True if best is None else best[1]
 
 
+def robots_first_match(rules: list, path: str) -> bool:
+    """the 1994 draft's reading: the first rule whose path is a prefix decides (no wildcards)"""
+    for allow, pat in rules:
+        if path.startswith(pat):
+            return allow
+    return True
+
+
 def served_paths(out: Path) -> list[str]:
     """every address a built file is served at (clean URLs: a page without .html, index.html as its folder), and each
     record's current-version alias /r/<ID>/v<N>, the address its "This version" and cite lines give"""
@@ -727,7 +736,24 @@ def check_shown(stored: dict, out: Path) -> list[str]:
 HISTORY_LINES: dict = {}   # each record's ledger lines, version 1 first; filled by check() from the store's ledger
 
 
-def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def check_dates(out: Path) -> list[str]:
+    """every date a page shows is the date its datetime gives (A-97: '6 Dec 2026' shown as '5 Dec 2026' passed, since
+    only the datetime was held to the ledger)"""
+    errs = []
+    for f in sorted(out.rglob("*.html")):
+        for dt, shown in re.findall(r'<time datetime="([^"]+)">([^<]*)</time>', f.read_text(encoding="utf-8")):
+            m = re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", dt)
+            want = (m and (f"{int(m.group(3))} " if m.group(3) else "") + f"{MONTHS[int(m.group(2)) - 1]} {m.group(1)}")
+            if shown != want:
+                errs.append(f"{f.relative_to(out)}: shows the date {shown!r} for {dt}")
+                break
+    return errs
+
+
+def check_rows(r: dict, h: str, t: str, known: list, earlier: bool = False) -> list[str]:
     """Every other row the page and text show, held to the record's own field by the check's own formatting (sixth blind
     read, A-90: sample size, the end date, the design, descriptions, the licence, the citation and more could change in
     the built page, or by a conditional slip in render.py, and nothing saw it)."""
@@ -825,7 +851,7 @@ def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
             errs.append(f"{rid}: its page shows the source's code {k} as {shown_codes[k][:30]!r}, not its data's")
     # the summary, and for a listed record the note of its known problem (A-91: no machine channel said it)
     verb = known_verb(known)
-    want_d = r["summary"] + (f" Known problem, listed at {SITE}/known-problems.json." +
+    want_d = (f"Version {r['version']}, since corrected: " if earlier else "") + r["summary"] + (f" Known problem, listed at {SITE}/known-problems.json." +
                              (f" Its answer {verb} unclear, not yes." if any(k.get("answer_if_confirmed") for k in known)
                               else "") if known else "")
     for meta in ('name="description"', 'property="og:description"'):
@@ -917,6 +943,9 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
             errs.append("robots.txt: does not end by naming the sitemap")
         held = listed_ids(out)
         wrong = []
+        import urllib.robotparser
+        python_parser = urllib.robotparser.RobotFileParser()
+        python_parser.parse(robots.splitlines())
         for path in served_paths(out):
             m = re.fullmatch(r"/r/(DF\d{12})(/v\d+\.(?:json|txt)|\.(?:json|txt)|/versions\.json)?", path)
             if m and m.group(2) and m.group(2).startswith("/v") and m.group(2) != "/versions.json":
@@ -927,8 +956,11 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
                 want = not held
             else:
                 want = True
-            if robots_allows(rules, path) != want:
-                wrong.append(f"{path} {'allowed' if not want else 'disallowed'}")
+            # every reading agrees (A-97): RFC 9309's longest match (Google, crawler-commons), Python's own parser, and
+            # the first match of the 1994 draft
+            readings = {robots_allows(rules, path), robots_first_match(rules, path), python_parser.can_fetch("*", SITE + path)}
+            if readings != {want}:
+                wrong.append(f"{path} {'allowed' if not want else 'disallowed'} by a reading")
         if wrong:
             errs.append(f"robots.txt: {len(wrong)} addresses read wrong by a crawler, e.g. {wrong[:3]}")
 
@@ -1127,6 +1159,10 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
                         or set(html.unescape(nm.group(3)).split("; ")) != words:
                     errs.append(f"{rid}: its correction note does not give the ledger's date, its version and every field "
                                 "changed")
+            # the Versions section's versions and dates are the ledger's, newest first (A-97: a date changed passed)
+            if re.findall(r'<li><b>Version (\d+)</b>[^<]*(?:<[^>]*>[^<]*)*?<time datetime="([^"]+)">', page) != \
+                    [(str(x["version"]), x["date"]) for x in reversed(lines)]:
+                errs.append(f"{rid}: its Versions section's versions and dates are not its ledger's")
             # the Versions section's reasons are the ledger's, newest first (A-95: a reason swapped or removed passed)
             got = [html.unescape(x) for x in re.findall(r"<p class='why'>(.*?)</p>", page, re.S)]
             want_w = [x.get("why") or "" for x in reversed(lines[1:])] + ["The first version."]
@@ -1169,6 +1205,12 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             note = next((x for x in tl if x.startswith(f"An earlier version: this is version {k} of {rid}.")), "")
             if not all(w in note for w in since) or not all(w in h for w in (html.escape(w, quote=True) for w in since)):
                 errs.append(f"{rid}/v{k}: does not name every field changed since, as its ledger does")
+            # and no other (A-97: "the claim tested" added where it had not changed passed)
+            shown_t = re.search(r"Changed since: (.*?)\.$", note)
+            shown_h = re.search(r"Changed since: (.*?)\.</p>", h, re.S)
+            if not shown_t or set(shown_t.group(1).split("; ")) != set(since) or not shown_h \
+                    or set(html.unescape(shown_h.group(1)).split("; ")) != set(since):
+                errs.append(f"{rid}/v{k}: names a field as changed since that its ledger does not")
             # which version is current, on the page and in the text (A-96: "version 2 is the current one" edited passed)
             cur_h = (f'It has been corrected: version {r["version"]} is the current one, at <a href="{SITE}/r/{rid}">'
                      f'{SITE}/r/{rid}</a>.')
@@ -1177,7 +1219,7 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
                 errs.append(f"{rid}/v{k}: does not say version {r['version']} is the current one, at the record's address")
             # every row of the earlier version's page and text, held to that version's own fields as a record's are
             # (A-96: its text's claim row made "was shown safe" passed); its Version row is held here
-            errs += [x.replace(f"{rid}:", f"{rid}/v{k}:", 1) for x in check_rows(old, h, "\n".join(tl), [])
+            errs += [x.replace(f"{rid}:", f"{rid}/v{k}:", 1) for x in check_rows(old, h, "\n".join(tl), [], earlier=True)
                      if "'Version'" not in x]
             if f"Claim tested: {old['claim']}" not in tl:
                 errs.append(f"{rid}/v{k}.txt: does not give the claim tested as that version's data does")
@@ -1195,7 +1237,8 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             if d.get("@id") != vurl or d.get("url") != vurl or d.get("version") != k \
                     or [x.get("contentUrl") for x in d.get("distribution", [])] != [vurl + ".json", vurl + ".txt"] \
                     or (d.get("isPartOf") or {}).get("@id") != f"{SITE}/r/{rid}" \
-                    or not str(d.get("description", "")).startswith(old["summary"]):
+                    or d.get("description") != f"Version {k}, since corrected: {old['summary']}" \
+                    or not str(d.get("name", "")).startswith(f"Version {k}, since corrected: "):
                 errs.append(f"{rid}/v{k}: its structured data does not describe version {k} at its own address")
             # its cite line names this version and its own address (A-95: a v1 cite made /v2 passed)
             cite = re.search(r'<p class="cite">(.*?)</p>', h, re.S)
@@ -1203,6 +1246,9 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
                     or not html.unescape(cite.group(1)).rstrip().endswith(vurl):
                 errs.append(f"{rid}/v{k}: its cite line does not name version {k} and its own address")
             # its Versions section carries the same reasons
+            if re.findall(r'<li><b>Version (\d+)</b>[^<]*(?:<[^>]*>[^<]*)*?<time datetime="([^"]+)">', h) != \
+                    [(str(x["version"]), x["date"]) for x in reversed(lines)]:
+                errs.append(f"{rid}/v{k}: its Versions section's versions and dates are not its ledger's")
             gotv = [html.unescape(x) for x in re.findall(r"<p class='why'>(.*?)</p>", h, re.S)]
             if gotv != [x.get("why") or "" for x in reversed(lines[1:])] + ["The first version."]:
                 errs.append(f"{rid}/v{k}: its Versions section's reasons are not its ledger's")
@@ -1679,6 +1725,9 @@ def expected_headers(crawlers_open: bool) -> list:
         {"source": "/r/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]},
         {"source": "/bulk/deepfind-records.jsonl", "headers": [{"key": "Content-Type", "value": "application/jsonl; charset=utf-8"}]},
         {"source": "/bulk/deepfind-records.jsonl.sha256", "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}]},
+        # a record's data and text (and versions.json) are never indexed, in either state: its page is the form to index,
+        # and a record listed after its data was indexed could not be taken out once robots.txt keeps crawlers away (A-97)
+        {"source": "/r/(.*\\.(?:json|txt))", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]},
         {"source": "/(.*)", "has": [{"type": "host", "value": "(?<sub>.*)\\.vercel\\.app"}],
          "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]},
     ]

@@ -307,6 +307,18 @@ OUT = [
      f"{CORR}/v1.txt: does not give the claim tested"),
     ("V25", "L-check-45", lambda d: edit(page(KNOWN_ONE)(d), r"the record gets version \d+", "the record gets version 99",
         regex=True), "as the one a fix would bring"),
+    # the second re-read's damages that went unseen (A-97, 6 Dec 2026)
+    ("V26", "L-check-46", lambda d: edit(page(CORR)(d), r'(<p class="note corrected"><strong>Corrected on <time datetime="[^"]+">)\d+',
+        r"\g<1>1", regex=True), "shows the date"),
+    ("V27", "L-check-46", lambda d: edit(page(CORR)(d), r'(<li><b>Version 1</b>, )<time datetime="[^"]+">[^<]*</time>',
+        r'\1<time datetime="2026-11-01">1 Nov 2026</time>', regex=True), "Versions section's versions and dates"),
+    ("V28", "L-check-46", lambda d: edit(d / "public" / "r" / CORR / "v1.txt", "Changed since: ", "Changed since: the advice; "),
+     "names a field as changed since"),
+    ("V29", "L-check-46", lambda d: edit(d / "public" / "r" / CORR / "v1.html", 'name="description" content="Version 1, since corrected: ',
+        'name="description" content="'), f"{CORR}/v1: its description"),
+    # Python's parser counts the matched length: an Allow as long as a listed record's line wins there
+    ("V30", "L-check-46", lambda d: edit(d / "public" / "robots.txt", "User-agent: *\n", "User-agent: *\nAllow: /r/*/versions.json\n"),
+     "robots.txt"),
     # a record listed in known-problems.json stays out of the sitemap until it is clean (Web, 6 Dec 2026)
     ("V12", "L-check-43", lambda d: edit(d / "public" / "sitemap.xml", "</urlset>",
         f"<url><loc>https://deepfind.com/r/{KNOWN_ONE}</loc></url></urlset>"), "sitemap.xml: lists"),
@@ -316,14 +328,15 @@ OUT = [
        ("V17", "L-check-45", lambda d: edit(d / "public" / "robots.txt", f"Disallow: /r/{KNOWN_ONE}.json\n", ""),
         "robots.txt"),
        # A-96: a listed record's page blocked again, so its noindex is never read
-       ("V18", "L-check-45", lambda d: edit(d / "public" / "robots.txt", "Allow: /\n", f"Allow: /\nDisallow: /r/{KNOWN_ONE}\n"),
-        "robots.txt"),
+       ("V18", "L-check-45", lambda d: edit(d / "public" / "robots.txt", "User-agent: *\n",
+           f"User-agent: *\nDisallow: /r/{KNOWN_ONE}\n"), "robots.txt"),
        # A-96: Allow: /r/*/versions.json outweighing a listed record's own line
        ("V19", "L-check-45", lambda d: edit(d / "public" / "robots.txt", f"Disallow: /r/{KNOWN_ONE}/versions.json\n",
            f"Disallow: /r/{KNOWN_ONE}\n"), "robots.txt"),
        ("V14", "L-check-43", lambda d: edit(page(KNOWN_ONE)(d), 'name="robots" content="noindex, follow"',
            'name="robots" content="index, follow, max-snippet:-1"'), "not 'noindex, follow'"),
-       ("V15", "L-check-43", lambda d: edit(d / "public" / "robots.txt", "Disallow: /r/*/v*.json\n", ""), "robots.txt"),
+       ("V15", "L-check-43", lambda d: edit(d / "public" / "robots.txt", r"Disallow: /r/DF\d{12}/v\d+\.json\n", "", regex=True),
+        "robots.txt"),
        ("V16", "L-check-43", lambda d: edit(d / "public" / "robots.txt", "Disallow: /bulk/deepfind-records.jsonl\n", ""),
         "robots.txt")]
       if OPEN else []),

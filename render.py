@@ -147,7 +147,7 @@ a{color:var(--accent)}
 .note.corrected{border-left-color:var(--accent)}
 article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
 .versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
-.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}.versions .was{color:var(--muted)}
 dl{margin:0}
 dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 dd{margin:0}
@@ -334,7 +334,9 @@ KNOWN_FILE = "https://deepfind.com/known-problems.json"
 def description(r: dict, earlier: bool = False) -> str:
     """The summary, and for a record with a known problem a note of it: what a search result, a link preview and the
     page's structured data carry (seventh blind read, A-91: none of them said a record had a known problem)."""
-    found = [] if earlier else (KNOWN.get(r["id"]) or [])     # an earlier version's body has no note either (A-96)
+    if earlier:     # A-97: an earlier version's description and structured data carried its claim with no mark
+        return f"Version {r['version']}, since corrected: {r['summary']}"
+    found = KNOWN.get(r["id"]) or []     # an earlier version's body has no note either (A-96)
     if not found:
         return r["summary"]
     may = f" Its answer {answer_verb(found)} unclear, not yes." if any(k.get("answer_if_confirmed") for k in found) else ""
@@ -513,9 +515,11 @@ def word_diff(a: str, b: str) -> str:
         if op == "equal":
             out.append(esc(" ".join(wa[i1:i2])))
         if op in ("delete", "replace"):
-            out.append(f"<del>{esc(' '.join(wa[i1:i2]))}</del>")
+            # words a reader of the text alone can tell apart (A-97: a text extractor ran the struck and the new words
+            # together, "Time to Progression, Progression (one of 2 primary outcomes)")
+            out.append(f'<del><span class="vh">[removed: </span>{esc(" ".join(wa[i1:i2]))}<span class="vh">]</span></del>')
         if op in ("insert", "replace"):
-            out.append(f"<ins>{esc(' '.join(wb[j1:j2]))}</ins>")
+            out.append(f'<ins><span class="vh">[added: </span>{esc(" ".join(wb[j1:j2]))}<span class="vh">]</span></ins>')
     return "<p>" + " ".join(out) + "</p>"
 
 
@@ -614,7 +618,7 @@ def json_ld(r: dict, earlier: bool = False) -> str:
         "@id": here,
         "url": here,
         "identifier": r["id"],
-        "name": title_of(r).split(" | ")[0],
+        "name": (f"Version {r['version']}, since corrected: " if earlier else "") + title_of(r).split(" | ")[0],
         "description": description(r, earlier),
         "version": r["version"],
         "dateCreated": r["dates"]["added"],

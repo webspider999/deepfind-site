@@ -247,6 +247,15 @@
       ]
     },
     {
+      "source": "/r/(.*\\.(?:json|txt))",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

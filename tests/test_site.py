@@ -1378,15 +1378,17 @@ def test_robots_follows_the_launch_state_both_ways(site, tmp_path, monkeypatch, 
     monkeypatch.setattr(build, "crawlers_open", lambda: is_open)
     robots = copy / "robots.txt"
     listed = check_site.listed_ids(copy)            # opened, each listed record by its own line (Web, 6 Dec 2026)
-    robots.write_text(build.robots_txt("https://deepfind.com", listed))
+    earlier = [(p.parent.name, int(p.stem[1:])) for p in copy.glob("r/DF*/v*.json") if p.stem[1:].isdigit()]   # A-97
+    robots.write_text(build.robots_txt("https://deepfind.com", listed, earlier))
     assert not [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")]
     if is_open:                                     # a listed record let back in, or the bulk file, is seen
+        text = build.robots_txt("https://deepfind.com", listed, earlier)
         for line in (f"Disallow: /r/{min(listed)}/versions.json\n", f"Disallow: /r/{min(listed)}.json\n",
-                     "Disallow: /r/*/v*.txt\n", "Disallow: /bulk/deepfind-records.jsonl\n"):
-            robots.write_text(build.robots_txt("https://deepfind.com", listed).replace(line, ""))
+                     re.search(r"Disallow: /r/DF\d{12}/v\d+\.txt\n", text).group(0), "Disallow: /bulk/deepfind-records.jsonl\n"):
+            robots.write_text(text.replace(line, ""))
             assert [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")], line
     monkeypatch.setattr(build, "crawlers_open", lambda: not is_open)
-    robots.write_text(build.robots_txt("https://deepfind.com", listed))
+    robots.write_text(build.robots_txt("https://deepfind.com", listed, earlier))
     assert [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")]
 
 
