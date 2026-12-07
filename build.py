@@ -248,7 +248,8 @@ def row(r: dict) -> str:
             + f'<span>{esc(r["source"]["name"])} · <code>{esc(r["id"])}</code></span>'
             # a record with a known problem says so in the list too (A-92: none of the 157 was marked in /r)
             + ('<span class="kp">Known problem</span>' if render.KNOWN.get(r["id"]) else ""))
-    flag = ('<p class="flag">Its answer may be Unclear, not Yes: its page says why.</p>' if may_be_unclear(r["id"]) else "")
+    flag = ('<p class="flag">Counts against its own claim for now; a known problem may make it Unclear (its page says why).'
+            '</p>' if may_be_unclear(r["id"]) else "")
     return f'<li><a class="s" href="/r/{esc(r["id"])}">{esc(r["summary"])}</a>{flag}<p class="meta">{meta}</p></li>'
 
 
@@ -684,7 +685,10 @@ CLAIM_VERB = re.compile(r" (?:meets this trial's primary outcome|can be used saf
 CONDITIONS = "Conditions listed in the registry: "
 NOT_A_VERDICT = "Each reports what happened in one attempt, not a verdict: none of them answers that question by itself."
 NO_RECORD_NOTE = ("No record found does not mean it has never been tried: DeepFind holds only the records it has issued so far, "
-                  "and finds one only by what it tested and the conditions it studied.")
+                  "and finds one only by what it tested and the conditions it studied, not by what it measured or why it "
+                  "stopped (Search within, on an answer, reads those).")
+SOME_WORDS_NOTE = ("No attempt on record holds every name in this question. The words no record names are listed; the attempts "
+                   "listed, if any, name the rest, and none of them answers the question by itself.")
 NO_WORDS_NOTE = ("DeepFind finds attempts by what a trial tested or the condition it studied, for example a drug or a disease, "
                  "and every word of this question describes or asks rather than names.")
 CUT_TESTED = re.compile(r",? (?:compared with|added to|given with) .*$")
@@ -725,6 +729,7 @@ SEARCH_CSS = """
 .showing{margin:.7rem 0 0;font-size:.92rem}
 .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)}
 .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.each{margin:.35rem 0 0;padding-left:1.2rem;font-size:.95rem}
 .none{color:var(--muted);padding:.8rem 0}
 .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)}
 .pager a{font-weight:600}
@@ -802,15 +807,6 @@ TITLE_STOP = re.compile(r"(?:\s+(?:Receiving|Treated|Undergoing|Who|Whose|That|W
 TITLE_NOT = re.compile(r"(?i)(combination|addition|comparison|conjunction|healthy|\w+ing\b)")
 WHO_ONLY = {"patients", "participants", "subjects", "adults", "adult", "women", "men", "children", "infants", "pediatric",
             "paediatric", "previously", "healthy", "volunteers", "young", "elderly", "older", "the", "of", "and", "or", "with"}
-# a treatment the patients had before, never what the trial tested: "Lamivudine-resistant Chronic Hepatitis B" is searched as
-# "Chronic Hepatitis B", so "lamivudine hepatitis B" finds nothing (A-98); castration-resistant and the like are disease names
-HISTORY = re.compile(r"\b(?!(?:castrat\w*|hormone|androgen|endocrine)-)[\w()/]+-(?:resistant|refractory|naive|naïve|pretreated|"
-                     r"treated|intolerant|experienced|exposed|induced|failed|sensitive)\b", re.I)
-HISTORY_WORDS = re.compile(r"\b(?!(?:or|and|relapsed|recurrent|progressive|primary|secondary|advanced|cell|lymphoma|leuka?emia|"
-                           r"myeloma|cancer|disease|tumou?rs?|carcinoma)\b)[A-Za-z0-9]+ (?:Refractory|Resistant|Intolerant)"
-                           r"(?: (?:or|and) (?:Refractory|Resistant|Intolerant))?\b")
-
-
 def title_patients(title: str, tested: list) -> str:
     """the patients a trial's title names, as a condition to search, or "" (see TITLE_WHO)"""
     t = re.sub(r"\s*\((?:[^)]*\b(?:trial|study)\b[^)]*)\)", "", title, flags=re.I).strip()
@@ -818,8 +814,10 @@ def title_patients(title: str, tested: list) -> str:
     for m in TITLE_WHO.finditer(t):
         pass
     ph = m.group(1) if m else next((x for x in re.split(r" [Ii]n ", t)[1:] if not TITLE_NOT.match(x)), "")
+    ph = re.sub(r"^(?:(?:Previously|Newly Diagnosed|Heavily) (?:Treated|Pretreated)?\s*|Untreated\s+(?=\w))", "", ph)
+    ph = re.sub(r"\s+[Ww]ith\s.*$", "", ph) if not re.match(r".*\b[Ww]ith\s+(?:[A-Z0-9-]{2,}\b)", ph) else ph
     ph = re.sub(r"^(?:the )?(?:Treatment|Management|Prevention) of ", "", TITLE_STOP.sub("", ph), flags=re.I)
-    ph = re.sub(r"\s+", " ", HISTORY_WORDS.sub("", HISTORY.sub("", ph))).strip(" ,;:?")
+    ph = re.sub(r"\s+", " ", ph).strip(" ,;:?")
     ph = re.sub(r"(?i)\s+(?:and|or)$", "", ph)
     w = set(re.findall(r"[a-z0-9]+", ph.lower()))
     tw = set(re.findall(r"[a-z0-9]+", " ".join(tested).lower()))
@@ -831,19 +829,28 @@ def title_patients(title: str, tested: list) -> str:
 def tested_and_conditions(r: dict) -> tuple[list, list]:
     """What a record's trial tested (T) and the conditions it studied (C), as the search reads them (A-98-4): the claim's
     treatment, cut before what it was compared with, added to or given with, and the treatments its tags name; the
-    conditions its registry lists, without the note on planned enrolment or a treatment the patients had before, and the
-    patients its title names. Never the rest of the title, the summary or the outcome."""
+    conditions its registry lists, without the note on planned enrolment, and the patients its title names. A tag the
+    claim names only after "compared with", "added to" or "given with" is not what was tested (A-99-17). Never the rest
+    of the title, the summary or the outcome. A treatment the patients had before stays in the condition: the search
+    joins it to its word, so it is never read as tested (A-99-6)."""
     m = re.match(r'^In the trial "((?:[^"]|"(?!, ))*)", (.*)$', claim_tried(r["claim"]))
     treatment = CUT_TESTED.sub("", m.group(2) if m else claim_tried(r["claim"])).strip(" ,")
     on = r["tested_on"]["description"]
     conds = re.sub(r"\s*\([^)]*enrol[^)]*\)", "", on[len(CONDITIONS):] if on.startswith(CONDITIONS) else on)
     listed = [c.strip() for c in conds.split("; ") if c.strip()]
     low = {c.lower() for c in listed}
-    tags = [t for t in (r.get("tags") or []) if t.lower() not in low]
-    tested = [treatment] + [t for t in tags if t != treatment]
-    conditions = [re.sub(r"\s+", " ", HISTORY.sub("", c)).strip(" ,") for c in listed]
+    whole = claim_tried(r["claim"]).lower()
+    kept = treatment.lower()
+    tested = [treatment]
+    for t in r.get("tags") or []:
+        tl = t.lower()
+        if tl in low or all(x.strip() in low for x in tl.split("; ")) or t == treatment:
+            continue                                          # a condition (A-99-17: "Complications; Cesarean Section")
+        if tl in whole and tl not in kept:
+            continue                                          # what it was compared with, added to or given with
+        tested.append(t)
     who = title_patients(m.group(1), tested) if m else ""
-    return tested, [c for c in conditions if c] + ([who] if who else [])
+    return tested, listed + ([who] if who else [])
 
 
 def search_index(records: list) -> list:
@@ -960,7 +967,7 @@ def guide_body(records: list, held: str) -> str:
                   "records of attempts, most of them failures, each written on a fixed form, and made every agent read the bank and take or "
                   "reject each relevant record before trying anything new."),
             ("stats", [
-                ("31.6% to 47.4%", "Tasks passed on a science coding benchmark of 38 tasks: a plain attempt, against a retry given "
+                ("31.6% to 47.4%", "Tasks passed on the 38 tasks of a 102-task science coding benchmark that can be scored automatically: a plain attempt, against a retry given "
                                    "one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%."),
                 ("0 of 3 to 3 of 3", "Maths-physics test tasks solved, three tests on one nonlinear system of equations. With no bank, none. "
                                      "With a bank of what had worked, one. With the bank of what had failed, all three."),
@@ -991,30 +998,42 @@ def guide_body(records: list, held: str) -> str:
                   "(bevacizumab breast cancer). Press Enter."),
             ("p", "To open a record you already know, type its ID (DF and 12 digits) into the same box. A real ID goes straight "
                   "to its record. If a digit is wrong, missing or swapped with its neighbour, the box says so instead of searching."),
-            ("p", "An attempt is listed when every word that names what you asked is a whole word of one thing its trial tested, "
-                  "of one condition it studied, or of one of each. What it tested is its treatment as its record states it, not "
-                  "what it was compared with or added to. The conditions are those its registry lists and the patients its "
-                  "title names (in patients with …), without a treatment they had before. The rest of its title, what it "
-                  "measured and why it stopped are not searched: Search within reads those."),
-            ("p", "Spellings and plurals are made alike (tumour and tumor, cancers and cancer), and a few other names are "
-                  "searched too, such as a drug's brand name, a common abbreviation, or carcinoma for cancer. Words that describe or ask rather than "
-                  "name, such as trial, safe, works or toxicity, are set aside. The answer says what it searched for, under "
-                  "which other names, and what it set aside."),
-            ("p", "The answer says how many attempts it found and lists every one, in two lists: those that count against their "
-                  "own claim, and those that do not or are unclear. A record counts against its own claim, not against your "
-                  "idea. “Yes” answers only a name, or “Has this been tried?”: asked whether something is safe or works, the "
-                  "answer lists the attempts found, since none of them answers that by itself."),
+            ("p", "An attempt is listed when every name in your question is a whole word of what its trial tested, of one "
+                  "condition it studied, or of what it tested and one condition. What it tested is its treatment as its record "
+                  "states it, not what it was compared with, added to or given with. The conditions are those its registry "
+                  "lists and the patients its title names (in patients with …)."),
+            ("p", "Words that only ask or describe are set aside, such as does, safe, works, trial or dose, and so is a "
+                  "word like toxicity or failure after a drug's name (bevacizumab toxicity); after a condition's word it is "
+                  "part of the name (heart failure). The answer says what it searched for and every word it set aside."),
+            ("p", "Spellings, plurals and numbers are read alike (tumour and tumor, cancers and cancer, type I and type 1, "
+                  "stage four and stage 4). A treatment the patients had before is read as part of their condition: "
+                  "lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone does not. Some "
+                  "other names are searched too, such as a drug's brand name, a common abbreviation, carcinoma for cancer, "
+                  "or a regimen's drugs (FOLFOX), and the answer says which."),
+            ("p", "When no attempt holds every name, the answer says so. It lists the words no record names, with the closest "
+                  "word on record, and the attempts for the rest, or what each name finds on its own. It never answers "
+                  "“No record of this yet” while a record holds what you named."),
+            ("p", "The answer lists every attempt it found, in two lists: those that count against their own claim, and "
+                  "those that do not or are unclear. A record counts against its own claim, not against your idea. “Yes” "
+                  "answers only a name, or “Has this been tried?”: asked anything else, such as whether something is safe "
+                  "or works, or who tried it, the answer lists the attempts found, since none of them answers that by "
+                  "itself."),
             ("dl", [("Choose which attempts to show", "Pick which kinds of failure are listed, among the attempts that count "
                                                       "against their own claim."),
                     ("Do not count, or unclear", "Attempts that ended for a reason that does not bear on their claim, such as "
                                                  "money or recruitment, and attempts where the source does not say enough to "
                                                  "tell. They are kept apart, not hidden."),
                     ("Search within", "Narrow the attempts found to those whose whole record, what they measured and why they "
-                                      "stopped included, has every word you type."),
+                                      "stopped included, has every word you type, as whole words."),
                     ("Sorted by", "Best match first: the attempts whose words were all in one thing tested or one condition "
                                   "come first. When the attempts found differ in confidence, highest or lowest first too."),
                     ("The library", "Every field, kind of failure, confidence tier and source, with how many records each "
                                     "holds. Open one to list its records.")]),
+            ("p", "What the search does not read: what a trial measured and why it stopped (Search within reads those); a "
+                  "class of drugs (statins) or a target (PD-1) that a record does not name; “or”, “not” and comparisons, "
+                  "which the answer says it did not read; words of two different conditions together (ischemic stroke when "
+                  "the registry lists stroke and cerebral ischemia apart); and a disease a trial's title names other than "
+                  "as its patients. Spelling mistakes are not corrected: the answer offers the closest word on record."),
             ("plink", "Open any attempt to read its full record. Programs ask the same question at /search.json?q= and get the "
                       "answer as data; the details are on the page", "/api", "For programs and AI models")]),
         ("Reading an attempt", [
@@ -1051,8 +1070,9 @@ def guide_body(records: list, held: str) -> str:
             ("p", "At the foot of each record are the line to cite it by and the same record as data."),
             ("p", "To use many records at once, Download everything in the Menu gives every issued record in one file. From "
                   "1 January 2027 a snapshot is made each month the records change, each with its own DOI to cite."),
-            ("p", "A draft, whose ID starts with DF9, cannot be cited or reused: it has not passed DeepFind's checks and its ID "
-                  "is never issued. Until it is issued, cite its source.")]),
+            ("p", "A draft, whose ID starts with DF9, cannot be cited or reused, and its DF9 ID is never issued. A draft that "
+                  "passes DeepFind's checks is issued as a record with a new ID, which the lookup names; until then, cite "
+                  "its source.")]),
     ]
     n = len(G)
     toc = '<ol class="gtoc">' + "".join(f'<li><a href="#g{i + 1}">{esc(t)}</a></li>' for i, (t, _) in enumerate(G)) + "</ol>"
@@ -1078,17 +1098,23 @@ def guide_body(records: list, held: str) -> str:
     return "\n".join(out)
 
 
-SEARCH_JSON = ("`/search.json?q=<what you want to try>`, the answer as data: `answer` (`yes`; `found` when the question asks "
-               "something other than whether it was tried, such as whether it is safe or works; `none`; or `no_words` when it "
-               "names nothing to search for), `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, "
-               "`searched` and `set_aside` (the question's words as typed), `other_names` (other names also searched: brand "
-               "names, abbreviations, carcinoma for cancer), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, "
-               "`failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and "
-               "`note` with `found`, `none` and `no_words`. A record is found when every word that names something is a whole "
-               "word of one thing its trial tested (its treatment, not what it was compared with or added to), of one condition it "
-               "studied (those its registry lists, and the patients its title names), or of one of each; the rest of its title, "
-               "its summary and its outcome are not searched. An empty `q` is HTTP "
-               "400 with `answer` `no_question`. An ID in `q` gets the ID lookup's own answer instead, as data")
+SEARCH_JSON = ("`/search.json?q=<what you want to try>`, the answer as data: `answer` is `yes`; `found` when the question asks "
+               "something other than whether it was tried (whether it is safe or works, who tried it) or holds “or”, “not” "
+               "or a comparison; `some_words` when no record holds every name; `none` when no record holds any; or "
+               "`no_words` when the question names nothing. With it: `headline`, `count`, `count_against_own_claim`, "
+               "`count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `not_on_record` (names "
+               "no record holds) and `did_you_mean` (the closest word on record), `matched` (with `some_words`, the names "
+               "the listed records hold) and `each_word` (with `some_words` and nothing listed, what each name finds on its "
+               "own), `other_names` (other names also searched: brands, abbreviations, carcinoma for cancer, a regimen's "
+               "drugs), `not_read` (lines on “or”, “not” and comparisons), `ids` in the order shown, best match first, "
+               "`records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, "
+               "`counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with every answer but "
+               "`yes`. A record is found when every name is a whole word of what its trial tested (its treatment, not what "
+               "it was compared with, added to or given with), of one condition it studied (those its registry lists, and "
+               "the patients its title names, a treatment they had before joined to its word), or of what it tested and one "
+               "condition; the rest of its title, its summary and its outcome are not searched. A question is read up to "
+               "300 characters. An empty `q` is HTTP 400 with `answer` `no_question`. An ID in `q` gets the ID lookup's own "
+               "answer instead, as data")
 
 
 SITE_PAGES = ("/", "/search", "/library", "/guide", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap, then the library's lists (check_site.py)
@@ -1339,6 +1365,7 @@ def function_block(store: Path) -> str:
                       f"NOT_A_VERDICT = {json.dumps(NOT_A_VERDICT)}",
                       f"NO_RECORD_NOTE = {json.dumps(NO_RECORD_NOTE)}",
                       f"NO_WORDS_NOTE = {json.dumps(NO_WORDS_NOTE)}",
+                      f"SOME_WORDS_NOTE = {json.dumps(SOME_WORDS_NOTE)}",
                       f"HELD = {json.dumps(held)}",
                       f"EXAMPLE_QS = {list(SEARCH_EXAMPLES)!r}",
                       f"KINDS = {kinds!r}",

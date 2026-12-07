@@ -106,13 +106,13 @@ def test_the_data_for_programs_has_every_field_the_api_page_names():
     data = json.loads(get("/search.json?q=" + quote(build.SEARCH_EXAMPLES[3]))[2])
     assert data["answer"] == "found" and data["note"] == build.NOT_A_VERDICT
     fields = {"q", "answer", "headline", "count", "count_against_own_claim", "count_not_or_unclear", "searched", "set_aside",
-              "other_names", "ids", "records", "note"}
+              "not_on_record", "did_you_mean", "matched", "each_word", "other_names", "not_read", "ids", "records", "note"}
     assert set(data) == fields
     record_fields = {"id", "url", "version", "summary", "failure_type", "confidence_tier", "counts_against_claim",
                      "known_problem", "answer_may_be_unclear"}
     for x in data["records"]:
         assert set(x) == record_fields and x["url"] == f"https://deepfind.com/r/{x['id']}"
-    for word in fields | record_fields | {"yes", "found", "none", "no_words", "no_question"}:
+    for word in fields | record_fields | {"yes", "found", "some_words", "none", "no_words", "no_question"}:
         assert f"`{word}`" in build.SEARCH_JSON, word
     yes = json.loads(get("/search.json?q=" + quote(build.SEARCH_EXAMPLES[0]))[2])
     assert yes["answer"] == "yes" and "note" not in yes
@@ -144,18 +144,18 @@ def test_a_question_that_names_nothing_gets_its_own_answer():
     q = "phase 3 clinical trial"                              # every word describes or asks (A-98-2)
     data = json.loads(get("/search.json?q=" + quote(q))[2])
     assert data["answer"] == "no_words" and data["ids"] == [] and data["searched"] == []
-    assert data["set_aside"] == ["phase 3", "clinical", "trial"] and data["note"] == build.NO_WORDS_NOTE
+    assert data["set_aside"] == ["phase", "3", "clinical", "trial"] and data["note"] == build.NO_WORDS_NOTE
     _, _, page = get("/search?q=" + quote(q))
-    assert "Your question names nothing to search for." in page and "Set aside: phase 3, clinical, trial." in page
+    assert "Your question names nothing to search for." in page and "Set aside: phase, 3, clinical, trial." in page
 
 
 def test_an_answer_says_what_it_searched_for_and_what_it_set_aside():
     name = build.SEARCH_EXAMPLES[1]
     data = json.loads(get("/search.json?q=" + quote(f"is {name} safe"))[2])
-    assert data["answer"] == "found" and data["searched"] == [name] and data["set_aside"] == ["safe"]
+    assert data["answer"] == "found" and data["searched"] == [name] and data["set_aside"] == ["is", "safe"]
     assert data["ids"] == json.loads(get("/search.json?q=" + quote(name))[2])["ids"]
     _, _, page = get("/search?q=" + quote(f"is {name} safe"))
-    assert f"Searched for: {name}." in page and "Set aside: safe." in page
+    assert f"Searched for: {name}." in page and "Set aside: is, safe." in page
 
 
 def test_a_mistyped_id_gets_the_lookups_answer_not_a_search():
@@ -170,9 +170,73 @@ def test_a_mistyped_id_gets_the_lookups_answer_not_a_search():
 def test_a_question_is_cut_to_its_limit_and_any_page_past_the_end_is_the_last():
     _, _, page = get("/search?q=" + "x" * 5000)
     assert "x" * lookup.Q_LIMIT in page and "x" * (lookup.Q_LIMIT + 1) not in page
-    data = json.loads(get("/search.json?q=" + quote("breast\u0007\u0000cancer"))[2])
-    assert data["q"] == "breast cancer"
+    data = json.loads(get("/search.json?q=" + quote("breast\u0007\u0000can\u00adcer"))[2])
+    assert data["q"] == "breastcancer"                     # removed, never read as a space (A-99-12)
     q = biggest()
     _, _, last = get("/search?q=" + quote(q) + "&page=99999999999")
     assert ids_on(last) == ids_on(get("/search?q=" + quote(q) + "&page=" + str(-(-json.loads(
         get("/search.json?q=" + quote(q))[2])["count"] // 50)))[2]) != []
+
+
+def word_in_no_record():
+    """a made-up word no record holds"""
+    w = "zqxvbnmt"
+    assert w not in lookup.VOCAB
+    return w
+
+
+def test_a_question_no_record_holds_whole_says_so_and_lists_the_rest():
+    name = build.SEARCH_EXAMPLES[1]
+    odd = word_in_no_record()
+    data = json.loads(get("/search.json?q=" + quote(f"{name} {odd}"))[2])
+    alone = json.loads(get("/search.json?q=" + quote(name))[2])
+    assert data["answer"] == "some_words" and data["headline"] == "No record matches all of this."
+    assert data["not_on_record"] == [odd] and data["matched"] == [name] and data["ids"] == alone["ids"]
+    assert data["note"] == build.SOME_WORDS_NOTE and data["each_word"] == []
+    _, _, page = get("/search?q=" + quote(f"{name} {odd}"))
+    assert f"No record names: {odd}." in page and "Yes." not in page.split("<h1>", 1)[1].split("</h1>", 1)[0]
+    data = json.loads(get("/search.json?q=" + quote(odd))[2])
+    assert data["answer"] == "none" and data["ids"] == [] and data["note"] == build.NO_RECORD_NOTE
+
+
+def test_two_names_no_record_holds_together_each_say_what_they_find():
+    first = lookup.INDEX[0]
+    other = next(r for r in lookup.INDEX if not ({w for t in r["_T"] for w in t} & {w for t in first["_T"] for w in t})
+                 and all(r["_C"][0].isdisjoint(c) for c in first["_C"]))
+    q = f"{first['T'][-1]} {other['C'][0]}"
+    data = json.loads(get("/search.json?q=" + quote(q))[2])
+    if data["answer"] == "some_words" and not data["ids"]:
+        assert data["each_word"] and all(x["count"] >= 0 for x in data["each_word"])
+        _, _, page = get("/search?q=" + quote(q))
+        assert "Each on its own:" in page
+
+
+def test_a_misspelt_name_is_offered_the_closest_word_on_record():
+    word = max((w for w in lookup.SUGGEST if len(w) > 8), key=lambda w: lookup.DF[w])
+    typo = word[:4] + word[5:]                               # one letter dropped
+    data = json.loads(get("/search.json?q=" + quote(typo))[2])
+    assert data["answer"] == "none" and {"word": typo, "on_record": word} in data["did_you_mean"]
+
+
+def test_an_id_with_other_words_offers_both_and_drops_neither():
+    first = lookup.INDEX[0]
+    q = f"{first['i']} {first['T'][0]}"
+    status, _, page = get("/search?q=" + quote(q))
+    assert status == 200 and 'data-reason="id_and_words"' in page and f'href="/r/{first["i"]}"' in page
+    assert get("/search?q=" + quote(first["i"]))[0] in (301, 302, 307, 308)
+
+
+def test_the_search_redefines_no_name_the_lookup_uses():
+    """The search lives in the lookup's module: a name it defines again replaces the lookup's own (fix round 2: the
+    search's ROMAN replaced the lookup's, and "version II" was no longer read)."""
+    import ast
+    src = (ROOT / "api" / "lookup.py").read_text(encoding="utf-8")
+    start = src.index("# ---------------------------------------------------------------- the search and the library's lists")
+    line = src[:start].count("\n") + 1
+    before, after = set(), {}
+    for node in ast.parse(src).body:
+        names = [node.name] if isinstance(node, (ast.FunctionDef, ast.ClassDef)) else [
+            n.id for t in getattr(node, "targets", []) for n in ast.walk(t) if isinstance(n, ast.Name)]
+        for n in names:
+            (before.add(n) if node.lineno < line else after.setdefault(n, node.lineno))
+    assert not before & set(after), sorted(before & set(after))

@@ -217,6 +217,7 @@ main{overflow-wrap:anywhere}
 .showing{margin:.7rem 0 0;font-size:.92rem}
 .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)}
 .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.each{margin:.35rem 0 0;padding-left:1.2rem;font-size:.95rem}
 .none{color:var(--muted);padding:.8rem 0}
 .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)}
 .pager a{font-weight:600}
@@ -865,7 +866,7 @@ main{overflow-wrap:anywhere}
 <div>
 <dt><code>/search.json?q=&lt;words&gt;</code>
 </dt>
-<dd>The same answer as data: <code>answer</code> (<code>yes</code>; <code>found</code> when the question asks something other than whether it was tried, such as whether it is safe or works; <code>none</code>; or <code>no_words</code> when it names nothing to search for), <code>headline</code>, <code>count</code>, <code>count_against_own_claim</code>, <code>count_not_or_unclear</code>, <code>searched</code> and <code>set_aside</code> (the question&#x27;s words as typed), <code>other_names</code> (other names also searched: brand names, abbreviations, carcinoma for cancer), <code>ids</code> in the order shown, best match first, <code>records</code> (each with <code>id</code>, <code>url</code>, <code>version</code>, <code>summary</code>, <code>failure_type</code>, <code>confidence_tier</code>, <code>counts_against_claim</code>, <code>known_problem</code> and <code>answer_may_be_unclear</code>), and <code>note</code> with <code>found</code>, <code>none</code> and <code>no_words</code>. A record is found when every word that names something is a whole word of one thing its trial tested (its treatment, not what it was compared with or added to), of one condition it studied (those its registry lists, and the patients its title names), or of one of each; the rest of its title, its summary and its outcome are not searched. An empty <code>q</code> is HTTP 400 with <code>answer</code> <code>no_question</code>. An ID in <code>q</code> gets the ID lookup&#x27;s own answer instead, as data. <a href="/search.json?q=bevacizumab">Example</a>
+<dd>The same answer as data: <code>answer</code> is <code>yes</code>; <code>found</code> when the question asks something other than whether it was tried (whether it is safe or works, who tried it) or holds “or”, “not” or a comparison; <code>some_words</code> when no record holds every name; <code>none</code> when no record holds any; or <code>no_words</code> when the question names nothing. With it: <code>headline</code>, <code>count</code>, <code>count_against_own_claim</code>, <code>count_not_or_unclear</code>, <code>searched</code> and <code>set_aside</code> (the question&#x27;s words as typed), <code>not_on_record</code> (names no record holds) and <code>did_you_mean</code> (the closest word on record), <code>matched</code> (with <code>some_words</code>, the names the listed records hold) and <code>each_word</code> (with <code>some_words</code> and nothing listed, what each name finds on its own), <code>other_names</code> (other names also searched: brands, abbreviations, carcinoma for cancer, a regimen&#x27;s drugs), <code>not_read</code> (lines on “or”, “not” and comparisons), <code>ids</code> in the order shown, best match first, <code>records</code> (each with <code>id</code>, <code>url</code>, <code>version</code>, <code>summary</code>, <code>failure_type</code>, <code>confidence_tier</code>, <code>counts_against_claim</code>, <code>known_problem</code> and <code>answer_may_be_unclear</code>), and <code>note</code> with every answer but <code>yes</code>. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty <code>q</code> is HTTP 400 with <code>answer</code> <code>no_question</code>. An ID in <code>q</code> gets the ID lookup&#x27;s own answer instead, as data. <a href="/search.json?q=bevacizumab">Example</a>
 </dd>
 </div>
 <div>
@@ -1773,6 +1774,7 @@ main{overflow-wrap:anywhere}
 .showing{margin:.7rem 0 0;font-size:.92rem}
 .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)}
 .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.each{margin:.35rem 0 0;padding-left:1.2rem;font-size:.95rem}
 .none{color:var(--muted);padding:.8rem 0}
 .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)}
 .pager a{font-weight:600}
@@ -1928,7 +1930,7 @@ h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;colo
 <p>The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of attempts, most of them failures, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new.
 </p>
 <div class="stats">
-<div><b>31.6% to 47.4%</b><span>Tasks passed on a science coding benchmark of 38 tasks: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%.</span>
+<div><b>31.6% to 47.4%</b><span>Tasks passed on the 38 tasks of a 102-task science coding benchmark that can be scored automatically: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%.</span>
 </div>
 <div><b>0 of 3 to 3 of 3</b><span>Maths-physics test tasks solved, three tests on one nonlinear system of equations. With no bank, none. With a bank of what had worked, one. With the bank of what had failed, all three.</span>
 </div>
@@ -1989,11 +1991,15 @@ h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;colo
 </p>
 <p>To open a record you already know, type its ID (DF and 12 digits) into the same box. A real ID goes straight to its record. If a digit is wrong, missing or swapped with its neighbour, the box says so instead of searching.
 </p>
-<p>An attempt is listed when every word that names what you asked is a whole word of one thing its trial tested, of one condition it studied, or of one of each. What it tested is its treatment as its record states it, not what it was compared with or added to. The conditions are those its registry lists and the patients its title names (in patients with …), without a treatment they had before. The rest of its title, what it measured and why it stopped are not searched: Search within reads those.
+<p>An attempt is listed when every name in your question is a whole word of what its trial tested, of one condition it studied, or of what it tested and one condition. What it tested is its treatment as its record states it, not what it was compared with, added to or given with. The conditions are those its registry lists and the patients its title names (in patients with …).
 </p>
-<p>Spellings and plurals are made alike (tumour and tumor, cancers and cancer), and a few other names are searched too, such as a drug&#x27;s brand name, a common abbreviation, or carcinoma for cancer. Words that describe or ask rather than name, such as trial, safe, works or toxicity, are set aside. The answer says what it searched for, under which other names, and what it set aside.
+<p>Words that only ask or describe are set aside, such as does, safe, works, trial or dose, and so is a word like toxicity or failure after a drug&#x27;s name (bevacizumab toxicity); after a condition&#x27;s word it is part of the name (heart failure). The answer says what it searched for and every word it set aside.
 </p>
-<p>The answer says how many attempts it found and lists every one, in two lists: those that count against their own claim, and those that do not or are unclear. A record counts against its own claim, not against your idea. “Yes” answers only a name, or “Has this been tried?”: asked whether something is safe or works, the answer lists the attempts found, since none of them answers that by itself.
+<p>Spellings, plurals and numbers are read alike (tumour and tumor, cancers and cancer, type I and type 1, stage four and stage 4). A treatment the patients had before is read as part of their condition: lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone does not. Some other names are searched too, such as a drug&#x27;s brand name, a common abbreviation, carcinoma for cancer, or a regimen&#x27;s drugs (FOLFOX), and the answer says which.
+</p>
+<p>When no attempt holds every name, the answer says so. It lists the words no record names, with the closest word on record, and the attempts for the rest, or what each name finds on its own. It never answers “No record of this yet” while a record holds what you named.
+</p>
+<p>The answer lists every attempt it found, in two lists: those that count against their own claim, and those that do not or are unclear. A record counts against its own claim, not against your idea. “Yes” answers only a name, or “Has this been tried?”: asked anything else, such as whether something is safe or works, or who tried it, the answer lists the attempts found, since none of them answers that by itself.
 </p>
 <dl class="terms">
 <div>
@@ -2011,7 +2017,7 @@ h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;colo
 <div>
 <dt>Search within
 </dt>
-<dd>Narrow the attempts found to those whose whole record, what they measured and why they stopped included, has every word you type.
+<dd>Narrow the attempts found to those whose whole record, what they measured and why they stopped included, has every word you type, as whole words.
 </dd>
 </div>
 <div>
@@ -2027,6 +2033,8 @@ h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;colo
 </dd>
 </div>
 </dl>
+<p>What the search does not read: what a trial measured and why it stopped (Search within reads those); a class of drugs (statins) or a target (PD-1) that a record does not name; “or”, “not” and comparisons, which the answer says it did not read; words of two different conditions together (ischemic stroke when the registry lists stroke and cerebral ischemia apart); and a disease a trial&#x27;s title names other than as its patients. Spelling mistakes are not corrected: the answer offers the closest word on record.
+</p>
 <p>Open any attempt to read its full record. Programs ask the same question at /search.json?q= and get the answer as data; the details are on the page <a href="/api">For programs and AI models</a>.
 </p>
 <p class="next"><a href="#g4">Next: Reading an attempt</a>
@@ -2119,7 +2127,7 @@ h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;colo
 </p>
 <p>To use many records at once, Download everything in the Menu gives every issued record in one file. From 1 January 2027 a snapshot is made each month the records change, each with its own DOI to cite.
 </p>
-<p>A draft, whose ID starts with DF9, cannot be cited or reused: it has not passed DeepFind&#x27;s checks and its ID is never issued. Until it is issued, cite its source.
+<p>A draft, whose ID starts with DF9, cannot be cited or reused, and its DF9 ID is never issued. A draft that passes DeepFind&#x27;s checks is issued as a record with a new ID, which the lookup names; until then, cite its source.
 </p>
 <p class="next"><a href="#top">Back to the top</a>
 </p>
@@ -2430,6 +2438,7 @@ main{overflow-wrap:anywhere}
 .showing{margin:.7rem 0 0;font-size:.92rem}
 .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)}
 .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.each{margin:.35rem 0 0;padding-left:1.2rem;font-size:.95rem}
 .none{color:var(--muted);padding:.8rem 0}
 .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)}
 .pager a{font-weight:600}
@@ -3906,6 +3915,7 @@ main{overflow-wrap:anywhere}
 .showing{margin:.7rem 0 0;font-size:.92rem}
 .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)}
 .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.each{margin:.35rem 0 0;padding-left:1.2rem;font-size:.95rem}
 .none{color:var(--muted);padding:.8rem 0}
 .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)}
 .pager a{font-weight:600}
@@ -4191,7 +4201,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 <ID>". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 ## Searching
 - [Has this been tried?](https://deepfind.com/search.json?q=bevacizumab): `/search.json?q=
-<what you want to try>`, the answer as data: `answer` (`yes`; `found` when the question asks something other than whether it was tried, such as whether it is safe or works; `none`; or `no_words` when it names nothing to search for), `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `other_names` (other names also searched: brand names, abbreviations, carcinoma for cancer), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with `found`, `none` and `no_words`. A record is found when every word that names something is a whole word of one thing its trial tested (its treatment, not what it was compared with or added to), of one condition it studied (those its registry lists, and the patients its title names), or of one of each; the rest of its title, its summary and its outcome are not searched. An empty `q` is HTTP 400 with `answer` `no_question`. An ID in `q` gets the ID lookup's own answer instead, as data. The same answer is a page at `/search?q=`.
+<what you want to try>`, the answer as data: `answer` is `yes`; `found` when the question asks something other than whether it was tried (whether it is safe or works, who tried it) or holds “or”, “not” or a comparison; `some_words` when no record holds every name; `none` when no record holds any; or `no_words` when the question names nothing. With it: `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `not_on_record` (names no record holds) and `did_you_mean` (the closest word on record), `matched` (with `some_words`, the names the listed records hold) and `each_word` (with `some_words` and nothing listed, what each name finds on its own), `other_names` (other names also searched: brands, abbreviations, carcinoma for cancer, a regimen's drugs), `not_read` (lines on “or”, “not” and comparisons), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with every answer but `yes`. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty `q` is HTTP 400 with `answer` `no_question`. An ID in `q` gets the ID lookup's own answer instead, as data. The same answer is a page at `/search?q=`.
 - [The library](https://deepfind.com/library): the records counted by field, kind of failure, confidence and source; each count is a list at `/library/
 <dimension>/
 <value>`
@@ -4431,6 +4441,7 @@ main{overflow-wrap:anywhere}
 .showing{margin:.7rem 0 0;font-size:.92rem}
 .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)}
 .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.each{margin:.35rem 0 0;padding-left:1.2rem;font-size:.95rem}
 .none{color:var(--muted);padding:.8rem 0}
 .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)}
 .pager a{font-weight:600}
@@ -7312,7 +7323,10 @@ issued:
 (
 (continued)
 Also searched as:
+Did you mean
 Its earlier versions are at /r/
+Listed: the attempts for “
+Search for
 Set aside:
 So far DeepFind holds
 V\1
@@ -7360,19 +7374,22 @@ yet
 "> <button type="submit">Show </button> </div> <details
 "> <h2>
 ">Next
+">Open the record</a> or <a href="/search?q=
 ">Previous
 ">Show all
-"Yes." only for a bare name or "has … been tried" (A-98-13).
+">search for “
+"Yes." only for a bare name or "has … been tried", all of it found (A-98-13, A-99-10).
 #
 %[0-9A-Fa-f]{2}|\+
 &
 '
-'-
 '01' -> '1', '1.0' -> '1', '1.1' stays '1.1', '-1' and '1E3' stay as written: the version asked for, as a string.
 'VERSION TWO' -> 'VERSION 2', 'SECOND VERSION' / '2ND VERSION' -> 'VERSION 2', so one reading serves them all
 's versions are served as data only
-'s$
 (
+(.*?[^\W_])-
+(.*?[^\W_])\+
+(?![a-z0-9])
 (?:
 (?:(?:THE[ \t]+)?(?:LATEST|CURRENT|NEWEST|PREVIOUS|EARLIER|PRIOR|OLDER|OLD|ORIGINAL|INITIAL|UNCORRECTED|PRE-?CORRECTION)[ \t]+VERSION)
 (?:(?:[\-/:@|~\u2192\u21d2]|->|=>)[ \t]*)?[(\[{ <\"'`]?
@@ -7386,14 +7403,19 @@ yet
 (?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?
 (?:^|/)(?:
 (?:^|[/@._\-(\s;,&?\[{ <\"'`|~+\u2192\u21d2>])
+(? <![a-z0-9])
 (?i)((?:https?://)?(?:www\.)?deepfind\.com/(?:lookup|r)\S*|[?&]id=\S*)
 (?i)(? <![A-Z0-9])NCT([0-9]{8})(?![0-9])
+(?i)(? <![a-z0-9])(?:d\s?f[\s-]?[0-9][0-9\s-]{8,}[0-9]|nct\s?[0-9]{8})(?![0-9])|\b(?:deepfind|record|id|version|v[0-9]+|latest|previous)\b
 (?i)(? <![a-z0-9])d\s?f[\s-]?[0-9][0-9\s-]{4,}
 (?i)(\.(json|txt|html))+$
+(?i)poliglumex|liposom|pegylated|\bnab\b|albumin.bound|protein.bound
 (IDs, versions asked for, last ending, an ending DeepFind does not serve) in one value, read whole: a version is any version request (/v2, @v2, v2, version 2, ?v=2, /versions/2, /2 straight after the ID), never only the forms a read happened to list (L-page-31); one that is not a whole number is kept as written, so it is never served as v1.
 ([)\]\"'>*`\u300d\u300f\u3011\u3015\u3009\u300b\u2019\u201d\u00bb\u203a]*)([./@:;,=A-Z0-9_\-+]*)
+([0-9]+)[abc]
 (\S*)$
 (headline, explanation) in plain words. verdict "missing": well formed, passes the check, not issued.
+(i{1,3}|iv|vi{0,3}|ix|x|one|two|three|four|five|six|seven|eight|nine|ten|[0-9]+)([abc]?)
 (normalised ID, extension, verdict). Verdict: ok, shape, check, draft, zero, example. Whether an ok or example ID is issued is answer()'s question, from ISSUED.
 (status, headers, body) for one request. Works whether the platform hands over the address the reader asked for (/r/ <x>, /lookup?id= <x>) or the rewritten one (/api/lookup?id= <x>&missing=1). On Vercel it is the first, with the rewrite's query merged in (seen on the deployment, 3 Dec: /r/ <ID>.txt?missing=1&id= <ID>.txt%20), so the path decides. Every answer keeps the form asked for (.json, .txt or a page) and its place: a miss is HTTP 200 at /lookup and 404 under /r/; two IDs or two versions are 400 in both (A-83, A-84). `force`: the form the search asks for ("json" for /search.json), whatever the value ends in.
 )
@@ -7416,6 +7438,8 @@ yet
 .
 .
 . <a href="
+.'’
+.'’-+
 .+-
 . </p>
 . </p> </header>
@@ -7441,10 +7465,10 @@ yet
 1
 10
 2
+2: every word in one thing tested or one condition; 1: in all it tested together, or in what it tested and one condition, each side holding a word few records share; 0: not found.
 3
 4
 5
-5 fu
 5fu
 6
 7
@@ -7467,6 +7491,7 @@ yet
 </h2> <p class="none">
 </header>
 </label> <input id="in" name="in" type="search" placeholder="
+</li>
 </nav>
 </ol> </section>
 </p>
@@ -7474,14 +7499,17 @@ yet
 </p> </div> <p class="hint">What you typed reads as a DeepFind ID, so this is the ID lookup's answer, not a search. To search, describe what you want to try in words. </p>
 </p> </header>
 </p> </section>
+</p> <p class="said">
 </span>
 </span>
 </span> </label>
 </title> <meta name="description" content="
 </title> <meta name="description" content="Check a DeepFind ID and open its record."> <meta name="robots" content="
+</ul> </header>
 <a href="
 <a href="#against">
 <a href="#other">
+<a href="/search?q=
 <a rel="next" href="
 <a rel="prev" href="
 <b aria-current="true">
@@ -7496,12 +7524,14 @@ yet
 <input type="hidden" name="q" value="
 <label
 <label> <input type="checkbox" name="kind" value="
+<li>
 <nav class="order" aria-label="Order of the list"><span>Sorted by:</span>
 <nav class="pager" aria-label="Pages">
 <p class="asked">Has this been tried? “
 <p class="crumbs"><a href="/library">Library</a> / <a href="/library#
 <p class="lede">
 <p class="said">
+<p class="said">Each on its own: </p> <ul class="each">
 <p class="showing">Showing
 <p class="split">
 <p class="sub">
@@ -7519,6 +7549,7 @@ A DeepFind ID is DF followed by 12 digits, for example
 A page of the search or the library, as build.py's shell() writes every other page.
 A record is served as a page (/r/
 Access-Control-Allow-Origin
+An ID and other words | DeepFind
 Answers /lookup (the form, and /lookup?id=...) and any /r/ <address> that holds no record (Day 9, 3 Dec 2026); and since Day 11 (6 Dec 2026) the search, /search and /search.json, and the library's lists, /library/ <dimension>/ <value>, so that an ID typed into the search is read here by the lookup's own code, never by a copy of it (design request 49). An issued ID goes straight to its record. A miswritten form of one (lower case, spaces, dashes, a trailing .html) goes to the right address. Anything else gets a plain answer saying exactly what is wrong, in the form the address asked for (a page, .json or .txt), so neither a person nor a program is left guessing: not an ID at all          "DF and 12 digits" fails the check digits    mistyped or made up a draft ID (DF9...)       drafts are never issued one of the two examples   the format's worked examples' IDs, never issued to any record well formed, not issued   no record has this ID yet Whether an ID is issued is decided only by ISSUED, the store's running numbers written in by build.py --function from the store this site is built from (check_site.py fails the build if they differ), never by which address was asked for: an issued ID always goes to its record (audit of 3 Dec: a direct call could make the old function say an issued record was not issued). Standard library only and no imports of its own: Vercel loads this file alone. Its look, ISSUED and the search's INDEX (every issued record at its current version) are written into it by build.py --function.
 Ask for one version at a time.
 Ask with ?q= and what you want to try, in your own words: for example /search.json?q=
@@ -8015,6 +8046,7 @@ DF9
 <ID>
 DF[ \-]?((?:[0-9][ \-]?){11}[0-9])
 DF[0-9]{12}
+DeepFind does not compare attempts: these name every word, in the same trial.
 DeepFind does not serve
 Does not count against its own claim
 EARLIER
@@ -8291,6 +8323,9 @@ NEWEST
 NFKC
 NFKD
 No record has the ID
+No record in DeepFind matches all of “
+No record matches all of this.
+No record names:
 No record of this yet.
 No record yet in DeepFind for “
 No such list in DeepFind's library.
@@ -8309,19 +8344,20 @@ PRIOR
 Registry
 Search DeepFind, the library of failed attempts: say what you want to try, and see the attempts on record and whether each one counts against its own claim.
 Search these
-Search within: the attempts whose whole record, what they measured and why they stopped included, has every word (whole words, made alike as the search's are).
+Search within: the attempts whose whole record, what they measured and why they stopped included, has every word (whole words, read as the search reads them, other names included).
 Searched for:
 Sources
 Stopped early
 T
-Text as the search reads it: ASCII, lower case, British spellings made American (tumour, leukaemia, oesophageal), "non-" joined to its word, a letter-number name joined (IL-15, XL-999, COVID-19), the number after stage, phase, type or grade written as a numeral (Stage IV is stage 4).
 That is not a DeepFind ID
 The ID is well formed, but DeepFind has not issued it. Check the digits, or search for the trial by what it tested.
 The ID part of what was typed or pasted: a record's address (https://deepfind.com/r/ <ID>, deepfind.com/r/ <ID>, /r/ <ID>) or a lookup address (deepfind.com/lookup?id= <ID>) gives its ID, with any ending; a slash at the end is dropped; quotes, brackets, Markdown marks, closing punctuation and a leading "DeepFind record" round it are dropped.
 The address of a state of an answer or a list: the same page with its own query values.
 The answer of DeepFind's ID lookup.
+The answer of DeepFind's search to an ID with other words.
+The answer to q: kind (match, some_words, none, no_words), hits, the other names used, the names no record holds with the closest word on record, the names the hits match (some_words), and what each name finds on its own.
 The two lists (request 6), the box that searches within them (request 7), the order (request 29: a list has no best match) and pages of 50, as one plain section with no script. hits: [(score, record)].
-The words of s, each made alike (_plain, _stem). For a record's own text (data), a letter-number word also gives its parts, so "XL999" is found by "xl 999" and "COVID-19" by "covid 19".
+The words of s as the search reads them (_items). In a record (data), a stage's letter also gives the stage alone (stage IIIB is stage 3 too), and a regimen gives its drugs.
 This address asks for two different versions
 This address carries two different IDs
 This is DeepFind's fault, not the ID's. Try again in a moment.
@@ -8336,7 +8372,7 @@ VII
 VIII
 Version
 We found
-What a question asks: the words searched, as typed (searched), the words set aside (aside), whether it asks something a found attempt cannot answer (asks), whether it asks if something was tried (tried), and the other names used (others: [(name in the question, name searched)]).
+What a question asks: each typed word searched or set aside (as typed), the names (as read), whether it asks something a found attempt cannot answer (asks), whether it asks if something was tried (tried), and the words it holds that the search does not read (or, not, a comparison).
 What a reader chose, read from the query: search within, the two lists, the order, the page.
 What was typed or pasted, as plain ASCII where it can be: deepfind.com addresses decoded, fullwidth letters and digits (NFKC), digits of any script (Arabic-Indic, Devanagari, ...) as 0-9, invisible characters dropped. Anything else is left as it is.
 X
@@ -8350,13 +8386,17 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 [ \t/=:._]*)(
 [ \t/=:._]+)(
 [ \t]+VERSION$
-[(score, record)] found for q, best match first: words all in one thing tested or one condition score 2, split between one of each 1; then by ID.
+['’]s$
+[(k, shown, word)]: the words of text as the search reads them, in questions and records alike, k being the place of the typed word each came from (a hyphenated word gives several).
+[(score, record)] for a list of name words, best match first, and the other names used.
+[(score, record)] found for q, best match first (the records the answer lists).
+[(words, brand)]: the phrase and its other names, used with each other (NSCLC and carcinoma for cancer), and the names used [(name, other)].
 [)\]}>\"'`]?
+[0-9]+
 [0-9]+(?:ST|ND|RD|TH)
 [0-9]+(?:\.[0-9]+)*
 [0-9]+(?:\.[0-9]+)?
 [0-9]{1,6}
-[0-9]|i{1,3}|iv
 [?#]
 [?&;](?:V|VERSIONS?|VER|REV|REVISION)=([^&#;\s]*)
 [?&]ID=$
@@ -8364,26 +8404,35 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 [A-Z][A-Z0-9]*
 [\s._:=\-]*
 [\s\-]
+[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]
 [\x00-\x1f\x7f]
-[^\w'-]+
-[^a-z0-9]
+[^\s,;:!?()\[\]{}\"“”‘’/| <>=*&#@^~`\\]+
 [^a-z0-9]+
-[a-z]+|[0-9]+
+[a-z][a-z0-9]+
+[a-z]{1,4}
+[a-z]{1,6}
+[ivx]{2,4}
 \.(JSON|TXT|HTML)/?$
 \.([A-Z][A-Z0-9]{0,5})(?=$|[?#/.])
 \.(json|txt|html)$
 \.(json|txt|html)(?![a-z0-9])
 \1
-\b
+\1er
+\1or
 \b(
 \b(?:
 \b(?:THE[ \t]+)?(?:
-\b([0-9]+)-(?=[a-z]{1,4}\b)
-\b([a-z]+)([0-9]+)\b|\b([0-9]+)([a-z]+)\b
-\b([a-z]{1,6})-(?=[0-9])
-\b(stage|phase|type|grade|class)\s+(i{1,3}|iv|vi?)\b
+\b(cent|fib|lit)re\b
+\b(tum|col|lab|behavi|hum)our
 \bTHE[ \t]+(VERSION [0-9])
-\bnon[\s-]+(?=[a-z])
+\baetiol
+\banaesth
+\bcaesar
+\bfaec
+\bfoet
+\bgynaec
+\boed(?=em)
+\boes(?=oph|tr)
 \s+
 \x00([^\s\x00]*)((?:[ \t]+
 ^
@@ -8393,31 +8442,40 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 ^THE[ \t]+
 ^deepfind(?:\s+record)?\s*[:,]?\s+
 _C
+_F
 _T
+_Tall
 _all
 _n
 a
-a an the of in on to by at as or and nor for with without from into onto than then this that these those it its is are was were be been being has have had do does did done doing can could would should will shall may might must there their they them which who whom whose what when where why how whether if i me my mine we our us you your he she his her about also just like want wants know need much many more most some other others any ever anyone someone anybody somebody something anything thing things way ways very really still here only out off over under yes no not plus versus vs v compared comparing combined combination together both all every each one ones please tell show give get got make made use used using using find found look looking see
+a an the of in on to by at as or and nor for with without from into onto than then this that these those it its is are was were be been being has have had do does did done doing can could would should will shall may might must there their they them which who whom whose what when where why how whether if i me my mine we our us you your yours he she his her about also just like want wants know need needs much many more most some other others any ever anyone someone anybody somebody something anything everything nothing thing things way ways very really still here only out off over under yes no not plus versus vs v compared comparing compare comparison combined combination together both all every each one ones two three four five six seven eight nine ten please tell show give get got make made use used using find found look looking see seen search searching library database site website info information list known except excluding instead either neither ago since before after during while per via whose well hold holds held regarding related relating involving kind kinds
 a version given as a parameter's value, read as the same version written after an ID (A-95: &v=v1 said 'has no version v1' and pointed to /v1; &v=first and &version=one gave 404): 'latest' and 'previous' are markers the answer resolves for the record asked for; None for an empty value
 abiraterone
 acute myeloid leukemia
-ae
+acute respiratory distress syndrome
+adenocarcinoma
+aem
 af
 afib
 against
 alimta
 all
 als
+amd
 aml
 amyotrophic lateral sclerosis
+ancrod
+anesth
 answer
 answer_may_be_unclear
 application/json; charset=utf-8
+ards
 are
 ascii
 aside
 asked
 asks
+atezolizumab
 atrial fibrillation
 attempt
 attempts
@@ -8425,20 +8483,42 @@ aux
 avastin
 best match first
 bevacizumab
+blood clot
 bortezomib
 bowel cancer
+brain cancer
+brain tumor
 breast cancer
+c section
+caesarean section
 cancer
 capecitabine
+capecitabine oxaliplatin
+capox
 carcinoma
+castrate resistant
+castrate resistant prostate cancer
+castration resistant
+cervical intraepithelial neoplasia
+cesar
+cesarean
 check
+chemo
+chemotherapy
+chronic kidney disease
 chronic lymphocytic leukemia
 chronic myeloid leukemia
 chronic obstructive pulmonary disease
+cin
+ckd
 cll
 cml
 colon cancer
 colorectal cancer
+compare
+compared
+comparing
+comparison
 confidence
 confidence_tier
 copd
@@ -8448,30 +8528,64 @@ count_against_own_claim
 count_not_or_unclear
 counts
 counts_against_claim
+covid
 covid19
+crohn
+crpc
 dasatinib
+deep vein thrombosis
+did_you_mean
 do
 does
 draft
 draft_id
-e
+dvt
+ea
+each
+each_word
+early
+ed
+eight
+either
+em
+ended
 enzalutamide
 erlotinib
+es
+etiol
 example
+except
+excluding
 f
 fails_check_digits
+failure failures toxicity toxicities toxic injury injuries damage death deaths mortality survival side effect effects adverse event events response
 failure_type
 false
+fec
+fet
 fields
+five
 fluorouracil
+fluorouracil leucovorin irinotecan
+fluorouracil leucovorin irinotecan oxaliplatin
+fluorouracil leucovorin oxaliplatin
+folfiri
+folfirinox
+folfox
 found
+four
+gbm
 gemcitabine
 gemzar
 gleevec
+glioblastoma
+glioma
 glivec
 graft host disease
 gvhd
+gynec
 h
+halted
 hbv
 hcc
 hcv
@@ -8482,14 +8596,21 @@ hepatitis c
 hepatocellular carcinoma
 herceptin
 high
+high blood pressure
 highest confidence first
+hits
 hiv
+hormone refractory
+hpv
 html
 https://deepfind.com
 https://deepfind.com/r/
 https://deepfind.com/search
 human immunodeficiency virus
+human papillomavirus
+hypertension
 i
+ibd
 ibs
 id
 ids
@@ -8497,20 +8618,32 @@ ies
 ignore
 ii
 iii
+il2
 imatinib
+immunoglobulin
 in
 index, follow
+inflammatory bowel disease
+instead
+interleukin 2
+intravenous immunoglobulin
 irritable bowel syndrome
 is
 is are was were does do did can could would will has have had may might
 is bevacizumab safe
+isation
 issued
 issued_as
 issued_as:
+items
 its
 iv
+ivig
+ix
+ization
 json
 k
+kadcyla
 keytruda
 kidney cancer
 kind
@@ -8520,20 +8653,39 @@ kp
 latest
 lenalidomide
 letters run on to an ID (
+liver cancer
+lou gehrig disease
 low
 lowest confidence first
+m?(folfox|folfiri|folfirinox|capox|xelox)[0-9]*
 mabthera
+macular degeneration
 match
+matched
+mcrpc
 message
 missing
+motor neuron disease
 ms
 mu
 multiple sclerosis
 myocardial infarction
+name
+names
+nanoliposomal irinotecan
+natural killer cell
+negative
+neoplasm
+neuron
+neurone
 never_issued
 nexavar
+nhl
+nine
 nivolumab
+nk cell
 no
+no record
 no-store
 no_question
 no_such_version
@@ -8542,102 +8694,164 @@ noindex
 noindex, follow
 noindex, nofollow
 non
+non hodgkin lymphoma
 non small cell lung cancer
 none
+nonresectable
+not
 not_an_id
 not_issued
+not_on_record
+not_read
 not_served
 note
 nsclc
 o
-oe
+oea\b
+off
 ok
+on_record
+one
+onivyde
 opdivo
 or
+or and relapsed recurrent progressive primary secondary advanced metastatic cell lymphoma leukemia myeloma cancer disease tumor carcinoma previously heavily newly multiply castrate castration with not
 order
 oth
 other
 other_names
 others
-our\b
 paclitaxel
+paed
 page
+papillomavirus
+ped
 pembrolizumab
 pemetrexed
 phase
 pick
+positive
 previous
 public, max-age=0, must-revalidate
 q
 r
+ra
+radiation
+radiotherapy
 rcc
 reason
 record
 records
+recurrent relapsed refractory advanced metastatic early late chronic acute severe mild moderate primary secondary progressive resistant localized locally unresectable nonresectable operable inoperable high low grade stage type positive negative active inactive new newly persistent uncontrolled
 registry
+relapsing multiple sclerosis
 renal cell carcinoma
 reserved_not_issued
+resistant refractory naive pretreated intolerant experienced exposed failed sensitive treated
 rev
 revision
 revlimid
+rheumatoid arthritis
 rituxan
 rituximab
+rrms
 s
-safe safely safety unsafe effective effectiveness efficacy efficacious work works worked working help helps helped helpful cure cures cured treat treats treated improve improves improved prevent prevents prevented reduce reduces reduced toxic toxicity toxicities harm harms harmful dangerous danger risk risks risky benefit benefits beneficial good better best bad worse worst fail fails failed failure failures side effect effects adverse event events tolerated tolerable tolerability death deaths die died mortality survival futility futile response respond responds true false okay ok
+safe safely safety unsafe effective effectiveness efficacy efficacious efficiency work works worked working help helps helped helpful cure cures cured curable treat treats treated treatable treating improve improves improved prevent prevents prevented reduce reduces reduced harm harms harmful dangerous danger risk risks risky benefit benefits beneficial good better best bad worse worst fail fails failed tolerated tolerable tolerability die died futility futile respond responds true false okay ok worth approved approval promising successful success rate rates trial trials study studies studied clinical research researched paper papers evidence data drug drugs medicine medicines medication medications med meds treatment treatments record records deepfind attempt attempts attempted try tries tried trying trialled trialed tested test tests testing result results outcome outcomes happened happen stopped stop stops terminated ended halted withdrawn suspended previously newly diagnosed dose doses dosage dosing patient patients people person persons individuals subjects participants alone monotherapy long term cost costs first line therapy therapies
 sars cov2
 sclc
 searched
+sepsis
+septic shock
 set_aside
+seven
 shape
-should which what how why whether true
+should which what how why whether who whom when where true
+six
 small cell lung cancer
+some_words
 sorafenib
 sources
 sprycel
 ss
+stage phase type grade class bipolar cin level tier
+stop
+stopped
 stopped_early
+suggest
 summary
 sunitinib
 sutent
+t dm1
+t1dm
+t2d
+t2dm
 tarceva
 taxol
 tb
+tbi
+tecentriq
+tegeline
 temodal
 temodar
 temozolomide
+ten
+terminated
 text/html; charset=utf-8
 text/plain; charset=utf-8
+than
 the format's worked example of a software dead end (Null Registry)
 the format's worked example of a stopped trial (EPOCH, verubecestat, NCT01739348)
 their
+therapy therapies
+three
+thrombosis
+tnbc
 trastuzumab
-trial trials study studies studied clinical research researched paper papers evidence data drug drugs medicine medicines medication medications med meds treatment treatments therapy therapies patient patients people person human humans record records deepfind attempt attempts attempted try tries tried trying trialled trialed tested test tests testing stopped stop stops early terminated ended halted withdrawn suspended result results outcome outcomes happened happen phase
+trastuzumab emtansine
+traumatic brain injury
+trial trials study studies studied clinical research researched paper papers evidence data drug drugs medicine medicines medication medications med meds treatment treatments record records deepfind result results stopped stop stops terminated ended halted withdrawn suspended previously newly diagnosed dose doses dosage dosing patient patients people person persons individuals subjects participants alone monotherapy first line therapy therapies
 tried
+triple negative breast cancer
 true
 try tries tried trying trialled trialed tested test studied study studies trial trials attempt attempts attempted
 tuberculosis
+tumor
+two
 two_ids
 two_versions
 txt
+type 1 diabetes
+type 2 diabetes
 uc
 ulcerative colitis
 unclear
 unknown_form
+unread
+unresectable
 url
 us
 utf-8
 v
 value="
 value=""
-variants
 velcade
 ver
 version
 versions
+versus
 vi
+vii
+viii
+viprinex
+vs
 whether aspirin works
 within
+without
+word
+words
+x
 xeloda
+xelox
 xtandi
 y
 yes
@@ -8648,8 +8862,13 @@ zytiga
 ­​‌‍⁠﻿‎‏‪‫‬‭‮⁦⁧⁨⁩
 ²³¹⁰ⁱ⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉
 ‐‑‒–—―−﹣－
+“Not” is not read: these attempts name every word, the one after “not” too.
+“Or” is not read: these attempts name every word. Search each name on its own for either.
 ”.
+”. </p>
+”</a>. </p> </div>
 ” </p> <div class="answer" role="status" data-reason="
+” </p> <div class="answer" role="status" data-reason="id_and_words"><b>What you typed holds a DeepFind ID and other words.</b> <p><a href="
 ” </p> <h1>
 …
 
@@ -9337,7 +9556,7 @@ Sitemap:
 - [Every answer the lookup gives](
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap} .go a.btn:hover{background:#2a47b3} .go span{color:var(--muted);font-size:.93rem} .hash{font-size:.82rem;word-break:break-all} main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere} main pre code{font-size:1em} ul.plain{margin:.55rem 0 0;padding-left:1.15rem} ul.plain li{margin:.35rem 0} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 .dl section{margin-top:2.2rem} .dl h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .45rem} .dl p{margin:.45rem 0 0} .dl .lede{margin-bottom:0} .dlcard{margin:1.4rem 0 0;padding:1rem 1.1rem 1.05rem;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:0 14px 14px 0;background:var(--soft)} .dlcard .go{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .dlcard .go a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.55rem 1.2rem;white-space:nowrap} .dlcard .go a.btn:hover{background:#2a47b3} .dlcard .go span{color:var(--muted);font-size:.93rem} .facts{margin:.85rem 0 0;padding:0} .facts div{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.1rem 1rem;padding:.5rem 0;border-top:1px solid var(--line)} .facts dt{color:var(--muted);font-size:.9rem} .facts dd{margin:0;font-size:.95rem} .hash{display:block;font-size:.82rem;line-height:1.45;word-break:break-all} .dl p.aside{margin-top:.8rem;font-size:.92rem;color:var(--muted)} .snaps{list-style:none;margin:.8rem 0 0;padding:0;border-top:1px solid var(--line)} .snaps li{padding:.7rem 0 .75rem;border-bottom:1px solid var(--line)} .snaps .sn{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem} .snaps .sn b{font-weight:650} .snaps .sn span{font-size:.92rem;color:var(--muted)} .snaps .sl{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.92rem} .snaps li.due{border-bottom-style:dashed} .snaps li.due .sl span{color:var(--muted)} .snaps small{display:inline-block;font-size:.76rem;border:1px dashed var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)} .dl pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap} .dl pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1em} .dl ul.plain{margin:.55rem 0 0;padding-left:1.15rem} .dl ul.plain li{margin:.35rem 0} @media (max-width:520px){.facts div{grid-template-columns:minmax(0,1fr)}} @media (prefers-color-scheme:dark){.dlcard .go a.btn{background:#4a6ee0}}
-.try{margin:.8rem 0 0;font-size:.92rem;color:var(--muted)} .try a{white-space:nowrap} .asked{margin:1.9rem 0 0;color:var(--muted);font-size:.92rem} .ans h1{margin:.15rem 0 .35rem;font-size:1.65rem;line-height:1.25} .sub{margin:0 0 .2rem;color:var(--muted)} .split{margin:.35rem 0 0;font-size:.95rem} .refine{margin:1.3rem 0 0} .wrow{display:flex;gap:.5rem} .refine input[type=search]{flex:1;min-width:0;font:inherit;font-size:.95rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.5rem 1rem} .refine input[type=search]:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .refine button{font:inherit;font-weight:600;font-size:.93rem;color:var(--accent);background:transparent;border:1px solid #c9ccd3;border-radius:999px;padding:.42rem 1.1rem;cursor:pointer;white-space:nowrap} .refine button:hover{border-color:#3558d6} .refine details{margin:.65rem 0 0;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .refine summary{cursor:pointer;padding:.6rem .95rem;font-weight:600;font-size:.95rem;color:var(--accent)} .refine details[open] summary{border-bottom:1px solid var(--line)} .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1.2rem;padding:.75rem .95rem .9rem} .pick fieldset{border:0;margin:0;padding:0;min-width:0} .pick legend{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0;margin-bottom:.3rem} .pick label{display:flex;gap:.5rem;align-items:baseline;font-size:.93rem;padding:.12rem 0} .pick label.off{color:var(--muted)} .pick label span{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums} .pick input{accent-color:#3558d6;margin:0;flex:none;transform:translateY(.1rem)} .pick .gob{grid-column:1/-1;margin:.35rem 0 0} .order{margin:1.1rem 0 0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.2rem .9rem} .order b{color:var(--fg);font-weight:600} .showing{margin:.7rem 0 0;font-size:.92rem} .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)} .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)} .none{color:var(--muted);padding:.8rem 0} .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)} .pager a{font-weight:600} .crumbs{margin:1.6rem 0 0;font-size:.9rem;color:var(--muted)} .crumbs a{color:var(--muted)} .toc{margin:1.2rem 0 0;font-size:.92rem;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem} .tiles{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .tiles a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .tiles a:hover{border-color:#3558d6} .tiles b{display:block;font-weight:650;color:var(--accent)} .tiles .n{display:block;color:var(--fg);font-size:.9rem;margin-top:.1rem;font-variant-numeric:tabular-nums} .tiles .d{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .tiles.every{grid-template-columns:minmax(0,1fr);margin-top:1rem} .tiles .stars{margin:.1rem 0 .25rem} section>h2:first-child{margin-top:2.2rem} .gtoc{margin:1rem 0 0;padding-left:1.4rem;columns:2;column-gap:2rem} .gtoc li{padding:.1rem 0} .guide .part{margin:2.8rem 0 0;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)} h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:.2rem 0 .7rem} .guide p{margin:.55rem 0} .terms div{padding:.5rem 0;border-bottom:1px solid var(--line)} .terms div:first-child{border-top:1px solid var(--line)} .terms dt{font-size:.98rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650} .terms dd{margin:.1rem 0 0} .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:.9rem 0} .stats div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.75rem .9rem .85rem} .stats b{display:block;font-size:1.2rem;font-weight:650;line-height:1.25} .stats span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.25rem} .guide .next{margin:1.1rem 0 0;font-size:.95rem} .next a{font-weight:600} @media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.every{grid-template-columns:minmax(0,1fr)}} @media (max-width:560px){.ans h1{font-size:1.4rem}.pick,.stats{grid-template-columns:minmax(0,1fr)}.gtoc{columns:1}} @media (max-width:340px){.tiles{grid-template-columns:minmax(0,1fr)}} @media (prefers-color-scheme:dark){.refine input[type=search],.refine button{border-color:#4a4d55}}
+.try{margin:.8rem 0 0;font-size:.92rem;color:var(--muted)} .try a{white-space:nowrap} .asked{margin:1.9rem 0 0;color:var(--muted);font-size:.92rem} .ans h1{margin:.15rem 0 .35rem;font-size:1.65rem;line-height:1.25} .sub{margin:0 0 .2rem;color:var(--muted)} .split{margin:.35rem 0 0;font-size:.95rem} .refine{margin:1.3rem 0 0} .wrow{display:flex;gap:.5rem} .refine input[type=search]{flex:1;min-width:0;font:inherit;font-size:.95rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.5rem 1rem} .refine input[type=search]:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .refine button{font:inherit;font-weight:600;font-size:.93rem;color:var(--accent);background:transparent;border:1px solid #c9ccd3;border-radius:999px;padding:.42rem 1.1rem;cursor:pointer;white-space:nowrap} .refine button:hover{border-color:#3558d6} .refine details{margin:.65rem 0 0;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .refine summary{cursor:pointer;padding:.6rem .95rem;font-weight:600;font-size:.95rem;color:var(--accent)} .refine details[open] summary{border-bottom:1px solid var(--line)} .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1.2rem;padding:.75rem .95rem .9rem} .pick fieldset{border:0;margin:0;padding:0;min-width:0} .pick legend{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0;margin-bottom:.3rem} .pick label{display:flex;gap:.5rem;align-items:baseline;font-size:.93rem;padding:.12rem 0} .pick label.off{color:var(--muted)} .pick label span{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums} .pick input{accent-color:#3558d6;margin:0;flex:none;transform:translateY(.1rem)} .pick .gob{grid-column:1/-1;margin:.35rem 0 0} .order{margin:1.1rem 0 0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.2rem .9rem} .order b{color:var(--fg);font-weight:600} .showing{margin:.7rem 0 0;font-size:.92rem} .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)} .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)} .each{margin:.35rem 0 0;padding-left:1.2rem;font-size:.95rem} .none{color:var(--muted);padding:.8rem 0} .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)} .pager a{font-weight:600} .crumbs{margin:1.6rem 0 0;font-size:.9rem;color:var(--muted)} .crumbs a{color:var(--muted)} .toc{margin:1.2rem 0 0;font-size:.92rem;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem} .tiles{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .tiles a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .tiles a:hover{border-color:#3558d6} .tiles b{display:block;font-weight:650;color:var(--accent)} .tiles .n{display:block;color:var(--fg);font-size:.9rem;margin-top:.1rem;font-variant-numeric:tabular-nums} .tiles .d{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .tiles.every{grid-template-columns:minmax(0,1fr);margin-top:1rem} .tiles .stars{margin:.1rem 0 .25rem} section>h2:first-child{margin-top:2.2rem} .gtoc{margin:1rem 0 0;padding-left:1.4rem;columns:2;column-gap:2rem} .gtoc li{padding:.1rem 0} .guide .part{margin:2.8rem 0 0;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)} h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:.2rem 0 .7rem} .guide p{margin:.55rem 0} .terms div{padding:.5rem 0;border-bottom:1px solid var(--line)} .terms div:first-child{border-top:1px solid var(--line)} .terms dt{font-size:.98rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650} .terms dd{margin:.1rem 0 0} .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:.9rem 0} .stats div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.75rem .9rem .85rem} .stats b{display:block;font-size:1.2rem;font-weight:650;line-height:1.25} .stats span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.25rem} .guide .next{margin:1.1rem 0 0;font-size:.95rem} .next a{font-weight:600} @media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.every{grid-template-columns:minmax(0,1fr)}} @media (max-width:560px){.ans h1{font-size:1.4rem}.pick,.stats{grid-template-columns:minmax(0,1fr)}.gtoc{columns:1}} @media (max-width:340px){.tiles{grid-template-columns:minmax(0,1fr)}} @media (prefers-color-scheme:dark){.refine input[type=search],.refine button{border-color:#4a4d55}}
 </body> </html>
 </footer>
 </main> <footer>
@@ -9456,6 +9675,7 @@ $id
 . Since then
 . The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it.
 . The same answer is a page at `/search?q=`. - [The library](
+.*\b[Ww]ith\s+(?:[A-Z0-9-]{2,}\b)
 .1f
 .</b></p><p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p></section> <section id="check"><h2>Check your copy</h2> <p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p></section> <section id="read"><h2>Read it</h2> <p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 .</p>
@@ -9595,7 +9815,7 @@ $id
 <li><a href="#g
 <ol class="gtoc">
 <p class="crumbs"><a href="/library">Library</a></p><h1 class="big">Every record</h1><p class="lede">Every record DeepFind has issued:
-<p class="flag">Its answer may be Unclear, not Yes: its page says why.</p>
+<p class="flag">Counts against its own claim for now; a known problem may make it Unclear (its page says why).</p>
 <p class="lede">The guide, in
 <p class="meta">
 <p class="next"><a href="#g
@@ -9619,7 +9839,7 @@ $id
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 A bank built on one problem helped on a different one, though on one of the four tasks it misled.
 A bounded record on a fixed form carries the lesson in less space than the raw logs.
-A draft, whose ID starts with DF9, cannot be cited or reused: it has not passed DeepFind's checks and its ID is never issued. Until it is issued, cite its source.
+A draft, whose ID starts with DF9, cannot be cited or reused, and its DF9 ID is never issued. A draft that passes DeepFind's checks is issued as a record with a new ID, which the lookup names; until then, cite its source.
 A failed route is of small use to whoever hit it and of great use to everyone who would have hit it next. That is why it has to be shared to matter.
 A failure is paid for once
 A line of the machine files' Markdown as HTML: escaped, its `backticks` as <code>.
@@ -9627,7 +9847,7 @@ A page around `body`: the bar (the logo, the way back `back`, the Menu, with `cu
 A record's own page answers three questions first.
 ASK =
 An ID starting DF9 that passes the check digits: a draft's ID is never issued or cited; when the record drafted under it was reviewed and issued under an ID of its own, the message and issued_as name that ID.
-An attempt is listed when every word that names what you asked is a whole word of one thing its trial tested, of one condition it studied, or of one of each. What it tested is its treatment as its record states it, not what it was compared with or added to. The conditions are those its registry lists and the patients its title names (in patients with …), without a treatment they had before. The rest of its title, what it measured and why it stopped are not searched: Search within reads those.
+An attempt is listed when every name in your question is a whole word of what its trial tested, of one condition it studied, or of what it tested and one condition. What it tested is its treatment as its record states it, not what it was compared with, added to or given with. The conditions are those its registry lists and the patients its title names (in patients with …).
 An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt. Its found says whether the ID is issued.
 At `/lookup` an answer about the ID itself (
 At the foot of each record are the line to cite it by and the same record as data.
@@ -9723,10 +9943,11 @@ NOT_A_VERDICT =
 NO_RECORD_DOORS =
 NO_RECORD_NOTE =
 NO_WORDS_NOTE =
-Narrow the attempts found to those whose whole record, what they measured and why they stopped included, has every word you type.
+Narrow the attempts found to those whose whole record, what they measured and why they stopped included, has every word you type, as whole words.
 Negative
+No attempt on record holds every name in this question. The words no record names are listed; the attempts listed, if any, name the rest, and none of them answers the question by itself.
 No field given
-No record found does not mean it has never been tried: DeepFind holds only the records it has issued so far, and finds one only by what it tested and the conditions it studied.
+No record found does not mean it has never been tried: DeepFind holds only the records it has issued so far, and finds one only by what it tested and the conditions it studied, not by what it measured or why it stopped (Search within, on an answer, reads those).
 Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null.
 Nothing at this address | DeepFind
 Nothing at this address.
@@ -9740,6 +9961,7 @@ Records are free to reuse under the CC BY 4.0 licence, including for training AI
 Running number 0, which is never issued.
 SCSS =
 SEARCH_HOME =
+SOME_WORDS_NOTE =
 SOURCE_IDS =
 Safety and Side Effects
 Science keeps what worked and throws away what did not. A failed attempt is rarely written up, so the next person, and now the next AI agent, tries the same thing and pays for it again.
@@ -9752,16 +9974,16 @@ So far it holds
 So far the records are at these tiers:
 Sorted by
 Sources
-Spellings and plurals are made alike (tumour and tumor, cancers and cancer), and a few other names are searched too, such as a drug's brand name, a common abbreviation, or carcinoma for cancer. Words that describe or ask rather than name, such as trial, safe, works or toxicity, are set aside. The answer says what it searched for, under which other names, and what it set aside.
+Spellings, plurals and numbers are read alike (tumour and tumor, cancers and cancer, type I and type 1, stage four and stage 4). A treatment the patients had before is read as part of their condition: lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone does not. Some other names are searched too, such as a drug's brand name, a common abbreviation, carcinoma for cancer, or a regimen's drugs (FOLFOX), and the answer says which.
 T
 TIERS =
-Tasks passed on a science coding benchmark of 38 tasks: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%.
+Tasks passed on the 38 tasks of a 102-task science coding benchmark that can be scored automatically: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%.
 The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's.
 The ID is issued (found is true), but the record has no such version.
 The ID of one of the format's two worked examples, which is never issued.
 The address asks for two different versions: ask for one at a time. Its id is the ID asked about, and its found says whether that ID is issued.
 The address carries two different IDs: ask for one at a time. Its id is null.
-The answer says how many attempts it found and lists every one, in two lists: those that count against their own claim, and those that do not or are unclear. A record counts against its own claim, not against your idea. “Yes” answers only a name, or “Has this been tried?”: asked whether something is safe or works, the answer lists the attempts found, since none of them answers that by itself.
+The answer lists every attempt it found, in two lists: those that count against their own claim, and those that do not or are unclear. A record counts against its own claim, not against your idea. “Yes” answers only a name, or “Has this been tried?”: asked anything else, such as whether something is safe or works, or who tried it, the answer lists the attempts found, since none of them answers that by itself.
 The check digits fail: the ID was mistyped or made up.
 The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of attempts, most of them failures, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new.
 The kinds of failure DeepFind's records hold so far.
@@ -9786,33 +10008,36 @@ What DeepFind is
 What DeepFind is, why failures matter, how to search, how to read an attempt, the kinds of failure, confidence from 1 to 5, and citing and reuse.
 What DeepFind takes from it:
 What a claim says was tried: the trial's title and what it gave, up to the claim's own verb, never its outcome. A claim in no form known here stops the build, so a new mapper's wording cannot slip its outcome into the search.
-What a record's trial tested (T) and the conditions it studied (C), as the search reads them (A-98-4): the claim's treatment, cut before what it was compared with, added to or given with, and the treatments its tags name; the conditions its registry lists, without the note on planned enrolment or a treatment the patients had before, and the patients its title names. Never the rest of the title, the summary or the outcome.
+What a record's trial tested (T) and the conditions it studied (C), as the search reads them (A-98-4): the claim's treatment, cut before what it was compared with, added to or given with, and the treatments its tags name; the conditions its registry lists, without the note on planned enrolment, and the patients its title names. A tag the claim names only after "compared with", "added to" or "given with" is not what was tested (A-99-17). Never the rest of the title, the summary or the outcome. A treatment the patients had before stays in the condition: the search joins it to its word, so it is never read as tested (A-99-6).
 What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never defined). The example is the store's first issued record.
 What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said all 240 count against their claim, so a model could take the file for a cross-section of stopped trials).
+What the search does not read: what a trial measured and why it stopped (Search within reads those); a class of drugs (statins) or a target (PD-1) that a record does not name; “or”, “not” and comparisons, which the answer says it did not read; words of two different conditions together (ischemic stroke when the registry lists stroke and cerebral ischemia apart); and a disease a trial's title names other than as its patients. Spelling mistakes are not corrected: the answer offers the closest word on record.
+When no attempt holds every name, the answer says so. It lists the words no record names, with the closest word on record, and the attempts for the rest, or what each name finds on its own. It never answers “No record of this yet” while a record holds what you named.
 Where the records came from.
 Whether the failure is likely to carry over, or is tied to the setup or the sample it was run on, as the source judges it. It is a judgment, not a check: confidence says how far a record has been checked.
 Who answers "does it count against the claim?", said from the records alone (A-83, L-page-25: the field after counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the pages turn the backticks into <code>. check_site.py holds every word of it to the store.
 Who stands behind a record, from 1 to 5.
 Why failures matter
+Words that only ask or describe are set aside, such as does, safe, works, trial or dose, and so is a word like toxicity or failure after a drug's name (bevacizumab toxicity); after a condition's word it is part of the name (heart failure). The answer says what it searched for and every word it set aside.
 Worth little to one, a lot to all
 Would it fail elsewhere too?
 Written by someone other than whoever failed
 Yes: the claim was tested and did not hold, or a safety problem stopped it. No: it ended for a reason that does not bear on the claim, such as money or recruitment. Or unclear: the source does not say enough to tell. Under the answer it says how that was worked out.
 [^a-z0-9]+
 [a-z0-9]+
-\b(?!(?:castrat\w*|hormone|androgen|endocrine)-)[\w()/]+-(?:resistant|refractory|naive|naïve|pretreated|treated|intolerant|experienced|exposed|induced|failed|sensitive)\b
-\b(?!(?:or|and|relapsed|recurrent|progressive|primary|secondary|advanced|cell|lymphoma|leuka?emia|myeloma|cancer|disease|tumou?rs?|carcinoma)\b)[A-Za-z0-9]+ (?:Refractory|Resistant|Intolerant)(?: (?:or|and) (?:Refractory|Resistant|Intolerant))?\b
 \b(?:Patients|Participants|Subjects|Adults|Women|Men|Children|Adolescents|Infants|Persons|People|Individuals|Volunteers)\b(?: \w+)?,? (?:[Ww]ith|[Ww]ho [Hh]ave|[Hh]aving|[Dd]iagnosed [Ww]ith|[Ii]nfected [Ww]ith)\s+(.*)$
 \s*\((?:[^)]*\b(?:trial|study)\b[^)]*)\)
 \s*\([^)]*enrol[^)]*\)
 \s+
+\s+[Ww]ith\s.*$
+^(?:(?:Previously|Newly Diagnosed|Heavily) (?:Treated|Pretreated)?\s*|Untreated\s+(?=\w))
 ^(?:the )?(?:Treatment|Management|Prevention) of
 ^In the trial "((?:[^"]|"(?!, ))*)", (.*)$
 ^then
 __main__
 `
 `,
-`/search.json?q=<what you want to try>`, the answer as data: `answer` (`yes`; `found` when the question asks something other than whether it was tried, such as whether it is safe or works; `none`; or `no_words` when it names nothing to search for), `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `other_names` (other names also searched: brand names, abbreviations, carcinoma for cancer), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with `found`, `none` and `no_words`. A record is found when every word that names something is a whole word of one thing its trial tested (its treatment, not what it was compared with or added to), of one condition it studied (those its registry lists, and the patients its title names), or of one of each; the rest of its title, its summary and its outcome are not searched. An empty `q` is HTTP 400 with `answer` `no_question`. An ID in `q` gets the ID lookup's own answer instead, as data
+`/search.json?q=<what you want to try>`, the answer as data: `answer` is `yes`; `found` when the question asks something other than whether it was tried (whether it is safe or works, who tried it) or holds “or”, “not” or a comparison; `some_words` when no record holds every name; `none` when no record holds any; or `no_words` when the question names nothing. With it: `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `not_on_record` (names no record holds) and `did_you_mean` (the closest word on record), `matched` (with `some_words`, the names the listed records hold) and `each_word` (with `some_words` and nothing listed, what each name finds on its own), `other_names` (other names also searched: brands, abbreviations, carcinoma for cancer, a regimen's drugs), `not_read` (lines on “or”, “not” and comparisons), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with every answer but `yes`. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty `q` is HTTP 400 with `answer` `no_question`. An ID in `q` gets the ID lookup's own answer instead, as data
 `id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id` and `two_ids`); `issued` is true whenever that ID is issued, whatever else was wrong with the request (an issued ID asked for plainly is sent to its record); `found` says the same, kept for programs that read it; for a draft that was reviewed and issued, `issued_as` gives the ID it was issued as. Only what is attached to the ID is read as part of the request: an ending or a version right after it on the same line (`/v2`, `@v2`, `.2`, ` version 2`, ` version two`, ` second version`, ` rev 2`, ` edition 2`, ` - v2`, ` [v2]`, ` latest version`, ` previous version`, ` original version`), or a version parameter in the ID's own address: `v`, `version`, `versions`, `ver`, `rev` or `revision`, its value a number, `v2`, a word (`two`, `second`), `latest` or `previous`, in any case at `/lookup`; on a record's own file (`/r/<ID>.json?v=2`) only all lower case, all capitals or a capital first are read. A ClinicalTrials.gov number of an issued record is read as that record's ID; letters run on to an ID's twelve digits answer `unknown_form`
 a
 a claim in a form the search does not know:
