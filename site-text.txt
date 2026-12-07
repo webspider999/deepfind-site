@@ -866,7 +866,7 @@ main{overflow-wrap:anywhere}
 <div>
 <dt><code>/search.json?q=&lt;words&gt;</code>
 </dt>
-<dd>The same answer as data: <code>answer</code> is <code>yes</code>; <code>found</code> when the question asks something other than whether it was tried (whether it is safe or works, who tried it) or holds “or”, “not” or a comparison; <code>some_words</code> when no record holds every name; <code>none</code> when no record holds any; or <code>no_words</code> when the question names nothing. With it: <code>headline</code>, <code>count</code>, <code>count_against_own_claim</code>, <code>count_not_or_unclear</code>, <code>searched</code> and <code>set_aside</code> (the question&#x27;s words as typed), <code>not_on_record</code> (names no record holds) and <code>did_you_mean</code> (the closest word on record), <code>matched</code> (with <code>some_words</code>, the names the listed records hold) and <code>each_word</code> (with <code>some_words</code> and nothing listed, what each name finds on its own), <code>other_names</code> (other names also searched: brands, abbreviations, carcinoma for cancer, a regimen&#x27;s drugs), <code>not_read</code> (lines on “or”, “not” and comparisons), <code>ids</code> in the order shown, best match first, <code>records</code> (each with <code>id</code>, <code>url</code>, <code>version</code>, <code>summary</code>, <code>failure_type</code>, <code>confidence_tier</code>, <code>counts_against_claim</code>, <code>known_problem</code> and <code>answer_may_be_unclear</code>), and <code>note</code> with every answer but <code>yes</code>. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty <code>q</code> is HTTP 400 with <code>answer</code> <code>no_question</code>. An ID in <code>q</code> gets the ID lookup&#x27;s own answer instead, as data. <a href="/search.json?q=bevacizumab">Example</a>
+<dd>The same answer as data: <code>answer</code> is <code>yes</code>; <code>found</code> when the question asks something other than whether it was tried (whether it is safe or works, who tried it), names a phase, or holds “or”, “not” or a comparison; <code>some_words</code> when no record holds every name; <code>none</code> when no record holds any; <code>no_words</code> when the question names nothing; or <code>id_and_words</code> for an issued ID with other words (with <code>record</code> and <code>search</code>). With the others: <code>headline</code>, <code>count</code>, <code>count_against_own_claim</code>, <code>count_not_or_unclear</code>, <code>searched</code> and <code>set_aside</code> (the question&#x27;s words as typed), <code>not_on_record</code> (names in no record&#x27;s tested treatment or conditions) and <code>did_you_mean</code> (the closest word on record), <code>matched</code> (with <code>some_words</code>, the names the listed records hold) and <code>each_word</code> (with <code>some_words</code> and nothing listed, what each typed name finds on its own, as its own search would), <code>other_names</code> (other names searched: brands, abbreviations, carcinoma for cancer, a regimen&#x27;s drugs), <code>not_read</code> (lines on a phase, “or”, “not” and comparisons), <code>ids</code> in the order shown, best match first, <code>records</code> (each with <code>id</code>, <code>url</code>, <code>version</code>, <code>summary</code>, <code>failure_type</code>, <code>confidence_tier</code>, <code>counts_against_claim</code>, <code>known_problem</code> and <code>answer_may_be_unclear</code>), and <code>note</code> with every answer but <code>yes</code>. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition, the tested side then holding a word at most a tenth of the records share and the condition side the word that condition is about; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty <code>q</code> is HTTP 400 with <code>answer</code> <code>no_question</code>. An ID on its own in <code>q</code> gets the ID lookup&#x27;s own answer instead, as data. <a href="/search.json?q=bevacizumab">Example</a>
 </dd>
 </div>
 <div>
@@ -1991,13 +1991,13 @@ h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;colo
 </p>
 <p>To open a record you already know, type its ID (DF and 12 digits) into the same box. A real ID goes straight to its record. If a digit is wrong, missing or swapped with its neighbour, the box says so instead of searching.
 </p>
-<p>An attempt is listed when every name in your question is a whole word of what its trial tested, of one condition it studied, or of what it tested and one condition. What it tested is its treatment as its record states it, not what it was compared with, added to or given with. The conditions are those its registry lists and the patients its title names (in patients with …).
+<p>An attempt is listed when every name in your question is a whole word of what its trial tested, of one condition it studied, or of what it tested and one condition. In that last case the tested side must hold a word few records share (a drug&#x27;s name, not therapy or inhibitor), and the condition side two of the condition&#x27;s words or the word it is about (cancer, diabetes, leukemia), so pemetrexed cancer finds the cancer trials of pemetrexed, and cell therapy is not read as non-small cell plus radiation therapy. What it tested is its treatment as its record states it, not what it was compared with, added to or given with. The conditions are those its registry lists and the patients its title names (in patients with …).
 </p>
-<p>Words that only ask or describe are set aside, such as does, safe, works, trial or dose, and so is a word like toxicity or failure after a drug&#x27;s name (bevacizumab toxicity); after a condition&#x27;s word it is part of the name (heart failure). The answer says what it searched for and every word it set aside.
+<p>Words that only ask or describe are set aside, such as does, safe, works, trial or dose, and so is a phase (phase 3), which the answer says it did not search, and a word like toxicity or failure after a drug&#x27;s name (bevacizumab toxicity); after a condition&#x27;s word it is part of the name (heart failure). The answer says what it searched for and every word it set aside.
 </p>
-<p>Spellings, plurals and numbers are read alike (tumour and tumor, cancers and cancer, type I and type 1, stage four and stage 4). A treatment the patients had before is read as part of their condition: lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone does not. Some other names are searched too, such as a drug&#x27;s brand name, a common abbreviation, carcinoma for cancer, or a regimen&#x27;s drugs (FOLFOX), and the answer says which.
+<p>Spellings, plurals and numbers are read alike (tumour and tumor, cancers and cancer, type I and type 1, stage four and stage 4, type-1 and type 1). A treatment the patients had before is read as part of their condition when it is joined to its word (lamivudine-resistant) or comes just before the condition (imatinib refractory GIST): lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone does not. Some other names are searched too, such as a drug&#x27;s brand name, a common abbreviation, carcinoma for cancer, or a regimen&#x27;s drugs (FOLFOX), and the answer says which.
 </p>
-<p>When no attempt holds every name, the answer says so. It lists the words no record names, with the closest word on record, and the attempts for the rest, or what each name finds on its own. It never answers “No record of this yet” while a record holds what you named.
+<p>When no attempt holds every name, the answer says so, and says which words are not in what any record tested or the conditions it studied, with the closest word on record. It lists the attempts for the rest only when what was left out says who the patients were or how far their disease had gone (adults, advanced), or when fewer words were left out than kept and the rest names something tested that few records share; otherwise it shows what each name finds on its own, each linked. A word close to one on record is answered “No record of this as written”, with the word on record to try.
 </p>
 <p>The answer lists every attempt it found, in two lists: those that count against their own claim, and those that do not or are unclear. A record counts against its own claim, not against your idea. “Yes” answers only a name, or “Has this been tried?”: asked anything else, such as whether something is safe or works, or who tried it, the answer lists the attempts found, since none of them answers that by itself.
 </p>
@@ -2017,7 +2017,7 @@ h2.gh{font-size:1.3rem;line-height:1.3;text-transform:none;letter-spacing:0;colo
 <div>
 <dt>Search within
 </dt>
-<dd>Narrow the attempts found to those whose whole record, what they measured and why they stopped included, has every word you type, as whole words.
+<dd>Narrow the attempts found to those whose whole record, what they measured and why they stopped included, has the words you type together and in that order.
 </dd>
 </div>
 <div>
@@ -4201,7 +4201,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 <ID>". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 ## Searching
 - [Has this been tried?](https://deepfind.com/search.json?q=bevacizumab): `/search.json?q=
-<what you want to try>`, the answer as data: `answer` is `yes`; `found` when the question asks something other than whether it was tried (whether it is safe or works, who tried it) or holds “or”, “not” or a comparison; `some_words` when no record holds every name; `none` when no record holds any; or `no_words` when the question names nothing. With it: `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `not_on_record` (names no record holds) and `did_you_mean` (the closest word on record), `matched` (with `some_words`, the names the listed records hold) and `each_word` (with `some_words` and nothing listed, what each name finds on its own), `other_names` (other names also searched: brands, abbreviations, carcinoma for cancer, a regimen's drugs), `not_read` (lines on “or”, “not” and comparisons), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with every answer but `yes`. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty `q` is HTTP 400 with `answer` `no_question`. An ID in `q` gets the ID lookup's own answer instead, as data. The same answer is a page at `/search?q=`.
+<what you want to try>`, the answer as data: `answer` is `yes`; `found` when the question asks something other than whether it was tried (whether it is safe or works, who tried it), names a phase, or holds “or”, “not” or a comparison; `some_words` when no record holds every name; `none` when no record holds any; `no_words` when the question names nothing; or `id_and_words` for an issued ID with other words (with `record` and `search`). With the others: `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `not_on_record` (names in no record's tested treatment or conditions) and `did_you_mean` (the closest word on record), `matched` (with `some_words`, the names the listed records hold) and `each_word` (with `some_words` and nothing listed, what each typed name finds on its own, as its own search would), `other_names` (other names searched: brands, abbreviations, carcinoma for cancer, a regimen's drugs), `not_read` (lines on a phase, “or”, “not” and comparisons), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with every answer but `yes`. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition, the tested side then holding a word at most a tenth of the records share and the condition side the word that condition is about; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty `q` is HTTP 400 with `answer` `no_question`. An ID on its own in `q` gets the ID lookup's own answer instead, as data. The same answer is a page at `/search?q=`.
 - [The library](https://deepfind.com/library): the records counted by field, kind of failure, confidence and source; each count is a list at `/library/
 <dimension>/
 <value>`
@@ -7332,9 +7332,7 @@ So far DeepFind holds
 V\1
 against
 checked
-class=off
 data-issued-as="
-disabled
 fails the ID check
 for
 has no earlier version
@@ -7408,6 +7406,7 @@ yet
 (?i)(? <![A-Z0-9])NCT([0-9]{8})(?![0-9])
 (?i)(? <![a-z0-9])(?:d\s?f[\s-]?[0-9][0-9\s-]{8,}[0-9]|nct\s?[0-9]{8})(?![0-9])|\b(?:deepfind|record|id|version|v[0-9]+|latest|previous)\b
 (?i)(? <![a-z0-9])d\s?f[\s-]?[0-9][0-9\s-]{4,}
+(?i)(? <![a-z0-9])d\s?f[\s-]?[0-9][0-9\s-]{4,}[0-9]|\b(?:deepfind|record|id|version|v[0-9]+)\b
 (?i)(\.(json|txt|html))+$
 (?i)poliglumex|liposom|pegylated|\bnab\b|albumin.bound|protein.bound
 (IDs, versions asked for, last ending, an ending DeepFind does not serve) in one value, read whole: a version is any version request (/v2, @v2, v2, version 2, ?v=2, /versions/2, /2 straight after the ID), never only the forms a read happened to list (L-page-31); one that is not a whole number is kept as written, so it is never served as v1.
@@ -7417,6 +7416,7 @@ yet
 (headline, explanation) in plain words. verdict "missing": well formed, passes the check, not issued.
 (i{1,3}|iv|vi{0,3}|ix|x|one|two|three|four|five|six|seven|eight|nine|ten|[0-9]+)([abc]?)
 (normalised ID, extension, verdict). Verdict: ok, shape, check, draft, zero, example. Whether an ok or example ID is issued is answer()'s question, from ISSUED.
+(stage|type|grade|class|phase|cin|tier|level)([0-9]+[abc]?)
 (status, headers, body) for one request. Works whether the platform hands over the address the reader asked for (/r/ <x>, /lookup?id= <x>) or the rewritten one (/api/lookup?id= <x>&missing=1). On Vercel it is the first, with the rewrite's query merged in (seen on the deployment, 3 Dec: /r/ <ID>.txt?missing=1&id= <ID>.txt%20), so the path decides. Every answer keeps the form asked for (.json, .txt or a page) and its place: a miss is HTTP 200 at /lookup and 404 under /r/; two IDs or two versions are 400 in both (A-83, A-84). `force`: the form the search asks for ("json" for /search.json), whatever the value ends in.
 )
 )(?=/|$)
@@ -7433,6 +7433,7 @@ yet
 ,
 ,
 , at /r/
+,|;|/| or | and | of
 -
 .
 .
@@ -7465,10 +7466,11 @@ yet
 1
 10
 2
-2: every word in one thing tested or one condition; 1: in all it tested together, or in what it tested and one condition, each side holding a word few records share; 0: not found.
+2: every word in one thing tested or one condition; 1: in all it tested together, or in what it tested and one condition, the tested side holding a word few records share and the condition side two words of it or the word it is about (its head: cancer, diabetes; never "cell" of non-small cell); 0: not found. A brand reads only what was tested in no other formulation.
 3
 4
 5
+5 fluorouracil
 5fu
 6
 7
@@ -7522,14 +7524,16 @@ yet
 <input type="hidden" name="order" value="
 <input type="hidden" name="pick" value="1"> <div class="wrow"> <label class="bn" for="in">
 <input type="hidden" name="q" value="
-<label
 <label> <input type="checkbox" name="kind" value="
+<label> <input type="checkbox" name="other" value="
 <li>
 <nav class="order" aria-label="Order of the list"><span>Sorted by:</span>
 <nav class="pager" aria-label="Pages">
 <p class="asked">Has this been tried? “
 <p class="crumbs"><a href="/library">Library</a> / <a href="/library#
+<p class="hint">Or <a href="/search?q=
 <p class="lede">
+<p class="none">None, as the records stand now. </p>
 <p class="said">
 <p class="said">Each on its own: </p> <ul class="each">
 <p class="showing">Showing
@@ -7542,7 +7546,6 @@ yet
 <span>Showing
 >
 ><b>
-> <input type="checkbox" name="other" value="
 > <summary>Choose which
 ?
 A DeepFind ID is DF followed by 12 digits, for example
@@ -8325,13 +8328,14 @@ NFKD
 No record has the ID
 No record in DeepFind matches all of “
 No record matches all of this.
-No record names:
+No record of this as written.
 No record of this yet.
 No record yet in DeepFind for “
 No such list in DeepFind's library.
 No such list | DeepFind
 None of them is chosen to show.
 None of these mention “
+Not in what any record tested or the conditions it studied:
 OLD
 OLDER
 ORIGINAL
@@ -8341,10 +8345,11 @@ PRE-CORRECTION
 PRECORRECTION
 PREVIOUS
 PRIOR
+Records for part of a question are listed only when what was left out says who or how far (adults, advanced), or what is kept names something tested that few records share; never a list for a generic leftover such as "cancer", "kidney" or "inhibitor" (A-100-4).
 Registry
 Search DeepFind, the library of failed attempts: say what you want to try, and see the attempts on record and whether each one counts against its own claim.
 Search these
-Search within: the attempts whose whole record, what they measured and why they stopped included, has every word (whole words, read as the search reads them, other names included).
+Search within: the attempts whose whole record, what they measured and why they stopped included, has the words typed together, in that order (whole words, read as the search reads them, other names included: A-100-15).
 Searched for:
 Sources
 Stopped early
@@ -8355,7 +8360,8 @@ The ID part of what was typed or pasted: a record's address (https://deepfind.co
 The address of a state of an answer or a list: the same page with its own query values.
 The answer of DeepFind's ID lookup.
 The answer of DeepFind's search to an ID with other words.
-The answer to q: kind (match, some_words, none, no_words), hits, the other names used, the names no record holds with the closest word on record, the names the hits match (some_words), and what each name finds on its own.
+The answer to q: kind (match, some_words, none, no_words), hits, the other names used, the names no record holds with the closest word on record, the names the hits match (some_words), and what each typed name finds on its own, counted as its own search would answer it.
+The phase is not searched: these attempts are of any phase.
 The two lists (request 6), the box that searches within them (request 7), the order (request 29: a list has no best match) and pages of 50, as one plain section with no script. hits: [(score, record)].
 The words of s as the search reads them (_items). In a record (data), a stage's letter also gives the stage alone (stage IIIB is stage 3 too), and a regimen gives its drugs.
 This address asks for two different versions
@@ -8396,12 +8402,14 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 [0-9]+(?:ST|ND|RD|TH)
 [0-9]+(?:\.[0-9]+)*
 [0-9]+(?:\.[0-9]+)?
+[0-9]+[abc]?
 [0-9]{1,6}
 [?#]
 [?&;](?:V|VERSIONS?|VER|REV|REVISION)=([^&#;\s]*)
 [?&]ID=$
 [A-Z]+$
 [A-Z][A-Z0-9]*
+[A-Za-z][a-z]+
 [\s._:=\-]*
 [\s\-]
 [\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]
@@ -8412,10 +8420,13 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 [a-z]{1,4}
 [a-z]{1,6}
 [ivx]{2,4}
+\(([^)]*)\)
+\([^)]*\)
 \.(JSON|TXT|HTML)/?$
 \.([A-Z][A-Z0-9]{0,5})(?=$|[?#/.])
 \.(json|txt|html)$
 \.(json|txt|html)(?![a-z0-9])
+\.json$
 \1
 \1er
 \1or
@@ -8441,19 +8452,25 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 ^([0-9]+)(?:ST|ND|RD|TH)$
 ^THE[ \t]+
 ^deepfind(?:\s+record)?\s*[:,]?\s+
+^m?(folfox|folfiri|folfirinox|capox|xelox)[0-9]*$
 _C
 _F
+_H
 _T
 _Tall
+_Tnf
 _all
 _n
+_seq
 a
-a an the of in on to by at as or and nor for with without from into onto than then this that these those it its is are was were be been being has have had do does did done doing can could would should will shall may might must there their they them which who whom whose what when where why how whether if i me my mine we our us you your yours he she his her about also just like want wants know need needs much many more most some other others any ever anyone someone anybody somebody something anything everything nothing thing things way ways very really still here only out off over under yes no not plus versus vs v compared comparing compare comparison combined combination together both all every each one ones two three four five six seven eight nine ten please tell show give get got make made use used using find found look looking see seen search searching library database site website info information list known except excluding instead either neither ago since before after during while per via whose well hold holds held regarding related relating involving kind kinds
+a an the of in on to by at as or and nor for with without from into onto than then this that these those it its is are was were be been being has have had do does did done doing can could would should will shall may might must there their they them which who whom whose what when where why how whether if i me my mine we our us you your yours he she his her about also just like want wants know need needs much many more most some other others any ever anyone someone anybody somebody something anything everything nothing thing things way ways very really still here only out off over under yes no not plus versus vs v compared comparing compare comparison combined combination together both all every each one ones two three four five six seven eight nine ten please tell show give get got make made use used using find found look looking see seen search searching library database site website info information list known except excluding instead either neither ago since before after during while per via whose well hold holds held regarding related relating involving kind kinds but eg rx etc given added rather alternative usual standard new novel randomized randomised controlled double blind open label anyone anybody already someone
+a fib
 a version given as a parameter's value, read as the same version written after an ID (A-95: &v=v1 said 'has no version v1' and pointed to /v1; &v=first and &version=one gave 404): 'latest' and 'previous' are markers the answer resolves for the record asked for; None for an empty value
 abiraterone
 acute myeloid leukemia
 acute respiratory distress syndrome
 adenocarcinoma
+ado trastuzumab emtansine
 aem
 af
 afib
@@ -8465,6 +8482,7 @@ amd
 aml
 amyotrophic lateral sclerosis
 ancrod
+and
 anesth
 answer
 answer_may_be_unclear
@@ -8486,6 +8504,8 @@ bevacizumab
 blood clot
 bortezomib
 bowel cancer
+bowel prep
+bowel preparation
 brain cancer
 brain tumor
 breast cancer
@@ -8505,8 +8525,10 @@ cesarean
 check
 chemo
 chemotherapy
+chf
 chronic kidney disease
 chronic lymphocytic leukemia
+chronic myelogenous leukemia
 chronic myeloid leukemia
 chronic obstructive pulmonary disease
 cin
@@ -8514,6 +8536,7 @@ ckd
 cll
 cml
 colon cancer
+colonoscopy prep
 colorectal cancer
 compare
 compared
@@ -8521,6 +8544,7 @@ comparing
 comparison
 confidence
 confidence_tier
+congestive heart failure
 copd
 coronavirus
 count
@@ -8534,7 +8558,13 @@ crohn
 crpc
 dasatinib
 deep vein thrombosis
+diabetes
+diabetes mellitus
 did_you_mean
+diffuse large b cell lymphoma
+disease syndrome disorder infection condition injury deficiency failure
+dlbcl
+dm2
 do
 does
 draft
@@ -8563,6 +8593,7 @@ failure_type
 false
 fec
 fet
+fib
 fields
 five
 fluorouracil
@@ -8591,6 +8622,9 @@ hcc
 hcv
 headline
 heart attack
+heart failure
+hematologic
+hematological
 hepatitis b
 hepatitis c
 hepatocellular carcinoma
@@ -8606,6 +8640,7 @@ html
 https://deepfind.com
 https://deepfind.com/r/
 https://deepfind.com/search
+https://deepfind.com/search.json?q=
 human immunodeficiency virus
 human papillomavirus
 hypertension
@@ -8613,11 +8648,14 @@ i
 ibd
 ibs
 id
+id_and_words
+iddm
 ids
 ies
 ignore
 ii
 iii
+il15
 il2
 imatinib
 immunoglobulin
@@ -8625,6 +8663,8 @@ in
 index, follow
 inflammatory bowel disease
 instead
+insulin dependent diabetes
+interleukin 15
 interleukin 2
 intravenous immunoglobulin
 irritable bowel syndrome
@@ -8642,6 +8682,7 @@ ivig
 ix
 ization
 json
+juvenile diabetes
 k
 kadcyla
 keytruda
@@ -8657,18 +8698,25 @@ liver cancer
 lou gehrig disease
 low
 lowest confidence first
+lupus
 m?(folfox|folfiri|folfirinox|capox|xelox)[0-9]*
 mabthera
 macular degeneration
 match
 matched
+mcrc
 mcrpc
+mds
+mellitu
+mellitus
 message
+metastatic colorectal cancer
 missing
 motor neuron disease
 ms
 mu
 multiple sclerosis
+myelodysplastic syndrome
 myocardial infarction
 name
 names
@@ -8681,6 +8729,7 @@ neurone
 never_issued
 nexavar
 nhl
+niddm
 nine
 nivolumab
 nk cell
@@ -8715,7 +8764,7 @@ one
 onivyde
 opdivo
 or
-or and relapsed recurrent progressive primary secondary advanced metastatic cell lymphoma leukemia myeloma cancer disease tumor carcinoma previously heavily newly multiply castrate castration with not
+or and relapsed recurrent progressive primary secondary advanced metastatic cell lymphoma leukemia myeloma cancer disease tumor carcinoma previously heavily newly multiply castrate castration hormone with not
 order
 oth
 other
@@ -8725,12 +8774,17 @@ paclitaxel
 paed
 page
 papillomavirus
+patient subject participant volunteer people person adult child children women men
 ped
 pembrolizumab
 pemetrexed
 phase
 pick
 positive
+post
+post surgical
+postop
+postoperative
 previous
 public, max-age=0, must-revalidate
 q
@@ -8747,6 +8801,7 @@ registry
 relapsing multiple sclerosis
 renal cell carcinoma
 reserved_not_issued
+resistant refractory intolerant pretreated experienced sensitive
 resistant refractory naive pretreated intolerant experienced exposed failed sensitive treated
 rev
 revision
@@ -8759,6 +8814,7 @@ s
 safe safely safety unsafe effective effectiveness efficacy efficacious efficiency work works worked working help helps helped helpful cure cures cured curable treat treats treated treatable treating improve improves improved prevent prevents prevented reduce reduces reduced harm harms harmful dangerous danger risk risks risky benefit benefits beneficial good better best bad worse worst fail fails failed tolerated tolerable tolerability die died futility futile respond responds true false okay ok worth approved approval promising successful success rate rates trial trials study studies studied clinical research researched paper papers evidence data drug drugs medicine medicines medication medications med meds treatment treatments record records deepfind attempt attempts attempted try tries tried trying trialled trialed tested test tests testing result results outcome outcomes happened happen stopped stop stops terminated ended halted withdrawn suspended previously newly diagnosed dose doses dosage dosing patient patients people person persons individuals subjects participants alone monotherapy long term cost costs first line therapy therapies
 sars cov2
 sclc
+search
 searched
 sepsis
 septic shock
@@ -8767,6 +8823,7 @@ seven
 shape
 should which what how why whether who whom when where true
 six
+sle
 small cell lung cancer
 some_words
 sorafenib
@@ -8781,6 +8838,7 @@ suggest
 summary
 sunitinib
 sutent
+systemic lupus erythematosus
 t dm1
 t1dm
 t2d
@@ -8789,6 +8847,7 @@ tarceva
 taxol
 tb
 tbi
+tdm1
 tecentriq
 tegeline
 temodal
@@ -8801,8 +8860,11 @@ text/plain; charset=utf-8
 than
 the format's worked example of a software dead end (Null Registry)
 the format's worked example of a stopped trial (EPOCH, verubecestat, NCT01739348)
+the phrase's other names as phrases, in their own word order
+the words a condition is about: the last word of each part ("Atrial Fibrillation or Flutter"), the first of an inverted one ("Carcinoma, Non-Small-Cell Lung"), and an abbreviation in brackets ("(HS)"); "mellitus" and numbers do not end a part. A drug pairs with one word of a condition only through one of these (A-100-2).
 their
 therapy therapies
+therapy therapies inhibitor inhibitors vaccine vaccines agent agents antibody antibodies blocker blockers drug drugs treatment infusion injection injections tablet tablets placebo combination regimen nasal oral intravenous topical inhaled subcutaneous intrathecal local systemic low high dose daily weekly standard care
 three
 thrombosis
 tnbc
@@ -8847,6 +8909,7 @@ vs
 whether aspirin works
 within
 without
+women woman men man children child kids kid infants infant babies baby adults adult elderly older aged young youth adolescents adolescent teenagers pediatric paediatric pregnant volunteers healthy advanced early late metastatic locally recurrent relapsed refractory severe mild moderate acute chronic primary secondary heavily pretreated untreated newly diagnosed hospitalized hospitalised outpatients inpatients
 word
 words
 x
@@ -8866,9 +8929,10 @@ zytiga
 “Or” is not read: these attempts name every word. Search each name on its own for either.
 ”.
 ”. </p>
+”</a>. </p>
 ”</a>. </p> </div>
 ” </p> <div class="answer" role="status" data-reason="
-” </p> <div class="answer" role="status" data-reason="id_and_words"><b>What you typed holds a DeepFind ID and other words.</b> <p><a href="
+” </p> <div class="answer" role="status" data-reason="id_and_words"><b>What you typed holds an ID and other words.</b> <p><a href="
 ” </p> <h1>
 …
 
@@ -9847,7 +9911,7 @@ A page around `body`: the bar (the logo, the way back `back`, the Menu, with `cu
 A record's own page answers three questions first.
 ASK =
 An ID starting DF9 that passes the check digits: a draft's ID is never issued or cited; when the record drafted under it was reviewed and issued under an ID of its own, the message and issued_as name that ID.
-An attempt is listed when every name in your question is a whole word of what its trial tested, of one condition it studied, or of what it tested and one condition. What it tested is its treatment as its record states it, not what it was compared with, added to or given with. The conditions are those its registry lists and the patients its title names (in patients with …).
+An attempt is listed when every name in your question is a whole word of what its trial tested, of one condition it studied, or of what it tested and one condition. In that last case the tested side must hold a word few records share (a drug's name, not therapy or inhibitor), and the condition side two of the condition's words or the word it is about (cancer, diabetes, leukemia), so pemetrexed cancer finds the cancer trials of pemetrexed, and cell therapy is not read as non-small cell plus radiation therapy. What it tested is its treatment as its record states it, not what it was compared with, added to or given with. The conditions are those its registry lists and the patients its title names (in patients with …).
 An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt. Its found says whether the ID is issued.
 At `/lookup` an answer about the ID itself (
 At the foot of each record are the line to cite it by and the same record as data.
@@ -9943,7 +10007,7 @@ NOT_A_VERDICT =
 NO_RECORD_DOORS =
 NO_RECORD_NOTE =
 NO_WORDS_NOTE =
-Narrow the attempts found to those whose whole record, what they measured and why they stopped included, has every word you type, as whole words.
+Narrow the attempts found to those whose whole record, what they measured and why they stopped included, has the words you type together and in that order.
 Negative
 No attempt on record holds every name in this question. The words no record names are listed; the attempts listed, if any, name the rest, and none of them answers the question by itself.
 No field given
@@ -9974,7 +10038,7 @@ So far it holds
 So far the records are at these tiers:
 Sorted by
 Sources
-Spellings, plurals and numbers are read alike (tumour and tumor, cancers and cancer, type I and type 1, stage four and stage 4). A treatment the patients had before is read as part of their condition: lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone does not. Some other names are searched too, such as a drug's brand name, a common abbreviation, carcinoma for cancer, or a regimen's drugs (FOLFOX), and the answer says which.
+Spellings, plurals and numbers are read alike (tumour and tumor, cancers and cancer, type I and type 1, stage four and stage 4, type-1 and type 1). A treatment the patients had before is read as part of their condition when it is joined to its word (lamivudine-resistant) or comes just before the condition (imatinib refractory GIST): lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone does not. Some other names are searched too, such as a drug's brand name, a common abbreviation, carcinoma for cancer, or a regimen's drugs (FOLFOX), and the answer says which.
 T
 TIERS =
 Tasks passed on the 38 tasks of a 102-task science coding benchmark that can be scored automatically: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%.
@@ -10012,13 +10076,13 @@ What a record's trial tested (T) and the conditions it studied (C), as the searc
 What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never defined). The example is the store's first issued record.
 What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said all 240 count against their claim, so a model could take the file for a cross-section of stopped trials).
 What the search does not read: what a trial measured and why it stopped (Search within reads those); a class of drugs (statins) or a target (PD-1) that a record does not name; “or”, “not” and comparisons, which the answer says it did not read; words of two different conditions together (ischemic stroke when the registry lists stroke and cerebral ischemia apart); and a disease a trial's title names other than as its patients. Spelling mistakes are not corrected: the answer offers the closest word on record.
-When no attempt holds every name, the answer says so. It lists the words no record names, with the closest word on record, and the attempts for the rest, or what each name finds on its own. It never answers “No record of this yet” while a record holds what you named.
+When no attempt holds every name, the answer says so, and says which words are not in what any record tested or the conditions it studied, with the closest word on record. It lists the attempts for the rest only when what was left out says who the patients were or how far their disease had gone (adults, advanced), or when fewer words were left out than kept and the rest names something tested that few records share; otherwise it shows what each name finds on its own, each linked. A word close to one on record is answered “No record of this as written”, with the word on record to try.
 Where the records came from.
 Whether the failure is likely to carry over, or is tied to the setup or the sample it was run on, as the source judges it. It is a judgment, not a check: confidence says how far a record has been checked.
 Who answers "does it count against the claim?", said from the records alone (A-83, L-page-25: the field after counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the pages turn the backticks into <code>. check_site.py holds every word of it to the store.
 Who stands behind a record, from 1 to 5.
 Why failures matter
-Words that only ask or describe are set aside, such as does, safe, works, trial or dose, and so is a word like toxicity or failure after a drug's name (bevacizumab toxicity); after a condition's word it is part of the name (heart failure). The answer says what it searched for and every word it set aside.
+Words that only ask or describe are set aside, such as does, safe, works, trial or dose, and so is a phase (phase 3), which the answer says it did not search, and a word like toxicity or failure after a drug's name (bevacizumab toxicity); after a condition's word it is part of the name (heart failure). The answer says what it searched for and every word it set aside.
 Worth little to one, a lot to all
 Would it fail elsewhere too?
 Written by someone other than whoever failed
@@ -10037,7 +10101,7 @@ Yes: the claim was tested and did not hold, or a safety problem stopped it. No: 
 __main__
 `
 `,
-`/search.json?q=<what you want to try>`, the answer as data: `answer` is `yes`; `found` when the question asks something other than whether it was tried (whether it is safe or works, who tried it) or holds “or”, “not” or a comparison; `some_words` when no record holds every name; `none` when no record holds any; or `no_words` when the question names nothing. With it: `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `not_on_record` (names no record holds) and `did_you_mean` (the closest word on record), `matched` (with `some_words`, the names the listed records hold) and `each_word` (with `some_words` and nothing listed, what each name finds on its own), `other_names` (other names also searched: brands, abbreviations, carcinoma for cancer, a regimen's drugs), `not_read` (lines on “or”, “not” and comparisons), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with every answer but `yes`. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty `q` is HTTP 400 with `answer` `no_question`. An ID in `q` gets the ID lookup's own answer instead, as data
+`/search.json?q=<what you want to try>`, the answer as data: `answer` is `yes`; `found` when the question asks something other than whether it was tried (whether it is safe or works, who tried it), names a phase, or holds “or”, “not” or a comparison; `some_words` when no record holds every name; `none` when no record holds any; `no_words` when the question names nothing; or `id_and_words` for an issued ID with other words (with `record` and `search`). With the others: `headline`, `count`, `count_against_own_claim`, `count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `not_on_record` (names in no record's tested treatment or conditions) and `did_you_mean` (the closest word on record), `matched` (with `some_words`, the names the listed records hold) and `each_word` (with `some_words` and nothing listed, what each typed name finds on its own, as its own search would), `other_names` (other names searched: brands, abbreviations, carcinoma for cancer, a regimen's drugs), `not_read` (lines on a phase, “or”, “not” and comparisons), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, `summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and `note` with every answer but `yes`. A record is found when every name is a whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), of one condition it studied (those its registry lists, and the patients its title names, a treatment they had before joined to its word), or of what it tested and one condition, the tested side then holding a word at most a tenth of the records share and the condition side the word that condition is about; the rest of its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty `q` is HTTP 400 with `answer` `no_question`. An ID on its own in `q` gets the ID lookup's own answer instead, as data
 `id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id` and `two_ids`); `issued` is true whenever that ID is issued, whatever else was wrong with the request (an issued ID asked for plainly is sent to its record); `found` says the same, kept for programs that read it; for a draft that was reviewed and issued, `issued_as` gives the ID it was issued as. Only what is attached to the ID is read as part of the request: an ending or a version right after it on the same line (`/v2`, `@v2`, `.2`, ` version 2`, ` version two`, ` second version`, ` rev 2`, ` edition 2`, ` - v2`, ` [v2]`, ` latest version`, ` previous version`, ` original version`), or a version parameter in the ID's own address: `v`, `version`, `versions`, `ver`, `rev` or `revision`, its value a number, `v2`, a word (`two`, `second`), `latest` or `previous`, in any case at `/lookup`; on a record's own file (`/r/<ID>.json?v=2`) only all lower case, all capitals or a capital first are read. A ClinicalTrials.gov number of an issued record is read as that record's ID; letters run on to an ID's twelve digits answer `unknown_form`
 a
 a claim in a form the search does not know:

@@ -185,16 +185,20 @@ def word_in_no_record():
     return w
 
 
-def test_a_question_no_record_holds_whole_says_so_and_lists_the_rest():
+def test_a_question_no_record_holds_whole_says_so_and_what_each_word_finds():
     name = build.SEARCH_EXAMPLES[1]
     odd = word_in_no_record()
     data = json.loads(get("/search.json?q=" + quote(f"{name} {odd}"))[2])
     alone = json.loads(get("/search.json?q=" + quote(name))[2])
     assert data["answer"] == "some_words" and data["headline"] == "No record matches all of this."
-    assert data["not_on_record"] == [odd] and data["matched"] == [name] and data["ids"] == alone["ids"]
-    assert data["note"] == build.SOME_WORDS_NOTE and data["each_word"] == []
+    assert data["not_on_record"] == [odd] and data["ids"] == [] and data["note"] == build.SOME_WORDS_NOTE
+    assert {"words": name, "count": alone["count"]} in data["each_word"] and {"words": odd, "count": 0} in data["each_word"]
     _, _, page = get("/search?q=" + quote(f"{name} {odd}"))
-    assert f"No record names: {odd}." in page and "Yes." not in page.split("<h1>", 1)[1].split("</h1>", 1)[0]
+    assert f"Not in what any record tested or the conditions it studied: {odd}." in page
+    assert "Yes." not in page.split("<h1>", 1)[1].split("</h1>", 1)[0]
+    # left out, a word that says who the patients were lets the rest be listed (A-100-3)
+    data = json.loads(get("/search.json?q=" + quote(f"{name} in women"))[2])
+    assert data["answer"] == "some_words" and data["ids"] == alone["ids"] and data["matched"] == [name]
     data = json.loads(get("/search.json?q=" + quote(odd))[2])
     assert data["answer"] == "none" and data["ids"] == [] and data["note"] == build.NO_RECORD_NOTE
 
@@ -223,6 +227,10 @@ def test_an_id_with_other_words_offers_both_and_drops_neither():
     q = f"{first['i']} {first['T'][0]}"
     status, _, page = get("/search?q=" + quote(q))
     assert status == 200 and 'data-reason="id_and_words"' in page and f'href="/r/{first["i"]}"' in page
+    status, headers, body = get("/search.json?q=" + quote(q))
+    data = json.loads(body)
+    assert status == 200 and data["answer"] == "id_and_words" and data["record"].endswith(f"/r/{first['i']}")
+    assert headers["X-Robots-Tag"] == "noindex" and "/search.json?q=" in data["search"]
     assert get("/search?q=" + quote(first["i"]))[0] in (301, 302, 307, 308)
 
 

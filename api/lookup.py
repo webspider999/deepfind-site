@@ -630,7 +630,8 @@ FUNCTION_WORDS = frozenset((
     "both all every each one ones two three four five six seven eight nine ten please tell show give get got make made "
     "use used using find found look looking see seen search searching library database site website info information "
     "list known except excluding instead either neither ago since before after during while per via whose well hold "
-    "holds held regarding related relating involving kind kinds").split())
+    "holds held regarding related relating involving kind kinds but eg rx etc given added rather alternative usual "
+    "standard new novel randomized randomised controlled double blind open label anyone anybody already someone").split())
 QUESTION_WORDS = frozenset((
     # words that ask about an attempt, never what it tested
     "safe safely safety unsafe effective effectiveness efficacy efficacious efficiency work works worked working help helps "
@@ -645,6 +646,18 @@ QUESTION_WORDS = frozenset((
     "stopped stop stops terminated ended halted withdrawn suspended previously newly diagnosed dose doses dosage dosing "
     "patient patients people person persons individuals subjects participants alone monotherapy long term cost costs "
     "first line therapy therapies").split())
+# who the patients were and how far their disease had gone: a question's records may be listed without these words when no
+# record holds them all (adults with schizophrenia), and a list is never made of these words alone
+POPULATION = frozenset((
+    "women woman men man children child kids kid infants infant babies baby adults adult elderly older aged young youth "
+    "adolescents adolescent teenagers pediatric paediatric pregnant volunteers healthy advanced early late metastatic "
+    "locally recurrent relapsed refractory severe mild moderate acute chronic primary secondary heavily pretreated "
+    "untreated newly diagnosed hospitalized hospitalised outpatients inpatients").split())
+# words that say what kind of thing was given or how, never which: never enough to list records by
+GENERIC_NOUNS = frozenset((
+    "therapy therapies inhibitor inhibitors vaccine vaccines agent agents antibody antibodies blocker blockers drug drugs "
+    "treatment infusion injection injections tablet tablets placebo combination regimen nasal oral intravenous topical "
+    "inhaled subcutaneous intrathecal local systemic low high dose daily weekly standard care").split())
 # describing words that are part of a name where a record pairs them with the word before ("cell therapy", "radiation
 # therapy"), and set aside elsewhere ("therapies for ALS", "bevacizumab therapy")
 NAME_PARTS = frozenset("therapy therapies".split())
@@ -665,6 +678,7 @@ READ_NOT = {"or": "or", "either": "or", "not": "not", "without": "not", "except"
             "vs": "vs", "v": "vs", "versus": "vs", "compared": "vs", "comparing": "vs", "compare": "vs", "comparison": "vs",
             "than": "vs", "instead": "vs"}
 NOT_READ_LINES = {
+    "phase": "The phase is not searched: these attempts are of any phase.",
     "or": "“Or” is not read: these attempts name every word. Search each name on its own for either.",
     "not": "“Not” is not read: these attempts name every word, the one after “not” too.",
     "vs": "DeepFind does not compare attempts: these name every word, in the same trial."}
@@ -673,9 +687,12 @@ NUMERALS = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii
          "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 # a treatment the patients had before, joined to its word in questions and records alike (A-99-6)
 HISTORY = frozenset("resistant refractory naive pretreated intolerant experienced exposed failed sensitive treated".split())
+# joined across a space only before a condition's word ("imatinib refractory GIST"); the rest only inside one hyphenated
+# word ("insulin-treated"), never after a word on its own ("Has bevacizumab failed?": A-100-1)
+HISTORY_SPACED = frozenset("resistant refractory intolerant pretreated experienced sensitive".split())
 NO_JOIN = frozenset((
     "or and relapsed recurrent progressive primary secondary advanced metastatic cell lymphoma leukemia myeloma cancer "
-    "disease tumor carcinoma previously heavily newly multiply castrate castration with not").split())
+    "disease tumor carcinoma previously heavily newly multiply castrate castration hormone with not").split())
 BRITISH = [(re.compile(p), r) for p, r in (
     (r"aem", "em"), (r"\boes(?=oph|tr)", "es"), (r"\boed(?=em)", "ed"), (r"paed", "ped"), (r"\bfoet", "fet"),
     (r"\bcaesar", "cesar"), (r"\bgynaec", "gynec"), (r"\banaesth", "anesth"), (r"\bfaec", "fec"), (r"\baetiol", "etiol"),
@@ -722,7 +739,16 @@ OTHER_NAMES = dict(BRANDS, **{
     "gbm": "glioblastoma", "glioblastoma": "gbm", "brain cancer": ["glioblastoma", "glioma", "brain cancer"],
     "brain tumor": ["glioblastoma", "glioma"], "radiation": "radiotherapy", "radiotherapy": "radiation",
     "il2": "interleukin 2", "interleukin 2": "il2", "cin": "cervical intraepithelial neoplasia",
-    "chemo": "chemotherapy", "nk cell": "natural killer cell"})
+    "chemo": "chemotherapy", "nk cell": "natural killer cell", "cml": ["chronic myeloid leukemia", "chronic myelogenous leukemia"],
+    "chronic myeloid leukemia": "chronic myelogenous leukemia", "chronic myelogenous leukemia": "chronic myeloid leukemia",
+    "dlbcl": "diffuse large b cell lymphoma", "mds": "myelodysplastic syndrome", "mcrc": "metastatic colorectal cancer",
+    "niddm": "type 2 diabetes", "dm2": "type 2 diabetes", "iddm": "type 1 diabetes", "juvenile diabetes": "type 1 diabetes",
+    "insulin dependent diabetes": "type 1 diabetes", "diabetes mellitus": "diabetes", "hematologic": "hematological",
+    "hematological": "hematologic", "sle": ["systemic lupus erythematosus", "lupus"], "chf": "heart failure",
+    "congestive heart failure": "heart failure", "a fib": "atrial fibrillation", "tdm1": "t dm1",
+    "ado trastuzumab emtansine": "t dm1", "5 fluorouracil": "fluorouracil", "interleukin 15": "il15", "il15": "interleukin 15",
+    "postop": "postoperative", "post surgical": "postoperative", "fib": "atrial fibrillation",
+    "bowel preparation": "colonoscopy prep", "bowel prep": "colonoscopy prep"})
 for _brand, _generic in list(OTHER_NAMES.items()):          # a generic name finds a record that gives only the brand
     if isinstance(_generic, str) and " " not in _brand and " " not in _generic and _brand.isalpha() and len(_brand) > 3:
         OTHER_NAMES.setdefault(_generic, _brand)
@@ -750,7 +776,8 @@ Q_LIMIT = 300                                     # characters of a question rea
 def _items(text: str) -> list:
     """[(k, shown, word)]: the words of text as the search reads them, in questions and records alike, k being the place
     of the typed word each came from (a hyphenated word gives several)."""
-    t = CONTROL.sub("", unicodedata.normalize("NFKC", text or "").translate(INVISIBLE).translate(DASHES))
+    t = CONTROL.sub("", unicodedata.normalize("NFKC", (text or "").translate(SUPERSCRIPTS)).translate(INVISIBLE)
+                    .translate(DASHES))
     out = []
     for k, raw in enumerate(re.findall(r"[^\s,;:!?()\[\]{}\"“”‘’/|<>=*&#@^~`\\]+", t)):
         shown = raw.strip(".'’-+") or raw
@@ -767,16 +794,25 @@ def _items(text: str) -> list:
         for rx, rep in BRITISH:
             w = rx.sub(rep, w)
         parts = [p for p in re.split(r"[^a-z0-9]+", w) if p]
+        split = []
+        for p in parts:                                        # type1, stage4, cin3: the word and its number (A-100-5)
+            m = re.fullmatch(r"(stage|type|grade|class|phase|cin|tier|level)([0-9]+[abc]?)", p)
+            split += [m.group(1), m.group(2)] if m else [p]
+        parts = split
         joined = []
         for j, p in enumerate(parts):
-            if joined and re.fullmatch(r"[a-z]{1,6}", joined[-1]) and p[0].isdigit():
+            if joined and joined[-1] in NUMBERED:
+                joined.append(p)                               # type-1 stays type 1, read as a numeral below
+            elif joined and re.fullmatch(r"[a-z]{1,6}", joined[-1]) and p[0].isdigit():
                 joined[-1] += p                                # IL-15, COVID-19, TAK-559
             elif joined and re.fullmatch(r"[0-9]+", joined[-1]) and re.fullmatch(r"[a-z]{1,4}", p) and j == len(parts) - 1:
                 joined[-1] += p                                # 5-FU
             else:
                 joined.append(p)
+        joined = [re.sub(r"^m?(folfox|folfiri|folfirinox|capox|xelox)[0-9]*$", r"\1", p) for p in joined]
         out += [(k, shown, _stem(p)) for p in joined] + [(k, shown, x) for x in extra]
     words = [w for _, _, w in out]
+    extra_items = []
     numeral = [False] * len(words)
     for i in range(1, len(words)):
         m = re.fullmatch(r"(i{1,3}|iv|vi{0,3}|ix|x|one|two|three|four|five|six|seven|eight|nine|ten|[0-9]+)([abc]?)",
@@ -785,11 +821,18 @@ def _items(text: str) -> list:
             words[i] = str(NUMERALS.get(m.group(1), m.group(1))) + m.group(2)   # type I, stage IIIB, stage four, II/III
             numeral[i] = True
         if words[i] in HISTORY and re.fullmatch(r"[a-z][a-z0-9]+", words[i - 1]) and words[i - 1] not in NO_JOIN \
-                and words[i - 1] not in FUNCTION_WORDS and words[i - 1] not in HISTORY:
-            words[i - 1] += words[i]                           # lamivudine-resistant: lamivudineresistant, resistant
-        if words[i - 1] == "non" and words[i].isalpha():
-            words[i - 1], words[i] = "non" + words[i], ""     # non-small: nonsmall
-    return [(k, s, w) for (k, s, _), w in zip(out, words)]  # "" where a word was joined to the one before
+                and words[i - 1] not in FUNCTION_WORDS and words[i - 1] not in HISTORY and words[i - 1] not in QUESTION_WORDS:
+            hyphen = out[i][0] == out[i - 1][0]
+            nxt = [w for w in words[i + 1:i + 3]]
+            before_name = bool(nxt) and nxt[0] not in FUNCTION_WORDS and nxt[0] not in QUESTION_WORDS
+            chained = len(nxt) == 2 and nxt[0] in ("or", "and") and nxt[1] in HISTORY
+            if hyphen or (words[i] in HISTORY_SPACED and (before_name or chained)):
+                if chained:                                    # Imatinib Refractory or Intolerant: both joined
+                    extra_items.append((out[i + 2][0], out[i + 2][1], words[i - 1] + nxt[1]))
+                words[i - 1] += words[i]                       # lamivudine-resistant: lamivudineresistant, resistant
+        if words[i - 1] in ("non", "post") and words[i].isalpha():
+            words[i - 1], words[i] = words[i - 1] + words[i], ""     # non-small: nonsmall; post-operative
+    return [(k, s, w) for (k, s, _), w in zip(out, words)] + extra_items  # "" where joined to the word before
 
 
 def _tokens(s: str, data: bool = False) -> list:
@@ -815,24 +858,64 @@ OTHER = {}                                          # the table as the search re
 for _name, _others in OTHER_NAMES.items():
     OTHER[_phrase(_name)] = [_phrase(o) for o in ([_others] if isinstance(_others, str) else _others)]
 BRAND_NAMES = frozenset(_phrase(b) for b, g in BRANDS.items() if not FORMULATIONS.search(g))   # Onivyde is one
+OTHER_BY_WORD = {}                                  # each word -> the names in the table that hold it, with their pattern
+for _name, _others in OTHER.items():
+    _rx = re.compile(r"(?<![a-z0-9])" + re.escape(_name) + r"(?![a-z0-9])")
+    for _w in set(_name.split()):
+        OTHER_BY_WORD.setdefault(_w, []).append((_name, _rx, _others))
 SHOWN_NAME = {}                                     # an other name as written in the table, for the answer to say
 for _name, _others in OTHER_NAMES.items():
     for _x in [_name] + ([_others] if isinstance(_others, str) else list(_others)):
         SHOWN_NAME.setdefault(_phrase(_x), _x)
-del _name, _others, _x
+del _name, _others, _x, _rx
+def _heads(condition: str) -> frozenset:
+    """the words a condition is about: the last word of each part ("Atrial Fibrillation or Flutter"), the first of an
+    inverted one ("Carcinoma, Non-Small-Cell Lung"), and an abbreviation in brackets ("(HS)"); "mellitus" and numbers do
+    not end a part. A drug pairs with one word of a condition only through one of these (A-100-2)."""
+    heads = set(_tokens(" ".join(re.findall(r"\(([^)]*)\)", condition))))
+    plain = re.sub(r"\([^)]*\)", " ", condition)
+    for k, part in enumerate(re.split(r",|;|/| or | and | of ", plain)):     # Cancer of the Urothelium: cancer
+        ws = [w for w in _tokens(part) if not w.isdigit() and w not in ("mellitu", "mellitus") and len(w) > 1]
+        while ws and ws[-1] in PEOPLE:                        # Head and Neck Cancer Subjects: cancer
+            ws.pop()
+        if ws:
+            heads.add(ws[-1])
+            if ws[-1] in GENERIC_HEADS and len(ws) > 1:
+                heads.add(ws[-2])                              # Crohn's Disease: crohn too
+            if k == 0 and "," in plain:
+                heads.add(ws[0])
+    return frozenset(heads)
+
+
+GENERIC_HEADS = frozenset("disease syndrome disorder infection condition injury deficiency failure".split())
+PEOPLE = frozenset("patient subject participant volunteer people person adult child children women men".split())
+SURFACE = {}                                        # a word as read -> as the records write it, for "did you mean"
 DF = {}                                             # how many records hold each word in what they tested or studied
 for _i, _r in enumerate(INDEX):                    # read once when the function loads
     _r["_n"] = _i
     _r["_T"] = [frozenset(_tokens(x, data=True)) for x in _r["T"]]
     _r["_F"] = [bool(FORMULATIONS.search(x)) for x in _r["T"]]
     _r["_Tall"] = frozenset().union(*_r["_T"]) if _r["_T"] else frozenset()
+    _r["_Tnf"] = frozenset().union(*[t for t, f in zip(_r["_T"], _r["_F"]) if not f]) if _r["_T"] else frozenset()
     _r["_C"] = [frozenset(_tokens(x, data=True)) for x in _r["C"]]
+    _r["_H"] = [_heads(x) for x in _r["C"]]
     _r["_all"] = frozenset(_tokens(_r["all"], data=True))
+    _r["_seq"] = " " + " ".join(w for w in _tokens(_r["all"]) if w not in FUNCTION_WORDS) + " "
     for _w in _r["_Tall"].union(*_r["_C"]):
         DF[_w] = DF.get(_w, 0) + 1
+    for _x in _r["T"] + _r["C"]:
+        for _, _shown, _w in _items(_x):
+            if _w and re.fullmatch(r"[A-Za-z][a-z]+", _shown):
+                SURFACE.setdefault(_w, _shown.lower())
 del _i, _r
 VOCAB = frozenset(DF)
+POSTINGS = {}                                       # each word -> the records holding it in what they tested or studied
+for _r in INDEX:
+    for _w in _r["_Tall"].union(*_r["_C"]):
+        POSTINGS.setdefault(_w, []).append(_r)
+del _r
 COND_VOCAB = frozenset(w for r in INDEX for c in r["_C"] for w in c)
+TESTED_VOCAB = frozenset(w for r in INDEX for w in r["_Tall"])
 SPECIFIC = max(3, len(INDEX) // 10)                 # a word held by at most a tenth of the records
 SUGGEST = sorted(w for w in VOCAB if len(w) > 3 and w.isalpha() and w not in FUNCTION_WORDS and w not in QUESTION_WORDS)
 # words that only qualify a name: the records for these alone never stand for a question (recurrent abortion)
@@ -843,7 +926,7 @@ MODIFIERS = frozenset((
 
 
 def _specific(words) -> bool:
-    return any(DF.get(w, 0) <= SPECIFIC and not w.isdigit() and len(w) > 1 for w in words)
+    return any(DF.get(w, 0) <= SPECIFIC and not w.isdigit() and len(w) > 1 and w not in GENERIC_NOUNS for w in words)
 
 
 def _variants(phrase: str) -> list:
@@ -852,10 +935,11 @@ def _variants(phrase: str) -> list:
     seen, out, used = {phrase: False}, [phrase], []
     for _ in range(2):
         for v in list(out):
-            for name, others in OTHER.items():
-                if re.search(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", v):
+            names = {x[0]: x for w in set(v.split()) for x in OTHER_BY_WORD.get(w, ())}
+            for name, rx, others in names.values():
+                if rx.search(v):
                     for o in others:
-                        nv = re.sub(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", o, v)
+                        nv = rx.sub(o, v)
                         if nv not in seen and len(out) < 32:
                             seen[nv] = seen[v] or name in BRAND_NAMES
                             out.append(nv)
@@ -866,15 +950,18 @@ def _variants(phrase: str) -> list:
 
 def _score(r: dict, want: frozenset, brand: bool) -> int:
     """2: every word in one thing tested or one condition; 1: in all it tested together, or in what it tested and one
-    condition, each side holding a word few records share; 0: not found."""
+    condition, the tested side holding a word few records share and the condition side two words of it or the word it
+    is about (its head: cancer, diabetes; never "cell" of non-small cell); 0: not found. A brand reads only what was tested in no other formulation."""
     if any(want <= t and not (brand and f) for t, f in zip(r["_T"], r["_F"])) or any(want <= c for c in r["_C"]):
         return 2
-    if want <= r["_Tall"] and not (brand and any(r["_F"])):
+    tested_all = r["_Tnf"] if brand else r["_Tall"]
+    if want <= tested_all:
         return 1
-    tested = want & r["_Tall"]
-    if tested and _specific(tested) and not (brand and any(r["_F"])):
-        for c in r["_C"]:
-            if want <= r["_Tall"] | c and _specific(want & c - tested):
+    tested = want & tested_all
+    if tested and _specific(tested):
+        for c, h in zip(r["_C"], r["_H"]):
+            side = want - tested
+            if want <= tested_all | c and (side & h or len(side) > 1):
                 return 1
     return 0
 
@@ -882,11 +969,16 @@ def _score(r: dict, want: frozenset, brand: bool) -> int:
 def _find_words(words: list) -> tuple:
     """[(score, record)] for a list of name words, best match first, and the other names used."""
     variants, used = _variants(" ".join(words))
-    hits = []
-    for r in INDEX:
-        best = max((_score(r, w, b) for w, b in variants), default=0)
-        if best:
-            hits.append((best, r))
+    best = {}
+    for want, brand in variants:                       # only records holding every word can be found (POSTINGS)
+        if not want or any(w not in POSTINGS for w in want):
+            continue
+        for r in min((POSTINGS[w] for w in want), key=len):
+            if r["_n"] not in best or best[r["_n"]][0] < 2:
+                sc = _score(r, want, brand)
+                if sc and sc > best.get(r["_n"], (0,))[0]:
+                    best[r["_n"]] = (sc, r)
+    hits = list(best.values())
     hits.sort(key=lambda h: (-h[0], -TIERS[h[1]["r"]][1], h[1]["_n"]))
     return hits, used
 
@@ -903,11 +995,15 @@ def understand(q: str) -> dict:
     for i, w in enumerate(words):
         if w == "phase" and i + 1 < len(words) and words[i + 1].isdigit():
             role[i] = role[i + 1] = "aside"                   # phase 3: a part of a trial, not what it tested
+            if "phase" not in unread:
+                unread.append("phase")                         # never "Yes" for it (A-100-13)
         elif w in ("stopped", "stop", "terminated", "ended", "halted") and i + 1 < len(words) and words[i + 1] == "early":
             role[i] = role[i + 1] = "aside"
     for i, w in enumerate(words):
         if role[i] == "aside" or not w:
             continue
+        if w in HISTORY and i and words[i - 1].endswith(w) and len(words[i - 1]) > len(w):
+            continue                                          # the second half of a joined word: a name, never a question
         if w in READ_NOT and READ_NOT[w] not in unread:
             unread.append(READ_NOT[w])
         asks |= w in ASKS
@@ -954,51 +1050,85 @@ def _on_record(word: str) -> bool:
                                 for name, others in OTHER.items())
 
 
+def _rest_listable(rest: list, dropped: list) -> bool:
+    """Records for part of a question are listed only when what was left out says who or how far (adults, advanced),
+    or what is kept names something tested that few records share; never a list for a generic leftover such as
+    "cancer", "kidney" or "inhibitor" (A-100-4)."""
+    if not rest:
+        return False
+    others = [w for w in dropped if w not in POPULATION]
+    if not others:
+        return any(w not in POPULATION and not w.isdigit() and len(w) > 1 for w in rest)
+    return len(others) < len(rest) and any(w in TESTED_VOCAB and _specific([w]) for w in rest)
+
+
 def search(q: str) -> dict:
     """The answer to q: kind (match, some_words, none, no_words), hits, the other names used, the names no record holds
-    with the closest word on record, the names the hits match (some_words), and what each name finds on its own."""
+    with the closest word on record, the names the hits match (some_words), and what each typed name finds on its own,
+    counted as its own search would answer it."""
     u = understand(q)
     names = [u["words"][i] for i in u["names"]]
     out = dict(u, hits=[], others=[], off=[], suggest={}, matched=[], each=[])
     if not names:
         out["kind"] = "no_words"
         return out
+    typed = set(names)
     hits, used = _find_words(names)
-    out["others"] = used
+    out["others"] = [(n, o) for n, o in used if set(n.split()) <= typed]
     if hits:
         out.update(kind="match", hits=hits)
         return out
     off = [w for w in names if not _on_record(w)]
     on = [w for w in names if w not in off]
     out["off"] = off
-    for w in off:
-        near = [x for x in difflib.get_close_matches(w, SUGGEST, n=3, cutoff=0.84) if x[0] == w[0]] if len(w) > 3 else []
-        if near:
-            out["suggest"][w] = near[0]
+    for w in off:                                             # the closest word on record; of near ties, the commonest
+        near = [x for x in difflib.get_close_matches(w, SUGGEST, n=5, cutoff=0.78) if x[0] == w[0]] if len(w) > 3 else []
+        score = {x: difflib.SequenceMatcher(None, w, x).ratio() for x in near}
+        if near and score[near[0]] >= 0.86:
+            pick = max((x for x in near if score[x] >= score[near[0]] - 0.1), key=lambda x: (DF.get(x, 0), score[x]))
+            out["suggest"][w] = SURFACE.get(pick, pick)
     if not on:
         out["kind"] = "none"
         return out
     out["kind"] = "some_words"
-    if off and any(w not in MODIFIERS and not w.isdigit() and len(w) > 1 for w in on):
-        rest, used = _find_words(on)
-        if rest:
-            out.update(hits=rest, matched=on, others=used)
-            return out
-    units, cur = [], []
-    for i in u["names"]:                                      # type 1 stays together
-        w = u["words"][i]
-        if cur and (w.isdigit() or len(w) == 1) and u["words"][cur[-1]] in NUMBERED | VOCAB:
-            cur.append(i)
+    for rest, dropped in ((on, off), ([w for w in on if w not in POPULATION], off + [w for w in on if w in POPULATION])):
+        if dropped and _rest_listable(rest, dropped):
+            found, used = _find_words(rest)
+            if found:
+                out.update(hits=found, matched=rest, others=[(n, o) for n, o in used if set(n.split()) <= typed])
+                return out
+    # what each typed name finds on its own: the longest runs of adjacent typed names that find something, each counted
+    # as its own search answers it, so a count always equals what its link shows (A-100-7)
+    shown, word_at = {}, {}
+    for k, sh, w in u["items"]:
+        shown.setdefault(k, sh)
+        word_at.setdefault(k, w)
+    blocks = []                                               # a number stays with its word: "type I", "stage four"
+    for k in dict.fromkeys(u["items"][i][0] for i in u["names"]):
+        if blocks and k == blocks[-1][-1] + 1 and word_at[blocks[-1][-1]] in NUMBERED \
+                and re.fullmatch(r"[0-9]+[abc]?", word_at[k]):
+            blocks[-1].append(k)
         else:
-            if cur:
-                units.append(cur)
-            cur = [i]
-    units.append(cur)
-    for unit in units:
-        ws = [u["words"][i] for i in unit if u["words"][i] in on]
-        if ws and not all(len(w) == 1 or w.isdigit() for w in ws):
-            shown = " ".join(dict.fromkeys(u["items"][i][1] for i in unit))
-            out["each"].append((shown, len(_find_words(ws)[0])))
+            blocks.append([k])
+    j = 0
+    while j < len(blocks):
+        best = None
+        for end in range(len(blocks), j, -1):
+            run = [k for b in blocks[j:end] for k in b]
+            if any(b != a + 1 for a, b in zip(run, run[1:])) or (end - j == len(blocks) and len(blocks) > 1):
+                continue
+            text = " ".join(shown[k] for k in run)
+            sub = understand(text)
+            if not sub["names"]:
+                best = best or (end, text, 0)                 # a word set aside on its own still has its place, with 0
+                continue
+            n = len(_find_words([sub["words"][i] for i in sub["names"]])[0])
+            if n or end == j + 1:
+                best = (end, text, n)
+                break
+        end, text, n = best
+        out["each"].append((text, n))
+        j = end
     return out
 
 
@@ -1013,13 +1143,22 @@ def find(q: str) -> list:
 
 
 def _within(rows: list, text: str) -> list:
-    """Search within: the attempts whose whole record, what they measured and why they stopped included, has every word
-    (whole words, read as the search reads them, other names included)."""
+    """Search within: the attempts whose whole record, what they measured and why they stopped included, has the words
+    typed together, in that order (whole words, read as the search reads them, other names included: A-100-15)."""
     ws = [w for w in _tokens((text or "")[:Q_LIMIT]) if w not in FUNCTION_WORDS]
     if not ws:
         return rows
-    variants = [w for w, _ in _variants(" ".join(ws))[0]]
-    return [x for x in rows if any(v <= x[1]["_all"] for v in variants)]
+    phrases = [" " + " ".join(ws) + " "] + [" " + o + " " for o in _variants_text(" ".join(ws))]
+    return [x for x in rows if any(ph in x[1]["_seq"] for ph in phrases)]
+
+
+def _variants_text(phrase: str) -> list:
+    """the phrase's other names as phrases, in their own word order"""
+    out = []
+    for name, rx, others in {x[0]: x for w in set(phrase.split()) for x in OTHER_BY_WORD.get(w, ())}.values():
+        if rx.search(phrase):
+            out += [rx.sub(o, phrase) for o in others]
+    return out
 
 
 def _order(rows: list, order: str) -> list:
@@ -1087,10 +1226,10 @@ def answer_list(hits: list, st: dict, base: str, noun: tuple, orders: tuple) -> 
             + (" checked" if kinds_on is None or k in kinds_on else "") + f"> {e(KINDS[k])}<span>{count[k]:,}</span></label>"
             for k in kinds_all)
         boxes_o = "".join(
-            f'<label{"" if oc[k] else " class=off"}><input type="checkbox" name="other" value="{k}"'
-            + (" checked" if oc[k] and (others_on is None or k in others_on) else "") + ("" if oc[k] else " disabled")
+            f'<label><input type="checkbox" name="other" value="{k}"'
+            + (" checked" if others_on is None or k in others_on else "")
             + f"> {e(FLAG_NO if k == 'no' else FLAG_UNCLEAR)}<span>{oc[k]:,}</span></label>"
-            for k in ("no", "unclear"))
+            for k in ("no", "unclear") if oc[k]) or '<p class="none">None, as the records stand now.</p>'
         place = f"Search these {_n(n, noun[0], noun[1])}"
         hidden = (f'<input type="hidden" name="q" value="{e(st["q"], quote=True)}">' if st.get("q") else "")
         hidden += (f'<input type="hidden" name="order" value="{e(order)}">' if order != default_order else "")
@@ -1235,15 +1374,18 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
     mistyped = re.search(r"(?i)(?<![a-z0-9])d\s?f[\s-]?[0-9][0-9\s-]{4,}", text)
     if not (isinstance(looked, Reply) and looked.reason == "not_an_id") or mistyped:
         if not isinstance(looked, Reply):              # an issued ID: its record, never indexed at a search address
-            if as_json:
-                return looked[0], dict(looked[1], **{"X-Robots-Tag": "noindex"}), looked[2]
             rest = re.sub(r"(?i)(?<![a-z0-9])(?:d\s?f[\s-]?[0-9][0-9\s-]{8,}[0-9]|nct\s?[0-9]{8})(?![0-9])|\b(?:deepfind|"
                           r"record|id|version|v[0-9]+|latest|previous)\b", " ", text)
             if not search(rest)["names"]:
-                return looked
+                return (looked[0], dict(looked[1], **{"X-Robots-Tag": "noindex"}), looked[2]) if as_json else looked
             where = looked[1].get("Location", "")    # an ID and other words (A-99-23): both ways on, neither dropped
+            if as_json:                                # as data too (A-100-16)
+                words = " ".join(rest.split())
+                data = {"q": text, "answer": "id_and_words", "record": "https://deepfind.com" + re.sub(r"\.json$", "", where),
+                        "search": "https://deepfind.com/search.json?q=" + urllib.parse.quote_plus(words), "words": words}
+                return 200, JSON_HEAD, (json.dumps(data, ensure_ascii=False) + "\n").encode("utf-8")
             inner = (f'<p class="asked">Has this been tried? “{e(text)}”</p><div class="answer" role="status" '
-                     f'data-reason="id_and_words"><b>What you typed holds a DeepFind ID and other words.</b><p>'
+                     f'data-reason="id_and_words"><b>What you typed holds an ID and other words.</b><p>'
                      f'<a href="{e(where, quote=True)}">Open the record</a> or <a href="/search?q='
                      f'{e(urllib.parse.quote_plus(" ".join(rest.split())), quote=True)}">search for “{e(" ".join(rest.split()))}”'
                      '</a>.</p></div>')
@@ -1258,6 +1400,11 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
                  f'<b>{e(looked.head)}</b><p>{e(looked.text)}</p></div>'
                  '<p class="hint">What you typed reads as a DeepFind ID, so this is the ID lookup\'s answer, not a search. '
                  'To search, describe what you want to try in words.</p>')
+        words = " ".join(re.sub(r"(?i)(?<![a-z0-9])d\s?f[\s-]?[0-9][0-9\s-]{4,}[0-9]|\b(?:deepfind|record|id|version|v[0-9]+)\b",
+                                " ", text).split())
+        if words and search(words)["names"]:           # the other words are not dropped (A-100-16)
+            inner += (f'<p class="hint">Or <a href="/search?q={e(urllib.parse.quote_plus(words), quote=True)}">search for '
+                      f'“{e(words)}”</a>.</p>')
         page_ = spage(f"{looked.head} | DeepFind", "The answer of DeepFind's ID lookup.",
                       ASK.replace('value=""', f'value="{e(text, quote=True)}"', 1) + inner, BAR_ANSWER, MENU_SEARCH,
                       "noindex, follow")
@@ -1268,10 +1415,14 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
         kind = "yes" if says_yes(found) else "found"
     headline = {"yes": "Yes. We found " + _n(len(hits), "attempt", "attempts") + ".",
                 "found": "We found " + _n(len(hits), "attempt", "attempts") + ".",
-                "some_words": "No record matches all of this.", "none": "No record of this yet.",
+                "some_words": "No record matches all of this.",
+                "none": "No record of this as written." if found["suggest"] else "No record of this yet.",
                 "no_words": "Your question names nothing to search for."}[kind]
-    shown_of = {}
-    for _, shown, w in found["items"]:
+    shown_of, items = {}, found["items"]
+    for i, (k, shown, w) in enumerate(items):
+        nxt = items[i + 1] if i + 1 < len(items) else None
+        if nxt and nxt[2] in HISTORY and w.endswith(nxt[2]) and len(w) > len(nxt[2]) and nxt[0] != k:
+            shown = f"{shown} {nxt[1]}"                         # joined across a space: both typed words
         shown_of.setdefault(w, shown)
     aside = list(dict.fromkeys(found["aside"]))
     off = list(dict.fromkeys(shown_of.get(w, w) for w in found["off"]))
@@ -1280,9 +1431,9 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
     said = (("Searched for: " + " ".join(found["searched"]) + "." if found["searched"] else "")
             + (" Also searched as: " + ", ".join(f"{o} for {n}" for o, n in others) + "." if others else "")
             + (" Set aside: " + ", ".join(aside) + "." if aside else "")).strip()
-    missing = ("No record names: " + ", ".join(off) + "." if off else "") + "".join(
-        f" Did you mean {v}?" for w, v in found["suggest"].items())
-    unread = [NOT_READ_LINES[x] for x in found["unread"]]
+    missing = ("Not in what any record tested or the conditions it studied: " + ", ".join(off) + "." if off else "") \
+        + "".join(f" Did you mean {v}?" for w, v in found["suggest"].items())
+    unread = [NOT_READ_LINES[x] for x in found["unread"]] if kind in ("yes", "found") else []
     note = {"found": NOT_A_VERDICT, "some_words": SOME_WORDS_NOTE, "none": NO_RECORD_NOTE, "no_words": NO_WORDS_NOTE}.get(kind)
     if as_json:
         order = [h[1] for h in _order([h for h in hits if h[1]["a"] == "yes"], "match")
@@ -1322,7 +1473,7 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
         head.append(f'<p class="sub">{e(SOME_WORDS_NOTE)}</p><p class="said">{e(said)}</p>'
                     + (f'<p class="said">{e(missing.strip())}</p>' if missing else "")
                     + '<p class="said">Each on its own:</p><ul class="each">'
-                    + "".join(f"<li>{link(w)}: {e(_n(n, 'attempt', 'attempts') if n else 'no record')}</li>"
+                    + "".join(f"<li>{link(w) if n else e(w)}: {e(_n(n, 'attempt', 'attempts') if n else 'no record')}</li>"
                               for w, n in found["each"]) + "</ul></header>")
         body = "\n".join(head)
     else:
