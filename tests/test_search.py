@@ -106,17 +106,16 @@ def test_a_list_runs_over_pages_of_50_and_says_where_it_continues():
 def test_the_data_for_programs_has_every_field_the_api_page_names():
     data = json.loads(get("/search.json?q=" + quote(build.SEARCH_EXAMPLES[3]))[2])
     assert data["answer"] == "found" and data["note"] == build.NOT_A_VERDICT
-    fields = {"q", "answer", "headline", "count", "count_matched", "count_elsewhere", "count_against_own_claim",
-              "count_not_or_unclear", "searched", "set_aside", "not_on_record", "did_you_mean", "matched", "each_word",
-              "other_names", "not_read", "words_past_cut", "ids", "records", "note"}
+    fields = {"q", "answer", "headline", "count", "count_against_own_claim", "count_not_or_unclear", "searched",
+              "set_aside", "not_on_record", "did_you_mean", "each_word", "other_names", "not_read", "words_past_cut", "ids",
+              "records", "note"}
     assert set(data) == fields
     record_fields = {"id", "url", "version", "summary", "matched_in", "where", "failure_type", "confidence_tier",
                      "counts_against_claim", "known_problem", "answer_may_be_unclear"}
     for x in data["records"]:
         assert set(x) == record_fields and x["url"] == f"https://deepfind.com/r/{x['id']}"
-    for word in fields | record_fields | {"yes", "found", "in_text", "some_words", "none", "no_words", "no_question",
-                                          "tested", "tested_in_condition", "condition", "alongside", "title",
-                                          "terms", "text", "as"}:
+    for word in fields | record_fields | {"yes", "found", "some_words", "none", "no_words", "no_question",
+                                          "tested", "tested_in_condition", "condition", "as"}:
         assert f"`{word}`" in build.SEARCH_JSON, word
     yes = json.loads(get("/search.json?q=" + quote(build.SEARCH_EXAMPLES[1]))[2])
     assert yes["answer"] == "yes" and "note" not in yes
@@ -194,17 +193,16 @@ def test_a_question_no_record_holds_whole_says_so_and_what_each_word_finds():
     odd = word_in_no_record()
     data = json.loads(get("/search.json?q=" + quote(f"{name} {odd}"))[2])
     alone = json.loads(get("/search.json?q=" + quote(name))[2])
-    assert data["answer"] == "some_words" and data["headline"] == "No record names all of this."
+    assert data["answer"] == "some_words" and data["headline"] == "No attempt names all of this."
     assert data["not_on_record"] == [odd] and data["ids"] == [] and data["note"] == build.SOME_WORDS_NOTE
     assert {"words": name, "count": alone["count"], "searched": True} in data["each_word"]
     assert {"words": odd, "count": 0, "searched": True} in data["each_word"]
     _, _, page = get("/search?q=" + quote(f"{name} {odd}"))
-    assert f"No record found for: {odd}." in page
+    assert html.escape(f"In no attempt's treatment or conditions: {odd}.", quote=True) in page
     assert "Yes." not in page.split("<h1>", 1)[1].split("</h1>", 1)[0]
-    # a word that says who took part is searched in the trial's own words, never left out to list the rest (round 5)
+    # a word that says who took part is never left out to list the rest, nor found in a title (round 5, round 7)
     data = json.loads(get("/search.json?q=" + quote(f"{name} in women"))[2])
-    assert data["answer"] == "in_text" and set(data["ids"]) < set(alone["ids"]) and not data["matched"]
-    assert all("women" in [w for p in x["where"] for w in p["words"]] for x in data["records"])
+    assert data["answer"] == "some_words" and data["ids"] == [] and "women" in data["not_on_record"]
     data = json.loads(get("/search.json?q=" + quote(odd))[2])
     assert data["answer"] == "none" and data["ids"] == [] and data["note"] == build.NO_RECORD_NOTE
 
@@ -256,24 +254,18 @@ def test_the_search_redefines_no_name_the_lookup_uses():
     assert not before & set(after), sorted(before & set(after))
 
 
-def test_a_record_listed_for_the_trials_own_words_says_where_each_word_is():
-    """round 5 (A-102-1, L-search-23): a record holding every word in the trial's own words is listed after the attempts
-    matched, saying where each word is and nothing it did not find; "Yes" counts only attempts that tested the name"""
-    r = next(r for r in lookup.INDEX if any(w.endswith("resistant") and len(w) > 12 for c in r["_C"] for w in c))
-    w = next(w for c in r["_C"] for w in c if w.endswith("resistant") and len(w) > 12)[:-len("resistant")]
-    data = json.loads(get("/search.json?q=" + quote(w))[2])
-    assert data["answer"] == "in_text" and r["i"] in data["ids"] and data["count_matched"] == 0
-    assert all(x["matched_in"] == "in_text" and x["where"] for x in data["records"]) and data["note"] == lookup.IN_TEXT_NOTE
-    assert data["headline"] == f"We found {len(data['ids'])} record{'' if len(data['ids']) == 1 else 's'} holding every word of this."
-    x = next(x for x in data["records"] if x["id"] == r["i"])
-    _, _, page = get("/search?q=" + quote(w))
-    said = "Your words in this record: " + "; ".join(", ".join(p["words"]) + ": " + lookup.WHERE[p["in"]] for p in x["where"])
-    assert html.escape(said, quote=True) in page
+def test_a_record_naming_the_words_only_outside_what_it_tested_and_studied_is_never_listed():
+    """round 7 (A-104, the ship gate): only attempts matched by what they tested and the conditions they studied are
+    listed; Steri-Drape is only what 20177 was compared with, so the answer is that no attempt names it, saying which
+    fields it read; "Yes" counts only attempts that tested the name"""
+    drape = json.loads(get("/search.json?q=" + quote("Steri-Drape"))[2])
+    assert drape["answer"] == "none" and drape["ids"] == [] and drape["note"] == build.NO_RECORD_NOTE
+    assert "what it tested or the conditions it studied" in build.NO_RECORD_NOTE
     surgery = json.loads(get("/search.json?q=" + quote("Has surgery been tried?"))[2])
     assert surgery["answer"] == "found" and "patients' condition" in surgery["headline"]
-    # never a comparator's record as what it tested: Steri-Drape is what 20177 was compared with
-    drape = json.loads(get("/search.json?q=" + quote("Steri-Drape"))[2])
-    assert drape["answer"] == "in_text" and drape["records"][0]["where"] == [{"in": "alongside", "words": ["Steri-Drape"]}]
+    assert all(x["matched_in"] in ("tested", "tested_in_condition", "condition") for x in surgery["records"])
+    assert all(p["in"] in ("tested", "condition") for x in surgery["records"] for p in x["where"])
+
 
 def test_the_cut_never_ends_inside_a_word_and_says_how_many_it_left():
     q = "is it " * 49 + "specifically sunitinib"

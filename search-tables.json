@@ -317,6 +317,9 @@
   "bcc": [
    "basal cell carcinoma"
   ],
+  "bcr abl": [
+   "bcr abl1"
+  ],
   "beleodaq": [
    "belinostat"
   ],
@@ -808,7 +811,8 @@
    "head neck cancer"
   ],
   "hnscc": [
-   "head neck squamous cell carcinoma"
+   "head neck squamous cell carcinoma",
+   "squamous cell head neck carcinoma"
   ],
   "hormone refractory": [
    "castrate resistant"
@@ -1336,7 +1340,8 @@
    "squamous cell cancer"
   ],
   "scchn": [
-   "head neck squamous cell carcinoma"
+   "head neck squamous cell carcinoma",
+   "squamous cell head neck carcinoma"
   ],
   "sclc": [
    "small cell lung cancer"

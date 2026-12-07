@@ -28,36 +28,6 @@
   ]
  ],
  [
-  "skin cancers",
-  "DF000000006597",
-  [
-   {
-    "in": "terms",
-    "words": [
-     "skin cancers"
-    ],
-    "as": {
-     "skin cancers": "cutaneous T-cell lymphoma"
-    }
-   }
-  ]
- ],
- [
-  "skin cancer",
-  "DF000000008052",
-  [
-   {
-    "in": "terms",
-    "words": [
-     "skin cancer"
-    ],
-    "as": {
-     "skin cancer": "Mycosis Fungoides"
-    }
-   }
-  ]
- ],
- [
   "liver cancer",
   "DF000000002717",
   [
@@ -82,7 +52,7 @@
      "Nexavar"
     ],
     "as": {
-     "Nexavar": "Sorafenib"
+     "Nexavar": "sorafenib"
     }
    },
    {
@@ -134,45 +104,6 @@
   ]
  ],
  [
-  "cutaneous T-cell lymphoma",
-  "DF000000008052",
-  [
-   {
-    "in": "terms",
-    "words": [
-     "cutaneous T-cell lymphoma"
-    ]
-   }
-  ]
- ],
- [
-  "bone marrow transplant",
-  "DF000000000680",
-  [
-   {
-    "in": "title",
-    "words": [
-     "bone marrow transplant"
-    ],
-    "as": {
-     "bone marrow transplant": "Stem Cell Transplantation"
-    }
-   }
-  ]
- ],
- [
-  "PD-L1",
-  "DF000000018916",
-  [
-   {
-    "in": "title",
-    "words": [
-     "PD-L1"
-    ]
-   }
-  ]
- ],
- [
   "hematologic malignancies",
   "DF000000014939",
   [
@@ -183,51 +114,6 @@
     ],
     "as": {
      "hematologic malignancies": "Myeloid Malignancies"
-    }
-   }
-  ]
- ],
- [
-  "insulin dependent diabetes",
-  "DF000000012417",
-  [
-   {
-    "in": "terms",
-    "words": [
-     "insulin dependent diabetes"
-    ],
-    "as": {
-     "insulin dependent diabetes": "type 1 diabetes"
-    }
-   }
-  ]
- ],
- [
-  "juvenile diabetes",
-  "DF000000012417",
-  [
-   {
-    "in": "terms",
-    "words": [
-     "juvenile diabetes"
-    ],
-    "as": {
-     "juvenile diabetes": "type 1 diabetes"
-    }
-   }
-  ]
- ],
- [
-  "chronic myelogenous leukemia",
-  "DF000000008052",
-  [
-   {
-    "in": "terms",
-    "words": [
-     "chronic myelogenous leukemia"
-    ],
-    "as": {
-     "chronic myelogenous leukemia": "chronic myeloid leukemia"
     }
    }
   ]
@@ -293,30 +179,6 @@
   ]
  ],
  [
-  "Sutent kidney cancer",
-  "DF000000011059",
-  [
-   {
-    "in": "condition",
-    "words": [
-     "kidney cancer"
-    ],
-    "as": {
-     "kidney cancer": "Renal Cell Carcinoma"
-    }
-   },
-   {
-    "in": "alongside",
-    "words": [
-     "Sutent"
-    ],
-    "as": {
-     "Sutent": "Sunitinib"
-    }
-   }
-  ]
- ],
- [
   "NSCLC",
   "DF000000001844",
   [
@@ -341,7 +203,7 @@
      "lung disease"
     ],
     "as": {
-     "lung disease": "COPD"
+     "lung disease": "Copd"
     }
    }
   ]
@@ -389,29 +251,6 @@
   ]
  ],
  [
-  "Acute Myeloid Leukemia (AML)",
-  "DF000000019110",
-  [
-   {
-    "in": "condition",
-    "words": [
-     "Myeloid",
-     "Leukemia"
-    ]
-   },
-   {
-    "in": "terms",
-    "words": [
-     "Acute",
-     "AML"
-    ],
-    "as": {
-     "AML": "acute myeloid leukemia"
-    }
-   }
-  ]
- ],
- [
   "haematological malignancies",
   "DF000000014939",
   [
@@ -422,6 +261,79 @@
     ],
     "as": {
      "haematological malignancies": "Myeloid Malignancies"
+    }
+   }
+  ]
+ ],
+ [
+  "HNSCC",
+  "DF000000003784",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "HNSCC"
+    ],
+    "as": {
+     "HNSCC": "Squamous Cell Head and Neck Carcinoma"
+    }
+   }
+  ]
+ ],
+ [
+  "Squamous Cell Head and Neck Carcinoma",
+  "DF000000003396",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "Squamous Cell Head Neck Carcinoma"
+    ],
+    "as": {
+     "Squamous Cell Head Neck Carcinoma": "SCCHN"
+    }
+   }
+  ]
+ ],
+ [
+  "kidney cancer",
+  "DF000000002911",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "kidney",
+     "cancer"
+    ],
+    "as": {
+     "kidney": "Renal"
+    }
+   }
+  ]
+ ],
+ [
+  "TB",
+  "DF000000011350",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "TB"
+    ]
+   }
+  ]
+ ],
+ [
+  "NSCLC",
+  "DF000000005239",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "NSCLC"
+    ],
+    "as": {
+     "NSCLC": "Non-small Cell Cell Lung Cancer"
     }
    }
   ]
