@@ -685,10 +685,10 @@ CLAIM_VERB = re.compile(r" (?:meets this trial's primary outcome|can be used saf
 CONDITIONS = "Conditions listed in the registry: "
 NOT_A_VERDICT = "Each reports what happened in one attempt, not a verdict: none of them answers that question by itself."
 NO_RECORD_NOTE = ("No record found does not mean it has never been tried: DeepFind holds only the records it has issued so far, "
-                  "and finds one only by what it tested and the conditions it studied, not by what it measured or why it "
-                  "stopped (Search within, on an answer, reads those).")
-SOME_WORDS_NOTE = ("No attempt on record holds every name in this question. The words no record names are listed; the attempts "
-                   "listed, if any, name the rest, and none of them answers the question by itself.")
+                  "and no word of this question is in any of them, in what it tested, the conditions it studied or anywhere "
+                  "else in its text.")
+SOME_WORDS_NOTE = ("No record holds every word of this question, anywhere in its text. The words no record holds are listed; the "
+                   "attempts listed, if any, hold the rest, and none of them answers the question by itself.")
 NO_WORDS_NOTE = ("DeepFind finds attempts by what a trial tested or the condition it studied, for example a drug or a disease, "
                  "and every word of this question describes or asks rather than names.")
 CUT_TESTED = re.compile(r",? (?:compared with|added to|given with) .*$")
@@ -729,6 +729,7 @@ SEARCH_CSS = """
 .showing{margin:.7rem 0 0;font-size:.92rem}
 .hits .flag{margin:.25rem 0 0;font-size:.86rem;color:var(--muted)}
 .said{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.where{margin:.25rem 0 0;font-size:.85rem;font-style:italic;color:var(--muted)}
 .each{margin:.35rem 0 0;padding-left:1.2rem;font-size:.95rem}
 .none{color:var(--muted);padding:.8rem 0}
 .pager{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:1rem 0 0;font-size:.92rem;color:var(--muted)}
@@ -849,6 +850,10 @@ def tested_and_conditions(r: dict) -> tuple[list, list]:
         if tl in whole and tl not in kept:
             continue                                          # what it was compared with, added to or given with
         tested.append(t)
+    # "Use of Linaclotide as a single agent Colonoscopy prep" tested linaclotide: what it was used as or for is not what
+    # was tested (A-101-3: colonoscopy read as tried)
+    tested = list(dict.fromkeys(re.split(r"(?i)\s+as\s+", re.sub(r"(?i)^(the\s+)?use\s+of\s+", "", t))[0].strip()
+                                for t in tested))
     who = title_patients(m.group(1), tested) if m else ""
     return tested, listed + ([who] if who else [])
 
@@ -998,36 +1003,46 @@ def guide_body(records: list, held: str) -> str:
                   "(bevacizumab breast cancer). Press Enter."),
             ("p", "To open a record you already know, type its ID (DF and 12 digits) into the same box. A real ID goes straight "
                   "to its record. If a digit is wrong, missing or swapped with its neighbour, the box says so instead of searching."),
-            ("p", "An attempt is listed when every name in your question is a whole word of what its trial tested, of one "
+            ("p", "An attempt is matched when every name in your question is a whole word of what its trial tested, of one "
                   "condition it studied, or of what it tested and one condition. In that last case the tested side must hold "
                   "a word few records share (a drug's name, not therapy or inhibitor), and the condition side two of the "
-                  "condition's words or the word it is about (cancer, diabetes, leukemia), so pemetrexed cancer finds the cancer trials of "
-                  "pemetrexed, and cell therapy is not read as non-small cell plus radiation therapy. What it tested is its "
-                  "treatment as its record states it, not what it was compared with, added to or given with. The conditions "
-                  "are those its registry lists and the patients its title names (in patients with …)."),
-            ("p", "Words that only ask or describe are set aside, such as does, safe, works, trial or dose, and so is a "
-                  "phase (phase 3), which the answer says it did not search, and "
-                  "a word like toxicity or failure after a drug's name (bevacizumab toxicity); after a condition's word it is "
-                  "part of the name (heart failure). The answer says what it searched for and every word it set aside."),
-            ("p", "Spellings, plurals and numbers are read alike (tumour and tumor, cancers and cancer, type I and type 1, "
-                  "stage four and stage 4, type-1 and type 1). A treatment the patients had before is read as part of their "
-                  "condition when it is joined to its word (lamivudine-resistant) or comes just before the condition "
-                  "(imatinib refractory GIST): lamivudine-resistant hepatitis B finds a trial in those patients, and "
-                  "lamivudine alone does not. Some "
-                  "other names are searched too, such as a drug's brand name, a common abbreviation, carcinoma for cancer, "
-                  "or a regimen's drugs (FOLFOX), and the answer says which."),
-            ("p", "When no attempt holds every name, the answer says so, and says which words are not in what any record "
-                  "tested or the conditions it studied, with the closest word on record. It lists the attempts for the rest "
-                  "only when what was left out says who the patients were or how far their disease had gone (adults, "
-                  "advanced), or when fewer words were left out than kept and the rest names something tested that few records "
-                  "share; otherwise it shows what each "
-                  "name finds on its own, each linked. A word close to one on record is answered “No record of this as "
-                  "written”, with the word on record to try."),
+                  "condition's words, the word it is about (cancer, diabetes, leukemia) or a word few records hold that names "
+                  "the disease (lupus of lupus nephritis), never only a part of the body: pemetrexed cancer finds the cancer "
+                  "trials of pemetrexed, bevacizumab lung is not read as bevacizumab in lung cancer, and cell therapy is not "
+                  "read as non-small cell plus radiation therapy. What it tested is its treatment as its record states it, not "
+                  "what it was compared with, added to, given with or used as. The conditions are those its registry lists "
+                  "and the patients its title names (in patients with …); a condition that only qualifies another, such as "
+                  "Estrogen Receptor Positive, is read with it."),
+            ("p", "“Yes” answers only a name, or “Has this been tried?”, found as what attempts tested. A name found only as "
+                  "the patients' condition (surgery, chemotherapy, a disease) is answered as such: those attempts studied "
+                  "patients with it, and none tested it. Asked anything else, such as whether something is safe or works, or "
+                  "who tried it, the answer lists the attempts found, since none of them answers that by itself."),
+            ("p", "When no attempt matches but records hold every word elsewhere in their text (their title, what they were "
+                  "compared with, what they measured, why they stopped or who took part), the answer lists those records "
+                  "and says so; when attempts match, any such records come after them, each saying so. Read them: a word "
+                  "there may be what a trial was compared with (placebo) or why it stopped."),
+            ("p", "Words that only ask or describe are set aside, such as does, safe, works, trial, dose, take or negative, "
+                  "and so is a phase (phase 3), which the answer says it did not search, and a word like toxicity or failure "
+                  "after anything but a condition's word (bevacizumab toxicity); after one it is searched with it (heart "
+                  "failure, breast cancer toxicity). The answer says what it searched for and every word it set aside. A question is read up to 300 characters, never ending inside a word; the answer "
+                  "says how many words after that it did not read."),
+            ("p", "Spellings, plurals, numbers and forms of a word are read alike (tumour and tumor, cancers and cancer, type "
+                  "II and type 2, stage four and stage 4, transplant and transplantation, diabetic and diabetes). A treatment "
+                  "the patients had before is read as part of their condition when it is joined to its word "
+                  "(lamivudine-resistant) or comes just before the condition (imatinib refractory GIST) as a record writes "
+                  "it: lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone finds it only "
+                  "as a word elsewhere in it. Other names are searched too: the brand names of every drug the records test, "
+                  "the usual abbreviations of the conditions they study, every cancer the library holds for cancer "
+                  "(leukemia, lymphoma, melanoma …), an organ by its adjective (heart and cardiac), and a regimen's drugs "
+                  "(FOLFOX); the answer says which."),
+            ("p", "When no record holds every word anywhere, the answer says so, and says which words no record holds, with "
+                  "the closest name on record (one letter off, or two in a long word). It lists the attempts for the rest "
+                  "only when what was left out says how far the disease had gone (advanced, recurrent) or whom the records "
+                  "do not narrow by (adults, women), or when fewer words were left out than kept and the rest names "
+                  "something tested that few records share; never in place of an age or a state (children, pregnant). "
+                  "Otherwise it shows what each name finds on its own, each linked, and which words it set aside."),
             ("p", "The answer lists every attempt it found, in two lists: those that count against their own claim, and "
-                  "those that do not or are unclear. A record counts against its own claim, not against your idea. “Yes” "
-                  "answers only a name, or “Has this been tried?”: asked anything else, such as whether something is safe "
-                  "or works, or who tried it, the answer lists the attempts found, since none of them answers that by "
-                  "itself."),
+                  "those that do not or are unclear. A record counts against its own claim, not against your idea."),
             ("dl", [("Choose which attempts to show", "Pick which kinds of failure are listed, among the attempts that count "
                                                       "against their own claim."),
                     ("Do not count, or unclear", "Attempts that ended for a reason that does not bear on their claim, such as "
@@ -1039,11 +1054,11 @@ def guide_body(records: list, held: str) -> str:
                                   "come first. When the attempts found differ in confidence, highest or lowest first too."),
                     ("The library", "Every field, kind of failure, confidence tier and source, with how many records each "
                                     "holds. Open one to list its records.")]),
-            ("p", "What the search does not read: what a trial measured and why it stopped (Search within reads those); a "
-                  "class of drugs (statins) or a target (PD-1) that a record does not name; “or”, “not” and comparisons, "
-                  "which the answer says it did not read; words of two different conditions together (ischemic stroke when "
-                  "the registry lists stroke and cerebral ischemia apart); and a disease a trial's title names other than "
-                  "as its patients. Spelling mistakes are not corrected: the answer offers the closest word on record."),
+            ("p", "What the search does not find an attempt by: what a trial measured, why it stopped or what it was "
+                  "compared with (those words are set aside or found only elsewhere in a record's text, and Search within "
+                  "reads them); a class of drugs (statins) or a target (PD-1) that a record does not name; “or”, “not” and "
+                  "comparisons, which every answer says it did not read; and a brand or abbreviation of something the "
+                  "library does not hold."),
             ("plink", "Open any attempt to read its full record. Programs ask the same question at /search.json?q= and get the "
                       "answer as data; the details are on the page", "/api", "For programs and AI models")]),
         ("Reading an attempt", [
@@ -1108,26 +1123,31 @@ def guide_body(records: list, held: str) -> str:
     return "\n".join(out)
 
 
-SEARCH_JSON = ("`/search.json?q=<what you want to try>`, the answer as data: `answer` is `yes`; `found` when the question asks "
-               "something other than whether it was tried (whether it is safe or works, who tried it), names a phase, or "
-               "holds “or”, “not” or a comparison; `some_words` when no record holds every name; `none` when no record holds "
-               "any; `no_words` when the question names nothing; or `id_and_words` for an issued ID with other words "
-               "(with `record` and `search`). With the others: `headline`, `count`, `count_against_own_claim`, "
-               "`count_not_or_unclear`, `searched` and `set_aside` (the question's words as typed), `not_on_record` (names in "
-               "no record's tested treatment or conditions) and `did_you_mean` (the closest word on record), `matched` (with "
-               "`some_words`, the names the listed records hold) and `each_word` (with `some_words` and nothing listed, what "
-               "each typed name finds on its own, as its own search would), `other_names` (other names searched: brands, "
-               "abbreviations, carcinoma for cancer, a regimen's drugs), `not_read` (lines on a phase, “or”, “not” and "
-               "comparisons), `ids` in the order shown, best match first, `records` (each with `id`, `url`, `version`, "
-               "`summary`, `failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and "
-               "`answer_may_be_unclear`), and `note` with every answer but `yes`. A record is found when every name is a "
-               "whole word of what its trial tested (its treatment, not what it was compared with, added to or given with), "
-               "of one condition it studied (those its registry lists, and the patients its title names, a treatment they "
-               "had before joined to its word), or of what it tested and one condition, the tested side then holding a word "
-               "at most a tenth of the records share and the condition side the word that condition is about; the rest of "
-               "its title, its summary and its outcome are not searched. A question is read up to 300 characters. An empty "
-               "`q` is HTTP 400 with `answer` `no_question`. An ID on its own in `q` gets the ID lookup's own answer instead, "
-               "as data")
+SEARCH_JSON = ("`/search.json?q=<what you want to try>`, the answer as data: `answer` is `yes` when a bare name, or “has … been "
+               "tried”, is found as what attempts tested; `found` when it is found otherwise (as the patients' condition, or "
+               "the question asks something more: whether it is safe or works, who tried it, a phase, “or”, “not” or a "
+               "comparison); `in_text` when no record matches it as what it tested or a condition it studied but records "
+               "hold every word elsewhere in their text; `some_words` when no record holds every word anywhere; `none` when "
+               "no record holds any; `no_words` when the question names nothing; or `id_and_words` for an issued ID with "
+               "other words (with `record` and `search`). With the others: `headline`, `count` (every record listed), "
+               "`count_matched` and `count_elsewhere` (those matched as tested or studied, and those holding every word only "
+               "elsewhere, listed after them), `count_against_own_claim`, `count_not_or_unclear`, `searched` and "
+               "`set_aside` (the question's words as typed), `not_on_record` (words no record holds anywhere) and "
+               "`did_you_mean` (the closest name on record), `matched` (with `some_words`, the words the listed records "
+               "hold) and `each_word` (with `some_words` and nothing listed, what each typed name finds on its own, as its "
+               "own search would; `searched` false for a word set aside), `other_names` (other names searched: brands, "
+               "abbreviations, the cancers for cancer, a regimen's drugs, other forms of a word), `not_read` (lines on a "
+               "phase, “or”, “not”, comparisons, and on what a trial measured or why it stopped), `words_past_cut` (words "
+               "after the first 300 characters, not read), `ids` in the order shown, `records` (each with `id`, `url`, "
+               "`version`, `summary`, `matched_in` (`tested`, `tested_in_condition`, `condition` or `elsewhere`), "
+               "`failure_type`, `confidence_tier`, `counts_against_claim`, `known_problem` and `answer_may_be_unclear`), and "
+               "`note` with every answer but `yes`. A record is matched when every name is a whole word of what its trial "
+               "tested (its treatment, not what it was compared with, added to or given with), of one condition it studied "
+               "(those its registry lists, and the patients its title names, a treatment they had before joined to its "
+               "word), or of what it tested and one condition, the tested side then holding a word at most a tenth of the "
+               "records share and the condition side two of its words, the word it is about or a word few records hold that "
+               "names the disease. An ID on its own in `q` gets the ID lookup's own answer instead, as data; an empty `q` is "
+               "HTTP 400 with `answer` `no_question`")
 
 
 SITE_PAGES = ("/", "/search", "/library", "/guide", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap, then the library's lists (check_site.py)
