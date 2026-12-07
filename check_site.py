@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 from urllib.parse import quote
 import collections
+import functools
 import hashlib
 import html
 import json
@@ -455,13 +456,31 @@ def robots_rules(text: str) -> tuple[list, list]:
     return rules, agents
 
 
+@functools.lru_cache(maxsize=None)
+def robots_pattern(pat: str):
+    """a robots.txt path as a regular expression: `*` any run, `$` at the end the end (compiled once: CI, 6 Dec 2026, took
+    47 minutes compiling every rule for every address in every damage test)"""
+    return re.compile("".join(".*" if c == "*" else "$" if c == "$" and i == len(pat) - 1 else re.escape(c)
+                              for i, c in enumerate(pat)))
+
+
 def robots_allows(rules: list, path: str) -> bool:
-    """the longest matching pattern decides (`*` any run, `$` the end); on a tie, allow; with none, allow"""
+    """RFC 9309 and Google: the longest matching pattern decides; on a tie, allow; with none, allow"""
     best = None
     for allow, pat in rules:
-        rx = "".join(".*" if c == "*" else "$" if c == "$" and i == len(pat) - 1 else re.escape(c) for i, c in enumerate(pat))
-        if re.match(rx, path) and (best is None or len(pat) > best[0] or (len(pat) == best[0] and allow)):
+        if robots_pattern(pat).match(path) and (best is None or len(pat) > best[0] or (len(pat) == best[0] and allow)):
             best = (len(pat), allow)
+    return True if best is None else best[1]
+
+
+def robots_matched_length(rules: list, path: str) -> bool:
+    """Python 3.13's parser (A-97): the rule that matches the most of the address decides; on a tie, allow. Written here,
+    not taken from urllib, whose reading differs between Python versions (3.12 on CI took `*` as a letter)"""
+    best = None
+    for allow, pat in rules:
+        m = robots_pattern(pat).match(path)
+        if m and (best is None or m.end() > best[0] or (m.end() == best[0] and allow)):
+            best = (m.end(), allow)
     return True if best is None else best[1]
 
 
@@ -943,9 +962,6 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
             errs.append("robots.txt: does not end by naming the sitemap")
         held = listed_ids(out)
         wrong = []
-        import urllib.robotparser
-        python_parser = urllib.robotparser.RobotFileParser()
-        python_parser.parse(robots.splitlines())
         for path in served_paths(out):
             m = re.fullmatch(r"/r/(DF\d{12})(/v\d+\.(?:json|txt)|\.(?:json|txt)|/versions\.json)?", path)
             if m and m.group(2) and m.group(2).startswith("/v") and m.group(2) != "/versions.json":
@@ -958,7 +974,7 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
                 want = True
             # every reading agrees (A-97): RFC 9309's longest match (Google, crawler-commons), Python's own parser, and
             # the first match of the 1994 draft
-            readings = {robots_allows(rules, path), robots_first_match(rules, path), python_parser.can_fetch("*", SITE + path)}
+            readings = {robots_allows(rules, path), robots_matched_length(rules, path), robots_first_match(rules, path)}
             if readings != {want}:
                 wrong.append(f"{path} {'allowed' if not want else 'disallowed'} by a reading")
         if wrong:
