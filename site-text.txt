@@ -8545,6 +8545,7 @@ afib
 afinitor
 aflibercept
 against
+age related macular degeneration
 ai
 aitl
 al
@@ -8786,6 +8787,7 @@ early
 eatl
 eb
 ebrt
+ebs
 ectomy
 ed
 efficacy futility futile toxicity toxicities toxic survival response responses mortality death deaths adverse event events side effect effects safety accrual enrollment enrolment recruitment recruiting funding placebo comparator control outcome outcomes endpoint endpoints stopped stop terminated ended halted withdrawn lack slow poor score scores scale reduction prolongation interval qt sham hba1c a1c level levels change changes
@@ -8807,6 +8809,7 @@ envarsus
 enzalutamide
 ependymoma
 epidermolysis bullosa
+epidermolysis bullosa simplex
 er
 erbitux
 erivedge
@@ -8851,6 +8854,7 @@ folic acid
 follicular lymphoma
 found
 four
+ga
 gamma
 gastric
 gastroesophageal junction
@@ -8859,6 +8863,7 @@ gdc0032
 gej
 gemcitabine
 gemzar
+geographic atrophy
 germ cell tumor
 gleevec
 glioblastoma
@@ -8878,6 +8883,7 @@ has have had been ever tried try tested test trialled trialed attempted attempt 
 hbv
 hcc
 hcv
+hd
 head neck cancer
 head neck squamous cell carcinoma
 headline
@@ -8902,6 +8908,7 @@ hepatotoxicity
 herceptin
 hf
 hgg
+hidradenitis suppurativa
 high
 high blood pressure
 high grade glioma
@@ -8913,6 +8920,7 @@ hnscc
 hormone refractory
 how
 hpv
+hs
 html
 htn
 https://deepfind.com
@@ -8921,6 +8929,7 @@ https://deepfind.com/search
 https://deepfind.com/search.json?q=
 human immunodeficiency virus
 human papillomavirus
+huntington's disease
 hydrea
 hydroxyurea
 hypertension
@@ -9115,6 +9124,7 @@ names
 nanoliposomal irinotecan
 nasopharyngeal carcinoma
 natural killer cell
+nbcc
 negative
 negative positive unsuccessful successful null inconclusive disappointing
 neither
@@ -9142,6 +9152,7 @@ no-store
 no_question
 no_such_version
 no_words
+nodular basal cell carcinoma
 noindex
 noindex, follow
 noindex, nofollow
@@ -9197,6 +9208,7 @@ paclitaxel poliglumex
 pad
 paed
 page
+pah
 pairs
 pancreatic ductal adenocarcinoma
 pancreatic neuroendocrine tumor
@@ -9207,6 +9219,7 @@ past
 pathy
 patient subject participant volunteer people person adult child children women men
 pazopanib
+pced
 pcnsl
 pdac
 ped
@@ -9217,6 +9230,7 @@ pentoxifylline
 peripheral arterial disease
 peripheral t cell lymphoma
 perjeta
+persistent corneal epithelial defect
 pertuzumab
 phase
 pick
@@ -9230,6 +9244,7 @@ positive
 positive negative mutated
 post
 post surgical
+posterior vitreous detachment
 postop
 postoperative
 ppms
@@ -9249,7 +9264,9 @@ psp
 ptcl
 public, max-age=0, must-revalidate
 pulmonary
+pulmonary arterial hypertension
 pv
+pvd
 pws
 q
 r

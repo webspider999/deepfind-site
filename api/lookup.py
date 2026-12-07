@@ -816,7 +816,7 @@ OTHER_NAMES = dict(BRANDS, **{
     "t2d": "type 2 diabetes", "t1dm": "type 1 diabetes", "tnbc": "triple negative breast cancer",
     "crpc": "castrate resistant prostate cancer", "mcrpc": "castrate resistant prostate cancer",
     "castration resistant": "castrate resistant", "hormone refractory": "castrate resistant", "ra": "rheumatoid arthritis", "ckd": "chronic kidney disease",
-    "amd": "macular degeneration", "dvt": "deep vein thrombosis", "blood clot": "thrombosis", "tbi": "traumatic brain injury",
+    "amd": ["macular degeneration", "age related macular degeneration"], "dvt": "deep vein thrombosis", "blood clot": "thrombosis", "tbi": "traumatic brain injury",
     "ards": "acute respiratory distress syndrome", "acute respiratory distress syndrome": "ards", "sepsis": "septic shock",
     "high blood pressure": "hypertension", "c section": "cesarean", "caesarean section": "cesarean",
     "gbm": "glioblastoma", "glioblastoma": "gbm", "brain cancer": ["glioblastoma", "glioma", "brain cancer"],
@@ -847,6 +847,10 @@ OTHER_NAMES = dict(BRANDS, **{
     "tcc": "transitional cell carcinoma", "crc": "colorectal cancer", "mbc": "metastatic breast cancer",
     "er": "estrogen receptor", "pr": "progesterone receptor", "chb": "chronic hepatitis b",
     "kala azar": "visceral leishmaniasis", "pws": "prader willi syndrome", "pv": "polycythemia vera",
+    # the abbreviations the records spell out in brackets (round 5: the check holds each to its record's own words)
+    "pvd": "posterior vitreous detachment", "hd": "huntington's disease", "pah": "pulmonary arterial hypertension",
+    "nbcc": "nodular basal cell carcinoma", "ebs": "epidermolysis bullosa simplex", "ga": "geographic atrophy",
+    "pced": "persistent corneal epithelial defect", "hs": "hidradenitis suppurativa",
     "cvd": "cardiovascular disease", "htn": "hypertension", "hf": "heart failure", "rop": "retinopathy prematurity",
     "oa": "osteoarthritis", "ccrcc": "clear cell renal cell carcinoma", "hgg": "high grade glioma",
     "pnet": "pancreatic neuroendocrine tumor", "btc": "biliary tract cancer", "gej": "gastroesophageal junction",
@@ -1411,7 +1415,7 @@ WHERE = {"tested": "what it tested", "condition": "a condition it studied",
 _SPAN_VARIANTS = {}
 
 
-def where_in(r: dict, names: list, shown: dict, how: str = "") -> list:
+def where_in(r: dict, names: list, shown, how: str = "") -> list:
     """[(place, [(word as typed, the other name the record holds it as, or "")])]: where each searched word is in the
     record. What it tested and the conditions it studied first, then its other places; each time the word or a form of
     it, then an other name of a span of words not all placed (SARS-CoV-2 as COVID-19, IL 2 as interleukin 2), then one
@@ -1467,7 +1471,7 @@ def where_in(r: dict, names: list, shown: dict, how: str = "") -> list:
     for i, w in enumerate(names):                      # one typed word read as two (ER-negative): said once, by its other
         if i in got:                                   # name if one part needed it; words found as one other name
             p, v = got[i]                              # together are said together (insulin dependent as type 1)
-            sh = shown.get(w, w)
+            sh = shown[i] if isinstance(shown, list) else shown.get(w, w)
             if v and last and last[1:3] == (p, v) and i - 1 == last[3] and last[0] in said and sh not in said:
                 del said[last[0]]
                 sh = f"{last[0]} {sh}"
@@ -2049,17 +2053,24 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
                 "some_words": "No record holds all of this.",
                 "none": "No record of this as written." if found["suggest"] else "No record of this yet.",
                 "no_words": "Your question names nothing to search for."}[kind]
-    shown_of, items = {}, found["items"]
+    shown_of, shown_at, items = {}, {}, found["items"]
     for i, (k, shown, w) in enumerate(items):
         nxt = items[i + 1] if i + 1 < len(items) else None
         if nxt and nxt[2] in HISTORY and w.endswith(nxt[2]) and len(w) > len(nxt[2]) and nxt[0] != k:
             shown = f"{shown} {nxt[1]}"                         # joined across a space: both typed words
+        j = i + 1
+        while w and j < len(items) and not items[j][2]:       # "Non Small": the word read into this one, as typed
+            if items[j][0] != items[j - 1][0]:
+                shown = f"{shown} {items[j][1]}"
+            j += 1
         shown_of.setdefault(w, shown)
+        shown_at[i] = shown
         if i < len(found["words"]) and found["words"][i] and found["words"][i] != w:   # read with the words after it
             k2 = i + 1                                         # (xl 999) or a join undone (A-101-1): as typed
             while k2 < len(found["words"]) and not found["words"][k2]:
                 k2 += 1
-            shown_of.setdefault(found["words"][i], " ".join(x[1] for x in items[i:k2]))
+            shown_at[i] = " ".join(dict.fromkeys(x[1] for x in items[i:k2]))
+            shown_of.setdefault(found["words"][i], shown_at[i])
     aside = list(dict.fromkeys(found["aside"]))
     off = list(dict.fromkeys(" ".join(dict.fromkeys(shown_of.get(w, w) for w in un)) for un in found["off_units"]))
     matched = list(dict.fromkeys(shown_of.get(w, w) for w in found["matched"]))
@@ -2083,7 +2094,8 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
     note = {"found": NOT_A_VERDICT, "in_text": IN_TEXT_NOTE, "some_words": SOME_WORDS_NOTE, "none": NO_RECORD_NOTE,
             "no_words": NO_WORDS_NOTE}.get(kind)
     names_read = [found["words"][i] for i in found["names"]]
-    places = {h[1]["_n"]: where_in(h[1], names_read, shown_of, how.get(h[1]["_n"], "text")) for h in hits}
+    names_shown = [shown_at.get(i, found["words"][i]) for i in found["names"]]   # each typed word, once each (II, 2)
+    places = {h[1]["_n"]: where_in(h[1], names_read, names_shown, how.get(h[1]["_n"], "text")) for h in hits}
 
     def say(pl: list) -> str:
         return "Your words in this record: " + "; ".join(

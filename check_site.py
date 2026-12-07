@@ -787,7 +787,7 @@ SAME = [("bevacizumab", "Avastin"), ("leukemia", "leukaemias"), ("XL-999", "xl 9
         ("bevacizumab", "beva\u0000cizumab"), ("bevacizumab", "bev\u200bacizumab"), ("non-small cell lung cancer", "NSCLC")]
 SUGGESTED = [("sunitnib", "sunitinib"), ("bevacizumib", "bevacizumab"), ("diabetis", "diabetes"), ("melonoma", "melanoma"),
              ("glioblastma", "glioblastoma"), ("brest cancer", "breast"), ("colon canser", "cancer"),
-             ("carcinod", "carcinoid"), ("infaction", "infarction")]   # A-101-7: the closest first, never the commonest
+             ("carcinod", "carcinoid"), ("infaction", "infarction"), ("hipatitis", "hepatitis")]   # A-101-7: the closest first, never the commonest
 # the cancers the store's conditions name, kept here apart from lookup.CANCER_WORDS so that the table is held to them
 CANCERS = ("cancer carcinoma neoplasm adenocarcinoma malignancy leukemia lymphoma myeloma melanoma glioma glioblastoma "
            "gliosarcoma sarcoma astrocytoma ependymoma oligodendroglioma neuroblastoma macroglobulinemia fungoides sezary "
@@ -839,6 +839,8 @@ NO_SUGGESTION = ["placebo", "toxic epidermal necrolysis", "My mother has breast 
                  "mutant", "colic", "again"]   # A-102-13, A-102 D20 and D31: a real disease is never pointed at another
 # A-100-14, A-101-7: never a wrong or harmful "did you mean", never one for a word a record holds
 GOLD_FILE = HERE / "search-gold.tsv"
+# what each typed name finds on its own keeps a number with its word (A-100 D11: "class III", "grade 4")
+EACH = [("class III obesity", ["class III", "obesity"]), ("grade 4 glioma", ["grade 4", "glioma"])]
 WITHIN = [("diabetes", "type I", ""), ("breast cancer", "HER2+", "14551 19304"),     # A-100-15: phrases, not words
           ("breast cancer", "Avastin", "04172 04463 06209 06791"),          # 04172 names it as what sunitinib was added to
           ("breast cancer", "bevacizumab", "04172 04463 06209 06791")]
@@ -849,7 +851,7 @@ NOT_READ_ASKED = ["bevacizumab or sorafenib", "not bevacizumab", "bevacizumab vs
 # what an attempt is found by (A-101-17)
 MEASURE_ASKED = ["placebo", "bevacizumab efficacy", "trials stopped for lack of efficacy in diabetes", "breast cancer toxicity",
                  "withdrawn due to funding", "low enrollment", "poor accrual breast cancer", "HbA1c reduction",
-                 "QT prolongation"]   # A-102 D24
+                 "QT prolongation", "accrual", "enrollment"]   # A-102 D24
 
 
 def gold_file() -> list:
@@ -1007,6 +1009,10 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
                             and any(holds(f[p], word, read) for p in before):    # matched: where it was matched (below)
                         errs.append(f"/search.json?q={q}: says {x['id']} holds {word!r} in {w['in']}; "
                                     f"{next(p for p in before if holds(f[p], word, read))} holds it, and comes first")
+            want = {w.lower().strip("+-") for w in (d["matched"] if d["answer"] == "some_words" else d["searched"])}
+            said = {t.lower().strip("+-") for p in x["where"] for w in p["words"] for t in w.split()}
+            if want - said:                                       # every word it was listed for is placed
+                errs.append(f"/search.json?q={q}: {x['id']} does not say where {sorted(want - said)} are in it")
             if x["matched_in"] == "tested_in_condition" and set(places) != {"tested", "condition"} or \
                     x["matched_in"] == "tested" and set(places) != {"tested"} or \
                     x["matched_in"] == "condition" and set(places) != {"condition"}:       # A-102 D16
@@ -1142,6 +1148,10 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
         if each and (len({x["words"] for x in each}) != len(each) or (len(each) == 1 and len(d["searched"]) > 1)
                      or {w for x in each for w in x["words"].split()} - set(d["searched"])):
             errs.append(f"/search?q={q}: each word on its own is {[x['words'] for x in each]}, not the names typed")
+    for q, want in EACH:
+        d = ask(q)
+        if d and [x["words"] for x in d["each_word"]] != want:
+            errs.append(f"/search?q={q}: each word on its own is {[x['words'] for x in d['each_word']]}, not {want}")
     for q in NOT_READ_ASKED:
         d = ask(q)
         if d and not d["not_read"]:
@@ -1262,6 +1272,17 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
                     errs.append(f"/search?q={drug} {c}: does not match {r['i']}, which tested {drug} in {c} "
                                 f"({d['answer']})")
         for c in r["C"]:
+            # an abbreviation the record spells out before it is searched as that (A-102 D13: PV as pemphigus vulgaris
+            # changed no record found, since the record writes PV, only the other name the answer says it used)
+            for m in re.finditer(r"([A-Za-z][\w'-]*(?:\s+[A-Za-z][\w'-]*)*)\s*\(([A-Za-z]{2,6})\)", c):
+                ws, ab = m.group(1).split(), m.group(2)
+                full = " ".join(ws[-len(ab):]) if len(ws) >= len(ab) else ""
+                if full and "".join(w[0] for w in ws[-len(ab):]).lower() == ab.lower():
+                    d = ask(ab)
+                    said = {" ".join(mod._tokens(x["searched"])) for x in (d or {}).get("other_names", [])}
+                    if d and " ".join(mod._tokens(full)) not in said:
+                        errs.append(f"/search?q={ab}: is not searched as {full!r}, which {r['i']} spells it out as "
+                                    f"(it says {sorted(said)[:3]})")
             for ab in re.findall(r"\(([A-Za-z0-9-]{2,8})\)", c):
                 d = ask(ab)
                 if d and r["i"] not in matched_ids(d):

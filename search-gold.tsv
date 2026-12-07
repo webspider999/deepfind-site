@@ -418,3 +418,8 @@ whether acupuncture works	none			1	round 5 (7 Dec): own checks, read
 PV	found	05336		1	A-102 D13: polycythemia vera, never pemphigus vulgaris
 dasatinib PV	yes	05336		1	A-102 D13
 polycythemia vera	found	05336		1	A-102 D13
+atropine pediatric	in_text	~20662		1	A-100 D22, round 5: a population word never pairs as the disease
+ketamine pediatric	in_text	~17752		1	A-100 D22, round 5
+estrogen receptor positive triple negative breast cancer	in_text	~15230	15230	1	A-101-20, round 5: a qualifier is never read with a condition that has a status of its own
+cardiac failure	found	15036 18043		1	A-101-14, round 5: an organ by its adjective
+heart arrest	found	04366		1	A-101-14, round 5
