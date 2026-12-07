@@ -1,0 +1,1610 @@
+{
+ "class_names": {
+  "baby": [
+   "infant",
+   "neonate",
+   "newborn"
+  ],
+  "blood cancer": [
+   "leukemia",
+   "lymphoma",
+   "myeloma",
+   "hematologic malignancy",
+   "hematologic cancer",
+   "myeloid malignancy",
+   "myelodysplastic",
+   "myeloproliferative",
+   "macroglobulinemia"
+  ],
+  "brain cancer": [
+   "glioblastoma",
+   "glioma",
+   "brain tumor"
+  ],
+  "brain tumor": [
+   "glioblastoma",
+   "glioma"
+  ],
+  "cancer": [
+   "carcinoma",
+   "neoplasm",
+   "adenocarcinoma",
+   "malignancy",
+   "leukemia",
+   "lymphoma",
+   "myeloma",
+   "melanoma",
+   "glioma",
+   "glioblastoma",
+   "gliosarcoma",
+   "sarcoma",
+   "astrocytoma",
+   "ependymoma",
+   "oligodendroglioma",
+   "neuroblastoma",
+   "macroglobulinemia",
+   "mycosis fungoides",
+   "sezary",
+   "myelodysplastic",
+   "myeloproliferative",
+   "polycythemia",
+   "germ cell tumor",
+   "solid tumor",
+   "brain tumor",
+   "carcinoid",
+   "gastrointestinal stromal tumor"
+  ],
+  "carcinoma": [
+   "cancer"
+  ],
+  "ctcl": [
+   "mycosis fungoides"
+  ],
+  "dm": [
+   "diabetes"
+  ],
+  "glioma": [
+   "glioblastoma",
+   "astrocytoma",
+   "oligodendroglioma",
+   "ependymoma",
+   "gliosarcoma"
+  ],
+  "heart disease": [
+   "heart failure",
+   "atrial fibrillation",
+   "coronary artery disease",
+   "coronary heart disease",
+   "myocardial infarction",
+   "cardiovascular disease",
+   "cardiomyopathy",
+   "tricuspid regurgitation"
+  ],
+  "helminth": [
+   "trichuris",
+   "whipworm"
+  ],
+  "ibd": [
+   "ulcerative colitis",
+   "crohn"
+  ],
+  "infant": [
+   "neonate",
+   "newborn",
+   "baby"
+  ],
+  "inflammatory bowel disease": [
+   "ulcerative colitis",
+   "crohn"
+  ],
+  "kidney cancer": [
+   "renal cell carcinoma",
+   "renal cancer",
+   "kidney neoplasm"
+  ],
+  "liver damage": [
+   "liver injury",
+   "hepatotoxicity",
+   "hepatic safety",
+   "liver safety",
+   "liver toxicity"
+  ],
+  "liver disease": [
+   "cirrhosis",
+   "hepatitis",
+   "ascites",
+   "hepatopulmonary syndrome",
+   "liver failure"
+  ],
+  "lung disease": [
+   "copd",
+   "chronic obstructive pulmonary disease",
+   "pneumonia",
+   "acute respiratory distress syndrome",
+   "pulmonary fibrosis",
+   "pulmonary arterial hypertension",
+   "interstitial lung disease"
+  ],
+  "malignancy": [
+   "cancer"
+  ],
+  "neoplasm": [
+   "tumor",
+   "cancer"
+  ],
+  "newborn": [
+   "neonate",
+   "infant"
+  ],
+  "nhl": [
+   "lymphoma"
+  ],
+  "non hodgkin lymphoma": [
+   "lymphoma"
+  ],
+  "pregnancy": [
+   "pregnant",
+   "labor",
+   "cesarean",
+   "birth"
+  ],
+  "pregnant": [
+   "pregnancy",
+   "labor",
+   "cesarean",
+   "birth"
+  ],
+  "skin cancer": [
+   "melanoma",
+   "basal cell carcinoma",
+   "squamous cell skin cancer",
+   "cutaneous squamous cell carcinoma",
+   "skin neoplasm",
+   "cutaneous t cell lymphoma",
+   "mycosis fungoides"
+  ],
+  "sle": [
+   "lupus"
+  ],
+  "stent": [
+   "endoprosthesis",
+   "stent graft"
+  ],
+  "tumor": [
+   "neoplasm",
+   "cancer"
+  ],
+  "vaccinated": [
+   "vaccine"
+  ],
+  "vaccinating": [
+   "vaccine"
+  ],
+  "vaccination": [
+   "vaccine"
+  ],
+  "worm": [
+   "trichuris",
+   "whipworm"
+  ]
+ },
+ "note": "The check's own reviewed copies of lookup.OTHER_NAMES and lookup.CLASS_NAMES (round 6, A-103-21): a change to either table fails the check until it is reviewed and copied here.",
+ "other_names": {
+  "5 fluorouracil": [
+   "fluorouracil"
+  ],
+  "5 fu": [
+   "5fu"
+  ],
+  "5fu": [
+   "fluorouracil"
+  ],
+  "a fib": [
+   "atrial fibrillation"
+  ],
+  "abilify": [
+   "aripiprazole"
+  ],
+  "abiraterone": [
+   "zytiga"
+  ],
+  "acomplia": [
+   "rimonabant"
+  ],
+  "actemra": [
+   "tocilizumab"
+  ],
+  "acute respiratory distress syndrome": [
+   "ards"
+  ],
+  "adasuve": [
+   "inhaled loxapine"
+  ],
+  "adcetris": [
+   "brentuximab vedotin"
+  ],
+  "ado trastuzumab": [
+   "t dm1"
+  ],
+  "ado trastuzumab emtansine": [
+   "t dm1"
+  ],
+  "adriamycin": [
+   "doxorubicin"
+  ],
+  "adrucil": [
+   "fluorouracil"
+  ],
+  "af": [
+   "atrial fibrillation"
+  ],
+  "afib": [
+   "atrial fibrillation"
+  ],
+  "afinitor": [
+   "everolimus"
+  ],
+  "aflibercept": [
+   "zaltrap"
+  ],
+  "aitl": [
+   "angioimmunoblastic t cell lymphoma"
+  ],
+  "alcl": [
+   "anaplastic large cell lymphoma"
+  ],
+  "aldesleukin": [
+   "interleukin 2"
+  ],
+  "alemtuzumab": [
+   "campath"
+  ],
+  "alimta": [
+   "pemetrexed"
+  ],
+  "alkeran": [
+   "melphalan"
+  ],
+  "all": [
+   "acute lymphoblastic leukemia"
+  ],
+  "allopurinol": [
+   "zyloprim"
+  ],
+  "als": [
+   "amyotrophic lateral sclerosis"
+  ],
+  "amd": [
+   "macular degeneration",
+   "age related macular degeneration"
+  ],
+  "aml": [
+   "acute myeloid leukemia"
+  ],
+  "ancrod": [
+   "viprinex"
+  ],
+  "ards": [
+   "acute respiratory distress syndrome"
+  ],
+  "aripiprazole": [
+   "abilify"
+  ],
+  "atezolizumab": [
+   "tecentriq"
+  ],
+  "atll": [
+   "adult t cell leukemia lymphoma"
+  ],
+  "avastin": [
+   "bevacizumab"
+  ],
+  "ave1625": [
+   "drinabant"
+  ],
+  "avonex": [
+   "interferon beta-1a"
+  ],
+  "azacitidine": [
+   "vidaza"
+  ],
+  "bacillus calmette guerin": [
+   "bacille calmette guerin"
+  ],
+  "basiliximab": [
+   "simulect"
+  ],
+  "bcc": [
+   "basal cell carcinoma"
+  ],
+  "beleodaq": [
+   "belinostat"
+  ],
+  "belimumab": [
+   "benlysta"
+  ],
+  "belinostat": [
+   "beleodaq"
+  ],
+  "bendamustine": [
+   "treanda"
+  ],
+  "bendeka": [
+   "bendamustine"
+  ],
+  "benlysta": [
+   "belimumab"
+  ],
+  "bevacizumab": [
+   "avastin"
+  ],
+  "bez235": [
+   "dactolisib"
+  ],
+  "bipolar disorder type 1": [
+   "bipolar 1 disorder"
+  ],
+  "bipolar disorder type 2": [
+   "bipolar 2 disorder"
+  ],
+  "bipolar type 1": [
+   "bipolar 1"
+  ],
+  "blood clot": [
+   "thrombosis"
+  ],
+  "bone marrow transplant": [
+   "stem cell transplant"
+  ],
+  "bortezomib": [
+   "velcade"
+  ],
+  "bowel cancer": [
+   "colorectal cancer"
+  ],
+  "bowel prep": [
+   "colonoscopy prep"
+  ],
+  "bowel preparation": [
+   "colonoscopy prep"
+  ],
+  "bpdcn": [
+   "blastic plasmacytoid dendritic cell neoplasm"
+  ],
+  "brain": [
+   "cerebral"
+  ],
+  "brensocatib": [
+   "brinsupri"
+  ],
+  "brevibloc": [
+   "esmolol"
+  ],
+  "brinsupri": [
+   "brensocatib"
+  ],
+  "btc": [
+   "biliary tract cancer"
+  ],
+  "bupivacaine": [
+   "marcaine"
+  ],
+  "busulfan": [
+   "myleran"
+  ],
+  "busulfex": [
+   "busulfan"
+  ],
+  "c section": [
+   "cesarean"
+  ],
+  "cabometyx": [
+   "cabozantinib"
+  ],
+  "cabozantinib": [
+   "cabometyx"
+  ],
+  "caelyx": [
+   "doxil"
+  ],
+  "caesarean section": [
+   "cesarean"
+  ],
+  "campath": [
+   "alemtuzumab"
+  ],
+  "camptosar": [
+   "irinotecan"
+  ],
+  "capecitabine": [
+   "xeloda"
+  ],
+  "carbamazepine": [
+   "tegretol"
+  ],
+  "carboplatin": [
+   "paraplatin"
+  ],
+  "cardiac": [
+   "heart"
+  ],
+  "castration resistant": [
+   "castrate resistant"
+  ],
+  "ccrcc": [
+   "clear cell renal cell carcinoma"
+  ],
+  "cd": [
+   "crohn disease"
+  ],
+  "cellcept": [
+   "mycophenolate mofetil"
+  ],
+  "cerebral": [
+   "brain"
+  ],
+  "certican": [
+   "everolimus"
+  ],
+  "cesamet": [
+   "nabilone"
+  ],
+  "cetuximab": [
+   "erbitux"
+  ],
+  "cf": [
+   "cystic fibrosis"
+  ],
+  "chb": [
+   "chronic hepatitis b"
+  ],
+  "chemo": [
+   "chemotherapy"
+  ],
+  "chemotherapy": [
+   "chemo"
+  ],
+  "chf": [
+   "heart failure"
+  ],
+  "children": [
+   "kids"
+  ],
+  "chronic myelogenous leukemia": [
+   "chronic myeloid leukemia"
+  ],
+  "chronic myeloid leukemia": [
+   "chronic myelogenous leukemia"
+  ],
+  "cin": [
+   "cervical intraepithelial neoplasia"
+  ],
+  "cisplatin": [
+   "platinol"
+  ],
+  "ckd": [
+   "chronic kidney disease"
+  ],
+  "cll": [
+   "chronic lymphocytic leukemia"
+  ],
+  "clofarabine": [
+   "clolar"
+  ],
+  "clolar": [
+   "clofarabine"
+  ],
+  "cml": [
+   "chronic myeloid leukemia",
+   "chronic myelogenous leukemia"
+  ],
+  "cns lymphoma": [
+   "central nervous system lymphoma"
+  ],
+  "colchicine": [
+   "colcrys"
+  ],
+  "colcrys": [
+   "colchicine"
+  ],
+  "collagenase": [
+   "xiaflex"
+  ],
+  "colon": [
+   "colorectal"
+  ],
+  "colon cancer": [
+   "colorectal cancer"
+  ],
+  "colorectal": [
+   "colon"
+  ],
+  "cometriq": [
+   "cabozantinib"
+  ],
+  "congestive heart failure": [
+   "heart failure"
+  ],
+  "copd": [
+   "chronic obstructive pulmonary disease"
+  ],
+  "coronavirus": [
+   "covid19"
+  ],
+  "covid": [
+   "covid19"
+  ],
+  "covid 2019": [
+   "covid19"
+  ],
+  "covid19": [
+   "sars cov2"
+  ],
+  "crc": [
+   "colorectal cancer"
+  ],
+  "crpc": [
+   "castrate resistant prostate cancer"
+  ],
+  "cscc": [
+   "cutaneous squamous cell carcinoma"
+  ],
+  "ctcl": [
+   "cutaneous t cell lymphoma"
+  ],
+  "cutaneous": [
+   "skin"
+  ],
+  "cvd": [
+   "cardiovascular disease"
+  ],
+  "cyclophosphamide": [
+   "cytoxan"
+  ],
+  "cytarabine": [
+   "cytosar"
+  ],
+  "cytosar": [
+   "cytarabine"
+  ],
+  "cytoxan": [
+   "cyclophosphamide"
+  ],
+  "dacogen": [
+   "decitabine"
+  ],
+  "dactolisib": [
+   "bez235"
+  ],
+  "danicopan": [
+   "voydeya"
+  ],
+  "dasatinib": [
+   "sprycel"
+  ],
+  "dca": [
+   "dichloroacetate"
+  ],
+  "decitabine": [
+   "dacogen"
+  ],
+  "deltasone": [
+   "prednisone"
+  ],
+  "desipramine": [
+   "norpramin"
+  ],
+  "diabetes mellitus": [
+   "diabetes"
+  ],
+  "dlbcl": [
+   "diffuse large b cell lymphoma"
+  ],
+  "dm2": [
+   "type 2 diabetes"
+  ],
+  "docetaxel": [
+   "taxotere"
+  ],
+  "dostarlimab": [
+   "jemperli"
+  ],
+  "dovitinib": [
+   "tki258"
+  ],
+  "doxil": [
+   "caelyx"
+  ],
+  "doxorubicin": [
+   "adriamycin"
+  ],
+  "drinabant": [
+   "ave1625"
+  ],
+  "droxia": [
+   "hydroxyurea"
+  ],
+  "duramorph": [
+   "morphine"
+  ],
+  "durvalumab": [
+   "imfinzi"
+  ],
+  "dvt": [
+   "deep vein thrombosis"
+  ],
+  "eatl": [
+   "enteropathy associated t cell lymphoma"
+  ],
+  "eb": [
+   "epidermolysis bullosa"
+  ],
+  "ebrt": [
+   "external beam radiation"
+  ],
+  "ebs": [
+   "epidermolysis bullosa simplex"
+  ],
+  "eloxatin": [
+   "oxaliplatin"
+  ],
+  "enoxaparin": [
+   "enoxaparine"
+  ],
+  "enoxaparine": [
+   "enoxaparin"
+  ],
+  "envarsus": [
+   "extended release tacrolimus"
+  ],
+  "enzalutamide": [
+   "xtandi"
+  ],
+  "er negative": [
+   "estrogen receptor negative"
+  ],
+  "er positive": [
+   "estrogen receptor positive"
+  ],
+  "erbitux": [
+   "cetuximab"
+  ],
+  "erivedge": [
+   "vismodegib"
+  ],
+  "erlotinib": [
+   "tarceva"
+  ],
+  "esmolol": [
+   "brevibloc"
+  ],
+  "etoposide": [
+   "vepesid"
+  ],
+  "everolimus": [
+   "afinitor"
+  ],
+  "evoltra": [
+   "clofarabine"
+  ],
+  "evomela": [
+   "captisol melphalan"
+  ],
+  "farydak": [
+   "panobinostat"
+  ],
+  "fl": [
+   "follicular lymphoma"
+  ],
+  "fludara": [
+   "fludarabine"
+  ],
+  "fludarabine": [
+   "fludara"
+  ],
+  "fluorouracil": [
+   "adrucil"
+  ],
+  "ga": [
+   "geographic atrophy"
+  ],
+  "gastric": [
+   "stomach"
+  ],
+  "gbm": [
+   "glioblastoma"
+  ],
+  "gdc0032": [
+   "taselisib"
+  ],
+  "gej": [
+   "gastroesophageal junction"
+  ],
+  "gemcitabine": [
+   "gemzar"
+  ],
+  "gemzar": [
+   "gemcitabine"
+  ],
+  "gleevec": [
+   "imatinib"
+  ],
+  "glioblastoma": [
+   "gbm"
+  ],
+  "glivec": [
+   "imatinib"
+  ],
+  "gohibic": [
+   "vilobelimab"
+  ],
+  "grade 4 glioma": [
+   "glioblastoma"
+  ],
+  "gvhd": [
+   "graft host disease"
+  ],
+  "hair loss": [
+   "alopecia"
+  ],
+  "haldol": [
+   "haloperidol"
+  ],
+  "haloperidol": [
+   "haldol"
+  ],
+  "hbv": [
+   "hepatitis b"
+  ],
+  "hcc": [
+   "hepatocellular carcinoma"
+  ],
+  "hcv": [
+   "hepatitis c"
+  ],
+  "hd": [
+   "huntington's disease"
+  ],
+  "heart": [
+   "cardiac"
+  ],
+  "heart attack": [
+   "myocardial infarction"
+  ],
+  "hematologic": [
+   "hematological"
+  ],
+  "hematologic malignancy": [
+   "blood cancer"
+  ],
+  "hematological": [
+   "hematologic"
+  ],
+  "hepatic": [
+   "liver"
+  ],
+  "hepatitis b": [
+   "hbv"
+  ],
+  "hepatitis c": [
+   "hcv"
+  ],
+  "herceptin": [
+   "trastuzumab"
+  ],
+  "hf": [
+   "heart failure"
+  ],
+  "hgg": [
+   "high grade glioma"
+  ],
+  "high blood pressure": [
+   "hypertension"
+  ],
+  "hiv": [
+   "human immunodeficiency virus"
+  ],
+  "hnc": [
+   "head neck cancer"
+  ],
+  "hnscc": [
+   "head neck squamous cell carcinoma"
+  ],
+  "hormone refractory": [
+   "castrate resistant"
+  ],
+  "hpv": [
+   "human papillomavirus",
+   "papillomavirus"
+  ],
+  "hs": [
+   "hidradenitis suppurativa"
+  ],
+  "htn": [
+   "hypertension"
+  ],
+  "human papillomavirus": [
+   "papillomavirus"
+  ],
+  "hydrea": [
+   "hydroxyurea"
+  ],
+  "hydroxyurea": [
+   "hydrea"
+  ],
+  "ibrutinib": [
+   "imbruvica"
+  ],
+  "ibs": [
+   "irritable bowel syndrome"
+  ],
+  "idamycin": [
+   "idarubicin"
+  ],
+  "idarubicin": [
+   "idamycin"
+  ],
+  "iddm": [
+   "type 1 diabetes"
+  ],
+  "ifn": [
+   "interferon"
+  ],
+  "il 2": [
+   "il2"
+  ],
+  "il15": [
+   "interleukin 15"
+  ],
+  "il2": [
+   "interleukin 2"
+  ],
+  "imatinib": [
+   "gleevec"
+  ],
+  "imbruvica": [
+   "ibrutinib"
+  ],
+  "imfinzi": [
+   "durvalumab"
+  ],
+  "immunoglobulin": [
+   "tegeline"
+  ],
+  "indocin": [
+   "indomethacin"
+  ],
+  "indomethacin": [
+   "indocin"
+  ],
+  "insulin dependent diabetes": [
+   "type 1 diabetes"
+  ],
+  "interleukin 15": [
+   "il15"
+  ],
+  "interleukin 2": [
+   "il2"
+  ],
+  "intravenous immunoglobulin": [
+   "tegeline"
+  ],
+  "ipilimumab": [
+   "yervoy"
+  ],
+  "irinotecan": [
+   "camptosar"
+  ],
+  "ivig": [
+   "tegeline"
+  ],
+  "jemperli": [
+   "dostarlimab"
+  ],
+  "juvenile diabetes": [
+   "type 1 diabetes"
+  ],
+  "kadcyla": [
+   "t dm1"
+  ],
+  "kala azar": [
+   "visceral leishmaniasis"
+  ],
+  "kaletra": [
+   "lopinavir ritonavir"
+  ],
+  "kayexalate": [
+   "sodium polystyrene sulfonate"
+  ],
+  "ketalar": [
+   "ketamine"
+  ],
+  "ketamine": [
+   "ketalar"
+  ],
+  "ketoralac": [
+   "ketorolac"
+  ],
+  "ketorolac": [
+   "ketoralac"
+  ],
+  "keytruda": [
+   "pembrolizumab"
+  ],
+  "kid": [
+   "child"
+  ],
+  "kidney": [
+   "renal"
+  ],
+  "kidney failure": [
+   "renal insufficiency"
+  ],
+  "kidney stone": [
+   "urolithiasis"
+  ],
+  "kidney stones": [
+   "urolithiasis"
+  ],
+  "kids": [
+   "children"
+  ],
+  "korlym": [
+   "mifepristone"
+  ],
+  "lapatinib": [
+   "tykerb"
+  ],
+  "lbh589": [
+   "panobinostat"
+  ],
+  "lenalidomide": [
+   "revlimid"
+  ],
+  "lgl": [
+   "large granular lymphocyte",
+   "large granular lymphocytic"
+  ],
+  "lgll": [
+   "large granular lymphocytic leukemia"
+  ],
+  "linaclotide": [
+   "linzess"
+  ],
+  "linzess": [
+   "linaclotide"
+  ],
+  "liposomal doxorubicin": [
+   "pegylated liposomal doxorubicin",
+   "caelyx",
+   "doxil"
+  ],
+  "liver": [
+   "hepatic"
+  ],
+  "liver cancer": [
+   "hepatocellular carcinoma"
+  ],
+  "lodoco": [
+   "colchicine"
+  ],
+  "lou gehrig disease": [
+   "amyotrophic lateral sclerosis"
+  ],
+  "lovenox": [
+   "enoxaparin"
+  ],
+  "loxapine": [
+   "loxitane"
+  ],
+  "loxitane": [
+   "loxapine"
+  ],
+  "lung": [
+   "pulmonary"
+  ],
+  "lynparza": [
+   "olaparib"
+  ],
+  "mabthera": [
+   "rituximab"
+  ],
+  "marcaine": [
+   "bupivacaine"
+  ],
+  "mbc": [
+   "metastatic breast cancer"
+  ],
+  "mcl": [
+   "mantle cell lymphoma"
+  ],
+  "mcrc": [
+   "metastatic colorectal cancer"
+  ],
+  "mcrpc": [
+   "castrate resistant prostate cancer"
+  ],
+  "mds": [
+   "myelodysplastic syndrome"
+  ],
+  "melphalan": [
+   "alkeran"
+  ],
+  "memantine": [
+   "namenda"
+  ],
+  "methotrexate": [
+   "trexall"
+  ],
+  "mifeprex": [
+   "mifepristone"
+  ],
+  "mifepristone": [
+   "korlym"
+  ],
+  "mitoxantrone": [
+   "novantrone"
+  ],
+  "mm": [
+   "multiple myeloma"
+  ],
+  "morphine": [
+   "duramorph"
+  ],
+  "motor neuron disease": [
+   "amyotrophic lateral sclerosis"
+  ],
+  "mpn": [
+   "myeloproliferative"
+  ],
+  "ms": [
+   "multiple sclerosis"
+  ],
+  "msa": [
+   "multiple system atrophy"
+  ],
+  "myleran": [
+   "busulfan"
+  ],
+  "nabilone": [
+   "cesamet"
+  ],
+  "namenda": [
+   "memantine"
+  ],
+  "nbcc": [
+   "nodular basal cell carcinoma"
+  ],
+  "neratinib": [
+   "nerlynx"
+  ],
+  "nerlynx": [
+   "neratinib"
+  ],
+  "neulasta": [
+   "pegfilgrastim"
+  ],
+  "nexavar": [
+   "sorafenib"
+  ],
+  "nhl": [
+   "non hodgkin lymphoma"
+  ],
+  "niddm": [
+   "type 2 diabetes"
+  ],
+  "nilotinib": [
+   "tasigna"
+  ],
+  "niraparib": [
+   "zejula"
+  ],
+  "nivolumab": [
+   "opdivo"
+  ],
+  "nk cell": [
+   "natural killer cell"
+  ],
+  "nonresectable": [
+   "unresectable"
+  ],
+  "norpramin": [
+   "desipramine"
+  ],
+  "norvir": [
+   "ritonavir"
+  ],
+  "novantrone": [
+   "mitoxantrone"
+  ],
+  "npc": [
+   "nasopharyngeal carcinoma"
+  ],
+  "nsclc": [
+   "non small cell lung cancer"
+  ],
+  "nuvion": [
+   "visilizumab"
+  ],
+  "oa": [
+   "osteoarthritis"
+  ],
+  "olaparib": [
+   "lynparza"
+  ],
+  "ondansetron": [
+   "zofran"
+  ],
+  "onivyde": [
+   "nanoliposomal irinotecan"
+  ],
+  "opaxio": [
+   "paclitaxel poliglumex"
+  ],
+  "opdivo": [
+   "nivolumab"
+  ],
+  "oxaliplatin": [
+   "eloxatin"
+  ],
+  "paclitaxel": [
+   "taxol"
+  ],
+  "pad": [
+   "peripheral arterial disease"
+  ],
+  "pah": [
+   "pulmonary arterial hypertension"
+  ],
+  "pancreas": [
+   "pancreatic"
+  ],
+  "pancreatic": [
+   "pancreas"
+  ],
+  "panobinostat": [
+   "farydak",
+   "lbh589"
+  ],
+  "paraplatin": [
+   "carboplatin"
+  ],
+  "pazopanib": [
+   "votrient"
+  ],
+  "pced": [
+   "persistent corneal epithelial defect"
+  ],
+  "pcnsl": [
+   "primary central nervous system lymphoma"
+  ],
+  "pdac": [
+   "pancreatic ductal adenocarcinoma"
+  ],
+  "pegfilgrastim": [
+   "neulasta"
+  ],
+  "pembrolizumab": [
+   "keytruda"
+  ],
+  "pemetrexed": [
+   "alimta"
+  ],
+  "pentoxifylline": [
+   "trental"
+  ],
+  "peripheral artery disease": [
+   "peripheral arterial disease"
+  ],
+  "perjeta": [
+   "pertuzumab"
+  ],
+  "pertuzumab": [
+   "perjeta"
+  ],
+  "platinol": [
+   "cisplatin"
+  ],
+  "pnet": [
+   "pancreatic neuroendocrine tumor"
+  ],
+  "post surgical": [
+   "postoperative"
+  ],
+  "postop": [
+   "postoperative"
+  ],
+  "postoperative": [
+   "postop"
+  ],
+  "ppms": [
+   "primary progressive multiple sclerosis"
+  ],
+  "pr negative": [
+   "progesterone receptor negative"
+  ],
+  "pr positive": [
+   "progesterone receptor positive"
+  ],
+  "prednisone": [
+   "deltasone"
+  ],
+  "prograf": [
+   "tacrolimus"
+  ],
+  "proleukin": [
+   "interleukin 2"
+  ],
+  "psp": [
+   "progressive supranuclear palsy"
+  ],
+  "ptcl": [
+   "peripheral t cell lymphoma"
+  ],
+  "pulmonary": [
+   "lung"
+  ],
+  "pv": [
+   "polycythemia vera"
+  ],
+  "pvd": [
+   "posterior vitreous detachment"
+  ],
+  "pws": [
+   "prader willi syndrome"
+  ],
+  "ra": [
+   "rheumatoid arthritis"
+  ],
+  "radiation": [
+   "radiotherapy"
+  ],
+  "radiation therapy": [
+   "radiotherapy"
+  ],
+  "radiotherapy": [
+   "radiation"
+  ],
+  "ravulizumab": [
+   "ultomiris"
+  ],
+  "rcc": [
+   "renal cell carcinoma"
+  ],
+  "rebif": [
+   "interferon beta-1a"
+  ],
+  "refractory": [
+   "resistant"
+  ],
+  "regorafenib": [
+   "stivarga"
+  ],
+  "renal": [
+   "kidney"
+  ],
+  "renal failure": [
+   "renal insufficiency"
+  ],
+  "resistant": [
+   "refractory"
+  ],
+  "revlimid": [
+   "lenalidomide"
+  ],
+  "rifadin": [
+   "rifampicin"
+  ],
+  "rifampicin": [
+   "rifadin"
+  ],
+  "rifampin": [
+   "rifampicin"
+  ],
+  "rimactane": [
+   "rifampicin"
+  ],
+  "rimonabant": [
+   "acomplia"
+  ],
+  "ritonavir": [
+   "norvir"
+  ],
+  "rituxan": [
+   "rituximab"
+  ],
+  "rituximab": [
+   "rituxan"
+  ],
+  "roactemra": [
+   "tocilizumab"
+  ],
+  "rop": [
+   "retinopathy prematurity"
+  ],
+  "rrms": [
+   "relapsing multiple sclerosis"
+  ],
+  "sars cov2": [
+   "covid19"
+  ],
+  "sbrt": [
+   "stereotactic body radiation"
+  ],
+  "scc": [
+   "squamous cell carcinoma",
+   "squamous cell cancer"
+  ],
+  "scchn": [
+   "head neck squamous cell carcinoma"
+  ],
+  "sclc": [
+   "small cell lung cancer"
+  ],
+  "sensorcaine": [
+   "bupivacaine"
+  ],
+  "sepantronium": [
+   "ym155"
+  ],
+  "sepsis": [
+   "septic shock"
+  ],
+  "siklos": [
+   "hydroxyurea"
+  ],
+  "siltuximab": [
+   "sylvant"
+  ],
+  "simulect": [
+   "basiliximab"
+  ],
+  "simvastatin": [
+   "zocor"
+  ],
+  "skin": [
+   "cutaneous"
+  ],
+  "sle": [
+   "systemic lupus erythematosus"
+  ],
+  "sorafenib": [
+   "nexavar"
+  ],
+  "sprix": [
+   "intranasal ketoralac"
+  ],
+  "sprycel": [
+   "dasatinib"
+  ],
+  "ssi": [
+   "surgical site infection"
+  ],
+  "stivarga": [
+   "regorafenib"
+  ],
+  "stomach": [
+   "gastric"
+  ],
+  "su011248": [
+   "sunitinib"
+  ],
+  "su11248": [
+   "sunitinib"
+  ],
+  "sunitinib": [
+   "sutent",
+   "su011248"
+  ],
+  "sutent": [
+   "sunitinib"
+  ],
+  "sylvant": [
+   "siltuximab"
+  ],
+  "t1 diabetes": [
+   "type 1 diabetes"
+  ],
+  "t1dm": [
+   "type 1 diabetes"
+  ],
+  "t2 diabetes": [
+   "type 2 diabetes"
+  ],
+  "t2d": [
+   "type 2 diabetes"
+  ],
+  "t2dm": [
+   "type 2 diabetes"
+  ],
+  "tacrolimus": [
+   "prograf"
+  ],
+  "tap block": [
+   "transversus abdominis plane block"
+  ],
+  "tarceva": [
+   "erlotinib"
+  ],
+  "tasigna": [
+   "nilotinib"
+  ],
+  "taxol": [
+   "paclitaxel"
+  ],
+  "taxotere": [
+   "docetaxel"
+  ],
+  "tb": [
+   "tuberculosis"
+  ],
+  "tbi": [
+   "traumatic brain injury"
+  ],
+  "tcc": [
+   "transitional cell carcinoma"
+  ],
+  "tdm1": [
+   "t dm1"
+  ],
+  "tecentriq": [
+   "atezolizumab"
+  ],
+  "tegeline": [
+   "ivig"
+  ],
+  "tegretol": [
+   "carbamazepine"
+  ],
+  "temodal": [
+   "temozolomide"
+  ],
+  "temodar": [
+   "temozolomide"
+  ],
+  "temozolomide": [
+   "temodar"
+  ],
+  "tki258": [
+   "dovitinib"
+  ],
+  "tnbc": [
+   "triple negative breast cancer"
+  ],
+  "tocilizumab": [
+   "actemra"
+  ],
+  "trastuzumab": [
+   "herceptin"
+  ],
+  "trastuzumab emtansine": [
+   "t dm1"
+  ],
+  "treanda": [
+   "bendamustine"
+  ],
+  "trental": [
+   "pentoxifylline"
+  ],
+  "trexall": [
+   "methotrexate"
+  ],
+  "tso": [
+   "trichuris suis ova"
+  ],
+  "tuberculosis": [
+   "tb"
+  ],
+  "tykerb": [
+   "lapatinib"
+  ],
+  "type 1 bipolar": [
+   "bipolar 1"
+  ],
+  "type 1 bipolar disorder": [
+   "bipolar 1 disorder"
+  ],
+  "type 2 bipolar disorder": [
+   "bipolar 2 disorder"
+  ],
+  "tyverb": [
+   "lapatinib"
+  ],
+  "uc": [
+   "ulcerative colitis"
+  ],
+  "ultomiris": [
+   "ravulizumab"
+  ],
+  "unresectable": [
+   "nonresectable"
+  ],
+  "velcade": [
+   "bortezomib"
+  ],
+  "venclexta": [
+   "venetoclax"
+  ],
+  "venclyxto": [
+   "venetoclax"
+  ],
+  "venetoclax": [
+   "venclexta"
+  ],
+  "vepesid": [
+   "etoposide"
+  ],
+  "vidaza": [
+   "azacitidine"
+  ],
+  "vilobelimab": [
+   "gohibic"
+  ],
+  "viprinex": [
+   "ancrod"
+  ],
+  "visilizumab": [
+   "nuvion"
+  ],
+  "vismodegib": [
+   "erivedge"
+  ],
+  "vorinostat": [
+   "zolinza"
+  ],
+  "votrient": [
+   "pazopanib"
+  ],
+  "voydeya": [
+   "danicopan"
+  ],
+  "vte": [
+   "venous thromboembolism"
+  ],
+  "wm": [
+   "waldenstrom macroglobulinemia"
+  ],
+  "xeloda": [
+   "capecitabine"
+  ],
+  "xiaflex": [
+   "collagenase"
+  ],
+  "xtandi": [
+   "enzalutamide"
+  ],
+  "xyotax": [
+   "paclitaxel poliglumex"
+  ],
+  "yervoy": [
+   "ipilimumab"
+  ],
+  "ym155": [
+   "sepantronium"
+  ],
+  "zaltrap": [
+   "aflibercept"
+  ],
+  "zejula": [
+   "niraparib"
+  ],
+  "zocor": [
+   "simvastatin"
+  ],
+  "zofran": [
+   "ondansetron"
+  ],
+  "zolinza": [
+   "vorinostat"
+  ],
+  "zortress": [
+   "everolimus"
+  ],
+  "zyloprim": [
+   "allopurinol"
+  ],
+  "zytiga": [
+   "abiraterone"
+  ]
+ }
+}

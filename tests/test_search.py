@@ -116,7 +116,7 @@ def test_the_data_for_programs_has_every_field_the_api_page_names():
         assert set(x) == record_fields and x["url"] == f"https://deepfind.com/r/{x['id']}"
     for word in fields | record_fields | {"yes", "found", "in_text", "some_words", "none", "no_words", "no_question",
                                           "tested", "tested_in_condition", "condition", "alongside", "title",
-                                          "stop_reason", "summary", "terms", "text"}:
+                                          "terms", "text", "as"}:
         assert f"`{word}`" in build.SEARCH_JSON, word
     yes = json.loads(get("/search.json?q=" + quote(build.SEARCH_EXAMPLES[1]))[2])
     assert yes["answer"] == "yes" and "note" not in yes
@@ -194,7 +194,7 @@ def test_a_question_no_record_holds_whole_says_so_and_what_each_word_finds():
     odd = word_in_no_record()
     data = json.loads(get("/search.json?q=" + quote(f"{name} {odd}"))[2])
     alone = json.loads(get("/search.json?q=" + quote(name))[2])
-    assert data["answer"] == "some_words" and data["headline"] == "No record holds all of this."
+    assert data["answer"] == "some_words" and data["headline"] == "No record names all of this."
     assert data["not_on_record"] == [odd] and data["ids"] == [] and data["note"] == build.SOME_WORDS_NOTE
     assert {"words": name, "count": alone["count"], "searched": True} in data["each_word"]
     assert {"words": odd, "count": 0, "searched": True} in data["each_word"]

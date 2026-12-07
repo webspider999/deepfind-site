@@ -1,0 +1,429 @@
+[
+ [
+  "C-section",
+  "DF000000010283",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "C-section"
+    ],
+    "as": {
+     "C-section": "Cesarean Section"
+    }
+   }
+  ]
+ ],
+ [
+  "caesarean section",
+  "DF000000010283",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "caesarean",
+     "section"
+    ]
+   }
+  ]
+ ],
+ [
+  "skin cancers",
+  "DF000000006597",
+  [
+   {
+    "in": "terms",
+    "words": [
+     "skin cancers"
+    ],
+    "as": {
+     "skin cancers": "cutaneous T-cell lymphoma"
+    }
+   }
+  ]
+ ],
+ [
+  "skin cancer",
+  "DF000000008052",
+  [
+   {
+    "in": "terms",
+    "words": [
+     "skin cancer"
+    ],
+    "as": {
+     "skin cancer": "Mycosis Fungoides"
+    }
+   }
+  ]
+ ],
+ [
+  "liver cancer",
+  "DF000000002717",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "liver cancer"
+    ],
+    "as": {
+     "liver cancer": "Hepatocellular Carcinoma"
+    }
+   }
+  ]
+ ],
+ [
+  "Nexavar liver cancer",
+  "DF000000008246",
+  [
+   {
+    "in": "tested",
+    "words": [
+     "Nexavar"
+    ],
+    "as": {
+     "Nexavar": "Sorafenib"
+    }
+   },
+   {
+    "in": "condition",
+    "words": [
+     "liver",
+     "cancer"
+    ]
+   }
+  ]
+ ],
+ [
+  "Nexavar liver cancer",
+  "DF000000010671",
+  [
+   {
+    "in": "tested",
+    "words": [
+     "Nexavar"
+    ],
+    "as": {
+     "Nexavar": "Sorafenib"
+    }
+   },
+   {
+    "in": "condition",
+    "words": [
+     "liver cancer"
+    ],
+    "as": {
+     "liver cancer": "Hepatocellular Carcinoma"
+    }
+   }
+  ]
+ ],
+ [
+  "cutaneous T-cell lymphoma",
+  "DF000000017946",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "cutaneous T-cell lymphoma"
+    ],
+    "as": {
+     "cutaneous T-cell lymphoma": "Mycosis Fungoides"
+    }
+   }
+  ]
+ ],
+ [
+  "cutaneous T-cell lymphoma",
+  "DF000000008052",
+  [
+   {
+    "in": "terms",
+    "words": [
+     "cutaneous T-cell lymphoma"
+    ]
+   }
+  ]
+ ],
+ [
+  "bone marrow transplant",
+  "DF000000000680",
+  [
+   {
+    "in": "title",
+    "words": [
+     "bone marrow transplant"
+    ],
+    "as": {
+     "bone marrow transplant": "Stem Cell Transplantation"
+    }
+   }
+  ]
+ ],
+ [
+  "PD-L1",
+  "DF000000018916",
+  [
+   {
+    "in": "title",
+    "words": [
+     "PD-L1"
+    ]
+   }
+  ]
+ ],
+ [
+  "hematologic malignancies",
+  "DF000000014939",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "hematologic malignancies"
+    ],
+    "as": {
+     "hematologic malignancies": "Myeloid Malignancies"
+    }
+   }
+  ]
+ ],
+ [
+  "insulin dependent diabetes",
+  "DF000000012417",
+  [
+   {
+    "in": "terms",
+    "words": [
+     "insulin dependent diabetes"
+    ],
+    "as": {
+     "insulin dependent diabetes": "type 1 diabetes"
+    }
+   }
+  ]
+ ],
+ [
+  "juvenile diabetes",
+  "DF000000012417",
+  [
+   {
+    "in": "terms",
+    "words": [
+     "juvenile diabetes"
+    ],
+    "as": {
+     "juvenile diabetes": "type 1 diabetes"
+    }
+   }
+  ]
+ ],
+ [
+  "chronic myelogenous leukemia",
+  "DF000000008052",
+  [
+   {
+    "in": "terms",
+    "words": [
+     "chronic myelogenous leukemia"
+    ],
+    "as": {
+     "chronic myelogenous leukemia": "chronic myeloid leukemia"
+    }
+   }
+  ]
+ ],
+ [
+  "bowel cancer",
+  "DF000000001650",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "bowel cancer"
+    ],
+    "as": {
+     "bowel cancer": "Colorectal Cancer"
+    }
+   }
+  ]
+ ],
+ [
+  "5 fluorouracil",
+  "DF000000007858",
+  [
+   {
+    "in": "tested",
+    "words": [
+     "5 fluorouracil"
+    ],
+    "as": {
+     "5 fluorouracil": "fluorouracil"
+    }
+   }
+  ]
+ ],
+ [
+  "5-FU",
+  "DF000000005724",
+  [
+   {
+    "in": "tested",
+    "words": [
+     "5-FU"
+    ],
+    "as": {
+     "5-FU": "5-Fluorouracil"
+    }
+   }
+  ]
+ ],
+ [
+  "type 2 diabetes mellitus",
+  "DF000000003105",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "type",
+     "2",
+     "diabetes",
+     "mellitus"
+    ]
+   }
+  ]
+ ],
+ [
+  "Sutent kidney cancer",
+  "DF000000011059",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "kidney cancer"
+    ],
+    "as": {
+     "kidney cancer": "Renal Cell Carcinoma"
+    }
+   },
+   {
+    "in": "alongside",
+    "words": [
+     "Sutent"
+    ],
+    "as": {
+     "Sutent": "Sunitinib"
+    }
+   }
+  ]
+ ],
+ [
+  "NSCLC",
+  "DF000000001844",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "NSCLC"
+    ],
+    "as": {
+     "NSCLC": "Non-small Cell Lung Cancer"
+    }
+   }
+  ]
+ ],
+ [
+  "lung disease",
+  "DF000000020759",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "lung disease"
+    ],
+    "as": {
+     "lung disease": "COPD"
+    }
+   }
+  ]
+ ],
+ [
+  "hepatitis C virus",
+  "DF000000003493",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "hepatitis C"
+    ]
+   }
+  ]
+ ],
+ [
+  "ado-trastuzumab emtansine",
+  "DF000000019304",
+  [
+   {
+    "in": "tested",
+    "words": [
+     "ado-trastuzumab emtansine"
+    ],
+    "as": {
+     "ado-trastuzumab emtansine": "T-DM1"
+    }
+   }
+  ]
+ ],
+ [
+  "Lou Gehrig's disease",
+  "DF000000021050",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "Lou Gehrig's disease"
+    ],
+    "as": {
+     "Lou Gehrig's disease": "Amyotrophic Lateral Sclerosis"
+    }
+   }
+  ]
+ ],
+ [
+  "Acute Myeloid Leukemia (AML)",
+  "DF000000019110",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "Myeloid",
+     "Leukemia"
+    ]
+   },
+   {
+    "in": "terms",
+    "words": [
+     "Acute",
+     "AML"
+    ],
+    "as": {
+     "AML": "acute myeloid leukemia"
+    }
+   }
+  ]
+ ],
+ [
+  "haematological malignancies",
+  "DF000000014939",
+  [
+   {
+    "in": "condition",
+    "words": [
+     "haematological malignancies"
+    ],
+    "as": {
+     "haematological malignancies": "Myeloid Malignancies"
+    }
+   }
+  ]
+ ]
+]

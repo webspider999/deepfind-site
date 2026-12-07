@@ -52,9 +52,9 @@ ASK = "<form class=\"ask\" action=\"/search\" method=\"get\" role=\"search\"><la
 SEARCH_HOME = "<h1 class=\"big\">The library of failed attempts</h1><p class=\"lede\">Name what you want to try: a drug, a treatment, a condition, or one of each. DeepFind lists the attempts on record that tested that treatment or studied that condition, and whether each one counts against its own claim. So far it holds 240 clinical trials stopped early, all from ClinicalTrials.gov.</p><label class=\"asklabel\" for=\"q\">Has this been tried?</label><form class=\"ask\" action=\"/search\" method=\"get\" role=\"search\"><input id=\"q\" name=\"q\" type=\"search\" placeholder=\"What do you want to try?\" value=\"\" autocomplete=\"off\"><button type=\"submit\">Search</button></form><p class=\"try\">For example: <a href=\"/search?q=breast+cancer\">breast cancer</a> \u00b7 <a href=\"/search?q=bevacizumab\">bevacizumab</a> \u00b7 <a href=\"/search?q=COVID-19\">COVID-19</a> \u00b7 <a href=\"/search?q=is+bevacizumab+safe\">is bevacizumab safe</a> \u00b7 <a href=\"/search?q=whether+acupuncture+works\">whether acupuncture works</a></p><ul class=\"doors\"><li><a href=\"/library\"><b>Browse the library</b><span>Every field, kind of failure, confidence tier and source, with how many records each holds.</span></a></li><li><a href=\"/guide\"><b>How DeepFind works</b><span>What a record says, how to search, confidence from 1 to 5, and citing and reuse.</span></a></li></ul>"
 NO_RECORD_DOORS = "<ul class=\"doors\"><li><a href=\"/library\"><b>Browse the library</b><span>See every field, kind of failure and source DeepFind holds, and the records in each.</span></a></li><li><a href=\"/guide#g3\"><b>How to search</b><span>Name a drug or treatment, a condition, or one of each: every word that names it has to be in what a trial tested or the condition it studied.</span></a></li><li><a href=\"/where-to-publish\"><b>Where to publish a failed attempt</b><span>Journals and other places, by field, that take this work.</span></a></li></ul>"
 NOT_A_VERDICT = "Each reports what happened in one attempt, not a verdict: none of them answers that question by itself."
-NO_RECORD_NOTE = "No record found does not mean it has never been tried: DeepFind holds only the records it has issued so far, and no word of this question is in any of them, in what it tested, the conditions it studied or anywhere else in its text."
+NO_RECORD_NOTE = "No record found does not mean it has never been tried: DeepFind holds only the records it has issued so far, and none of them names this in what it tested, the conditions it studied, what it was compared with, its titles or the terms it is listed under."
 NO_WORDS_NOTE = "DeepFind finds attempts by what a trial tested or the condition it studied, for example a drug or a disease, and every word of this question describes or asks rather than names."
-SOME_WORDS_NOTE = "No record holds every word of this question, anywhere in its text. The words no record holds are listed; the attempts listed, if any, hold the rest, and none of them answers the question by itself."
+SOME_WORDS_NOTE = "No record names every word of this question in what it tested, its conditions, what it was compared with, its titles or the terms it is listed under. The words that find no record on their own are listed; the attempts listed, if any, hold the rest, and none of them answers the question by itself."
 HELD = "240 clinical trials stopped early, all from ClinicalTrials.gov"
 EXAMPLE_QS = ['breast cancer', 'bevacizumab', 'COVID-19', 'is bevacizumab safe', 'whether acupuncture works']
 KINDS = {'stopped_early': 'Stopped early'}
@@ -639,7 +639,16 @@ FUNCTION_WORDS = frozenset((
     "due limiting against based hello hi hey thanks thank dear researcher researchers assistant user users plan plans "
     "planning question questions answer answers interested curious wondering wonder specifically particular particularly "
     "currently current recent recently latest anything look looking up check checking checked im am asked ask came come "
-    "problem problems reported report cause caused causing true really").split())
+    "problem problems reported report cause caused causing true really "
+    # discourse words (A-103-7): one put before "liver toxicity" turned an answer into "No record holds all of this"
+    "because although though unless until whereas however therefore thus hence too quite actually basically especially "
+    "typically usually often sometimes always never yet again once twice everyone think believe asking maybe perhaps "
+    "probably possibly likely unlikely example examples instance instances across along among around behind below beneath "
+    "beside between beyond inside outside throughout toward towards underneath unlike upon right world anywhere everywhere "
+    "somewhere so published publication publications literature review reviews article articles summary overview explain "
+    "explained ongoing past daily bid tid preventing following otherwise specified").split())
+# left out when words must sit together in a record: "Diabetes Mellitus, Type 1" holds type 1 diabetes in one piece
+SEQ_SKIP = FUNCTION_WORDS | frozenset(["mellitus", "mellitu"])
 # words a lone letter goes with even when the letter is "a" or "i" (vitamin A, hepatitis A, type I): A-102-6
 LETTERED = frozenset("vitamin hepatitis factor protein type group class grade stage phase cluster influenza".split())
 # a stance on an attempt, never what it tested: set aside unless a record pairs it with the word before (HER2 negative,
@@ -667,7 +676,7 @@ QUESTION_WORDS = frozenset((
     "medicines medication medications med meds treatment treatments record records deepfind attempt attempts attempted try "
     "tries tried trying trialled trialed tested test tests testing result results outcome outcomes happened happen "
     "stopped stop stops terminated ended halted withdrawn suspended previously newly diagnosed dose doses dosage dosing "
-    "patient patients people person persons individuals subjects participants alone monotherapy long term cost costs "
+    "patient patients people person persons individuals subjects participants alone monotherapy term cost costs "
     "first line therapy therapies").split())
 # who the patients were and how far their disease had gone: a question's records may be listed without these words when no
 # record holds them all (adults with schizophrenia), and a list is never made of these words alone
@@ -718,12 +727,12 @@ MEASURE_WORDS = frozenset((
     "control outcome outcomes endpoint endpoints stopped stop terminated ended halted withdrawn lack slow poor score "
     "scores scale reduction prolongation interval qt sham hba1c a1c level levels change changes").split())
 IN_TEXT_NOTE = ("Each record listed says where your words are in it: what it tested, a condition it studied, what it was "
-                "compared with, added to or given with, its title, why it stopped, the registry's summary or the terms it "
-                "is listed under. Read each: a word may be who took part, and none of them answers the question by itself.")
+                "compared with, added to or given with, its title or the terms it is listed under. Read each: a word may "
+                "be who took part, and none of them answers the question by itself.")
 MATCHED_IN = {"tested": "tested", "tested_in": "tested_in_condition", "condition": "condition", "text": "in_text"}
 MEASURE_LINE = ("DeepFind finds an attempt by what it tested and the condition it studied, not by what it measured, why it "
                 "stopped or what it was compared with: words for those are set aside, or find records only through the "
-                "trial's own words, each saying where; Search within, on an answer, reads them.")
+                "names a trial lists, each saying where; Search within, on an answer, reads every word of a record.")
 NUMBERED = frozenset("stage phase type grade class bipolar cin level tier".split())
 NUMERALS = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8, "ix": 9, "x": 10, "one": 1, "two": 2,
          "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
@@ -830,7 +839,7 @@ OTHER_NAMES = dict(BRANDS, **{
     "hematological": "hematologic", "sle": ["systemic lupus erythematosus", "lupus"], "chf": "heart failure",
     "congestive heart failure": "heart failure", "a fib": "atrial fibrillation", "tdm1": "t dm1",
     "ado trastuzumab emtansine": "t dm1", "5 fluorouracil": "fluorouracil", "interleukin 15": "il15", "il15": "interleukin 15",
-    "postop": "postoperative", "post surgical": "postoperative", "fib": "atrial fibrillation",
+    "postop": "postoperative", "post surgical": "postoperative",
     "bowel preparation": "colonoscopy prep", "bowel prep": "colonoscopy prep",
     # every condition of the store by its usual abbreviations, and the names it goes by (A-101-12); check_site holds every
     # condition the store adds to this table or to its reviewed list of conditions with none
@@ -845,7 +854,12 @@ OTHER_NAMES = dict(BRANDS, **{
     "aitl": "angioimmunoblastic t cell lymphoma", "eatl": "enteropathy associated t cell lymphoma",
     "pcnsl": "primary central nervous system lymphoma", "cns lymphoma": "central nervous system lymphoma",
     "tcc": "transitional cell carcinoma", "crc": "colorectal cancer", "mbc": "metastatic breast cancer",
-    "er": "estrogen receptor", "pr": "progesterone receptor", "chb": "chronic hepatitis b",
+    "er positive": "estrogen receptor positive", "er negative": "estrogen receptor negative",
+    "pr positive": "progesterone receptor positive", "pr negative": "progesterone receptor negative",
+    "mcl": "mantle cell lymphoma", "liposomal doxorubicin": ["pegylated liposomal doxorubicin", "caelyx", "doxil"],
+    "radiation therapy": "radiotherapy", "peripheral artery disease": "peripheral arterial disease",
+    "grade 4 glioma": "glioblastoma", "kidney stones": "urolithiasis", "kidney stone": "urolithiasis",
+    "covid 2019": "covid19", "chb": "chronic hepatitis b",
     "kala azar": "visceral leishmaniasis", "pws": "prader willi syndrome", "pv": "polycythemia vera",
     # the abbreviations the records spell out in brackets (round 5: the check holds each to its record's own words)
     "pvd": "posterior vitreous detachment", "hd": "huntington's disease", "pah": "pulmonary arterial hypertension",
@@ -854,7 +868,7 @@ OTHER_NAMES = dict(BRANDS, **{
     "cvd": "cardiovascular disease", "htn": "hypertension", "hf": "heart failure", "rop": "retinopathy prematurity",
     "oa": "osteoarthritis", "ccrcc": "clear cell renal cell carcinoma", "hgg": "high grade glioma",
     "pnet": "pancreatic neuroendocrine tumor", "btc": "biliary tract cancer", "gej": "gastroesophageal junction",
-    "scc": ["squamous cell carcinoma", "squamous cell cancer"], "cscc": "squamous cell skin",
+    "scc": ["squamous cell carcinoma", "squamous cell cancer"], "cscc": "cutaneous squamous cell carcinoma",
     "bpdcn": "blastic plasmacytoid dendritic cell neoplasm", "wm": "waldenstrom macroglobulinemia",
     "mpn": "myeloproliferative", "ssi": "surgical site infection", "kidney failure": ["renal insufficiency", "kidney disease"],
     "renal failure": ["renal insufficiency", "kidney failure"], "blood cancer": [
@@ -875,7 +889,7 @@ OTHER_NAMES = dict(BRANDS, **{
     "type 2 bipolar disorder": "bipolar 2 disorder",
     # an organ by its adjective, both ways (heart surgery is cardiac surgery: A-101-8)
     "heart": "cardiac", "cardiac": "heart", "kidney": "renal", "renal": "kidney", "liver": "hepatic", "hepatic": "liver",
-    "lung": "pulmonary", "pulmonary": "lung", "brain": "cerebral", "cerebral": "brain", "stomach": "gastric",
+    "pancreatic": "pancreas", "pancreas": "pancreatic", "lung": "pulmonary", "pulmonary": "lung", "brain": "cerebral", "cerebral": "brain", "stomach": "gastric",
     "gastric": "stomach", "skin": "cutaneous", "cutaneous": "skin"})
 # "cancer" is every cancer the store holds, by the words its conditions use (A-101-10): check_site holds every condition
 # with one of these words to be found by "cancer"
@@ -883,7 +897,7 @@ OTHER_NAMES = dict(BRANDS, **{
 CANCER_WORDS = ["carcinoma", "neoplasm", "adenocarcinoma", "malignancy", "leukemia", "lymphoma", "myeloma", "melanoma",
                 "glioma", "glioblastoma", "gliosarcoma", "sarcoma", "astrocytoma", "ependymoma", "oligodendroglioma",
                 "neuroblastoma", "macroglobulinemia", "mycosis fungoides", "sezary", "myelodysplastic", "myeloproliferative",
-                "polycythemia", "germ cell tumor", "solid tumor", "brain tumor", "carcinoid"]
+                "polycythemia", "germ cell tumor", "solid tumor", "brain tumor", "carcinoid", "gastrointestinal stromal tumor"]
 # groups: a group typed, or a name meaning the same as one typed, is searched as each kind it holds; a kind is never
 # widened again (cancer finds neoplasm, never tumor through it)
 CLASS_NAMES = {
@@ -894,11 +908,15 @@ CLASS_NAMES = {
     "ctcl": ["mycosis fungoides"], "sle": ["lupus"],
     "blood cancer": ["leukemia", "lymphoma", "myeloma", "hematologic malignancy", "hematologic cancer", "myeloid malignancy",
                      "myelodysplastic", "myeloproliferative", "macroglobulinemia"],
-    "skin cancer": ["melanoma", "basal cell carcinoma", "squamous cell skin", "cutaneous", "skin neoplasm"],
+    # each kind a whole name, never a bare organ word (A-103-1: "skin cancer" as bare skin, "lung disease" as bare lung)
+    "skin cancer": ["melanoma", "basal cell carcinoma", "squamous cell skin cancer", "cutaneous squamous cell carcinoma",
+                    "skin neoplasm", "cutaneous t cell lymphoma", "mycosis fungoides"],
     "glioma": ["glioblastoma", "astrocytoma", "oligodendroglioma", "ependymoma", "gliosarcoma"],
-    "heart disease": ["heart failure", "atrial fibrillation", "coronary", "myocardial", "cardiovascular disease", "cardiac"],
-    "liver disease": ["cirrhosis", "hepatitis", "hepatocellular carcinoma", "liver cancer", "ascites", "hepatopulmonary"],
-    "lung disease": ["copd", "pulmonary", "lung cancer", "pneumonia", "respiratory distress"],
+    "heart disease": ["heart failure", "atrial fibrillation", "coronary artery disease", "coronary heart disease",
+                      "myocardial infarction", "cardiovascular disease", "cardiomyopathy", "tricuspid regurgitation"],
+    "liver disease": ["cirrhosis", "hepatitis", "ascites", "hepatopulmonary syndrome", "liver failure"],
+    "lung disease": ["copd", "chronic obstructive pulmonary disease", "pneumonia", "acute respiratory distress syndrome",
+                     "pulmonary fibrosis", "pulmonary arterial hypertension", "interstitial lung disease"],
     "pregnant": ["pregnancy", "labor", "cesarean", "birth"], "pregnancy": ["pregnant", "labor", "cesarean", "birth"],
     "baby": ["infant", "neonate", "newborn"], "infant": ["neonate", "newborn", "baby"], "newborn": ["neonate", "infant"],
     "dm": ["diabetes"], "kidney cancer": ["renal cell carcinoma", "renal cancer", "kidney neoplasm"], "worm": ["trichuris", "whipworm"], "helminth": ["trichuris", "whipworm"],
@@ -959,7 +977,7 @@ def cut_question(s: str) -> tuple:
 def _items(text: str) -> list:
     """[(k, shown, word)]: the words of text as the search reads them, in questions and records alike, k being the place
     of the typed word each came from (a hyphenated word gives several)."""
-    t = CONTROL.sub("", unicodedata.normalize("NFKC", re.sub(r"<[^<>]{1,20}>", " ", (text or "")).translate(MARKS)
+    t = CONTROL.sub("", unicodedata.normalize("NFKC", re.sub(r"<[^<>]{1,20}>", " ", html.unescape(text or "")).translate(MARKS)
                                               .translate(SUPERSCRIPTS)).translate(INVISIBLE).translate(DASHES))
     out = []
     for k, raw in enumerate(re.findall(r"[^\s,;:!?()\[\]{}\"“”‘’/|<>=*&#@^~`\\]+", t)):
@@ -1015,6 +1033,15 @@ def _items(text: str) -> list:
                 words[i - 1] += words[i]                       # lamivudine-resistant: lamivudineresistant, resistant
         if words[i - 1] in ("non", "post") and words[i].isalpha():
             words[i - 1], words[i] = words[i - 1] + words[i], ""     # non-small: nonsmall; post-operative
+        elif words[i - 1] == "anti" and out[i][0] == out[i - 1][0] and words[i].isalpha():
+            words[i - 1] += words[i]                           # anti-TNF: antitnf, tnf; anti-PD-L1 keeps PD-L1 (round 6)
+        elif words[i] == "infiltrating" and words[i - 1].isalpha() or out[i][0] == out[i - 1][0] and words[i].isalpha() \
+                and (words[i - 1] in ("in", "add") or words[i] == "on"):
+            words[i - 1], words[i] = words[i - 1] + words[i], ""     # in-stent, add-on, tumor-infiltrating
+        elif words[i - 1] == "a" and words[i] == "fib" and out[i][0] == out[i - 1][0]:
+            words[i - 1], words[i] = "afib", ""                # A-fib
+        elif words[i] == "neu" and words[i - 1] == "her2":
+            words[i] = ""                                      # HER2/neu is HER2: HER2/Neu Negative pairs (A-103-8)
     return [(k, s, w) for (k, s, _), w in zip(out, words)] + extra_items  # "" where joined to the word before
 
 
@@ -1142,16 +1169,20 @@ for _i, _r in enumerate(INDEX):                    # read once when the function
     _r["_all"] = frozenset(_tokens(_r["all"], data=True))
     # the trial's own words, by where they are (A-102-2: never DeepFind's own sentences); what the answer says of a record
     _r["_where"] = [("tested", _r["_Tall"]), ("condition", frozenset().union(*_c) if _c else frozenset()),
-                    ("alongside", _text_tokens(_r["cx"])), ("title", _text_tokens(_r["ti"])), ("stop_reason", _text_tokens(_r["ws"])),
-                    ("summary", _text_tokens(_r["su"])), ("terms", _text_tokens(_r["tg"])),
+                    ("alongside", _text_tokens(_r["cx"])), ("title", _text_tokens(_r["ti"])),
+                    ("terms", _text_tokens(_r["tg"])),
                     ("ids", frozenset(_tokens(_r["ids"])))]
     _r["_Ctext"] = _text_tokens(" | ".join(_r["C"]))
     _r["_text"] = frozenset().union(*[f for _, f in _r["_where"]]) | _text_tokens(" | ".join(_r["T"] + _r["C"]))
     _r["_short"] = _r["_Tall"] | dict(_r["_where"])["condition"] | dict(_r["_where"])["title"]   # where a word of 3 letters counts
-    _r["_seqsrc"] = " " + " | ".join(" ".join(_tokens(x)) for x in [_r["ti"], _r["ws"], _r["su"], _r["tg"], _r["cx"]]
-                                     + _r["T"] + _r["C"]) + " "
-    _r["_seqnf"] = " " + " | ".join(" ".join(w for w in _tokens(x) if w not in FUNCTION_WORDS)
-                                    for x in [_r["ti"], _r["ws"], _r["su"], _r["tg"], _r["cx"]] + _r["T"] + _r["C"]) + " "
+    _parts = [x for f in (_r["ti"], _r["tg"], _r["cx"]) for x in f.split(" | ")] + _r["T"] + _r["C"]   # one piece each
+    _r["_seqsrc"] = " " + " | ".join(" ".join(_tokens(x)) for x in _parts) + " "
+    _r["_pieces"] = [[w for w in _tokens(x) if w not in SEQ_SKIP] for x in _parts]
+    _r["_inverted"] = [p for p, x in zip(_r["_pieces"], _parts) if "," in x]   # a registry term: "Lymphoma, Mantle-Cell"
+    _r["_piece_text"] = [_text_tokens(x) for x in _parts]          # imatinib of imatinib-refractory too
+    _r["_rawcase"] = " | ".join(_parts)                              # as the record writes its names
+    _r["_raw"] = _r["_rawcase"].lower()
+    _r["_seqnf"] = " " + " | ".join(" ".join(p) for p in _r["_pieces"]) + " "
     _r["_seq"] = " " + " ".join(w for w in _tokens(_r["all"]) if w not in FUNCTION_WORDS) + " "
     for _w in _r["_Tall"].union(*_r["_C"]):
         DF[_w] = DF.get(_w, 0) + 1
@@ -1196,6 +1227,29 @@ NORM_APART = frozenset("active activity blast blastic clear clearance system sys
                        "cutanee recurrente adjuvanted normalization ranging investigational advance delivered regional".split())
 NORM_GROUP = {}
 TITLE_VOCAB = frozenset().union(*[dict(r["_where"])["title"] for r in INDEX])
+# every run of two to five words of a condition the store holds: typed together, a record lists them together (follicular
+# lymphoma is never "T-follicular helper" with lymphoma elsewhere; small cell lung cancer never non-small cell: A-103-12)
+COND_RUNS = frozenset(" ".join(ws) for r in INDEX for c in r["C"] for ws in [[w for w in _tokens(c) if w not in SEQ_SKIP]]
+                      if 2 <= len(ws) <= 5)
+COMPOUND_HEADS = frozenset("therapy therapies treatment agent agents inhibitor inhibitors".split())
+
+
+def _runs_together(r: dict, phrase: str) -> bool:
+    """whether the record holds, each in one piece, every run of the phrase that is a condition the store holds (small
+    cell lung cancer, never non-small cell), and each describing word with the word before it (cell therapy, kinase
+    inhibitor: A-103-12)"""
+    ws = [w for w in phrase.split() if w not in SEQ_SKIP]
+    held = set()                                       # the words of a longer run held in one piece: its parts need not be
+    for n in range(min(5, len(ws)), 1, -1):
+        for a in range(len(ws) - n + 1):
+            if set(range(a, a + n)) <= held:
+                continue
+            if _in_piece(r, ws[a:a + n]):
+                held |= set(range(a, a + n))
+            elif " ".join(ws[a:a + n]) in COND_RUNS:
+                return False
+    return all(f" {a} {b} " in r["_seqnf"] for a, b in zip(ws, ws[1:]) if b in COMPOUND_HEADS
+               and not (a in TESTED_VOCAB and DF.get(a, 0) <= SPECIFIC))
 for _w in VOCAB | TITLE_VOCAB:                     # forms only among what records tested, studied or are titled
     if _w.isalpha() and len(_w) > 4 and _w not in FUNCTION_WORDS and _w not in QUESTION_WORDS and _w not in BOILER:
         NORM_GROUP.setdefault(_norm(_w), set()).add(_w)
@@ -1276,13 +1330,14 @@ def _names_in(v: str, table: dict) -> list:
     return sorted(found.items())
 
 
-def _variants(phrase: str, forms: bool = True) -> tuple:
+def _variants(phrase: str, forms: bool = True, widen: bool = True) -> tuple:
     """([(words, brand, inserted, phrase)], used): the phrase and its other names, and the names used [(name, other)].
     Names that mean the same are read both ways and in any chain (L-search-30); a group typed, or a name meaning the same
     as one typed, is searched as each kind it holds, one step (cancer finds leukemia; carcinoma finds cancer, never
     leukemia through it); a word a condition's name may end with is left out (hepatitis C virus); a word the records hold
     only in another form is read as that form. inserted: the other names of several words put in, which a record's text
-    must hold together (A-102-14: renal cell carcinoma for RCC, never renal, cell and carcinoma apart)."""
+    must hold together (A-102-14: renal cell carcinoma for RCC, never renal, cell and carcinoma apart). A group's kinds
+    are whole names (skin cancer as melanoma, never bare skin: A-103-1). widen False: no group."""
     out, order, used = {}, [], []
 
     def add(v: str, brand: bool, ins: tuple) -> str:
@@ -1317,7 +1372,7 @@ def _variants(phrase: str, forms: bool = True) -> tuple:
                 if add(re.sub(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", o, phrase), False, ()):
                     used.append((w, o))
     closure(list(order))
-    for v in list(order):
+    for v in list(order) if widen else []:
         brand, ins = out[v]
         for name, rx in _names_in(v, CLASS):
             for o in CLASS[name]:
@@ -1357,10 +1412,29 @@ def _together(r: dict, want: frozenset, pairs: tuple, phrase: str, ins: tuple) -
     (renal cell carcinoma for RCC, never "Cell Cancer of the Renal Pelvis": round 5); a brand's drugs in any order
     (Kaletra: "ritonavir and lopinavir"), whose form the formulation rule holds"""
     ws = phrase.split()
-    need = [f" {a} {b} " for a, b in pairs if a in want and b in want]
-    need += [f" {a} {b} " for a, b in zip(ws, ws[1:]) if a in NUMBERED and re.fullmatch(r"[0-9]+[abc]?", b)]
-    whole = [f" {' '.join(c)} " for c in ([w for w in o.split() if w not in FUNCTION_WORDS] for o in ins) if 2 <= len(c) <= 3]
-    return all(x in r["_seqsrc"] for x in need) and all(x in r["_seqnf"] for x in whole)
+    need = []
+    for a, b in pairs:                                  # the pair as the variant writes it: CIN 2 as cervical
+        if a in ws and b in ws:                         # intraepithelial neoplasia 2, never "Phase 2" (A-103-3)
+            need.append((a, b))
+        elif b in ws and ws.index(b) > 0 and a not in ws:
+            need.append((ws[ws.index(b) - 1], b))
+        elif a in ws and ws.index(a) + 1 < len(ws) and b not in ws:
+            need.append((a, ws[ws.index(a) + 1]))
+    need += [(a, b) for a, b in zip(ws, ws[1:]) if a in NUMBERED and re.fullmatch(r"[0-9]+[abc]?", b)]
+    whole = [c for c in ([w for w in o.split() if w not in SEQ_SKIP] for o in ins) if 2 <= len(c) <= 3]
+    return all(f" {a} {b} " in r["_seqsrc"] or f" {a}{b} " in r["_seqsrc"] for a, b in need) \
+        and all(_in_piece(r, c) for c in whole)                # side by side, or joined as a record writes "Imatinib
+                                                               # Refractory" (imatinibrefractory: round 6)
+
+
+def _in_piece(r: dict, ws: list) -> bool:
+    """the words in one piece: in their order, or as one listed term inverts them (Lymphoma, Mantle-Cell; Diabetes
+    Mellitus, Type 1; Lymphoma, T-Cell, Cutaneous)"""
+    if f" {' '.join(ws)} " in r["_seqnf"]:
+        return True
+    want = sorted(ws)                                  # only a term the registry writes inverted, with its comma (never
+    return any(sorted(t[a:a + len(ws)]) == want       # "Cell Cancer of the Renal Pelvis" for renal cell cancer)
+               for t in r["_inverted"] for a in range(len(t) - len(ws) + 1))
 
 
 def _find_words(words: list, pairs: tuple = ()) -> tuple:
@@ -1385,16 +1459,29 @@ def _find_text(words: list, exclude: set, pairs: tuple = ()) -> list:
     those in exclude; never through DeepFind's own sentences (A-102-2). A word of three letters or fewer counts only in
     what it tested, its conditions or its title (A-102-14: HCC is never "DF/HCC" in a stop reason)."""
     variants, _ = _variants(" ".join(words))
-    found = {}
+    found, typed = {}, frozenset(words)
     for want, brand, ins, phrase in variants:
-        if not want or any(w not in TEXT_POSTINGS for w in want) or all(len(w) <= 2 and not w.isdigit() for w in want):
+        if not want or any(w not in TEXT_POSTINGS for w in want) or all(len(w) <= 2 and not w.isdigit() for w in want) \
+                and not any(a in want and b in want for a, b in pairs):   # PD-L1 is one name of four, never ER
             continue
         short = [w for w in want if len(w) <= 3 and w.isalpha()]
         for r in min((TEXT_POSTINGS[w] for w in want), key=len):
             if r["_n"] not in exclude and want <= r["_text"] and all(w in r["_short"] for w in short) \
-                    and _together(r, want, pairs, phrase, () if brand else ins):
+                    and _together(r, want, pairs, phrase, ins) and _runs_together(r, phrase) \
+                    and (not brand or _one_form(r, want - typed)):
                 found[r["_n"]] = r
     return [(0, r) for r in sorted(found.values(), key=lambda r: (-TIERS[r["r"]][1], r["_n"]))]
+
+
+TEXT_FORMS = frozenset("poliglumex liposomal nanoliposomal pegylated nab albumin protein inhaled intranasal extended captisol"
+                       .split())
+
+
+def _one_form(r: dict, drug: frozenset) -> bool:
+    """a brand's drug as the record names it in a piece with no other form's word: Taxol is never paclitaxel
+    poliglumex, Camptosar never nanoliposomal irinotecan (A-103-9); the brand's own form words excepted"""
+    return all(any(w in p and not (p & TEXT_FORMS) - drug for p in r["_piece_text"]) for w in drug
+               if w not in TEXT_FORMS)
 
 
 def _find(words: list, pairs: tuple = ()) -> tuple:
@@ -1408,79 +1495,187 @@ def _find(words: list, pairs: tuple = ()) -> tuple:
 
 WHERE = {"tested": "what it tested", "condition": "a condition it studied",
          "alongside": "what it was compared with, added to or given with", "title": "its title",
-         "stop_reason": "why it stopped", "summary": "the registry's summary", "terms": "the terms it is listed under",
+         "terms": "the terms it is listed under",
          "ids": "its IDs", "text": "its text"}
 
 
 _SPAN_VARIANTS = {}
 
 
+def _as_names(words: list, v: str, used: list) -> list:
+    """for each word of a span, the other name the variant v holds it as ("" if v holds the word itself), from the names
+    the variant was made with (Nexavar as sorafenib, liver cancer as hepatocellular carcinoma: A-103-15)"""
+    vs, pad = v.split(), f" {v} "
+    vn = [_norm(x) for x in vs]
+
+    def held(o: str) -> str:
+        """o as the variant writes it, in any of its forms (stem cell transplant as stem cell transplantation)"""
+        if f" {o} " in pad:
+            return o
+        on = [_norm(x) for x in o.split()]
+        return next((" ".join(vs[a:a + len(on)]) for a in range(len(vs) - len(on) + 1) if vn[a:a + len(on)] == on), "")
+    root = {}                                          # an other name of an other name: CTCL, mycosis fungoides
+    for n, o in used:
+        root.setdefault(o, root.get(n, n))
+    named = dict.fromkeys((m_, o) for n, o in used for m_ in (n, root.get(n, n)))
+    wn = {_norm(x) for x in words}                    # in any of their forms: hematologic malignancy for haematological
+    pairs = sorted(((frozenset(_norm(x) for x in n.split()), held(o), len(n.split())) for n, o in named
+                    if held(o) and all(_norm(x) in wn for x in n.split())),
+                   key=lambda p: (-p[2], -len(p[1].split())))   # C-section as cesarean section, never as cesarean
+    pairs = [(n, o) for n, o, _k in pairs]
+    rest = " ".join(x for x in vs if x not in words) or v
+    out = []
+    for w in words:
+        whole = next((o for n, o in pairs if _norm(w) in n and len(n) > 1), None)   # a name of several words replaced
+        if whole:                                                                  # whole
+            out.append((whole, 0))
+        elif w in vs:
+            out.append(("", 1))
+        elif w in OPTIONAL_HEADS:
+            out.append((None, 3))                          # hepatitis C virus: "virus" left out, never "as c"
+        else:                                              # its own other name, or the name it was first read as
+            out.append((next((o for n, o in pairs if _norm(w) in n), rest), 2))
+    return out
+
+
+def _shown_name(v: str, r: dict = None) -> str:
+    """an other name as the record writes it (COPD, T-DM1, Cesarean Section), else as the table or the records write it
+    (round 6)"""
+    raw = r["_raw"] if r else ""
+
+    def written(x: str) -> str:                        # x as the record writes it, hyphens or spaces between its words
+        pat = r"[\s-]+".join(re.escape(t) for t in x.lower().split())
+        hit = re.search(r"(?<![a-z0-9])" + pat + r"(?![a-z0-9])", raw) if r and pat else None
+        return r["_rawcase"][hit.start():hit.end()] if hit else ""
+
+    def word(t: str) -> str:
+        if re.fullmatch(r"non[a-z]{3,}", t):
+            return "non-" + t[3:]                              # nonsmall: non-small
+        sf = SURFACE.get(t, t)
+        return sf if _tokens(sf) == [t] else t
+    sn = SHOWN_NAME.get(v)
+    out = re.sub(r"\bnon (?=[a-z]{3,})", "non-", " ".join(word(t) for t in v.split()))
+    out = re.sub(r"\b([a-z]) cell\b", lambda x: x.group(1).upper() + "-cell", out)   # T-cell, B-cell
+    return (sn and written(sn)) or written(out) or (out if not sn or re.search(r"\b[a-z] cell\b", sn) else sn)
+
+
 def where_in(r: dict, names: list, shown, how: str = "") -> list:
     """[(place, [(word as typed, the other name the record holds it as, or "")])]: where each searched word is in the
-    record. What it tested and the conditions it studied first, then its other places; each time the word or a form of
-    it, then an other name of a span of words not all placed (SARS-CoV-2 as COVID-19, IL 2 as interleukin 2), then one
-    of the word's own other names (liver as hepatic); an other name of several words only where the record writes it in
-    one piece. A word the record does not hold is not said (L-search-23: a record says what it holds, never what it did
-    not test)."""
+    record, at the first place that holds it, as itself, a form of it or an other name of it or of a span it is part
+    of; what it tested and its conditions first when it was matched there. A record listed for the trial's own words
+    is read as that listing reads it: no group, no brand as its drug (A-103-1, -2, -9). An other name of several words
+    only where the record writes it in one piece. A word the record does not hold is not said (L-search-23)."""
     first_in = {"tested": ("tested",), "condition": ("condition",)}.get(how, ("tested", "condition"))   # as matched
     strong = [(k, f) for k, f in r["_where"] if k in first_in] + [("condition", r["_Ctext"])] * ("condition" in first_in)
     every = r["_where"] + [("condition", r["_Ctext"]), ("text", r["_text"])]
-    rank = list(WHERE)
-    got = {}
+    rank, widen, got, gprio = list(WHERE), True, {}, {}
 
-    def variants(phrase: str) -> list:
-        if phrase not in _SPAN_VARIANTS:
-            _SPAN_VARIANTS[phrase] = _variants(phrase)[0][1:]
-        return _SPAN_VARIANTS[phrase]
+    def variants(phrase: str) -> tuple:
+        if (phrase, widen) not in _SPAN_VARIANTS:
+            vs, used = _variants(phrase, widen=widen)
+            _SPAN_VARIANTS[(phrase, widen)] = (vs[1:], used)
+        return _SPAN_VARIANTS[(phrase, widen)]
     for places in (strong, every):
         def first(want: frozenset, v: str = "", brand: bool = False) -> str:
-            c = [x for x in v.split() if x not in FUNCTION_WORDS]
-            if not brand and 2 <= len(c) <= 3 and f" {' '.join(c)} " not in r["_seqnf"]:   # as the search holds it
+            c = [x for x in v.split() if x not in SEQ_SKIP]
+            if not brand and 2 <= len(c) <= 3 and not _in_piece(r, c):   # as the search holds it
                 return ""
             return next((k for k, f in places if want <= f), "")
+        cand, wholes = {}, []
+
+        def offer(i: int, p: str, v: str, prio: int) -> None:
+            c = (rank.index(p), prio, bool(v) and f" {v} " not in r["_seqsrc"], -len(v.split()), p, v)   # the first
+            # place; there, a name replaced whole (as the record writes it, the longest: C-section as cesarean section,
+            # never caesarean), then
+            if i not in cand or c < cand[i]:                   # the word itself, then its own other name
+                cand[i] = c
         for i, w in enumerate(names):
             n = _norm(w)
-            p = "" if i in got else next((p for p in (first(frozenset([x])) for x in [w, n, *sorted(NORM_GROUP.get(n, ()))])
-                                          if p), "")
-            if p:
-                got[i] = (p, "")
+            if w in OPTIONAL_HEADS and how != "text" and places is every:
+                continue                                       # a left-out head is said only where it was matched
+            for x in [] if i in got else [w, n, *sorted(NORM_GROUP.get(n, ()))]:
+                p = first(frozenset([x]))
+                if p:
+                    offer(i, p, "", 1)
         for size in (4, 3, 2, 1):
             for a in range(len(names) - size + 1):
-                span = range(a, a + size)
+                span = list(range(a, a + size))
                 if all(i in got for i in span):
                     continue
-                for want, brand, _ins, v in variants(" ".join(names[a:a + size])):
-                    p = first(want, v, brand)
-                    if p:
-                        vs = v.split()
-                        new = " ".join(x for x in vs if x not in {names[i] for i in span}) or v
-                        as_ = {}
-                        if len(vs) == size:                     # as long: each run of changed words as its run
-                            run = []
-                            for k in list(range(size)) + [size]:
-                                if k < size and names[a + k] != vs[k]:
-                                    run.append(k)
-                                elif run:
-                                    as_.update({a + j: " ".join(vs[run[0]:run[-1] + 1]) for j in run})
-                                    run = []
-                        for i in span:
-                            if i not in got or rank.index(p) <= rank.index(got[i][0]):
-                                got[i] = (p, "" if names[i] in vs else as_.get(i, new))
-                        break
-    out, said, last = {}, {}, None
+                vs, used = variants(" ".join(names[a:a + size]))
+                for want, brand, _ins, v in vs:
+                    if want <= r["_text"]:
+                        p = first(want, v, brand)
+                        if p and all(i in cand and cand[i][1] == 1 and cand[i][0] <= rank.index(p) for i in span):
+                            continue                           # every word held as itself there: no other name
+                        if p:                                  # (caesarean section, never as cesarean: round 6)
+                            ns = _as_names(names[a:a + size], v, used)
+                            if size > 1 and all(prio == 0 for _o, prio in ns) and len({o for o, _p in ns}) == 1:
+                                wholes.append((span, p, ns[0][0]))
+                            for i, (o, prio) in zip(span, ns):
+                                if i not in got and o is not None:
+                                    offer(i, p, o, prio)
+        def now(i: int) -> tuple:
+            return (gprio[i], got[i][0]) if i in got else (cand[i][1], cand[i][4]) if i in cand else (2, "")
+        for span, p, v in sorted(wholes, key=lambda x: (-len(x[0]), rank.index(x[1]))):
+            if all(now(i)[0] >= 1 or cand.get(i, (0, 0, 0, 0, 0, ""))[5] == v for i in span) and not (
+                    all(now(i)[0] == 1 for i in span) and len({now(i)[1] for i in span}) == 1):   # a name of several
+                for i in span:                                 # words held whole beats each word's own other name
+                    got.pop(i, None)                           # elsewhere: skin cancers as cutaneous T-cell
+                    cand[i] = (rank.index(p), 0, False, -len(v.split()), p, v)   # lymphoma, never
+        for i, c in cand.items():                              # cancers as lymphoma and skin as one (round 6)
+            v = c[5]
+            if c[1] == 2:                                      # no name of its own in the variant: the first of the
+                pl = dict(places).get(c[4], r["_text"])        # word's own other names this place holds (NSCLC as
+                v = next((o for want, _b, _i, o in variants(names[i])[0]   # non-small cell lung cancer)
+                          if want <= pl and first(want, o, _b) == c[4]), v)
+            got[i], gprio[i] = (c[4], v), c[1]
+    out, said, said_at, last = {}, {}, {}, None
     for i, w in enumerate(names):                      # one typed word read as two (ER-negative): said once, by its other
         if i in got:                                   # name if one part needed it; words found as one other name
             p, v = got[i]                              # together are said together (insulin dependent as type 1)
             sh = shown[i] if isinstance(shown, list) else shown.get(w, w)
+            if isinstance(shown, list) and last and last[3] == i - 1 and shown[i - 1] == sh and last[1:3] == (p, v):
+                said_at.setdefault(last[0], []).append(i)      # the second part of one typed word (T-cell): said
+                last = (last[0], p, v, i)                      # once, with the first (round 6)
+                continue
             if v and last and last[1:3] == (p, v) and i - 1 == last[3] and last[0] in said and sh not in said:
                 del said[last[0]]
+                said_at[f"{last[0]} {sh}"] = said_at.pop(last[0], [])
                 sh = f"{last[0]} {sh}"
             if sh not in said or (v and not said[sh][1]):
-                said[sh] = (p, SHOWN_NAME.get(v, v))
+                said[sh] = (p, _shown_name(v, r) if v else "")
+            said_at.setdefault(sh, []).append(i)
             last = (sh, p, v, i)
-    for sh, (p, v) in said.items():
+    held_at = {}
+    for k, f in every:
+        held_at[k] = held_at.get(k, frozenset()) | f
+    for sh, (p, v) in said.items():                    # words the place holds as typed are said as typed, never "as"
+        ws = [names[i] for i in said_at.get(sh, [])]  # another name there (hepatitis C, never as HCV: round 6)
+        if v and ws and all(x in held_at[p] or _norm(x) in held_at[p] for x in ws):
+            v = ""
         out.setdefault(p, []).append((sh, v))
     return sorted(out.items(), key=lambda x: rank.index(x[0]))
+
+
+COMPARATORS = frozenset("placebo placebos sham comparator".split())
+UNITS = frozenset("mg g mcg ug ml kg iu unit units mmol mol l m2 day d".split())
+
+
+def _doses(items: list) -> list:
+    """the items that are a dose: a number with its unit (0.5mg, 100 mg, 15 mg/kg), the unit's parts too (A-103-5)"""
+    out, k_of = [], [k for k, _, _ in items]
+    shown = {k: sh.lower() for k, sh, _ in items}
+    dose_k = set()
+    for k in sorted(shown):
+        sh = shown[k]
+        if re.fullmatch(r"[0-9]+(?:[.,][0-9]+)?(?:mg|g|mcg|ug|µg|ml|kg|iu|%)(?:/\w+)?", sh):
+            dose_k.add(k)
+        elif re.fullmatch(r"[0-9]+(?:[.,][0-9]+)?", sh) and shown.get(k + 1) in UNITS | {"%"}:
+            dose_k.add(k)
+        elif sh in UNITS and (k - 1 in dose_k):
+            dose_k.add(k)
+    return [i for i, k in enumerate(k_of) if k in dose_k]
 
 
 def understand(q: str) -> dict:
@@ -1508,11 +1703,21 @@ def understand(q: str) -> dict:
                 unread.append("phase")                         # never "Yes" for it (A-100-13)
         elif w in ("stopped", "stop", "terminated", "ended", "halted") and i + 1 < len(words) and words[i + 1] == "early":
             role[i] = role[i + 1] = "aside"
+        elif w == "long" and i + 1 < len(words) and words[i + 1] in ("term", "lasting"):
+            role[i] = "aside"                                 # long term; never long covid (A-103-4)
+        elif w in COMPARATORS:
+            role[i] = "aside"                                 # what a trial was compared with (A-103-11)
+    for i in _doses(items):
+        role[i] = "aside"                                     # colchicine 0.5 mg: a dose, never a name (A-103-5)
     for i, w in enumerate(words):
         if role[i] == "aside" or not w:
             continue
         if w in HISTORY and i and words[i - 1].endswith(w) and len(words[i - 1]) > len(w):
             continue                                          # the second half of a joined word: a name, never a question
+        nos = w == "not" and words[i + 1:i + 3] in (["otherwise", "specified"], ["otherwise", "specify"])
+        if (w == "without" and i and words[i - 1] == "or") or nos:
+            role[i] = "aside"                                 # "with or without", "not otherwise specified": never "not"
+            continue
         if w in READ_NOT and READ_NOT[w] not in unread:
             unread.append(READ_NOT[w])
         asks |= w in ASKS
@@ -1523,12 +1728,14 @@ def understand(q: str) -> dict:
         if len(w) == 1 and w.isalpha() and w not in READ_NOT:  # a letter after its word is a name: vitamin A, hepatitis B,
             j = i - 1 if i and role[i - 1] == "name" and len(words[i - 1]) > 1 else None   # type B (A-102-6); B cell;
             nxt = words[i + 1] if i + 1 < len(words) else ""  # never e.g., r/r or a lone "a"
-            if (j is not None and (w not in "ai" or words[j] in LETTERED)) or (len(nxt) > 1 and _paired(nxt, w)):
-                continue
+            if (j is not None and (w not in "ai" or words[j] in LETTERED)) or (len(nxt) > 1 and _paired(nxt, w)) \
+                    or (len(nxt) > 1 and items[i + 1][0] == items[i][0]):
+                continue                                      # C-section, X-linked: one typed word (round 6)
             role[i] = "aside"
             continue
-        if items[i][1] == "ALL":                              # acute lymphoblastic leukemia, never "all" (A-102-10)
-            continue
+        if items[i][1] == "ALL" and (any(c.islower() for c in kept) or len(items) == 1):
+            continue                                          # acute lymphoblastic leukemia, never "all" (A-102-10), nor
+                                                              # ALL in a question in capitals (A-103-6)
         if w == "care" and i > 1 and words[i - 1] == "of" and words[i - 2] == "standard":
             role[i] = "aside"                                 # standard of care: what it was compared with (A-102-9)
             continue
@@ -1536,8 +1743,8 @@ def understand(q: str) -> dict:
             role[i] = "aside"
         elif w in STANCE:                                     # HER2 negative stays a name; negative trials do not
             prev = next((j for j in range(i - 1, -1, -1) if role[j] == "name" and words[j]), None)
-            if prev is None or not _paired(words[prev], w):
-                role[i] = "aside"
+            if prev is None or not (_paired(words[prev], w) or f"{words[prev]} {w}" in EQ):
+                role[i] = "aside"                             # ER positive is estrogen receptor positive (A-103-16)
                 asks = True
         elif w in OUTCOME_WORDS:
             prev = next((j for j in range(i - 1, -1, -1) if role[j] == "name"), None)
@@ -1572,7 +1779,10 @@ def understand(q: str) -> dict:
             pairs.append((words[b], words[c]))
         elif len(words[b]) == 1 or re.fullmatch(r"[0-9]+[abc]?", words[b]) or words[b] in STANCE:
             pairs.append((words[a], words[b]))
-    pairs = tuple(dict.fromkeys(pairs))
+    pairs += [(words[a], words[b]) for a, b in zip(names, names[1:])    # one typed word side by side: ibrutinib-
+              if b == a + 1 and items[a][0] == items[b][0] and "+" not in items[a][1]]   # refractory is never ibrutinib
+                                                                      # and a refractory; bevacizumab+sorafenib is two
+    pairs = tuple(dict.fromkeys(pairs))                               # elsewhere (round 6)
     for i in range(1, len(items)):
         if not items[i][2]:
             role[i] = role[i - 1]                             # "Non Small": Small goes with Non
@@ -1631,19 +1841,29 @@ def _dl(a: str, b: str) -> int:
 DISEASE_ENDS = ("itis", "osis", "emia", "aemia", "pathy", "plasia", "algia", "trophy", "ectomy", "otomy", "ostomy")
 
 
+# the endings of a family of distinct names: two of one ending a consonant apart are two names (A-103-10: afatinib and
+# apatinib, myosis and mycosis), not a typo
+FAMILY_ENDS = DISEASE_ENDS + ("nib", "mab", "ciclib", "parib", "lisib", "stat", "pril", "sartan", "olol", "azole", "mycin",
+                              "cillin", "vir", "platin", "taxel", "rubicin", "mide", "lukast", "tide", "glutide")
+
+
 def _another_disease(a: str, b: str) -> bool:
-    """two names of the same ending one consonant apart are two diseases, not a typo (arteritis and arthritis: A-102-13);
-    a vowel for a vowel (diabetis, melonoma), a letter left out or doubled stays a typo"""
-    end = next((e for e in DISEASE_ENDS if a.endswith(e) and b.endswith(e)), "")
-    if not end or len(a) != len(b):
+    """two names of the same ending one consonant apart, changed, added or left out, are two names, not a typo
+    (arteritis and arthritis: A-102-13; afatinib and apatinib, myosis and mycosis: A-103-10); a vowel for a vowel, or a
+    vowel added or left out (diabetis, melonoma, sunitnib), stays a typo"""
+    if not next((e for e in FAMILY_ENDS if a.endswith(e) and b.endswith(e)), ""):
         return False
-    diff = [(x, y) for x, y in zip(a, b) if x != y]
-    return any(not (x in "aeiouy" and y in "aeiouy") for x, y in diff)
+    if len(a) == len(b):
+        return any(not (x in "aeiouy" and y in "aeiouy") for x, y in zip(a, b) if x != y)
+    longer, shorter = (a, b) if len(a) > len(b) else (b, a)
+    k = next((k for k in range(len(shorter)) if shorter[k] != longer[k]), len(shorter))
+    return longer[k] not in "aeiouy"
 
 
 def suggestion(typed: str) -> str:
-    """The name on record closest to a typed word no record holds: one letter off (two for a word of eight or more), the
-    same first letter; of the closest, the commonest (melonoma is melanoma, not myeloma: A-101-7). "" when none."""
+    """The name on record closest to a typed word no record holds: one letter off or two side by side swapped
+    (leukemai, leukemia), the same first letter, never one of the same family a consonant apart (_another_disease); of the
+    closest, the commonest (melonoma is melanoma, not myeloma: A-101-7). "" when none."""
     s = unicodedata.normalize("NFKD", typed).encode("ascii", "ignore").decode("ascii").lower()
     if len(s) < 5 or not s.isalpha():
         return ""
@@ -1679,9 +1899,9 @@ def search(q: str) -> dict:
     if hits:                                                  # every word, in the trial's own words (A-101-1, A-102-5)
         out.update(kind="in_text", hits=hits, how=how, others=[(n, o) for n, o in used if set(n.split()) <= typed])
         return out
-    units, cur = [], [names[0]]                               # a name and its letter, number or sign are one (vitamin A)
-    for a, b in zip(names, names[1:]):
-        if (a, b) in pairs or (b, a) in pairs:
+    units, cur = [], [names[0]]                               # a name and its letter, number or sign are one (vitamin A),
+    for a, b in zip(names, names[1:]):                        # and so are the parts of one typed word (BCR-ABL: A-103-18,
+        if (a, b) in pairs or (b, a) in pairs:                # paired in understand)
             cur.append(b)
         else:
             units.append(cur)
@@ -1735,6 +1955,8 @@ def search(q: str) -> dict:
             if any(b != a + 1 for a, b in zip(run, run[1:])) or (end - j == len(blocks) and len(blocks) > 1):
                 continue
             text = " ".join(shown[k] for k in run)
+            if j + 1 < end < len(blocks) and _cuts_a_run([word_at[k] for b in blocks[j:] for k in b], len(run)):
+                continue                                      # never "resistant Pulmonary" | "Arterial Hypertension"
             sub = understand(text)
             if not sub["names"]:
                 best = best or (end, text, 0, "aside")        # a word set aside on its own still has its place
@@ -1747,6 +1969,12 @@ def search(q: str) -> dict:
         out["each"].append((text, n, status))
         j = end
     return out
+
+
+def _cuts_a_run(ws: list, n: int) -> bool:
+    """whether ending a block after the first n words cuts a condition the store holds in two (A-103-17)"""
+    ws = [w for w in ws if w and w not in SEQ_SKIP]
+    return any(" ".join(ws[a:b]) in COND_RUNS for a in range(n) for b in range(n + 1, min(len(ws), a + 5) + 1))
 
 
 def says_yes(s: dict) -> bool:
@@ -2050,9 +2278,11 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
     headline = {"yes": "Yes. We found " + _n(n_m, "attempt", "attempts") + ".",
                 "found": found_head,
                 "in_text": "We found " + _n(len(hits), "record", "records") + " holding every word of this.",
-                "some_words": "No record holds all of this.",
+                "not": "We found " + _n(len(hits), "record", "records") + " naming every word, the one after “not” too.",
+                "some_words": "No record names all of this.",
                 "none": "No record of this as written." if found["suggest"] else "No record of this yet.",
-                "no_words": "Your question names nothing to search for."}[kind]
+                "no_words": "Your question names nothing to search for."}[
+        "not" if "not" in found["unread"] and kind in ("found", "in_text") else kind]   # "but not metastatic" (A-103-13)
     shown_of, shown_at, items = {}, {}, found["items"]
     for i, (k, shown, w) in enumerate(items):
         nxt = items[i + 1] if i + 1 < len(items) else None
