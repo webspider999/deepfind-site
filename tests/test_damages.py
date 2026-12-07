@@ -384,14 +384,38 @@ OUT = [
 # Day 11 (6 Dec 2026, night): the search and the library, each damage one of the lessons the plan named
 # (claude/loop/briefs/day11-plan.md). The function is damaged where Vercel runs it, api/lookup.py.
 FN = lambda d: d / "api" / "lookup.py"
+
+
+def rebuilt(damage):
+    """a damage to what build.py writes into the function, written in as build.py --function would"""
+    def apply(d: Path):
+        damage(d)
+        subprocess.run([sys.executable, "build.py", "--function", "--records", "_records"], cwd=d, check=True,
+                       capture_output=True, env=dict(os.environ, PYTHONPATH=str(d / "_pydeps")))
+    return apply
+
+
 CODE += [
-    ("X01", "L-search-1", lambda d: edit(FN(d), '"safe safely safety ', '"'), "does not set aside"),
-    ("X02", "L-search-4", lambda d: edit(FN(d), '_r["_m"] = _words(" ".join((_r["w"], _r["d"], _r["t"])))',
-                                         '_r["_m"] = _words(" ".join((_r["w"], _r["d"], _r["t"], _r["s"])))'), "it should not"),
-    ("X03", "L-search-3", lambda d: edit(FN(d), 'return bool(re.match(r"^\\s*(is|are|', 'return False and bool(re.match(r"^\\s*(is|are|'),
-     "says 'Yes. We found"),
-    ("X04", "request 49", lambda d: edit(FN(d), 'if not (isinstance(looked, Reply) and looked.reason == "not_an_id"):',
+    ("X01", "L-search-1", lambda d: edit(FN(d), '"safe safely safety unsafe ', '"unsafe '), "answers none (the gold set: found)"),
+    ("X02", "L-search-4", lambda d: edit(FN(d), 'if any(want <= s for s in r["_T"] + r["_C"]):',
+                                         'if want <= r["_all"] or any(want <= s for s in r["_T"] + r["_C"]):'),
+     "/search?q=bevacizumab: answers yes (the gold set: yes); misses []; finds ['DF000000004075'"),
+    ("X03", "L-search-3", lambda d: edit(FN(d), 'def says_yes(u: dict) -> bool:\n', 'def says_yes(u: dict) -> bool:\n    return True\n'),
+     "answers yes (the gold set: found)"),
+    ("X04", "request 49", lambda d: edit(FN(d), 'if not (isinstance(looked, Reply) and looked.reason == "not_an_id") or mistyped:',
                                          "if False:"), "is not the lookup's answer"),
+    ("X11", "L-search-8", rebuilt(lambda d: edit(d / "build.py", "(?:compared with|added to|given with)",
+                                                 "(?:compared with|given with)")),
+     "/search?q=metformin: answers yes (the gold set: none)"),
+    ("X12", "L-search-8", lambda d: edit(FN(d), 't = re.sub(r"\\bnon[\\s-]+(?=[a-z])", "non", t)', 'pass'),
+     "/search?q=small cell lung cancer: answers yes (the gold set: yes); misses []; finds ['DF000000001844'"),
+    ("X13", "L-search-9", rebuilt(lambda d: edit(d / "build.py", 'HISTORY = re.compile(r"\\b(?!', 'HISTORY = re.compile(r"(?!x)x\\b(?!')),
+     "/search?q=lamivudine hepatitis B: answers yes (the gold set: none)"),
+    ("X14", "L-search-9", rebuilt(lambda d: edit(d / "build.py", '    who = title_patients(m.group(1), tested) if m else ""',
+                                                 '    who = ""')),
+     "/search?q=type 2 diabetes: answers yes (the gold set: yes); misses ['DF000000003978'"),
+    ("X15", "A-98-15", rebuilt(lambda d: edit(d / "build.py", 'if may_be_unclear(r["id"]) else "")', 'if False else "")')),
+     "says its answer may be Unclear as known-problems.json does not"),
     ("X08", "request 49", lambda d: edit(d / "sitenav.py", '("Guide", "/guide")]),', '("Guide", "/guide"), ("Look up an ID", "/lookup")]),'),
      "in no Menu"),
     ("X09", "L-page-41", lambda d: edit(FN(d), '\\"kp\\":true', '\\"kp\\":false'), "marks a known problem"),

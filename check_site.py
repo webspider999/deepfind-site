@@ -657,29 +657,83 @@ def check_bar(out: Path, mod=None) -> list[str]:
     return errs
 
 
-# The search (Day 11), held to its rules as this check reads them, apart from api/lookup.py: a record is found for a question
-# when every word of it that names something starts a word of what the record tried (its claim up to the claim's own verb),
-# the registry's conditions or its tags, or of its field; never its summary or outcome (L-search-4). These words name nothing
-# and must be set aside, or "safe" finds the claims' own "can be used safely" (L-search-1's mechanism):
-MUST_SET_ASIDE = {"safe", "safely", "safety", "effective", "efficacy", "trial", "trials", "study", "studies", "whether", "works",
-                  "tried", "work"}
-CLAIM_VERB = re.compile(r" (?:meets this trial's primary outcome|can be used safely as tested|shows a benefit)\b")
+# The search (Day 11). A gold set of questions with the answers a reader checked against the records themselves (A-98: a
+# check that re-derives the search's own rule passes whatever that rule gets wrong; L-check-49). Each: the question, the
+# answer it must give, records it must find and records it must not. New records may join a list; none may leave it.
+def _ids(short: str) -> set:
+    return {"DF0000000" + x for x in short.split()}
 
 
-def search_words(s: str) -> list:
-    t = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode("ascii").lower()
-    return [w for w in re.split(r"[^a-z0-9]+", t) if w]
+SCLC = "04657 07276 09119 10477 12611 22796"
+NSCLC = "01844 02814 03687 04075 04560 04851 05239 11641 15909"
+T2D = "03105 03978 07470 07567 07664 07761 10768 11738 11835 12223 12320 15521"
+BEV = "03687 04463 05239 06209 06791 07858"
+BREAST = "03202 04172 04463 06209 06791 07955 09313 10962 14551 15230 18431 19304"
+XL999 = "01553 01650 01747 01844 02232 02426 04851"
+COVID = "21341 21438 21632 21729 21826 21923 22020"
+GOLD = [  # (question, answer, must find, must not find)
+    ("small cell lung cancer", "yes", SCLC, NSCLC),                        # A-98: NSCLC trials for small cell
+    ("non-small cell lung cancer", "yes", NSCLC, SCLC),
+    ("NSCLC", "yes", NSCLC, SCLC),
+    ("type 2 diabetes", "yes", T2D, "12417"),                               # five list only "Diabetes Mellitus"
+    ("type 1 diabetes", "none", "", T2D),                                   # A-98: type 2 trials for type 1
+    ("TAK-559 type 2 diabetes", "yes", "07470 07567 07664 07761", ""),
+    ("insulin type 2 diabetes", "none", "", "15521"),                       # insulin-treated patients, insulin not tested
+    ("hepatitis C", "yes", "03493", "00486 20856 21535 22117 22214"),
+    ("hepatitis B", "yes", "00486 20856 21535 22117 22214", "03493"),
+    ("lamivudine hepatitis B", "none", "", "00486"),                        # lamivudine-resistant, lamivudine not tested
+    ("imatinib GIST", "none", "", "11156"),                                 # imatinib refractory, pazopanib tested
+    ("bevacizumab", "yes", BEV, "04075 04172 08731"),                       # A-98: given with, not tested
+    ("Avastin", "yes", BEV, "04075 04172 08731"),
+    ("is bevacizumab safe", "found", BEV, "04075 04172 08731"),             # A-98: no "Yes" to a question it cannot answer
+    ("Should I try bevacizumab?", "found", BEV, ""),
+    ("whether bevacizumab works", "found", BEV, ""),
+    ("Has bevacizumab been tested in breast cancer?", "yes", "04463 06209 06791", "04172 03687 05239 07858"),
+    ("breast cancer", "yes", BREAST, "19207 03784"),
+    ("HER2 positive breast cancer", "yes", "14551 19304", "06791 18431"),
+    ("HER2 negative breast cancer", "yes", "06791 18431", "14551 19304"),
+    ("sunitinib", "yes", "04075 04172 08731", "11059"),                    # LY2510924 added to sunitinib
+    ("metformin", "none", "", "07761 11835"),                               # added to, compared with
+    ("sitagliptin", "none", "", "11835"),
+    ("XL-999", "yes", XL999, ""),
+    ("xl 999", "yes", XL999, ""),
+    ("IL-15", "yes", "10865", ""),
+    ("COVID-19", "yes", COVID, ""),
+    ("SARS-CoV-2", "yes", COVID, ""),
+    ("leukemia", "yes", "00389 02426 13678 14939 16006 16976 19983", ""),
+    ("leukaemia", "yes", "00389 02426 13678 14939 16006 16976 19983", ""),
+    ("MS", "yes", "06403 10089 23863", ""),
+    ("kidney cancer", "yes", "01747 11059", "11156"),
+    ("5-FU", "yes", "05724 17364", ""),
+    ("castration resistant prostate cancer", "yes", "12514", ""),
+    ("phase 3", "no_words", "", ""),                                         # A-98: a part of a trial, not what it tested
+    ("toxicity", "no_words", "", ""),
+    ("clinical trial", "no_words", "", ""),
+    ("meds", "no_words", "", ""),
+    ("whether aspirin works", "none", "", ""),
+]
+SAME = [("bevacizumab", "Avastin"), ("leukemia", "leukaemia"), ("XL-999", "xl 999"), ("COVID-19", "SARS-CoV-2"),
+        ("small cell lung cancer", "SCLC"), ("bevacizumab", "is bevacizumab safe")]
+HEADLINES = {"yes": "Yes. We found {n}.", "found": "We found {n}.", "none": "No record of this yet.",
+             "no_words": "Your question names nothing to search for."}
+
+
+def unclear_ids(out: Path) -> set:
+    """the records listed in a known-problem class whose answer, if confirmed, is Unclear"""
+    f = out / "known-problems.json"
+    if not f.is_file():
+        return set()
+    return {i for c in json.loads(f.read_text(encoding="utf-8")).get("classes", {}).values()
+            if c.get("answer_if_confirmed") == "unclear" for i in c.get("ids", [])}
 
 
 def check_search(stored: dict, out: Path, mod) -> list[str]:
-    """What the search and the library's lists answer, held to the store: which records each question finds (every record
-    that should, none that should not), the headline, the order shown and given as data, the known-problem marks, the counts,
-    the examples the home page offers, and each page's robots for the launch state (L-check-41)."""
+    """What the search and the library's lists answer, held to the store: the gold set; every record found by what it
+    tested and by each condition it studied, by "is X safe" (no Yes) and "has X been tried" (Yes) alike; never by a word
+    only its outcome holds; the headline, the order shown and given as data, the known-problem and may-be-unclear marks,
+    the counts, the examples the home page offers, and each page's robots for the launch state (L-check-41)."""
     errs = []
-    missing = MUST_SET_ASIDE - set(mod.SET_ASIDE)
-    if missing:
-        errs.append(f"api/lookup.py: the search does not set aside {sorted(missing)}, words that name nothing")
-    listed = listed_ids(out)
+    listed, unclear = listed_ids(out), unclear_ids(out)
     if sorted(r["i"] for r in mod.INDEX) != sorted(stored):
         errs.append("api/lookup.py: the search's INDEX is not every issued record, once each; run build.py --function")
     for r in mod.INDEX:
@@ -687,68 +741,90 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
             errs.append(f"api/lookup.py: {r['i']} is in the search at version {r['v']}, not its current one")
         if ('class="kp"' in r["h"]) != (r["i"] in listed) or r["kp"] != (r["i"] in listed):
             errs.append(f"api/lookup.py: {r['i']}'s row in the search marks a known problem as known-problems.json does not")
-    recs = {}
-    for rid, (_, r) in stored.items():
-        parts = CLAIM_VERB.split(r["claim"], maxsplit=1)
-        if len(parts) != 2:
-            errs.append(f"{rid}: its claim has no verb the search knows; what it tried cannot be told from its outcome")
-            continue
-        on = r["tested_on"]["description"]
-        cond = on.split("Conditions listed in the registry: ", 1)[-1]
-        recs[rid] = (search_words(" ".join((parts[0], cond, " ".join(r.get("tags") or [])))), search_words(r.get("field") or ""),
-                     r)
-    aside = set(mod.SET_ASIDE)
+        if ('class="flag"' in r["h"]) != (r["i"] in unclear) or r["mu"] != (r["i"] in unclear):
+            errs.append(f"api/lookup.py: {r['i']}'s row in the search says its answer may be Unclear as known-problems.json "
+                        "does not")
 
-    def want(q: str) -> set:
-        asked = []
-        for x in search_words(q)[:32]:
-            st = x[:-1] if len(x) > 3 and x.endswith("s") and not x.endswith("ss") else x
-            if len(x) > 2 and x not in aside and st not in asked:
-                asked.append(st)
-        if not asked:
-            return set()
-        return {rid for rid, (m, f, _) in recs.items() if all(any(t.startswith(x) for t in m + f) for x in asked)}
+    asked = {}
 
-    tags = sorted({t for _, (_, r) in stored.items() for t in (r.get("tags") or [])})
-    tried_words = {w for m, _, _ in recs.values() for w in m}
-    told = sorted({w for _, (_, r) in stored.items() for w in search_words(r["summary"] + " " + r["outcome"]["description"])
-                   if len(w) > 5 and w.isalpha() and w not in aside and not any(t.startswith(w[:-1] if w.endswith("s") else w)
-                                                                                for t in tried_words)})
-    questions = list(build_examples()) + tags + told[:40] + [f"is {t} safe" for t in tags[:20]] + [f"has {t} been tried" for t in tags[:20]]
-    open_ = launch_open()
-    for q in questions:
+    def ask(q: str):
+        if q not in asked:
+            asked[q] = ask_once(q)
+        return asked[q]
+
+    def ask_once(q: str):
         st, hd, b = mod.answer("/search.json?q=" + quote(q, safe=""))
         if st != 200 or "application/json" not in hd.get("Content-Type", ""):
-            if q in tags and re.search(r"(?i)\bNCT[0-9]{8}\b|\bDF[0-9 -]{12}", q):
-                continue                                     # a tag that reads as an ID gets the lookup's answer
             errs.append(f"/search.json?q={q}: answers {st} {hd.get('Content-Type')}, not the search's data")
-            continue
+            return None
         d = json.loads(b)
-        should = want(q)
-        if set(d["ids"]) != should or d["count"] != len(should):
-            errs.append(f"/search?q={q}: finds {sorted(set(d['ids']) - should)[:3]} it should not and misses "
-                        f"{sorted(should - set(d['ids']))[:3]} ({d['count']} against {len(should)})")
-        nt = bool(re.match(r"^\s*(is|are|was|were|does|do|did|can|could|should|will|would|has|have|had)\b", q, re.I)) and \
-            not re.search(r"\b(tr(y|ied|ies|ying)|attempt|tested|test)\b", q, re.I)
-        head = ("No record of this yet." if not should else ("We found " if nt else "Yes. We found ")
-                + f"{len(should):,} attempt{'' if len(should) == 1 else 's'}.")
-        if d["headline"] != head:
-            errs.append(f"/search?q={q}: says {d['headline']!r}, not {head!r}")
+        if d.get("answer") not in HEADLINES:
+            return None                                       # the lookup's answer to an ID
+        n = f"{d['count']:,} attempt{'' if d['count'] == 1 else 's'}"
+        if d["headline"] != HEADLINES[d["answer"]].format(n=n) or d["count"] != len(d["ids"]) or \
+                len(d["records"]) != len(d["ids"]) or [x["id"] for x in d["records"]] != d["ids"]:
+            errs.append(f"/search.json?q={q}: says {d['headline']!r} with {d['count']} and {len(d['ids'])} IDs")
+        if (d["answer"] in ("yes", "found")) != bool(d["ids"]) or (d["answer"] == "no_words") != (not d["searched"]):
+            errs.append(f"/search.json?q={q}: answers {d['answer']} with {len(d['ids'])} found and searched {d['searched']}")
+        if d["answer"] in ("found", "none", "no_words") and not d.get("note"):
+            errs.append(f"/search.json?q={q}: answers {d['answer']} with no note")
         for x in d["records"]:
-            if x["known_problem"] != (x["id"] in listed):
-                errs.append(f"/search.json?q={q}: {x['id']} known_problem is {x['known_problem']}; known-problems.json says otherwise")
-        if q in questions[:len(build_examples())] or q in tags[:5]:
-            page = mod.answer("/search?q=" + quote(q, safe=""))[2].decode("utf-8")
-            shown = re.findall(r'<li><a class="s" href="/r/(DF\d{12})">', page)
-            if shown[:50] != d["ids"][:50]:
-                errs.append(f"/search?q={q}: the page lists {shown[:3]}..., the data {d['ids'][:3]}...: not one order")
-            for rid in shown:
-                row = re.search(r'<li><a class="s" href="/r/' + rid + r'">.*?</li>', page, re.S).group(0)
-                if ('class="kp"' in row) != (rid in listed):
-                    errs.append(f"/search?q={q}: {rid}'s row marks a known problem {'it does not have' if rid not in listed else 'not'}")
-            robots = re.search(r'name="robots" content="([^"]*)"', page).group(1)
-            if robots != ("noindex, follow" if open_ else "noindex, nofollow"):
-                errs.append(f"/search?q={q}: robots {robots!r}; an answer is noindex, follow (noindex, nofollow while closed)")
+            if x["known_problem"] != (x["id"] in listed) or x["answer_may_be_unclear"] != (x["id"] in unclear):
+                errs.append(f"/search.json?q={q}: {x['id']}'s known_problem or answer_may_be_unclear is not as "
+                            "known-problems.json says")
+        return d
+
+    for q, kind, must, never in GOLD:
+        d = ask(q)
+        if d is None:
+            continue
+        missed, wrong = _ids(must) - set(d["ids"]), _ids(never) & set(d["ids"])
+        if d["answer"] != kind or missed or wrong:
+            errs.append(f"/search?q={q}: answers {d['answer']} (the gold set: {kind}); misses {sorted(missed)[:4]}; finds "
+                        f"{sorted(wrong)[:4]}, which it must not")
+    for one, other in SAME:
+        a, b = ask(one), ask(other)
+        if a and b and a["ids"] != b["ids"]:
+            errs.append(f"/search?q={other}: finds {len(b['ids'])}, not the {len(a['ids'])} that {one!r} finds")
+    # every record is found by what it tested and by each condition it studied, unless the words only describe (a
+    # registry condition "Toxicity"); "is X safe" finds the same and never says Yes; "has X been tried" says Yes
+    for r in mod.INDEX:
+        for x in r["T"] + r["C"]:
+            d = ask(x)
+            if d and r["i"] not in d["ids"] and d["answer"] != "no_words":
+                errs.append(f"/search?q={x}: does not find {r['i']}, which tested it or studied it")
+        t0 = r["T"][0]
+        a, s, h = ask(t0), ask(f"is {t0} safe"), ask(f"has {t0} been tried")
+        if a and s and h and a["answer"] == "yes" and (s["ids"] != a["ids"] or s["answer"] != "found" or
+                                                       h["ids"] != a["ids"] or h["answer"] != "yes"):
+            errs.append(f"/search?q={t0}: asked whether it is safe or has been tried, the answers differ from its own")
+    # never found by a word that only its outcome holds (A-98: what a trial measured is not what it tested)
+    for r in mod.INDEX[::6]:
+        tc = " ".join(r["T"] + r["C"]).lower()
+        rec = stored[r["i"]][1]
+        for w in sorted({w for w in re.findall(r"[a-z]{7,}", rec["outcome"]["description"].lower()) if w[:6] not in tc})[:3]:
+            d = ask(w)
+            if d and r["i"] in d["ids"]:
+                errs.append(f"/search?q={w}: finds {r['i']}, whose outcome holds that word but not what it tested or studied")
+    open_ = launch_open()
+    for q in list(build_examples()) + [g[0] for g in GOLD[:6]]:
+        d = ask(q)
+        if not d or not d["ids"]:
+            continue
+        page = mod.answer("/search?q=" + quote(q, safe=""))[2].decode("utf-8")
+        shown = re.findall(r'<li><a class="s" href="/r/(DF\d{12})">', page)
+        if shown[:50] != d["ids"][:50]:
+            errs.append(f"/search?q={q}: the page lists {shown[:3]}..., the data {d['ids'][:3]}...: not one order")
+        if f"Searched for: {' '.join(d['searched'])}." not in html.unescape(page):
+            errs.append(f"/search?q={q}: the page does not say what it searched for")
+        for rid in shown:
+            row = re.search(r'<li><a class="s" href="/r/' + rid + r'">.*?</li>', page, re.S).group(0)
+            if ('class="kp"' in row) != (rid in listed) or ('class="flag"' in row) != (rid in unclear):
+                errs.append(f"/search?q={q}: {rid}'s row marks a known problem or a may-be-Unclear answer as "
+                            "known-problems.json does not")
+        robots = re.search(r'name="robots" content="([^"]*)"', page).group(1)
+        if robots != ("noindex, follow" if open_ else "noindex, nofollow"):
+            errs.append(f"/search?q={q}: robots {robots!r}; an answer is noindex, follow (noindex, nofollow while closed)")
     # an ID typed into the search is the lookup's own answer, never searched (request 49): the first issued ID however
     # written, one that fails its check digits, a draft's and the issued record's registry number
     first = sorted(stored)[0]
@@ -810,12 +886,19 @@ def check_library(stored: dict, out: Path) -> list[str]:
             if rid in stored and html.unescape(text) != stored[rid][1]["summary"]]
     if sorted(rid for rid, _ in rows) != sorted(stored):
         errs.append("/r: its rows are not exactly the issued records")
-    marked = set(re.findall(r'href="/r/(DF\d{12})">[^<]*</a><p class="meta">(?:(?!</p>).)*<span class="kp">Known problem</span>',
-                            f.read_text(encoding="utf-8")))
-    listed = {i for c in (json.loads(STORE_KP[0].read_text(encoding="utf-8"))["classes"].values()
-                          if STORE_KP and STORE_KP[0].is_file() else []) for i in c["ids"]}
+    page_r = f.read_text(encoding="utf-8")
+    marked = set(re.findall(r'href="/r/(DF\d{12})">[^<]*</a>(?:<p class="flag">[^<]*</p>)?<p class="meta">(?:(?!</p>).)*'
+                            r'<span class="kp">Known problem</span>', page_r))
+    flagged = set(re.findall(r'href="/r/(DF\d{12})">[^<]*</a><p class="flag">Its answer may be Unclear, not Yes: its page says '
+                             r'why\.</p><p class="meta">', page_r))
+    classes = (json.loads(STORE_KP[0].read_text(encoding="utf-8"))["classes"].values()
+               if STORE_KP and STORE_KP[0].is_file() else [])
+    listed = {i for c in classes for i in c["ids"]}
+    unclear = {i for c in classes if c.get("answer_if_confirmed") == "unclear" for i in c["ids"]}
     if marked != listed:
         errs.append(f"/r: the rows marked as having a known problem ({len(marked)}) are not the store's list ({len(listed)})")
+    if flagged != unclear:
+        errs.append(f"/r: the rows flagged as maybe Unclear ({len(flagged)}) are not the store's list of them ({len(unclear)})")
     return errs
 
 
@@ -1827,7 +1910,8 @@ def site_text(store: Path, out: Path) -> str:
     block = {id(x) for node in ast.walk(tree) if isinstance(node, ast.Assign)
              and any(getattr(t, "id", "") in ("CSS", "LOGO", "BAR", "MENU", "FNAV", "FOOTER", "FORM", "ISSUED", "EXAMPLE_ID",
                                               "SCSS", "BAR_SEARCH", "BAR_ANSWER", "BAR_LIST", "MENU_SEARCH", "MENU_LIBRARY",
-                                              "ASK", "SEARCH_HOME", "NO_RECORD_DOORS", "NOT_A_VERDICT", "HELD", "INDEX", "LISTS")
+                                              "ASK", "SEARCH_HOME", "NO_RECORD_DOORS", "NOT_A_VERDICT", "NO_RECORD_NOTE",
+                                              "NO_WORDS_NOTE", "HELD", "INDEX", "LISTS")
                      for t in node.targets)
              for x in ast.walk(node.value)}
     strings = sorted({x.value for x in ast.walk(tree) if isinstance(x, ast.Constant) and isinstance(x.value, str)

@@ -50,11 +50,25 @@ def test_an_answer_lists_both_lists_and_its_controls_keep_the_question():
     data = json.loads(get("/search.json?q=" + quote(q))[2])
     assert status == 200 and ids_on(page) == data["ids"][:50]
     assert f'<input type="hidden" name="q" value="{q}">' in page and '<input type="hidden" name="pick" value="1">' in page
-    # each order link keeps the question and names its order
-    for o in ("high", "low"):
-        assert re.search(r'<a href="/search\?q=' + re.escape(quote(q).replace("%20", "+")) + r'&amp;order=' + o + '">', page)
+    # confidence orders nothing when every attempt found has one tier, so no link offers it (A-98-22)
+    tiers = {x["confidence_tier"] for x in data["records"]}
+    assert ("&amp;order=high" in page) == (len(tiers) > 1) and ("&amp;order=low" in page) == (len(tiers) > 1)
     status, _, low = get("/search?q=" + quote(q) + "&order=low")
-    assert "<b aria-current=\"true\">lowest confidence first</b>" in low and sorted(ids_on(low)) == sorted(ids_on(page))
+    assert sorted(ids_on(low)) == sorted(ids_on(page))
+
+
+def test_two_tiers_offer_both_orders_and_each_link_keeps_the_question(monkeypatch):
+    rows = lookup.INDEX[:2]
+    monkeypatch.setitem(lookup.TIERS, "zz-other", ("Other", 1))
+    hits = [(2, rows[0]), (2, dict(rows[1], r="zz-other"))]
+    st = dict(lookup._state({}, ("match", "high", "low"), sorted({r["k"] for r in rows})), q="some words")
+    out = lookup.answer_list(hits, st, "/search", ("attempt", "attempts"), ("match", "high", "low"))
+    for o in ("high", "low"):
+        assert '<a href="/search?q=some+words&amp;order=' + o + '">' in out
+    st = dict(st, order="low")
+    out = lookup.answer_list(hits, st, "/search", ("attempt", "attempts"), ("match", "high", "low"))
+    assert '<b aria-current="true">lowest confidence first</b>' in out
+    assert out.index(rows[1]["i"]) < out.index(rows[0]["i"])
 
 
 def test_search_within_narrows_and_says_so_and_choosing_nothing_shows_nothing():
@@ -91,13 +105,17 @@ def test_a_list_runs_over_pages_of_50_and_says_where_it_continues():
 def test_the_data_for_programs_has_every_field_the_api_page_names():
     data = json.loads(get("/search.json?q=" + quote(build.SEARCH_EXAMPLES[3]))[2])
     assert data["answer"] == "found" and data["note"] == build.NOT_A_VERDICT
-    assert set(data) == {"q", "answer", "headline", "count", "counts_against_claim", "not_or_unclear", "words_matched", "ids",
-                         "records", "note"}
+    fields = {"q", "answer", "headline", "count", "count_against_own_claim", "count_not_or_unclear", "searched", "set_aside",
+              "other_names", "ids", "records", "note"}
+    assert set(data) == fields
+    record_fields = {"id", "url", "version", "summary", "failure_type", "confidence_tier", "counts_against_claim",
+                     "known_problem", "answer_may_be_unclear"}
     for x in data["records"]:
-        assert set(x) == {"id", "url", "version", "summary", "failure_type", "confidence_tier", "counts_against_claim",
-                          "known_problem"} and x["url"] == f"https://deepfind.com/r/{x['id']}"
-    for word in ("answer", "headline", "count", "words_matched", "ids", "records"):
-        assert f"`{word}`" in build.SEARCH_JSON
+        assert set(x) == record_fields and x["url"] == f"https://deepfind.com/r/{x['id']}"
+    for word in fields | record_fields | {"yes", "found", "none", "no_words", "no_question"}:
+        assert f"`{word}`" in build.SEARCH_JSON, word
+    yes = json.loads(get("/search.json?q=" + quote(build.SEARCH_EXAMPLES[0]))[2])
+    assert yes["answer"] == "yes" and "note" not in yes
     status, headers, body = get("/search.json")
     assert status == 400 and json.loads(body)["answer"] == "no_question"
     assert headers["X-Robots-Tag"] == "noindex" and headers["Access-Control-Allow-Origin"] == "*"
@@ -120,3 +138,41 @@ def test_the_bar_of_every_function_page_is_the_design_one():
         page = get(path)[2]
         bar = page.split('<header class="site">', 1)[1].split("</header>", 1)[0]
         assert f'<a class="back" href="{back[0]}">{back[1]}</a>' in bar and (sitenav.BOX in bar) == box, path
+
+
+def test_a_question_that_names_nothing_gets_its_own_answer():
+    q = "phase 3 clinical trial"                              # every word describes or asks (A-98-2)
+    data = json.loads(get("/search.json?q=" + quote(q))[2])
+    assert data["answer"] == "no_words" and data["ids"] == [] and data["searched"] == []
+    assert data["set_aside"] == ["phase 3", "clinical", "trial"] and data["note"] == build.NO_WORDS_NOTE
+    _, _, page = get("/search?q=" + quote(q))
+    assert "Your question names nothing to search for." in page and "Set aside: phase 3, clinical, trial." in page
+
+
+def test_an_answer_says_what_it_searched_for_and_what_it_set_aside():
+    name = build.SEARCH_EXAMPLES[1]
+    data = json.loads(get("/search.json?q=" + quote(f"is {name} safe"))[2])
+    assert data["answer"] == "found" and data["searched"] == [name] and data["set_aside"] == ["safe"]
+    assert data["ids"] == json.loads(get("/search.json?q=" + quote(name))[2])["ids"]
+    _, _, page = get("/search?q=" + quote(f"is {name} safe"))
+    assert f"Searched for: {name}." in page and "Set aside: safe." in page
+
+
+def test_a_mistyped_id_gets_the_lookups_answer_not_a_search():
+    first = lookup.INDEX[0]["i"]
+    for typed in (first[:-1], first + "7", first[:6] + " " + first[6:-1]):
+        status, headers, body = get("/search.json?q=" + quote(typed))
+        assert status == 200 and json.loads(body)["reason"] == "not_an_id" and headers["X-Robots-Tag"] == "noindex", typed
+        status, _, page = get("/search?q=" + quote(typed))
+        assert status == 200 and 'data-reason="not_an_id"' in page and "reads as a DeepFind ID" in page, typed
+
+
+def test_a_question_is_cut_to_its_limit_and_any_page_past_the_end_is_the_last():
+    _, _, page = get("/search?q=" + "x" * 5000)
+    assert "x" * lookup.Q_LIMIT in page and "x" * (lookup.Q_LIMIT + 1) not in page
+    data = json.loads(get("/search.json?q=" + quote("breast\u0007\u0000cancer"))[2])
+    assert data["q"] == "breast cancer"
+    q = biggest()
+    _, _, last = get("/search?q=" + quote(q) + "&page=99999999999")
+    assert ids_on(last) == ids_on(get("/search?q=" + quote(q) + "&page=" + str(-(-json.loads(
+        get("/search.json?q=" + quote(q))[2])["count"] // 50)))[2]) != []
