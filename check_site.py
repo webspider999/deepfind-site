@@ -437,6 +437,52 @@ STORE_KP: list = []
 FORMAT_DIR = Path(__file__).resolve().parent / "negative-result-record"   # build.sh fetches the format here
 
 
+def robots_rules(text: str) -> tuple[list, list]:
+    """(rules of the group for every crawler as (allow, pattern), the user-agents named), as RFC 9309 reads robots.txt"""
+    rules, agents, group = [], [], None
+    for line in text.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        key, val = (x.strip() for x in line.split(":", 1))
+        key = key.lower()
+        if key == "user-agent":
+            agents.append(val)
+            group = val
+        elif key in ("allow", "disallow") and group == "*" and val:
+            rules.append((key == "allow", val))
+    return rules, agents
+
+
+def robots_allows(rules: list, path: str) -> bool:
+    """the longest matching pattern decides (`*` any run, `$` the end); on a tie, allow; with none, allow"""
+    best = None
+    for allow, pat in rules:
+        rx = "".join(".*" if c == "*" else "$" if c == "$" and i == len(pat) - 1 else re.escape(c) for i, c in enumerate(pat))
+        if re.match(rx, path) and (best is None or len(pat) > best[0] or (len(pat) == best[0] and allow)):
+            best = (len(pat), allow)
+    return True if best is None else best[1]
+
+
+def served_paths(out: Path) -> list[str]:
+    """every address a built file is served at (clean URLs: a page without .html, index.html as its folder), and each
+    record's current-version alias /r/<ID>/v<N>, the address its "This version" and cite lines give"""
+    paths = []
+    for f in sorted(out.rglob("*")):
+        if not f.is_file():
+            continue
+        rel = "/" + str(f.relative_to(out))
+        if rel.endswith("/index.html"):
+            rel = rel[: -len("index.html")].rstrip("/") or "/"
+        elif rel.endswith(".html"):
+            rel = rel[:-5]
+        paths.append(rel)
+    for v in sorted(out.glob("r/DF*/versions.json")):
+        doc = json.loads(v.read_text(encoding="utf-8"))
+        paths.append(f"/r/{doc['id']}/v{doc['current_version']}")
+    return paths
+
+
 def listed_ids(out: Path) -> set:
     """the records listed in the built known-problems.json (held byte for byte to the store's in check())"""
     f = out / "known-problems.json"
@@ -778,8 +824,9 @@ def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
         if k in shown_codes and shown_codes[k] != label(v):
             errs.append(f"{rid}: its page shows the source's code {k} as {shown_codes[k][:30]!r}, not its data's")
     # the summary, and for a listed record the note of its known problem (A-91: no machine channel said it)
+    verb = known_verb(known)
     want_d = r["summary"] + (f" Known problem, listed at {SITE}/known-problems.json." +
-                             (" Its answer may be unclear, not yes." if any(k.get("answer_if_confirmed") for k in known)
+                             (f" Its answer {verb} unclear, not yes." if any(k.get("answer_if_confirmed") for k in known)
                               else "") if known else "")
     for meta in ('name="description"', 'property="og:description"'):
         mm = re.search(rf'<meta {meta} content="(.*?)">', h, re.S)
@@ -801,13 +848,30 @@ def check_rows(r: dict, h: str, t: str, known: list) -> list[str]:
                 break
         a = {k.get("answer_if_confirmed") for k in known} - {None}
         if a:
-            want_a = f'Its answer to "Does it count against the claim?" may be "{sorted(a)[0].capitalize()}"'
-            # on the page and in the text (A-91: the text's sentence could be dropped unseen)
+            want_a = f'Its answer to "Does it count against the claim?" {verb} "{sorted(a)[0].capitalize()}"'
+            # on the page and in the text (A-91: the text's sentence could be dropped unseen); "is" where a class says
+            # the answer is, "may be" where it says only if (A-96)
             if want_a not in body or want_a not in txt:
-                errs.append(f"{rid}: its page or text does not say the answer may be {sorted(a)[0]}, as the store lists it")
+                errs.append(f"{rid}: its page or text does not say the answer {verb} {sorted(a)[0]}, as the store lists it")
+        # the version a fix would bring is the next one (A-96: "a version 2" on two records already at version 2)
+        nxt = f"the record gets version {r['version'] + 1}, with this version kept"
+        if nxt not in body or nxt not in txt:
+            errs.append(f"{rid}: its page or text does not name version {r['version'] + 1} as the one a fix would bring")
     elif note or any(x.startswith("Known problem: ") for x in lines):
         errs.append(f"{rid}: its page or text gives a known problem the store does not list")
     return errs
+
+
+def known_verb(known: list) -> str:
+    """how a listed record's answer is said, read from the store's own classes: "is" when a class says the answer is
+    unclear outright, "may be" when it says so only if something holds (the check's own reading, not the builder's)"""
+    for k in known:
+        if not k.get("answer_if_confirmed"):
+            continue
+        clause = [x for x in re.split(r"[.:;]\s", k["says"]) if "answer is" in x]
+        if clause and " if " not in f" {clause[-1]} ":
+            return "is"
+    return "may be"
 
 
 def lookup_reasons() -> set:
@@ -835,25 +899,38 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
         p = out / path.lstrip("/")
         return p.is_file() or (p.with_suffix(".html").is_file() if not p.suffix else False) or (p / "index.html").is_file()
 
-    # robots.txt is exactly: every crawler welcome, and the sitemap (A-83: a line added after it went unseen); or, while
-    # launch.json keeps crawlers closed (Web, 5 Dec 2026, 15:56), exactly every crawler asked to stay out
+    # robots.txt, read as a crawler reads it (RFC 9309, Google's longest match), for every file the site serves (A-96: a
+    # check that compared the file to a copy of the builder's text let Allow: /r/*/versions.json outweigh a listed
+    # record's own line). Closed (Web, 5 Dec 2026, 15:56): every crawler asked to stay out of everything. Open (Web, 6 Dec
+    # 2026, 16:36 and 17:45): every page may be read, the pages DeepFind doubts saying noindex themselves; the files that
+    # carry no such mark may not be: every earlier version's data and text, a listed record's data, text and version list,
+    # and the bulk file while any record is listed. The words are approved in site-text.txt.
     robots = (out / "robots.txt").read_text(encoding="utf-8") if (out / "robots.txt").is_file() else ""
-    if launch_open():
-        # every crawler welcome, but not to earlier versions or to the records listed with a known problem (Web, 6 Dec
-        # 2026; A-95), each listed record by its own line; then the sitemap
-        # and, while any record is listed, the bulk file, which holds them unmarked
-        held = sorted(listed_ids(out))
-        want_robots = ("User-agent: *\n# Earlier versions of corrected records, and records listed in /known-problems.json, "
-                       "are kept out of indexes until each is clean; so is the bulk file, which holds every record, while "
-                       "any is listed.\nAllow: /\nDisallow: /r/*/v\nAllow: /r/*/versions.json\n"
-                       + "".join(f"Disallow: /r/{i}\n" for i in held)
-                       + ("Disallow: /bulk/deepfind-records.jsonl\n" if held else "")
-                       + f"\nSitemap: {SITE}/sitemap.xml\n")
-        if robots != want_robots:
-            errs.append("robots.txt: is not exactly every crawler welcome but to earlier versions and listed records, and "
-                        "the sitemap")
-    elif robots != "User-agent: *\nDisallow: /\n":
-        errs.append("robots.txt: crawlers are closed (launch.json) but it is not exactly every crawler asked to stay out")
+    rules, agents = robots_rules(robots)
+    if agents != ["*"]:
+        errs.append(f"robots.txt: names the crawlers {agents}, not one group for every crawler")
+    if not launch_open():
+        if robots != "User-agent: *\nDisallow: /\n":
+            errs.append("robots.txt: crawlers are closed (launch.json) but it is not exactly every crawler asked to stay out")
+    else:
+        if not robots.endswith(f"\nSitemap: {SITE}/sitemap.xml\n"):
+            errs.append("robots.txt: does not end by naming the sitemap")
+        held = listed_ids(out)
+        wrong = []
+        for path in served_paths(out):
+            m = re.fullmatch(r"/r/(DF\d{12})(/v\d+\.(?:json|txt)|\.(?:json|txt)|/versions\.json)?", path)
+            if m and m.group(2) and m.group(2).startswith("/v") and m.group(2) != "/versions.json":
+                want = False                                  # an earlier version's data or text
+            elif m and m.group(1) in held and m.group(2):
+                want = False                                  # a listed record's data, text or version list
+            elif path.startswith("/bulk/deepfind-records.jsonl"):
+                want = not held
+            else:
+                want = True
+            if robots_allows(rules, path) != want:
+                wrong.append(f"{path} {'allowed' if not want else 'disallowed'}")
+        if wrong:
+            errs.append(f"robots.txt: {len(wrong)} addresses read wrong by a crawler, e.g. {wrong[:3]}")
 
     # the sitemap: exactly the site's pages and every issued record's page, each an address the site serves
     sm = out / "sitemap.xml"
@@ -999,6 +1076,11 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
     by_id: dict = {}
     for e in ledger:
         by_id.setdefault(e["id"], []).append(e)
+    # every versions.json says the same about; the first record's is approved in site-text.txt (A-96: an edited about,
+    # "the plain address is always the first version", passed)
+    abouts = {json.loads(f.read_text(encoding="utf-8")).get("about") for f in (out / "r").glob("DF*/versions.json")}
+    if len(abouts) > 1:
+        errs.append("versions.json: not every record's file says the same about")
     for rid, (p, r) in sorted(stored.items()):
         lines = by_id.get(rid, [])
         if [e["version"] for e in lines] != list(range(1, r["version"] + 1)):
@@ -1035,6 +1117,16 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
                 errs.append(f"{rid}: a correction of what a reader concludes is not said under its first line")
             if not e.get("material") and "<strong>Corrected on " in page:
                 errs.append(f"{rid}: says it was corrected in what a reader concludes, but its ledger says not")
+            # the note under the first line says the ledger's date, this version and every field changed, no more
+            # (A-96: a field dropped from it, or another date and "version 3", passed; only the text was held)
+            if e.get("material"):
+                words = {FIELD_WORDS_CHECK.get(f, f.replace("_", " ")) for f in e.get("changed") or []}
+                nm = re.search(r'<p class="note corrected"><strong>Corrected on <time datetime="([^"]+)">[^<]*</time>\.'
+                               r'</strong> This is version (\d+)\. Changed: (.*?)\. <a ', page, re.S)
+                if not nm or nm.group(1) != e["date"] or int(nm.group(2)) != r["version"] \
+                        or set(html.unescape(nm.group(3)).split("; ")) != words:
+                    errs.append(f"{rid}: its correction note does not give the ledger's date, its version and every field "
+                                "changed")
             # the Versions section's reasons are the ledger's, newest first (A-95: a reason swapped or removed passed)
             got = [html.unescape(x) for x in re.findall(r"<p class='why'>(.*?)</p>", page, re.S)]
             want_w = [x.get("why") or "" for x in reversed(lines[1:])] + ["The first version."]
@@ -1043,9 +1135,12 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             # the text file says what the page says (A-95: the "Corrected on" line dropped from the text passed)
             txt = (out / "r" / f"{rid}.txt").read_text(encoding="utf-8") if (out / "r" / f"{rid}.txt").is_file() else ""
             words = [FIELD_WORDS_CHECK.get(f, f.replace("_", " ")) for f in e.get("changed") or []]
+            def changed_in(x):
+                m = re.match(r"Corrected on [^:]+: this is version \d+\. Changed: (.*?)\. Why: ", x)
+                return set(m.group(1).split("; ")) if m else set()
             if e.get("material") and not any(
                     x.startswith(f"Corrected on {e['date']}: this is version {r['version']}. Changed: ")
-                    and x.endswith(f"Why: {e.get('why') or ''}") and all(w in x for w in words) for x in txt.splitlines()):
+                    and x.endswith(f"Why: {e.get('why') or ''}") and changed_in(x) == set(words) for x in txt.splitlines()):
                 errs.append(f"{rid}.txt: does not say when and why it was corrected, and what changed, as its ledger does")
         for k in range(1, r["version"]):
             kept = store / "versions" / f"{int(rid[2:12]) // 1000:07d}" / rid / f"v{k}.json"
@@ -1074,6 +1169,21 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             note = next((x for x in tl if x.startswith(f"An earlier version: this is version {k} of {rid}.")), "")
             if not all(w in note for w in since) or not all(w in h for w in (html.escape(w, quote=True) for w in since)):
                 errs.append(f"{rid}/v{k}: does not name every field changed since, as its ledger does")
+            # which version is current, on the page and in the text (A-96: "version 2 is the current one" edited passed)
+            cur_h = (f'It has been corrected: version {r["version"]} is the current one, at <a href="{SITE}/r/{rid}">'
+                     f'{SITE}/r/{rid}</a>.')
+            cur_t = f"It has been corrected: version {r['version']} is the current one, at {SITE}/r/{rid}."
+            if cur_h not in h or cur_t not in note:
+                errs.append(f"{rid}/v{k}: does not say version {r['version']} is the current one, at the record's address")
+            # every row of the earlier version's page and text, held to that version's own fields as a record's are
+            # (A-96: its text's claim row made "was shown safe" passed); its Version row is held here
+            errs += [x.replace(f"{rid}:", f"{rid}/v{k}:", 1) for x in check_rows(old, h, "\n".join(tl), [])
+                     if "'Version'" not in x]
+            if f"Claim tested: {old['claim']}" not in tl:
+                errs.append(f"{rid}/v{k}.txt: does not give the claim tested as that version's data does")
+            vrow = re.search(r"<div><dt>Version</dt><dd>(.*?)</dd></div>", h, re.S)
+            if not vrow or text_of(vrow.group(1)) != f"{k}, an earlier version, since corrected":
+                errs.append(f"{rid}/v{k}: its Version row does not say it is version {k}, an earlier version")
             # its structured data describes this version at its own address, part of the record (A-95: all 66 gave the
             # current record's @id, url and files with version 1's words)
             vurl = f"{SITE}/r/{rid}/v{k}"
@@ -1461,6 +1571,9 @@ def site_text(store: Path, out: Path) -> str:
                                                     and not own(f))))
     for f in built:
         parts.append(f"## /{f.relative_to(out)}\n" + norm(f.read_text(encoding="utf-8")))
+    vfiles = sorted((out / "r").glob("DF*/versions.json"))
+    if vfiles:      # every record's is held to this one by check_versions (A-96)
+        parts.append("## a record's versions.json, its about\n" + json.loads(vfiles[0].read_text(encoding="utf-8"))["about"])
     parts.append("## a library row (the worked example)\n" + norm(row, store_values=False))
     parts.append("## the holdings line's words\n" + json.dumps(vocab, indent=1, ensure_ascii=False))
     parts.append("## a record page (the worked example)\n" + norm(example_page, store_values=False))

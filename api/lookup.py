@@ -135,36 +135,46 @@ _ORD = "|".join(list(ORDINALS) + ["[0-9]+(?:ST|ND|RD|TH)"])
 # each version after the ID on its line, as many as there are (A-92: "v1 v2" read the first and served version 1)
 # a version named by a word, after the ID: "latest version", "previous version" (A-95: "previous", "earlier" and
 # "original version" served the current one; "/v1/latest.json" served version 1)
-NAMED_VERSION = r"(?:(?:LATEST|CURRENT|NEWEST|PREVIOUS|EARLIER|PRIOR|OLDER|ORIGINAL)[ \t]+VERSION)"
+# A-96: "old", "initial", "uncorrected", "pre-correction" and "the ..." were not read, and served the current one
+NAMED_VERSION = (r"(?:(?:THE[ \t]+)?(?:LATEST|CURRENT|NEWEST|PREVIOUS|EARLIER|PRIOR|OLDER|OLD|ORIGINAL|INITIAL|UNCORRECTED"
+                 r"|PRE-?CORRECTION)[ \t]+VERSION)")
+FIRST_NAMES = ("ORIGINAL", "INITIAL", "UNCORRECTED", "PRE-CORRECTION", "PRECORRECTION")
 # a separator or an opening mark may come before the version, and its closing mark after it (A-95: "- v1", "/ v1", "[v1]",
 # "{v1}", "<v1>", '"v1"', "`v1`" and "@ 1" lost the version and the ending, and the current page was served)
-OPEN_MARK, CLOSE_MARK = r"(?:[\-/:@][ \t]*)?[(\[{<\"'`]?", r"[)\]}>\"'`]?"
-TAIL = re.compile(r"\x00([^\s\x00]*)((?:[ \t]+" + OPEN_MARK + r"(?:" + VNAME + r"(?:[ \t/=:._]*|-)(?:" + _WORD + r")"
-                  r"|(?:" + _ORD + r")[ \t]+VERSION|" + NAMED_VERSION + r"|(?<=@)[ \t]*[0-9]+|(?<=@)[0-9]+)"
-                  r"(?![0-9A-Z]|\.[0-9])" + CLOSE_MARK + r"(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)*)")
+# A-96: "| v1", "~ v1" and "\u2192 v1" lost the version too
+OPEN_MARK, CLOSE_MARK = r"(?:(?:[\-/:@|~\u2192\u21d2]|->|=>)[ \t]*)?[(\[{<\"'`]?", r"[)\]}>\"'`]?"
+# each version after the first, joined to it ("v1 and v2", "v1, v2", "v1/v2", "v1 or v2", "v1 & v2", "v2 vs v1",
+# "versions 1 and 2"): two versions asked for, never the first of them (A-96)
+LATER_SEP = r"(?:[ \t]*[,&+/][ \t]*|[ \t]+(?:(?:AND|OR|VS\.?|VERSUS)[ \t]+)?)"
+BARE_LATER = r"(?:[ \t]*&[ \t]*|[ \t]+(?:AND|OR)[ \t]+)[0-9]+(?![0-9A-Z]|\.[0-9])"
+_ITEM = (OPEN_MARK + r"(?:" + VNAME + r"(?:[ \t/=:._]*|-)(?:" + _WORD + r")"
+         r"|(?:THE[ \t]+)?(?:" + _ORD + r")[ \t]+VERSION|" + NAMED_VERSION + r"|(?<=@)[ \t]*[0-9]+|(?<=@)[0-9]+)"
+         r"(?![0-9A-Z]|\.[0-9])" + CLOSE_MARK + r"(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?")
+TAIL = re.compile(r"\x00([^\s\x00]*)((?:[ \t]+" + _ITEM + r"(?:" + LATER_SEP + _ITEM + r"|" + BARE_LATER + r")*)*)")
 # after a whole word ("version-1", "rev-2") a hyphen is a separator; after a bare "v" ("v-1") it is a minus, kept as
 # written, so it is never served as version 1 (A-95: "/version-1" answered "no version -1")
-VERSION_IN = re.compile(r"(?:^|[/@._\-(\s;,&?\[{<\"'`])" + VNAME + r"(?:(?<=[A-Z]{2})-|[\s/=:._]*)([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)"
+VERSION_IN = re.compile(r"(?:^|[/@._\-(\s;,&?\[{<\"'`|~+\u2192\u21d2>])" + VNAME + r"(?:(?<=[A-Z]{2})-|[\s/=:._]*)([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)"
                         r"|[/@.:](?:(?<=@)[ \t]*)?([0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)")
 # a version parameter, under any of its names (A-91: &ver=2 and &revision=2 gave version 1 with nothing said)
 VERSION_KEYS = ("v", "version", "versions", "ver", "rev", "revision")
 PARAM_VERSION = re.compile(r"[?&;](?:V|VERSIONS?|VER|REV|REVISION)=([^&#;\s]*)")
 CURRENT = ("LATEST", "CURRENT", "NEWEST")     # the current version, asked for by name (A-91: &v=latest 404, /latest 302)
-BEFORE = ("PREVIOUS", "EARLIER", "PRIOR", "OLDER")   # the version before the current one, by name (A-95)
+BEFORE = ("PREVIOUS", "EARLIER", "PRIOR", "OLDER", "OLD")   # the version before the current one, by name (A-95, A-96)
 
 
 def param_version(v: str):
     """a version given as a parameter's value, read as the same version written after an ID (A-95: &v=v1 said 'has no
     version v1' and pointed to /v1; &v=first and &version=one gave 404): 'latest' and 'previous' are markers the answer
     resolves for the record asked for; None for an empty value"""
-    t = v.strip().upper()
+    # a value of more words, as after an ID: "original version", "the first", "previous version" (A-96: 404)
+    t = re.sub(r"[ \t]+VERSION$", "", re.sub(r"^THE[ \t]+", "", re.sub(r"\s+", " ", v.strip().upper())))
     if not t:
         return None
     if t in CURRENT:
         return "latest"
     if t in BEFORE:
         return "previous"
-    if t == "ORIGINAL":
+    if t in FIRST_NAMES:
         return "1"
     bare = re.sub(r"^" + VNAME + r"[\s._:=\-]*", "", t)
     if bare and bare != t:
@@ -179,7 +189,8 @@ def words_to_numbers(t: str) -> str:
     """'VERSION TWO' -> 'VERSION 2', 'SECOND VERSION' / '2ND VERSION' -> 'VERSION 2', so one reading serves them all"""
     t = re.sub(r"\b(" + _ORD + r")[ \t]+VERSION", lambda m: "VERSION " + ORDINALS.get(m.group(1), re.sub(r"[A-Z]+$", "",
                                                                                                     m.group(1))), t)
-    t = re.sub(r"\bORIGINAL[ \t]+VERSION", "VERSION 1", t)
+    t = re.sub(r"\b(?:THE[ \t]+)?(?:" + "|".join(FIRST_NAMES) + r")[ \t]+VERSION", "VERSION 1", t)
+    t = re.sub(r"\bTHE[ \t]+(VERSION [0-9])", r"\1", t)
     t = re.sub(r"(" + VNAME + r"[ \t/=:._]*)(" + "|".join(NUMBER_WORDS) + r")\b",
                lambda m: m.group(1) + NUMBER_WORDS[m.group(2)], t)
     return re.sub(r"(" + VNAME + r"[ \t/=:._]+)(" + "|".join(sorted(ROMAN, key=len, reverse=True)) + r")\b",
@@ -245,16 +256,21 @@ def read_ask(raw: str) -> tuple[list[str], set, str, str]:
         if "?" in before and re.search(r"[?&]ID=$", before):
             query = before.split("?", 1)[1] + "&" + query
         tail = words_to_numbers(path + (m.group(2) or ""))
+        # "versions 1 and 2": the number joined to a version is a version too (A-96)
+        tail = re.sub(r"(?:[ \t]*&[ \t]*|[ \t]+(?:AND|OR)[ \t]+)([0-9]+)(?![0-9A-Z]|\.[0-9])", r" V\1", tail)
         endings += [e.lower() for e in ENDING.findall(tail)]
         versions |= {version_of((a or b).rstrip(".+-")) for a, b in VERSION_IN.findall(tail)}
         if re.search(r"(?:^|/)(?:" + "|".join(CURRENT) + r")(?=/|\.|$)|(?:" + "|".join(CURRENT) + r")[ \t]+VERSION", tail):
             versions.add("latest")
-        if re.search(r"(?:" + "|".join(BEFORE) + r")[ \t]+VERSION", tail):
-            versions.add("previous")
+        if re.search(r"\b(?:" + "|".join(BEFORE) + r")[ \t]+VERSION", tail) or \
+                re.search(r"(?:^|/)(?:" + "|".join(BEFORE) + r")(?=/|\.|$)", path):
+            versions.add("previous")          # /r/<ID>/previous as /latest is read (A-96)
+        if re.search(r"(?:^|/)(?:" + "|".join(FIRST_NAMES + ("FIRST",)) + r")(?=/|\.|$)", path):
+            versions.add("1")
         # anything else under the ID's address is a path DeepFind does not serve, never the record (A-91: /versions.json,
         # /history, /foo/bar went to the record); /latest and /current name the current version
         rest = VERSION_IN.sub("", ENDING.sub("", words_to_numbers(path))).rstrip("/;,")
-        rest = re.sub(r"/(?:" + "|".join(CURRENT) + r")(?=/|$)", "", rest)
+        rest = re.sub(r"/(?:" + "|".join(CURRENT + BEFORE + FIRST_NAMES + ("FIRST",)) + r")(?=/|$)", "", rest)
         if re.search(r"/[A-Z0-9]", rest) and not unknown:
             unknown = "/" + rest.split("/")[1].lower()
         # letters run on to the ID's twelve digits are not part of any request DeepFind reads (A-92: DF000000000389A

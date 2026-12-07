@@ -532,7 +532,8 @@ def test_a_record_with_a_known_problem_says_so_on_its_page_and_in_its_text(tmp_p
     page, txt = (files[k].read_text(encoding="utf-8") for k in ("html", "txt"))
     note = re.search(r'<p class="note known"><strong>Known problem\.</strong> (.*?)</p>', page, re.S)
     assert note and "Its stop may rest on another trial." in html.unescape(note.group(1))
-    assert 'may be "Unclear", not "Yes": the format says evidence from outside a trial' in html.unescape(note.group(1))
+    assert 'may be "Unclear", not "Yes", for the reason above.' in html.unescape(note.group(1))
+    assert "the record gets version 2, with this version kept" in html.unescape(note.group(1))
     assert any(x.startswith("Known problem: Reviews since this record was issued found: Its stop may rest") for x in txt.splitlines())
 
 
@@ -557,3 +558,19 @@ def test_the_robots_tag_follows_the_launch_state(tmp_path, monkeypatch, open_, w
     monkeypatch.setattr(render, "CRAWLERS_OPEN", open_)
     files = render.render(TRIAL, tmp_path)
     assert f'<meta name="robots" content="{want}">' in files["html"].read_text(encoding="utf-8")
+
+
+# Re-read of the ninth read's fixes (A-96, 6 Dec 2026): the note gave the outside-evidence reason for every class, said
+# "may be" where the class says "is", and promised "a version 2" to records already at version 2. Made-up wording.
+def test_a_known_problem_note_says_the_answer_as_its_class_does_and_names_the_next_version(tmp_path, monkeypatch):
+    r = copy.deepcopy(TRIAL)
+    r["version"] = 2
+    monkeypatch.setattr(render, "KNOWN", {r["id"]: [{"says": "A pilot with no bar: the record's answer is unclear, not yes.",
+                                                     "answer_if_confirmed": "unclear"}]})
+    assert render.answer_verb(render.KNOWN[r["id"]]) == "is"
+    note = " ".join(render.known_note(r))
+    assert 'is "Unclear", not "Yes", for the reason above.' in note and "outside a trial" not in note
+    assert "the record gets version 3, with this version kept" in note and "version 2," not in note
+    monkeypatch.setattr(render, "KNOWN", {r["id"]: [{"says": "So if the stop rests on such evidence the record's answer is "
+                                                             "unclear, not yes.", "answer_if_confirmed": "unclear"}]})
+    assert render.answer_verb(render.KNOWN[r["id"]]) == "may be"

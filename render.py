@@ -306,28 +306,38 @@ def known_note(r: dict) -> list[str]:
     out = ["Reviews since this record was issued found: " + " ".join(k["says"] for k in found)]
     answers = {k.get("answer_if_confirmed") for k in found} - {None}
     if answers:
-        # A-91: "by the format's own rule ... should be" was not what the format's validator gives; it is what the format
-        # says if the stop rests on evidence from outside the trial, which a reading of the record must confirm
+        # A-91: "by the format's own rule ... should be" was not what the format's validator gives. A-96: the reason
+        # given here was the outside-evidence class's for every class, and "may be" where the class itself says "is";
+        # the reason is the class's own, above, and the answer is said as the class says it
         a = sorted(answers)[0]
-        out.append(f"Its answer to \"Does it count against the claim?\" may be \"{a.capitalize()}\", not "
-                   f"\"{COUNTS[r['counts_against_claim']][0]}\": the format says evidence from outside a trial never counts "
-                   "against its claim, and this trial's stop may rest on such evidence.")
-    # round 5 (6 Dec 2026): earlier versions are served now, so a correction no longer waits on that
-    out.append("If a later version of DeepFind's mapper fixes this and passes every check, it gets a version 2, with this "
-               "version kept; until then, read it with this in mind.")
+        out.append(f"Its answer to \"Does it count against the claim?\" {answer_verb(found)} \"{a.capitalize()}\", not "
+                   f"\"{COUNTS[r['counts_against_claim']][0]}\", for the reason above.")
+    # round 5 (6 Dec 2026): earlier versions are served now, so a correction no longer waits on that; A-96: the next
+    # version, not "a version 2", which two listed records already are
+    out.append(f"If a later version of DeepFind's mapper fixes this and passes every check, the record gets version "
+               f"{r['version'] + 1}, with this version kept; until then, read it with this in mind.")
     return out
+
+
+def answer_verb(found: list) -> str:
+    """"is" when a class lists the answer as settled ("so the record's answer is unclear"), "may be" when only if
+    something is so ("if the stop rests on such evidence the record's answer is unclear"); A-96"""
+    def settled(k):
+        said = next((x for x in re.split(r"(?<=[.:;])\s+", k["says"]) if "answer is" in x), "")
+        return bool(k.get("answer_if_confirmed")) and bool(said) and not re.search(r"\bif\b", said)
+    return "is" if any(settled(k) for k in found) else "may be"
 
 
 KNOWN_FILE = "https://deepfind.com/known-problems.json"
 
 
-def description(r: dict) -> str:
+def description(r: dict, earlier: bool = False) -> str:
     """The summary, and for a record with a known problem a note of it: what a search result, a link preview and the
     page's structured data carry (seventh blind read, A-91: none of them said a record had a known problem)."""
-    found = KNOWN.get(r["id"]) or []
+    found = [] if earlier else (KNOWN.get(r["id"]) or [])     # an earlier version's body has no note either (A-96)
     if not found:
         return r["summary"]
-    may = " Its answer may be unclear, not yes." if any(k.get("answer_if_confirmed") for k in found) else ""
+    may = f" Its answer {answer_verb(found)} unclear, not yes." if any(k.get("answer_if_confirmed") for k in found) else ""
     return f"{r['summary']} Known problem, listed at {KNOWN_FILE}.{may}"
 
 
@@ -605,7 +615,7 @@ def json_ld(r: dict, earlier: bool = False) -> str:
         "url": here,
         "identifier": r["id"],
         "name": title_of(r).split(" | ")[0],
-        "description": description(r),
+        "description": description(r, earlier),
         "version": r["version"],
         "dateCreated": r["dates"]["added"],
         "creator": creator,
@@ -862,14 +872,14 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     head = f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
-<meta name="description" content="{esc(description(r))}">
+<meta name="description" content="{esc(description(r, earlier))}">
 <meta name="robots" content="{robots}">
 {"" if draft else ("" if earlier else f'<link rel="canonical" href="{esc(url)}">' + chr(10)) + ("" if example else version_links(r, current) + chr(10)) + f"""<link rel="alternate" type="application/json" href="{esc(here)}.json" title="This record as data">
 <link rel="alternate" type="text/plain" href="{esc(here)}.txt" title="This record as plain text">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="DeepFind">
 <meta property="og:title" content="{esc(title.split(' | ')[0])}">
-<meta property="og:description" content="{esc(description(r))}">
+<meta property="og:description" content="{esc(description(r, earlier))}">
 <meta property="og:url" content="{esc(here)}">
 <script type="application/ld+json">
 {json_ld(r, earlier)}

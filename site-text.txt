@@ -746,7 +746,7 @@ main{overflow-wrap:anywhere}
 <div>
 <dt><code>/sitemap.xml</code>
 </dt>
-<dd>Every page search engines may index: the site's pages and each record's current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.
+<dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.
 </dd>
 </div>
 <div>
@@ -1795,7 +1795,7 @@ main{overflow-wrap:anywhere}
 
 ## /known-problems.json
 {
-"about": "Issued DeepFind records with a known problem, by class: what a reader may get wrong (says), how it was found, and, where the class may make the record's answer wrong, the answer the format gives if a reading of the record confirms it (answer_if_confirmed): the format says evidence from outside a trial never counts against its claim. The record itself still carries its first answer, which the format's validator works out from the classifier's stop reasons. This file is also served at https://deepfind.com/known-problems.json. withdrawn_listings gives every listing found wrong and taken out, with why; left_with_a_new_version every record that left a class with a new version of it, which the class no longer finds. lesson is an ID in DeepFind's internal lesson banks; says is complete without it. A listed record whose problem a new version of DeepFind's mapper fixes gets that version once it passes every check, its earlier version kept at its own address. A listed record whose answer a reading confirms is unclear gets a version 2 that says unclear, with the reason (Web, 6 Dec 2026). Until then read a listed record with its problem in mind. A record not listed has no known problem, which is not proof it has none.",
+"about": "Issued DeepFind records with a known problem, by class: what a reader may get wrong (says), how it was found, and, where the class may make the record's answer wrong, the answer the format gives if a reading of the record confirms it (answer_if_confirmed): the format says evidence from outside a trial never counts against its claim. The record itself still carries its first answer, which the format's validator works out from the classifier's stop reasons. This file is also served at https://deepfind.com/known-problems.json. withdrawn_listings gives every listing found wrong and taken out, with why; left_with_a_new_version every record that left a class with a new version of it, which the class no longer finds. lesson is an ID in DeepFind's internal lesson banks; says is complete without it. A listed record whose problem a new version of DeepFind's mapper fixes gets that version once it passes every check, its earlier version kept at its own address. A listed record whose answer a reading confirms is unclear gets a new version that says unclear, with the reason (Web, 6 Dec 2026). Until then read a listed record with its problem in mind. A record not listed has no known problem, which is not proof it has none.",
 "made_by": "deepfind-pipeline review/known_problems.py",
 "records_with_a_known_problem": 117,
 "issued": 240,
@@ -2880,7 +2880,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 - [Download everything](https://deepfind.com/bulk): the page for the file: how to check your copy, read it and credit it
 - [Every record, one per line](https://deepfind.com/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256](https://deepfind.com/bulk/deepfind-records.jsonl.sha256)
-- [The sitemap](https://deepfind.com/sitemap.xml): every page search engines may index: the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
+- [The sitemap](https://deepfind.com/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 ## The format and the record store
 - [The Negative Result Record format](https://github.com/webspider999/negative-result-record): the spec, the JSON Schema and the validator (CC0)
 - [The JSON Schema](https://deepfind.com/schema/negative-result-record/0.1.json): the schema every record validates against, at its own `$id`
@@ -4111,6 +4111,9 @@ main{overflow-wrap:anywhere}
 </body>
 </html>
 
+## a record's versions.json, its about
+Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
+
 ## a library row (the worked example)
 <li><a class="s" href="/r/
 <ID>">The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer&#x27;s disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).</a>
@@ -4839,6 +4842,7 @@ reason:
 id:
 issued:
 Its earlier versions are at /r/
+V\1
 data-issued-as="
 fails the ID check
 has no earlier version
@@ -4866,15 +4870,18 @@ yet
 's versions are served as data only
 (
 (?:
-(?:(?:LATEST|CURRENT|NEWEST|PREVIOUS|EARLIER|PRIOR|OLDER|ORIGINAL)[ \t]+VERSION)
+(?:(?:THE[ \t]+)?(?:LATEST|CURRENT|NEWEST|PREVIOUS|EARLIER|PRIOR|OLDER|OLD|ORIGINAL|INITIAL|UNCORRECTED|PRE-?CORRECTION)[ \t]+VERSION)
+(?:(?:[\-/:@|~\u2192\u21d2]|->|=>)[ \t]*)?[(\[{ <\"'`]?
 (?:(? <=[A-Z]{2})-|[\s/=:._]*)([+\-]?[0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)|[/@.:](?:(? <=@)[ \t]*)?([0-9][0-9A-Z+\-]*(?:\.[0-9]+)*)
 (?:VERSIONS?|VERS\.?|VER|V+|REV(?:ISION)?|EDITION|ED\.)
 (?:[ \t/=:._]*|-)(?:
+(?:[ \t]*&[ \t]*|[ \t]+(?:AND|OR)[ \t]+)([0-9]+)(?![0-9A-Z]|\.[0-9])
+(?:[ \t]*&[ \t]*|[ \t]+(?:AND|OR)[ \t]+)[0-9]+(?![0-9A-Z]|\.[0-9])
+(?:[ \t]*[,&+/][ \t]*|[ \t]+(?:(?:AND|OR|VS\.?|VERSUS)[ \t]+)?)
 (?:[/@][Vv]?[0-9]+)?\.[A-Z][a-z]
-(?:[\-/:@][ \t]*)?[(\[{ <\"'`]?
-(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?)*)
+(?:\.(?:JSON|TXT|HTML)(?![A-Z0-9]))?
 (?:^|/)(?:
-(?:^|[/@._\-(\s;,&?\[{ <\"'`])
+(?:^|[/@._\-(\s;,&?\[{ <\"'`|~+\u2192\u21d2>])
 (?i)((?:https?://)?(?:www\.)?deepfind\.com/(?:lookup|r)\S*|[?&]id=\S*)
 (?i)(? <![A-Z0-9])NCT([0-9]{8})(?![0-9])
 (?i)(\.(json|txt|html))+$
@@ -4886,12 +4893,14 @@ yet
 (status, headers, body) for one request. Works whether the platform hands over the address the reader asked for (/r/ <x>, /lookup?id= <x>) or the rewritten one (/api/lookup?id= <x>&missing=1). On Vercel it is the first, with the rewrite's query merged in (seen on the deployment, 3 Dec: /r/ <ID>.txt?missing=1&id= <ID>.txt%20), so the path decides. Every answer keeps the form asked for (.json, .txt or a page) and its place: a miss is HTTP 200 at /lookup and 404 under /r/; two IDs or two versions are 400 in both (A-83, A-84).
 )
 )(?=/|$)
+)(?=/|\.|$)
 )(?=/|\.|$)|(?:
+)*)*)
 ), as data (.json) or as plain text (.txt).
 )[ \t]+VERSION
 )[ \t]+VERSION|
 )\b
-)|(?:
+)|(?:THE[ \t]+)?(?:
 *
 +
 , at /r/
@@ -5430,11 +5439,13 @@ EARLIER
 Each ClinicalTrials.gov number of an issued record, written as that record's ID (A-91, A-92).
 Every ID in s, anywhere and however written (A-86, the fourth blind read: an ID after a '?' or '#' in prose, or written with spaces inside a sentence, was missed): DF and 12 digits, a space or dash allowed between any two, run together or not, never part of a longer run of digits. (ID, start, end) in order.
 Every version of it is listed at /r/
+FIRST
 I
 IDs starting DF9 belong to drafts, which are never published as records or cited. No record has been issued from this draft; the record store's ledger (ledger/issued.jsonl at github.com/webspider999/deepfind-records) says which draft each issued ID came from.
 IDs starting DF9 belong to drafts, which are never published as records or cited. This draft passed review and was issued as
 II
 III
+INITIAL
 ISO 7064 MOD 97-10, as nrr.id_valid: the 12 digits read as one number leave remainder 1 when divided by 97, and the check digits are the ones ISO 7064 gives (02 to 98). 00, 01 and 99 also leave remainder 1 for some numbers, but ISO 7064 never gives them: each would be a second form of an issued number ( <ID> beside the issued <ID>), so they fail the check (L-page-24). ASCII digits only, as nrr.ID_RE.
 ISO 7064 MOD 97-10: the two digits after a ten-digit running number, always 02 to 98.
 IV
@@ -5694,9 +5705,12 @@ NCT[0-9]{8}(?![0-9])
 NEWEST
 NFKC
 No record has the ID
+OLD
 OLDER
 ORIGINAL
 One plain answer, as a page, .json or .txt. found: the ID is issued (the record exists, this address is not it); true whenever the ID is issued, whatever else was wrong with the request (A-87: .xml.json said issued false for an issued ID). A draft that was issued names the ID it was issued as (issued_as).
+PRE-CORRECTION
+PRECORRECTION
 PREVIOUS
 PRIOR
 That is not a DeepFind ID
@@ -5705,6 +5719,7 @@ The ID part of what was typed or pasted: a record's address (https://deepfind.co
 This address asks for two different versions
 This address carries two different IDs
 This is DeepFind's fault, not the ID's. Try again in a moment.
+UNCORRECTED
 V
 V+[0-9]+
 VERSION
@@ -5721,6 +5736,7 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 [ \-][0-9]
 [ \t/=:._]*)(
 [ \t/=:._]+)(
+[ \t]+VERSION$
 [)\]}>\"'`]?
 [0-9]+(?:ST|ND|RD|TH)
 [0-9]+(?:\.[0-9]+)*
@@ -5739,12 +5755,16 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 \.(json|txt|html)(?![a-z0-9])
 \1
 \b(
-\bORIGINAL[ \t]+VERSION
+\b(?:
+\b(?:THE[ \t]+)?(?:
+\bTHE[ \t]+(VERSION [0-9])
+\s+
 \x00([^\s\x00]*)((?:[ \t]+
 ^
 ^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*lookup/?\?(?:[^#]*&)?id=([^&#]*)
 ^(?:https?:)?/*(?:www\.)?(?:deepfind\.com)?/*r/
 ^([0-9]+)(?:ST|ND|RD|TH)$
+^THE[ \t]+
 ^deepfind(?:\s+record)?\s*[:,]?\s+
 a version given as a parameter's value, read as the same version written after an ID (A-95: &v=v1 said 'has no version v1' and pointed to /v1; &v=first and &version=one gave 404): 'latest' and 'previous' are markers the answer resolves for the record asked for; None for an empty value
 application/json; charset=utf-8
@@ -5816,6 +5836,7 @@ zero
 <p>
 <style>
 @font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap} :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc} @media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}} *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem} .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} article{overflow-wrap:anywhere} h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem} h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem} a{color:var(--accent)} .note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem} .note.withdrawn{border-left-color:var(--warn)} .note.corrected{border-left-color:var(--accent)} article.earlier{border-left:3px dashed var(--accent);padding-left:1rem} .versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c} .versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.versions .was{color:var(--muted)} dl{margin:0} dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} dd{margin:0} small{display:block;color:var(--muted);font-size:.86rem;font-weight:400} .trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0} .trust div{padding:.55rem 0 .6rem;min-width:0} .trust dt{font-size:.7rem} .trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem} .trust small{font-size:.78rem;line-height:1.35} .trust a{overflow-wrap:anywhere} .trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500} .scale{display:flex;gap:2px;margin:.22rem 0 .12rem} .scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .scale i.on{background:var(--fg)} .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0} .answers.four{grid-template-columns:repeat(2,minmax(0,1fr))} .answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere} .answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)} .answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650} .answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4} .answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem} .answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400} .rows{margin-top:.25rem} .rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)} .rows dt{padding-top:.2rem} .rows dt,.rows dd{min-width:0} blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem} p{margin:.25rem 0} code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere} ul{margin:0;padding-left:1.1rem} ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem} ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem} .tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem} .tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650} .tail h2{margin-top:1.5rem} .tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0} .cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px} .citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)} footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem} @media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}} @media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+"
 (
 (CC0).</p> </footer>
 (from
@@ -5826,7 +5847,7 @@ zero
 (tier
 <small>
 Content taken from a source stays under that source's terms.</p> <p>Written on the
-Its answer may be unclear, not yes.
+Its answer
 Known problem, listed at
 and not yet reviewed by a person. Its ID starts with DF9: draft IDs are never issued, so this address will never be live.
 at version
@@ -5840,14 +5861,15 @@ of
 of 5:
 stays under its own terms:
 to
+unclear, not yes.
 version
 |
 | DeepFind
 ·
 "
 " title="
+", for the reason above.
 ", not "
-": the format says evidence from outside a trial never counts against its claim, and this trial's stop may rest on such evidence.
 ">
 ">
 "> <meta name="robots" content="
@@ -5855,8 +5877,10 @@ version
 "> <meta property="og:url" content="
 "> <script type="application/ld+json">
 ">link</a>
+"is" when a class lists the answer as settled ("so the record's answer is unclear"), "may be" when only if something is so ("if the stop rests on such evidence the record's answer is unclear"); A-96
 % interval
 'model:name@version' (or 'rules:name@version') as words. The full name and version stay, so rule 1 holds.
+(?<=[.:;])\s+
 ([/_@])
 (label, note) for dates.result: for ClinicalTrials.gov it is the registry's completion date (format SPEC).
 )
@@ -5876,6 +5900,7 @@ version
 , since corrected:
 , the current version, corrected on
 , version
+, with this version kept; until then, read it with this in mind.
 -
 -
 - action:
@@ -6100,10 +6125,10 @@ How bad was the failure?
 How it got here
 How it got here:
 ID
-If a later version of DeepFind's mapper fixes this and passes every check, it gets a version 2, with this version kept; until then, read it with this in mind.
+If a later version of DeepFind's mapper fixes this and passes every check, the record gets version
 Imported from a structured source
 Inconclusive: the test could not tell either way
-Its answer to "Does it count against the claim?" may be "
+Its answer to "Does it count against the claim?"
 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
 Keywords
 Keywords:
@@ -6217,6 +6242,7 @@ Would it fail elsewhere too?
 Yes
 \1<wbr>
 \b(safe|safely|safety|tolerab\w*|harm\w*|adverse|side[- ]effects?|toxicit\w*)\b
+\bif\b
 _
 __main__
 a classifier,
@@ -6235,6 +6261,7 @@ agent
 agent_log
 ai_agent
 an earlier version at /r/<ID>/v<N>: its page and text say what it is; its data is the store's file, byte for byte
+answer is
 answer_if_confirmed
 answers
 answers four
@@ -6321,6 +6348,7 @@ insert
 interval_high
 interval_level
 interval_low
+is
 isAccessibleForFree
 isBasedOn
 isPartOf
@@ -6335,6 +6363,7 @@ links
 low_risk_omission
 mapper
 material
+may be
 measure
 medium_risk_drift
 method
@@ -6539,7 +6568,7 @@ to
 # --- end of look ---
 # --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
 # DeepFind > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds
-# Earlier versions of corrected records, and records listed in /known-problems.json, are kept out of indexes until each is clean; so is the bulk file, which holds every record, while any is listed.
+# Every page may be read; a page DeepFind doubts says noindex itself. Not to be crawled: what carries no such mark, that is every earlier version's data and text, the data, text and version list of each record listed in /known-problems.json until it is clean, and, while any record is listed, the bulk file.
 $id
 '240 clinical trials stopped early, all from ClinicalTrials.gov' or, for a mixed library, one group per source and kind.
 'running numbers 3 to 242 (DF000000000389 to DF000000024251)': the IDs between are not all records (A-84).
@@ -6581,6 +6610,7 @@ $id
 .json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters above; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
 .json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes). Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`, and `issued_as` for a reviewed draft; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`, and `issued_as:` for a reviewed draft.
 .json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it - [A record as plain text](
+.txt
 .txt">Example</a></dd></div>
 .txt): `/r/<ID>.txt` - [Every version of a record](
 /
@@ -6600,8 +6630,9 @@ $id
 /schema/
 /schema/negative-result-record/0.1.json): the schema every record validates against, at its own `$id` - [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
 /sitemap.xml
-/sitemap.xml): every page search engines may index: the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out ## The format and the record store - [The Negative Result Record format](
+/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out ## The format and the record store - [The Negative Result Record format](
 /v
+/versions.json
 /versions.json">Example</a></dd></div><div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl><h2>Check an ID</h2><p>
 /versions.json): `/r/<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text) - [A record's page](
 /where-to-publish
@@ -6678,7 +6709,7 @@ An ID starting DF9 that passes the check digits: a draft's ID is never issued or
 An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt. Its found says whether the ID is issued.
 At `/lookup` an answer about the ID itself (
 BAR =
-Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56, in the design track's layout since 6 Dec 2026) /where-to-publish where to publish a failed attempt: journals and other places by field, each checked (request 47; publish.py) /404.html the page for any address that holds nothing /robots.txt every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every crawler asked to stay out /sitemap.xml every page search engines may index (Day 10; earlier versions and listed records left out) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Every page has the bar (the logo, the way back, the Menu) and the footer's list of pages: sitenav.py (6 Dec 2026). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
+Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56, in the design track's layout since 6 Dec 2026) /where-to-publish where to publish a failed attempt: journals and other places by field, each checked (request 47; publish.py) /404.html the page for any address that holds nothing /robots.txt every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every crawler asked to stay out /sitemap.xml the pages offered to search engines (Day 10; earlier versions and listed records left out) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Every page has the bar (the logo, the way back, the Menu) and the footer's list of pages: sitenav.py (6 Dec 2026). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
 CRAWLERS_OPEN =
 CSS =
 ClinicalTrials.gov
@@ -6692,7 +6723,8 @@ DeepFind's rules, named with their version
 DeepFind, the library of failed attempts
 Disallow: /bulk/deepfind-records.jsonl
 Disallow: /r/
-Disallow: /r/*/v
+Disallow: /r/*/v*.json
+Disallow: /r/*/v*.txt
 Download everything | DeepFind
 EXAMPLE_ID =
 Each record as it is now. Every record is still at its first version
@@ -6702,7 +6734,7 @@ Every issued DeepFind record in one JSON Lines file with its SHA-256:
 Every reason's HTTP status, said from REASONS (A-84: a sentence written by hand said every miss at /lookup is 200).
 Every record DeepFind has issued:
 Every record so far counts against its claim; none that does not, or cannot say, has been issued yet.
-Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for its dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
+Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
 FNAV =
 FOOTER =
 FORM =
@@ -6826,7 +6858,7 @@ not_served
 null_result
 number
 open
-open: every crawler welcome, but not to earlier versions (their pages, data and text) or to the records listed with a known problem, which stay out until each is clean (Web, 6 Dec 2026; A-95: opened, an earlier version's data read as the current record); closed: every crawler asked to stay out
+open: every page may be read, and the pages DeepFind doubts (earlier versions, records listed with a known problem) say noindex themselves, which a crawler can see only if it may fetch them (A-96: blocked, their noindex was never read, and a record listed after it was indexed could not be taken out); the files with no such mark may not be fetched: earlier versions' data and text, each listed record's data, text and version list (its own line, longer than the rule that opens every versions.json), and the bulk file while any record is listed (Web, 6 Dec 2026: keep all listed records out of search indexes until each is clean). Closed: every crawler asked to stay out.
 opposite_result
 public
 r
@@ -6886,4 +6918,4 @@ whoever each record's `stop_reasons_by` names
 why
 yes
 {ID: [{says, answer_if_confirmed}]} from the store's known-problems.json, in its class order.
-…</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>Every page search engines may index: the site's pages and each record's current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div><div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt><dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl><p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p><h2>Using the records</h2><p>
+…</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div><div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt><dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl><p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p><h2>Using the records</h2><p>

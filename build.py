@@ -16,7 +16,7 @@ byte for byte as stored, the plain text), and the pages around them:
   /404.html     the page for any address that holds nothing
   /robots.txt   every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every
                 crawler asked to stay out
-  /sitemap.xml  every page search engines may index (Day 10; earlier versions and listed records left out)
+  /sitemap.xml  the pages offered to search engines (Day 10; earlier versions and listed records left out)
   /llms.txt     how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout)
   /api          every address a program uses, and every answer the ID lookup gives (Day 10)
 /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json).
@@ -53,17 +53,23 @@ def crawlers_open() -> bool:
     return state == "open"
 
 
-ROBOTS_NOTE = ("# Earlier versions of corrected records, and records listed in /known-problems.json, are kept out of "
-               "indexes until each is clean; so is the bulk file, which holds every record, while any is listed.")
+ROBOTS_NOTE = ("# Every page may be read; a page DeepFind doubts says noindex itself. Not to be crawled: what carries no "
+               "such mark, that is every earlier version's data and text, the data, text and version list of each record "
+               "listed in /known-problems.json until it is clean, and, while any record is listed, the bulk file.")
 
 
 def robots_txt(site: str, listed=()) -> str:
-    """open: every crawler welcome, but not to earlier versions (their pages, data and text) or to the records listed
-    with a known problem, which stay out until each is clean (Web, 6 Dec 2026; A-95: opened, an earlier version's data
-    read as the current record); closed: every crawler asked to stay out"""
+    """open: every page may be read, and the pages DeepFind doubts (earlier versions, records listed with a known
+    problem) say noindex themselves, which a crawler can see only if it may fetch them (A-96: blocked, their noindex was
+    never read, and a record listed after it was indexed could not be taken out); the files with no such mark may not be
+    fetched: earlier versions' data and text, each listed record's data, text and version list (its own line, longer than
+    the rule that opens every versions.json), and the bulk file while any record is listed (Web, 6 Dec 2026: keep all
+    listed records out of search indexes until each is clean). Closed: every crawler asked to stay out."""
     if crawlers_open():
-        rules = ["User-agent: *", ROBOTS_NOTE, "Allow: /", "Disallow: /r/*/v", "Allow: /r/*/versions.json"]
-        rules += [f"Disallow: /r/{i}" for i in sorted(listed)]
+        rules = ["User-agent: *", ROBOTS_NOTE, "Allow: /", "Disallow: /r/*/v*.json", "Disallow: /r/*/v*.txt",
+                 "Allow: /r/*/versions.json"]
+        for i in sorted(listed):
+            rules += [f"Disallow: /r/{i}.json", f"Disallow: /r/{i}.txt", f"Disallow: /r/{i}/versions.json"]
         if listed:      # the bulk file holds the listed records too, with no mark (a program reading /bulk is told)
             rules.append("Disallow: /bulk/deepfind-records.jsonl")
         return "\n".join(rules) + f"\n\nSitemap: {site}/sitemap.xml\n"
@@ -206,7 +212,8 @@ def versions_doc(current: dict) -> dict:
             "about": "Every version of this DeepFind record, newest last. An earlier version keeps its own address, "
                      "/r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. "
                      "made_by names the step that made each version; why says why it differs from the one before; changed "
-                     "lists the record's fields that differ, but for its dates, which change with every version; material is true when any of them is a field a reader concludes "
+                     "lists the record's fields that differ, but for version, content_hash and dates, which change with "
+                     "every version; material is true when any of them is a field a reader concludes "
                      "from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the "
                      "advice).",
             "versions": out}
@@ -745,7 +752,7 @@ There is no search for programs yet: to find records on a topic, read the librar
 - [Download everything]({site}/bulk): the page for the file: how to check your copy, read it and credit it
 - [Every record, one per line]({site}/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
-- [The sitemap]({site}/sitemap.xml): every page search engines may index: the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
+- [The sitemap]({site}/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 
 ## The format and the record store
 
@@ -800,7 +807,7 @@ There is no search for programs yet: to find records on a topic, read the librar
             '<div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, '
             f"<code>application/jsonl</code>), the same data as each record's own address: {n:,} records, {size / 1e6:.1f} MB.</dd></div>"
             f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
-            '<div><dt><code>/sitemap.xml</code></dt><dd>Every page search engines may index: the site\'s pages and each record\'s current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div>'
+            '<div><dt><code>/sitemap.xml</code></dt><dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site\'s pages and each record\'s current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div>'
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
             '<div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt>'
             "<dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl>"

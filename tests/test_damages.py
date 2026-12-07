@@ -232,7 +232,7 @@ OUT = [
         "Records are also at deepfind.com/r/all.json. There is no search"), "every address here is written"),
     # the seventh blind read's damages that went unseen (A-91, 6 Dec 2026)
     ("D28", "L-check-34", lambda d: edit(d / "public" / "r" / f"{UNCLEAR_ONE}.txt",
-        r'Its answer to "Does it count against the claim\?" may be[^.]*\.', "", regex=True), "may be unclear"),
+        r'Its answer to "Does it count against the claim\?" (?:may be|is)[^.]*\.', "", regex=True), "does not say the answer"),
     ("D29", "L-check-34", lambda d: edit(d / "public" / "r" / "index.html", "(24 enrolled)", "(240 enrolled)"),
      "is not its record's first line"),
     ("D30", "L-check-34", lambda d: edit(page(LATE)(d), "5594f9e5cb21", "5594f9e5cb22"), "who assigned its stop reasons"),
@@ -293,14 +293,37 @@ OUT = [
         f"Record {CORR}, version 2:"), f"{CORR}/v1: its cite line does not name version 1"),
     ("V11", "L-check-43", lambda d: edit(d / "public" / "r" / CORR / "v1.html", "<p class='why'>The first version.</p>", ""),
      f"{CORR}/v1: its Versions section's reasons are not its ledger's"),
+    # the re-read's damages that went unseen (A-96, 6 Dec 2026)
+    ("V20", "L-check-45", lambda d: edit(d / "public" / "r" / CORR / "versions.json",
+        "the plain address is always the current version", "the plain address is always the first version"),
+     "not every record's file says the same about"),
+    ("V21", "L-check-45", lambda d: edit(page(CORR)(d), r'(<p class="note corrected"><strong>Corrected on .*?Changed: )[^;.]*; ',
+        r"\1", regex=True), f"{CORR}: its correction note does not give"),
+    ("V22", "L-check-45", lambda d: edit(page(CORR)(d), r'(<p class="note corrected"><strong>Corrected on <time datetime=")[^"]+',
+        r"\g<1>2026-12-31", regex=True), f"{CORR}: its correction note does not give"),
+    ("V23", "L-check-45", lambda d: edit(d / "public" / "r" / CORR / "v1.html", r"version (\d+) is the current one",
+        "version 9 is the current one", regex=True), f"{CORR}/v1: does not say version"),
+    ("V24", "L-check-45", lambda d: edit(d / "public" / "r" / CORR / "v1.txt", "Claim tested: ", "Claim tested: Shown safe: "),
+     f"{CORR}/v1.txt: does not give the claim tested"),
+    ("V25", "L-check-45", lambda d: edit(page(KNOWN_ONE)(d), r"the record gets version \d+", "the record gets version 99",
+        regex=True), "as the one a fix would bring"),
     # a record listed in known-problems.json stays out of the sitemap until it is clean (Web, 6 Dec 2026)
     ("V12", "L-check-43", lambda d: edit(d / "public" / "sitemap.xml", "</urlset>",
         f"<url><loc>https://deepfind.com/r/{KNOWN_ONE}</loc></url></urlset>"), "sitemap.xml: lists"),
     # and, once crawlers are let in, out of robots.txt's allowed addresses and out of indexes
-    *([("V13", "L-check-43", lambda d: edit(d / "public" / "robots.txt", f"Disallow: /r/{KNOWN_ONE}\n", ""), "robots.txt"),
+    *([("V13", "L-check-43", lambda d: edit(d / "public" / "robots.txt", f"Disallow: /r/{KNOWN_ONE}/versions.json\n", ""),
+        "robots.txt"),
+       ("V17", "L-check-45", lambda d: edit(d / "public" / "robots.txt", f"Disallow: /r/{KNOWN_ONE}.json\n", ""),
+        "robots.txt"),
+       # A-96: a listed record's page blocked again, so its noindex is never read
+       ("V18", "L-check-45", lambda d: edit(d / "public" / "robots.txt", "Allow: /\n", f"Allow: /\nDisallow: /r/{KNOWN_ONE}\n"),
+        "robots.txt"),
+       # A-96: Allow: /r/*/versions.json outweighing a listed record's own line
+       ("V19", "L-check-45", lambda d: edit(d / "public" / "robots.txt", f"Disallow: /r/{KNOWN_ONE}/versions.json\n",
+           f"Disallow: /r/{KNOWN_ONE}\n"), "robots.txt"),
        ("V14", "L-check-43", lambda d: edit(page(KNOWN_ONE)(d), 'name="robots" content="noindex, follow"',
            'name="robots" content="index, follow, max-snippet:-1"'), "not 'noindex, follow'"),
-       ("V15", "L-check-43", lambda d: edit(d / "public" / "robots.txt", "Disallow: /r/*/v\n", ""), "robots.txt"),
+       ("V15", "L-check-43", lambda d: edit(d / "public" / "robots.txt", "Disallow: /r/*/v*.json\n", ""), "robots.txt"),
        ("V16", "L-check-43", lambda d: edit(d / "public" / "robots.txt", "Disallow: /bulk/deepfind-records.jsonl\n", ""),
         "robots.txt")]
       if OPEN else []),

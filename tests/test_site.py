@@ -1381,7 +1381,8 @@ def test_robots_follows_the_launch_state_both_ways(site, tmp_path, monkeypatch, 
     robots.write_text(build.robots_txt("https://deepfind.com", listed))
     assert not [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")]
     if is_open:                                     # a listed record let back in, or the bulk file, is seen
-        for line in (f"Disallow: /r/{min(listed)}\n", "Disallow: /bulk/deepfind-records.jsonl\n"):
+        for line in (f"Disallow: /r/{min(listed)}/versions.json\n", f"Disallow: /r/{min(listed)}.json\n",
+                     "Disallow: /r/*/v*.txt\n", "Disallow: /bulk/deepfind-records.jsonl\n"):
             robots.write_text(build.robots_txt("https://deepfind.com", listed).replace(line, ""))
             assert [e for e in check_site.check(STORE, copy) if e.startswith("robots.txt")], line
     monkeypatch.setattr(build, "crawlers_open", lambda: not is_open)
@@ -1437,3 +1438,33 @@ def test_the_ninth_reads_lookup_inputs(value, status, where):
         (st, headers, body[:200])
     if value.endswith("versions.txt"):
         assert "served as data only" in body and "does not serve" not in body
+
+
+# ---------- the re-read's lookup inputs (A-96, 6 Dec 2026) ----------
+@pytest.mark.skipif(CORRECTED is None or FIRST_ONLY is None, reason="needs a record at version 2 and one at version 1")
+@pytest.mark.parametrize("value,status,where", [
+    # an earlier version in other words (they served the current one, or lost the ending too)
+    ("/lookup?id={c} old version", 302, "/r/{c}/v1"), ("/lookup?id={c} initial version", 302, "/r/{c}/v1"),
+    ("/lookup?id={c} uncorrected version", 302, "/r/{c}/v1"), ("/lookup?id={c} pre-correction version", 302, "/r/{c}/v1"),
+    ("/lookup?id={c} old version.json", 302, "/r/{c}/v1.json"), ("/lookup?id={c} the first version.json", 302, "/r/{c}/v1.json"),
+    ("/lookup?id={c} - the previous version", 302, "/r/{c}/v1"),
+    # two versions joined are two versions, never the first of them
+    ("/lookup?id={c} v1 and v2", 400, None), ("/lookup?id={c} v1, v2", 400, None), ("/lookup?id={c} v1/v2", 400, None),
+    ("/lookup?id={c} v1 / v2", 400, None), ("/lookup?id={c} v1 or v2", 400, None), ("/lookup?id={c} v1 %26 v2", 400, None),
+    ("/lookup?id={c} versions 1 and 2", 400, None), ("/lookup?id={c} v2 vs v1", 400, None),
+    # more marks before a version
+    ("/lookup?id={c} | v1", 302, "/r/{c}/v1"), ("/lookup?id={c} ~ v1", 302, "/r/{c}/v1"),
+    ("/lookup?id={c} → v1", 302, "/r/{c}/v1"),
+    # a parameter's value of more words
+    ("/lookup?id={c}&v=original%20version", 302, "/r/{c}/v1"), ("/lookup?id={c}&v=first+version", 302, "/r/{c}/v1"),
+    ("/lookup?id={c}&v=previous%20version", 302, "/r/{c}/v1"), ("/lookup?id={c}&v=the%20first", 302, "/r/{c}/v1"),
+    # a version named in the path, as /latest is
+    ("/r/{c}/previous", 302, "/r/{c}/v1"), ("/r/{c}/earlier", 302, "/r/{c}/v1"), ("/r/{c}/original", 302, "/r/{c}/v1"),
+    ("/r/{c}/first", 302, "/r/{c}/v1"), ("/r/{c}/previous.json", 302, "/r/{c}/v1.json"), ("/r/{f}/previous", 404, None),
+    # prose stays prose
+    ("/lookup?id={f} and v2 of the protocol", 302, "/r/{f}"), ("/lookup?id=see {f} previous trial", 302, "/r/{f}"),
+])
+def test_the_rereads_lookup_inputs(value, status, where):
+    st, headers, body = get(value.format(c=CORRECTED, f=FIRST_ONLY))
+    assert st == status and headers.get("Location") == (where.format(c=CORRECTED, f=FIRST_ONLY) if where else None), \
+        (st, headers, body[:200])
