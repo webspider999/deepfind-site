@@ -1322,7 +1322,7 @@ def test_ids_run_together_and_versions_spelt_twice(q, status, reason):
 def test_the_check_catches_a_missing_verdict_line(site, tmp_path):
     copy = tampered(site, tmp_path)
     s = (copy / "llms.txt").read_text()
-    (copy / "llms.txt").write_text(s.replace("Every record so far counts against its claim", "Many records count against their claim", 1))
+    (copy / "llms.txt").write_text(s.replace("Every record so far was issued counting against its claim", "Many records count against their claim", 1))
     assert any("what the records say about their claims" in e for e in check_site.check(STORE, copy))
 
 

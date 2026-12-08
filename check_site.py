@@ -1865,7 +1865,7 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
         if n_known and (not said or (int(said.group(1).replace(",", "")), int(said.group(2).replace(",", ""))) != (n_known, len(recs))):
             errs.append(f"build.verdicts: does not say that {n_known} of the {len(recs)} have a known problem, as "
                         "known-problems.json lists them")
-    if line.startswith("Every record so far counts against its claim") and set(counted) != {"yes"}:
+    if line.startswith("Every record so far was issued counting against its claim") and set(counted) != {"yes"}:
         errs.append("build.verdicts: says every record counts against its claim; the store says otherwise")
 
     # the format the store's own workflows check with is the one the site is built with (third blind read, 5 Dec 2026)

@@ -178,3 +178,23 @@ def test_no_answer_heads_its_rows_with_the_claim(q):
     assert page.count('<ul class="hits">') == 1
     js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
     assert "against the claim" not in js.lower()
+
+
+def test_the_search_data_carries_no_copy_of_the_claim_field():
+    # A114-1: /search.json gave "counts_against_claim": "yes" for DF000000001747, whose page says the answer is unclear
+    d = build.SEARCH.answer_data("XL999")
+    assert any(a["id"] == "DF000000001747" for a in d["attempts"])
+    assert all("counts_against_claim" not in a for a in d["attempts"])
+
+
+def test_the_holdings_say_what_the_record_pages_say(site):
+    # A114-2: "Every record so far counts against its claim; none that does not, or cannot say, has been issued yet",
+    # while two records' pages say their answer is unclear; and the outside-evidence reason given for every class
+    t = (site / "llms.txt").read_text(encoding="utf-8")
+    assert "Every record so far counts against its claim" not in t
+    assert "Every record so far was issued counting against its claim" in t
+    assert "for 7 of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their class gives: " \
+           "it is for 2 and may be for 5" in t
+    assert "their stop may rest on such evidence" not in t
+    for i in ("DF000000001747", "DF000000014842"):
+        assert 'count against the claim?&quot; is &quot;Unclear&quot;' in (site / "r" / f"{i}.html").read_text(encoding="utf-8")

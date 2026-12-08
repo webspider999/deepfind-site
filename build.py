@@ -208,6 +208,10 @@ def set_ledger(store: Path) -> None:
     kp = json.loads(k.read_text(encoding="utf-8")) if k.is_file() else {"records_with_a_known_problem": 0, "classes": {}}
     LEDGER["known"] = kp["records_with_a_known_problem"]
     LEDGER["unclear"] = len({i for c in kp["classes"].values() if c.get("answer_if_confirmed") == "unclear" for i in c["ids"]})
+    # of those, the ones whose page says the answer "is" unclear, by the record page's own rule (A114-2)
+    by_record = known_by_record(store)
+    LEDGER["settled"] = len({i for c in kp["classes"].values() if c.get("answer_if_confirmed") == "unclear" for i in c["ids"]
+                             if render.answer_verb(by_record[i]) == "is"})
 
 
 def load_history(store: Path) -> None:
@@ -309,7 +313,8 @@ def verdicts(records: list) -> str:
     all 240 count against their claim, so a model could take the file for a cross-section of stopped trials)."""
     c = collections.Counter(r["counts_against_claim"] for r in records)
     if set(c) == {"yes"}:
-        out = "Every record so far counts against its claim; none that does not, or cannot say, has been issued yet."
+        # "was issued": reviews since have found that for some the answer is or may be unclear (A114-2), said below
+        out = "Every record so far was issued counting against its claim; none that does not, or cannot say, has been issued yet."
     else:
         out = (f"{c['yes']:,} count against their claim, {c['no']:,} do not and {c['unclear']:,} cannot say "
                "(the field `counts_against_claim`).")
@@ -349,9 +354,12 @@ def verdicts(records: list) -> str:
                         "description say so, and its JSON does not, so a program reading records should read that file "
                         "too")
                 if LEDGER["unclear"]:
-                    out += (f"; for {LEDGER['unclear']:,} of them the answer may be `unclear`, not the `yes` they carry, "
-                            "since the format says evidence from outside a trial never counts against its claim and their "
-                            "stop may rest on such evidence")
+                    # each class gives its own reason (A-96 on the record pages; A114-2: the outside-evidence reason was
+                    # given here for every class), and "is" where the class settles it, as the record's page says
+                    u, s = LEDGER["unclear"], LEDGER.get("settled", 0)
+                    verb = ("is" if s == u else "may be" if not s else "is or may be")
+                    out += (f"; for {u:,} of them the answer {verb} `unclear`, not the `yes` they carry, for the reason "
+                            "their class gives" + (f": it is for {s:,} and may be for {u - s:,}" if 0 < s < u else ""))
         elif about and set(c) == {"yes"}:             # the run's own figures (the store's ledger/runs.json; A-86)
             out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}), which read "
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
@@ -977,7 +985,7 @@ def search_index(records: list) -> tuple[list, dict]:
         meta = (f'<p class="meta"><span>Tested: {esc(p["phrase"])}</span>'
                 f'<span>Conditions in its registry entry: {esc("; ".join(p["conditions"]))}</span></p>')
         attempts[r["id"]] = {"summary": r["summary"], "tested": p["phrase"], "conditions": p["conditions"],
-                             "counts": r["counts_against_claim"], "known": bool(render.KNOWN.get(r["id"])),
+                             "known": bool(render.KNOWN.get(r["id"])),
                              "row": row(r).replace("</li>", meta + "</li>")}
     names = []
     for (kind, k), written in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1])):
