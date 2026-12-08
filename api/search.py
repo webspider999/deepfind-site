@@ -28,7 +28,10 @@ HARM_CONDITIONS = ("Colchicine Adverse Reaction", "Ketamine Adverse Reaction", "
 DROPPED_MARKS = "™®©"                                       # ™ ® ©
 SEPARATORS = "()[]{},.;:'\"‘’“”?!"
 JOINERS = "-‐‑‒–—/"                                # a separator only between two letters or digits
-ID_SHAPE = re.compile(r"(?i)(?<![a-z])df(?:[\s\-\u2010-\u2014]*[0-9]){10,}|(?<![a-z])nct[0-9]{8}(?![0-9])")
+# rules() "ids": on the question as typed, the digits 0 to 9, at most one space or dash before each; only what the lookup
+# reads the same way (A116-1 to -3: a wider test sent the lookup forms it calls "not a DeepFind ID")
+ID_SHAPE = re.compile(r"(?i)(?<![a-z])df(?:[ \u00a0\u2000-\u200a\u202f\u205f\u3000\-\u2010-\u2014]?[0-9]){10,}"
+                      r"|(?<![a-z])nct[0-9]{8}(?![0-9])")
 KIND_WORDS = {"tested": "tested", "compared with": "compared with", "added to": "added to", "given with": "given with",
               "with or without": "with or without", "condition": "studied"}
 PARTIAL = ("This lists only the attempts whose records write the name as read; other attempts may write it another way. "
@@ -72,9 +75,11 @@ def rules() -> list[tuple[str, str]]:
                  "left, for each stretch of "
                  "those words, the other names holding the longest run of them, each in full, with what kind of name it "
                  "is and how many attempts hold it. They are not what was typed."),
-        ("ids", "A question holding DF followed by ten or more digits (spaces or dashes between them allowed), or NCT "
-                "followed directly by eight digits, goes to the ID lookup as it was typed, and the lookup answers it as "
-                "the page for programs (/api) describes."),
+        ("ids", "A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space "
+                "or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, "
+                "and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in "
+                "full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not "
+                "sent, and the answer says which words were not read."),
         ("cut", f"Only the first {MAX_CHARS} characters of a question are read."),
         ("index", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."),
     ]
@@ -390,7 +395,7 @@ def respond(path_and_query: str) -> tuple[int, dict, bytes]:
     q = parse_qs(u.query)
     question = (q.get("q") or [""])[0]
     as_json = u.path.endswith(".json")
-    if ID_SHAPE.search(as_read(question[:MAX_CHARS])):     # rules(), "ids", on the question as read (A115-1)
+    if ID_SHAPE.search(question[:MAX_CHARS]):              # rules(), "ids": as typed (A115-1, cut back after A-116)
         target = "/lookup?id=" + quote(question[:MAX_CHARS])   # as typed; the lookup reads it as /api says (A-110-4)
         return 302, {"Location": target, "X-Robots-Tag": "noindex"}, b""
     d = answer_data(question)

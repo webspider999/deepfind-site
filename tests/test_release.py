@@ -201,11 +201,20 @@ def test_the_holdings_say_what_the_record_pages_say(site):
 
 
 @pytest.mark.parametrize("q", ["ＤＦ０００００００００３８９",
-                               "DF000000­000389", "DF000000​000389", "ＮＣＴ００１４２１６８"])
-def test_an_id_written_as_the_rules_read_it_goes_to_the_lookup(q):
-    # A115-1: full-width and invisible characters, which the "signs" rule says are read as plain ones or ignored
-    status, headers, _ = build.SEARCH.respond("/search.json?q=" + __import__("urllib.parse").parse.quote(q))
-    assert status == 302 and headers["Location"].startswith("/lookup?id=")
+                               "DF000000­000389", "DF000000​000389", "DF000000⁣000389",
+                               "has DF  000000000389 been tried", "NCT٠٠٠٢٣٨٨١"])
+def test_an_id_the_lookup_would_not_read_alike_is_not_sent_and_the_answer_says_so(q):
+    # A115-1 cut back after A-116 (D14): only the digits 0 to 9, as typed, with at most one space or dash before each,
+    # go to the lookup; anything else is said as not read, never sent to be called "not a DeepFind ID"
+    status, _, body = build.SEARCH.respond("/search.json?q=" + __import__("urllib.parse").parse.quote(q))
+    assert status == 200
+    d = json.loads(body)
+    assert not d["listed"] and d["not_read"] and "says nothing about whether it was tried" in d["why_none"]
+
+
+def test_the_ids_rule_says_what_is_sent():
+    rule = dict(build.SEARCH.rules())["ids"]
+    assert "the digits 0 to 9" in rule and "at most one space or dash" in rule and "is not sent" in rule
 
 
 def test_the_front_door_sends_every_id_through_the_lookup():

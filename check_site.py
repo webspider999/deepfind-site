@@ -744,6 +744,14 @@ HARM_WORDS = r"(?i)toxic|adverse|safety|side effect|reaction|induced|poisoning|o
 HARM_READ = {"Acute Myeloid Leukemia Post Cytotoxic Therapy"}    # who took part: AML after cytotoxic therapy
 
 
+def _lookup_module():
+    """api/lookup.py as a module, for the search check's hand-off test (A116-1)"""
+    spec = importlib.util.spec_from_file_location("deepfind_lookup_for_search", HERE / "api" / "lookup.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def load_search(path: Path | None = None):
     import importlib.util
     spec = importlib.util.spec_from_file_location("deepfind_search_checked", path or HERE / "api" / "search.py")
@@ -913,7 +921,19 @@ def rule_tests(smod, records: list) -> dict:
             st, hd, _ = smod.respond("/search?q=" + quote(q))
             if st != 302 or not hd.get("Location", "").startswith("/lookup?id="):
                 errs.append(f"search: {q!r} answers {st}, not a redirect to the lookup")
-        for q in ("sorafenib", "DFS", "dfs 2", "NCT", "ivacaftor in dF508 cystic fibrosis", "NCT 01348503"):
+        # what is sent, the lookup reads as the record (A116-1, -3: the hand-off held to the receiver's reading)
+        lmod = _lookup_module()
+        for q in ("DF 0000 0000 0389", "DF\u00a0000000000389", "DF\u2013000000000389", "has df-000000000389 been tried"):
+            st, hd, _ = smod.respond("/search?q=" + quote(q))
+            loc = hd.get("Location", "")
+            if st != 302 or not loc.startswith("/lookup?id="):
+                errs.append(f"search: {q!r} answers {st}, not a redirect to the lookup")
+            elif lmod.answer(loc)[1].get("Location") != "/r/DF000000000389":
+                errs.append(f"search: {q!r} is sent to the lookup, which does not read it as DF000000000389")
+        for q in ("sorafenib", "DFS", "dfs 2", "NCT", "ivacaftor in dF508 cystic fibrosis", "NCT 01348503",
+                  "has DF  000000000389 been tried", "DF000000\u2063000389", "DF \u2013 000000000389",
+                  "\uff24\uff26\uff10\uff10\uff10\uff10\uff10\uff10\uff10\uff10\uff10\uff13\uff18\uff19",
+                  "DF\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0663\u0668\u0669"):
             if smod.respond("/search?q=" + quote(q))[0] != 200:
                 errs.append(f"search: {q!r} is sent to the lookup, though the rule's ID shape is not in it")
         for path in ("/search", "/search.json"):         # as typed, from the page and from the data alike (A-110-4)
