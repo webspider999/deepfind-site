@@ -451,7 +451,7 @@ def build(store: Path, out: Path) -> dict:
             + '<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>'
             + '<ul class="doors">'
             f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
-            f'<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested and the conditions they studied, as the records write them.</span></a></li>'
+            f'<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, what that was compared with, added to or given with, and the conditions they studied, as the records write them.</span></a></li>'
             f'<li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li>'
             f'<li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li>'
             "</ul>")
@@ -876,17 +876,19 @@ def search_parts(r: dict) -> dict:
     m = CLAIM_PARTS.match(r["claim"])
     if not m:
         raise SystemExit(f"{r['id']}: a claim in a form the search does not know: {r['claim'][:90]!r}")
-    phrase = OUR_NOTES.sub("", m.group(2)).strip(" ,")
+    shown = m.group(2).strip(" ,")                 # as the claim says it, DeepFind's notes kept (A-109-4)
+    phrase = OUR_NOTES.sub("", shown).strip(" ,")
     bits = CONNECTED.split(phrase)
     tested_part = bits[0].strip(" ,")
     along = [(bits[i], bits[i + 1].strip(" ,")) for i in range(1, len(bits) - 1, 2)]
     ents = [e["name"] for e in r.get("entities") or [] if e.get("type") != "condition" and e.get("name")]
-    tested = [e for e in dict.fromkeys(ents) if e.casefold() in tested_part.casefold()] or [tested_part]
+    tested = [e.strip(" ,;") for e in dict.fromkeys(ents) if e.casefold() in tested_part.casefold()] or [tested_part]
     on = r["tested_on"]["description"]
     if not on.startswith(LISTED):
         raise SystemExit(f"{r['id']}: tested_on does not list the registry's conditions: {on[:80]!r}")
     conditions = [c.strip() for c in ENROL_NOTE.sub("", on[len(LISTED):]).split("; ") if c.strip()]
-    return {"phrase": phrase, "tested": tested, "along": along, "conditions": conditions}
+    return {"phrase": shown, "tested": tested, "along": along, "conditions": conditions,
+            "read": SEARCH.conditions_read(conditions)}
 
 
 def search_index(records: list) -> tuple[list, dict]:
@@ -899,12 +901,13 @@ def search_index(records: list) -> tuple[list, dict]:
         if r.get("status", "active") != "active":
             continue
         p = search_parts(r)
-        for kind, nm in ([("tested", t) for t in p["tested"]] + p["along"] + [("condition", c) for c in p["conditions"]]):
+        for kind, nm in ([("tested", t) for t in p["tested"]] + p["along"] + [("condition", c) for c in p["read"]]):
             groups[(kind, SEARCH.key(nm))][nm].add(r["id"])
         meta = (f'<p class="meta"><span>Tested: {esc(p["phrase"])}</span>'
-                f'<span>Studied: {esc("; ".join(p["conditions"]))}</span></p>')
+                f'<span>Conditions in its registry entry: {esc("; ".join(p["conditions"]))}</span></p>')
         attempts[r["id"]] = {"summary": r["summary"], "tested": p["phrase"], "conditions": p["conditions"],
-                             "counts": r["counts_against_claim"], "row": row(r).replace("</li>", meta + "</li>")}
+                             "counts": r["counts_against_claim"], "known": bool(render.KNOWN.get(r["id"])),
+                             "row": row(r).replace("</li>", meta + "</li>")}
     names = []
     for (kind, k), written in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1])):
         show = sorted(written, key=lambda w: (-len(written[w]), w))[0]
@@ -930,20 +933,21 @@ def search_block(store: Path) -> str:
                       f"FNAV = {json.dumps(sitenav.footer_nav())}",
                       f"FOOTER = {json.dumps(FOOTER)}",
                       f"CRAWLERS_OPEN = {crawlers_open()!r}",
-                      f"ATTEMPTS = {json.dumps(attempts, ensure_ascii=False, sort_keys=True)}",
+                      f"ATTEMPTS = {dict(sorted(attempts.items()))!r}",
                       f"NAMES = {json.dumps(names, ensure_ascii=False)}",
                       SEARCH_END])
 
 
 KIND_HEAD = {"tested": "What an attempt tested", "compared with": "What the tested treatment was compared with",
              "added to": "What the tested treatment was added to", "given with": "What the tested treatment was given with",
-             "condition": "Conditions studied"}
+             "with or without": "What the tested treatment was given with or without", "condition": "Conditions studied"}
 
 
 def names_files(out: Path, names: list) -> None:
     """/names, /names.json and /names.txt: every name the search reads, by kind, each a link to its answer (rules(), "index")"""
     data = [{"name": n["name"], "kind": SEARCH.KIND_WORDS[n["kind"]], "written": n["written"], "attempts": n["ids"],
-             "search": f"{render.SITE}/search?q={quote(n['name'])}"} for n in names]
+             "search": f"{render.SITE}/search?q={quote(n['name'])}",
+             "data": f"{render.SITE}/search.json?q={quote(n['name'])}"} for n in names]
     (out / "names.json").write_text(json.dumps({"names": data, "rules": [x for _, x in SEARCH.rules()]},
                                                ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     lines = [f"{SEARCH.KIND_WORDS[n['kind']]}\t{n['name']}\t{' '.join(n['ids'])}" for n in names]
@@ -961,8 +965,9 @@ def names_files(out: Path, names: list) -> None:
             f'<p class="lede">{len(names):,} names, as DeepFind\'s records write them. Each opens its attempts. '
             'As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.</p>' + "".join(secs))
     (out / "names.html").write_text(shell("Every name the search reads | DeepFind",
-                                          f"Every name DeepFind's search reads: {len(names):,} names of what attempts tested "
-                                          "and the conditions they studied.", body, "/names",
+                                          f"Every name DeepFind's search reads: {len(names):,} names of what attempts tested, "
+                                          "what that was compared with, added to or given with, and the conditions they studied.",
+                                          body, "/names",
                                           canonical=render.SITE + "/names"), encoding="utf-8")
 
 
@@ -992,8 +997,9 @@ def search_section_md(site: str) -> str:
 
 def search_section_html() -> str:
     return ("<h2>Search</h2><dl class=\"rows\">"
-            '<div><dt><code>/search.json?q=&lt;question&gt;</code></dt><dd>The search\'s answer as data: what it read, what it '
-            'did not, the attempts listed with what each tested and studied, the names with the words typed, and the rules. '
+            '<div><dt><code>/search.json?q=&lt;question&gt;</code></dt><dd>The search\'s answer as data: the names it read, '
+            'the words it did not read, the attempts listed with what each tested, the conditions in its registry entry and '
+            'whether it has a known problem, the other names that hold the words, and the rules. '
             '<code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a></dd></div>'
             '<div><dt><code>/names.json</code></dt><dd>Every name the search reads, with its kind and the IDs of its attempts '
             '(also <code>/names.txt</code>, and <a href="/names">/names</a> for people). Send a name exactly as written there.'

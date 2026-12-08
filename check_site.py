@@ -646,6 +646,9 @@ def check_bar(out: Path, mod=None, smod=None) -> list[str]:
 # rules() from its constants; every page prints them, and each rule has a test below over every name (Web, 7 Dec 2026,
 # 21:18: "docs ... should be equal" to the code). A rule with no test, or a test with no rule, fails the build.
 BATTERY = HERE / "search-battery.txt"
+# words that name a harm in a condition; each such condition in the store is reviewed (A-109-3, L-search-74)
+HARM_WORDS = r"(?i)toxic|adverse|safety|side effect|reaction|induced|poisoning|overdose"
+HARM_READ = {"Acute Myeloid Leukemia Post Cytotoxic Therapy"}    # who took part: AML after cytotoxic therapy
 
 
 def load_search(path: Path | None = None):
@@ -716,6 +719,10 @@ def rule_tests(smod, records: list) -> dict:
 
     def t_other():
         errs = []
+        for p in smod.POPULATION_WORDS:
+            d = smod.answer_data(f"zzunread in {p} with zzother")
+            if p in [x.casefold() for x in d["not_read"]]:
+                errs.append(f"search: says it did not read {p!r} before 'with', which the word list reads")
         for n in names[::3]:
             for w in probe:
                 for q in (f"{n['name']} {w}", f"{w} {n['name']}"):
@@ -727,16 +734,24 @@ def rule_tests(smod, records: list) -> dict:
                         errs.append(f"search: {q!r} does not say it did not read {w!r}")
         return errs
 
-    def t_signs():
+    def t_signs():                                     # each clause of the sentence, on the names it speaks of
         errs = []
         for n in names[::3]:
             want = _ids(smod, n["name"])
-            for q in (n["name"].upper(), n["name"].lower(), f"({n['name']})", n["name"] + "\u2122", n["name"] + "?"):
+            for q in (n["name"].upper(), n["name"].lower(), f"({n['name']})", n["name"] + "\u2122", n["name"] + "?",
+                      n["name"] + "\u200d", "\u00ad" + n["name"], n["name"].replace(" ", " , ")):
                 if _ids(smod, q) != want:
                     errs.append(f"search: {q!r} lists other attempts than {n['name']!r}")
             for q in (n["name"] + " +", n["name"] + " -", "+" + n["name"]):
                 if _ids(smod, q):
                     errs.append(f"search: {q!r} lists attempts though the sign is in no name")
+        for n in names:                                # a joiner: between a letter and a digit ignored, else a word end
+            for w in n["written"]:
+                for m in re.finditer(r"(?<=[^\W_])[-/\u2010-\u2014](?=[^\W_])", w):
+                    l, r_ = w[m.start() - 1], w[m.end()]
+                    q = w[:m.start()] + ("" if l.isdigit() != r_.isdigit() else " ") + w[m.end():]
+                    if not set(n["ids"]) <= {i for v in _ids(smod, q).values() for i in v}:
+                        errs.append(f"search: {q!r} does not list {w!r}, as the joiner rule says it reads it")
         return errs
 
     def t_forms():
@@ -770,13 +785,22 @@ def rule_tests(smod, records: list) -> dict:
 
     def t_near():
         errs = []
-        for q in ["HCC after sorafenib", "breast cancer HER2", "lung", "small cell lung cancer"]:
+        for q in ["HCC after sorafenib", "breast cancer HER2", "lung", "small cell lung cancer", "AML", "sorafenib",
+                  "nucleos(t)ide analogue", "NSCLC"]:
             r = smod.read(q)
-            rest = [w for w in r["words"] if w not in smod.QUESTION_WORDS]
+            rest = [w for w in r["words"] if w not in smod.QUESTION_WORDS and len(w) > 1]
+            rest += [w for g in r["groups"] for n in g for f in smod.NAMES[n]["forms"] for w in f if len(w) > 1]
+            listed = {i for g in r["groups"] for n in g for i in smod.NAMES[n]["ids"]}
             for n in r["near"]:
                 fs = [tuple(f) for f in smod.NAMES[n]["forms"]]
-                if not any(w in f for f in fs for w in rest):
+                if not any(w in f for f in fs for w in rest) and not listed & set(smod.NAMES[n]["ids"]):
                     errs.append(f"search: {q!r} shows {smod.NAMES[n]['name']!r}, which holds none of its words")
+        r = smod.read("NSCLC")                         # a name read: runs of two words or more, never "recurrent" alone
+        if any("Myeloid" in smod.NAMES[n]["name"] or smod.NAMES[n]["name"].startswith("Small") for n in r["near"]):
+            errs.append("search: 'NSCLC' shows myeloid leukemia or small cell names, through part of the name it read")
+        for q, want in (("AML", "Acute Myeloid Leukemia"), ("has sorafenib been tried", "sorafenib tosylate")):
+            if want.casefold() not in [smod.NAMES[n]["name"].casefold() for n in smod.read(q)["near"]]:
+                errs.append(f"search: {q!r} does not show {want!r}, which holds the words of the name it read")
                 if any(n in g for g in r["groups"]):
                     errs.append(f"search: {q!r} shows {smod.NAMES[n]['name']!r} as another name, though it matched")
         return errs
@@ -787,9 +811,12 @@ def rule_tests(smod, records: list) -> dict:
             st, hd, _ = smod.respond("/search?q=" + quote(q))
             if st != 302 or not hd.get("Location", "").startswith("/lookup?id="):
                 errs.append(f"search: {q!r} answers {st}, not a redirect to the lookup")
-        for q in ("sorafenib", "DFS", "dfs 2", "NCT"):
+        for q in ("sorafenib", "DFS", "dfs 2", "NCT", "ivacaftor in dF508 cystic fibrosis", "NCT 01348503"):
             if smod.respond("/search?q=" + quote(q))[0] != 200:
-                errs.append(f"search: {q!r} is sent to the lookup, though it holds no ID")
+                errs.append(f"search: {q!r} is sent to the lookup, though the rule's ID shape is not in it")
+        st, hd, _ = smod.respond("/search.json?q=" + quote("DF000000000389"))
+        if not hd.get("Location", "").endswith(quote(".json")) and not hd.get("Location", "").endswith(".json"):
+            errs.append("search: /search.json with an ID is not sent to the lookup's data")
         return errs
 
     def t_cut():                                       # the number the sentence states, not the code's constant
@@ -802,8 +829,35 @@ def rule_tests(smod, records: list) -> dict:
     def t_index():
         return []                                      # held by check_search's names files check below
 
+    def t_partial():
+        errs = []
+        for n in names[::9]:
+            d = smod.answer_data(n["name"])
+            if d["partial"] != smod.PARTIAL or html.escape(smod.PARTIAL) not in smod.page(d):
+                errs.append(f"search: {n['name']!r} lists attempts without saying the listing may be a part")
+        return errs
+
+    def t_conditions():
+        errs = []
+        read = {(rid, w) for n in names if n["kind"] == "condition" for rid in n["ids"] for w in n["written"]}
+        for r in records:
+            conds = r["tested_on"]["description"]
+            for c in smod.HARM_CONDITIONS:
+                if (r["id"], c) in read:
+                    errs.append(f"search: {r['id']} is read as studying {c!r}, a harm of what it tested")
+            for (rid, w) in read:
+                if rid == r["id"] and re.search(r"(?i)\b(positive|negative)\b", w):
+                    opp = re.sub(r"(?i)\b(positive|negative)\b", lambda m: "Negative" if m.group(1).lower() == "positive"
+                                 else "Positive", w)
+                    listed = [re.sub(r"\s*\(planned enrolment [^)]*\)", "", c).strip().casefold()
+                              for c in conds.split(": ", 1)[-1].split("; ")]
+                    if opp.casefold() in listed:
+                        errs.append(f"search: {rid} is read as studying {w!r}, though its registry also lists {opp!r}")
+        return errs
+
     return {"names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
-            "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index}
+            "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
+            "conditions": t_conditions}
 
 
 def check_search(store: Path, out: Path, smod=None) -> list[str]:
@@ -831,6 +885,13 @@ def check_search(store: Path, out: Path, smod=None) -> list[str]:
             hay = (r["claim"] + " " + r["tested_on"]["description"]) if r else ""
             if not any(w in hay for w in n["written"]):
                 errs.append(f"api/search.py: {n['name']!r} is listed for {rid}, whose claim and conditions do not write it")
+    # every condition with a word of harm is classified: not read (HARM_CONDITIONS) or read (HARM_READ), reviewed
+    for r in records:
+        for c in r["tested_on"]["description"].split(": ", 1)[-1].split("; "):
+            c = re.sub(r"\s*\(planned enrolment [^)]*\)", "", c).strip()
+            if re.search(HARM_WORDS, c) and c not in smod.HARM_CONDITIONS and c not in HARM_READ:
+                errs.append(f"search: {r['id']}'s condition {c!r} names a harm and is not reviewed (HARM_CONDITIONS or "
+                            "check_site.HARM_READ)")
     # rules and their tests, one for one
     tests = rule_tests(smod, records)
     ids = [i for i, _ in smod.rules()]
@@ -854,6 +915,10 @@ def check_search(store: Path, out: Path, smod=None) -> list[str]:
             for a in d["attempts"]:
                 if not a["matched"]:
                     errs.append(f"search: {q!r} lists {a['id']} under no headline")
+                if a["known_problem"] != ("Known problem" in smod.ATTEMPTS[a["id"]]["row"]):
+                    errs.append(f"search: {q!r}: {a['id']}'s known problem differs between the page and the data")
+        elif q.strip() and d["why_none"] != smod.not_listed(d):
+            errs.append(f"search: {q!r}: the reason nothing is listed is not the rule's")
         for h in d["headlines"]:
             m = re.match(r"([\d,]+) attempts? ", h)
             if not m:

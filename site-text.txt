@@ -799,7 +799,7 @@ main{overflow-wrap:anywhere}
 <div>
 <dt><code>/search.json?q=&lt;question&gt;</code>
 </dt>
-<dd>The search's answer as data: what it read, what it did not, the attempts listed with what each tested and studied, the names with the words typed, and the rules. <code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a>
+<dd>The search's answer as data: the names it read, the words it did not read, the attempts listed with what each tested, the conditions in its registry entry and whether it has a known problem, the other names that hold the words, and the rules. <code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a>
 </dd>
 </div>
 <div>
@@ -812,23 +812,27 @@ main{overflow-wrap:anywhere}
 <p>How DeepFind's search reads a question:
 </p>
 <ul class="plain">
-<li>The search reads names only as DeepFind&#x27;s records write them: what an attempt tested; what that was compared with, added to or given with; and the conditions its trial&#x27;s registry entry lists, which the answers call what it studied.
+<li>The search reads names only as DeepFind&#x27;s records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial&#x27;s registry entry lists, which the answers call what it studied.
+</li>
+<li>A condition is not read for an attempt whose registry entry also lists its opposite (the same words with Positive for Negative), nor when it names a harm or the safety of what was tested: Colchicine Adverse Reaction, Ketamine Adverse Reaction, Safety Issues, Toxicity.
 </li>
 <li>It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.
 </li>
-<li>Around the names it reads only these words: a, an, any, anybody, anyone, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition.
+<li>Around the names it reads only these words: a, an, any, anybody, anyone, anything, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, something, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition.
 </li>
 <li>If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not one name, nor one pair of names of the same attempt.
 </li>
-<li>Capital letters, accents, the marks ™, ® and ©, brackets and these marks are ignored: , . ; : &#x27; &quot; ‘ ’ “ ” ? !; so is a hyphen, dash or slash between two letters or digits. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
+<li>Capital letters, accents, invisible characters and the marks ™, ® and © are ignored. Brackets and these marks end a word: , . ; : &#x27; &quot; ‘ ’ “ ” ? !. A hyphen, dash or slash between two letters or two digits ends a word; between a letter and a digit it is ignored, so TAK-875 is read as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
 </li>
 <li>A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”).
 </li>
+<li>An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. The names below hold the same words, and every name is at /names.”
+</li>
 <li>It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
 </li>
-<li>Below each answer it shows other names in DeepFind&#x27;s records that hold the words typed, apart from the words in the list above: from the left, the names holding the longest run of those words, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
+<li>Below each answer it shows other names in DeepFind&#x27;s records, each in full, with what kind of name it is and how many attempts hold it: from the left, the names holding the longest run of the words typed (apart from the words in the list above and a single letter or digit on its own); when attempts are listed, also the names holding the longest run of two or more words of each name read, in each of its forms, and then the other names of the attempts listed. They are not what was typed.
 </li>
-<li>A question holding DF followed by a digit (spaces or dashes between them allowed), or NCT followed by eight digits, goes to the ID lookup, which answers it.
+<li>A question holding DF followed by ten or more digits (spaces or dashes between them allowed), or NCT followed directly by eight digits, goes to the ID lookup, which answers it, as data when /search.json was asked.
 </li>
 <li>Only the first 300 characters of a question are read.
 </li>
@@ -1804,7 +1808,7 @@ main{overflow-wrap:anywhere}
 <li><a href="/r"><b>The library</b><span>Every issued record,
 <N> so far, each line its first sentence.</span></a>
 </li>
-<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested and the conditions they studied, as the records write them.</span></a>
+<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, what that was compared with, added to or given with, and the conditions they studied, as the records write them.</span></a>
 </li>
 <li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a>
 </li>
@@ -2975,15 +2979,17 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 <ID>, https://deepfind.com/r/
 <ID>". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 How DeepFind's search reads a question:
-- The search reads names only as DeepFind's records write them: what an attempt tested; what that was compared with, added to or given with; and the conditions its trial's registry entry lists, which the answers call what it studied.
+- The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied.
+- A condition is not read for an attempt whose registry entry also lists its opposite (the same words with Positive for Negative), nor when it names a harm or the safety of what was tested: Colchicine Adverse Reaction, Ketamine Adverse Reaction, Safety Issues, Toxicity.
 - It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.
-- Around the names it reads only these words: a, an, any, anybody, anyone, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition.
+- Around the names it reads only these words: a, an, any, anybody, anyone, anything, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, something, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition.
 - If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not one name, nor one pair of names of the same attempt.
-- Capital letters, accents, the marks ™, ® and ©, brackets and these marks are ignored: , . ; : ' " ‘ ’ “ ” ? !; so is a hyphen, dash or slash between two letters or digits. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
+- Capital letters, accents, invisible characters and the marks ™, ® and © are ignored. Brackets and these marks end a word: , . ; : ' " ‘ ’ “ ” ? !. A hyphen, dash or slash between two letters or two digits ends a word; between a letter and a digit it is ignored, so TAK-875 is read as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
 - A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”).
+- An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. The names below hold the same words, and every name is at /names.”
 - It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
-- Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above: from the left, the names holding the longest run of those words, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
-- A question holding DF followed by a digit (spaces or dashes between them allowed), or NCT followed by eight digits, goes to the ID lookup, which answers it.
+- Below each answer it shows other names in DeepFind's records, each in full, with what kind of name it is and how many attempts hold it: from the left, the names holding the longest run of the words typed (apart from the words in the list above and a single letter or digit on its own); when attempts are listed, also the names holding the longest run of two or more words of each name read, in each of its forms, and then the other names of the attempts listed. They are not what was typed.
+- A question holding DF followed by ten or more digits (spaces or dashes between them allowed), or NCT followed directly by eight digits, goes to the ID lookup, which answers it, as data when /search.json was asked.
 - Only the first 300 characters of a question are read.
 - Every name the search reads is listed at /names, and as data at /names.json and /names.txt.
 What it answers, run on this build:
@@ -3037,7 +3043,7 @@ What it answers, run on this build:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Every name the search reads | DeepFind
 </title>
-<meta name="description" content="Every name DeepFind&#x27;s search reads: 583 names of what attempts tested and the conditions they studied.">
+<meta name="description" content="Every name DeepFind&#x27;s search reads: 574 names of what attempts tested, what that was compared with, added to or given with, and the conditions they studied.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://deepfind.com/names">
 <style>
@@ -3275,9 +3281,9 @@ main{overflow-wrap:anywhere}
 <main>
 <h1 class="big">Every name the search reads
 </h1>
-<p class="lede">583 names, as DeepFind's records write them. Each opens its attempts. As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.
+<p class="lede">574 names, as DeepFind's records write them. Each opens its attempts. As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.
 </p>
-<h2>What an attempt tested (264)
+<h2>What an attempt tested (261)
 </h2>
 <ul class="plain">
 <NAMES>
@@ -3297,7 +3303,12 @@ main{overflow-wrap:anywhere}
 <ul class="plain">
 <NAMES>
 </ul>
-<h2>Conditions studied (304)
+<h2>What the tested treatment was given with or without (3)
+</h2>
+<ul class="plain">
+<NAMES>
+</ul>
+<h2>Conditions studied (295)
 </h2>
 <ul class="plain">
 <NAMES>
@@ -7393,6 +7404,7 @@ characters of a question are read.
 characters were read. </p>
 just before a condition.
 or
+or “
 studied
 tested
 tested a treatment
@@ -7402,12 +7414,12 @@ with”
 ">
 "> <button type="submit">Search </button> </form>
 ">this answer as data</a> </p>
-&format=json
 ()[]{}
 ()[]{},.;:'"‘’“”?!
-(?i)(? <![a-z])d\s*f[\s\-‐-—]*[0-9]|(? <![a-z])nct\s*[0-9]{8}(?![0-9])
+(?i)(? <![a-z])df(?:[\s\-\u2010-\u2014]*[0-9]){10,}|(? <![a-z])nct[0-9]{8}(?![0-9])
+(?i)\b(positive|negative)\b
 (rule id, sentence): what the search does, written from the constants above.
-(word as read, word as typed): letters and digits run together; each other sign is a word of its own unless it is a separator (see rules(), "signs").
+(word as read, word as typed): letters and digits run together; each other sign is a word of its own unless rules() "signs" says otherwise.
 ) </h2> <ul class="hits">
 *
 ,
@@ -7415,16 +7427,15 @@ with”
 -‐‑‒–—/
 .
 .
+. A hyphen, dash or slash between two letters or two digits ends a word; between a letter and a digit it is ignored, so TAK-875 is read as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
 .json
 /lookup?id=
 ; and
-; and the conditions its trial's registry entry lists, which the answers call what it studied.
-; so is a hyphen, dash or slash between two letters or digits. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
 </a> <span class="meta">
 </b>
-</div>
 </li>
+</p> </div>
 </span> </li>
 </title> <meta name="description" content="Find attempts in DeepFind's library by what they tested or the condition they studied."> <meta name="robots" content="
 </ul>
@@ -7435,34 +7446,43 @@ with”
 <h2>Counts against the claim (
 <h2>Does not count against the claim, or unclear (
 <h2>How the search reads </h2> <ul class="plain">
-<h2>Names with these words </h2> <p class="hint">Other names in DeepFind's records that hold the words typed. They are not what was typed: open one to see its attempts. </p> <ul class="plain">
+<h2>Names with these words </h2> <p class="hint">Other names in DeepFind's records that hold the words typed, or the words of the names read. They are not what was typed: open one to see its attempts. </p> <ul class="plain">
 <li>
 <li><a href="
 <p class="hint">Only the first
+<p>
+A condition is not read for an attempt whose registry entry also lists its opposite (the same words with Positive for Negative), nor when it names a harm or the safety of what was tested:
 A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”).
-A question holding DF followed by a digit (spaces or dashes between them allowed), or NCT followed by eight digits, goes to the ID lookup, which answers it.
+A question holding DF followed by ten or more digits (spaces or dashes between them allowed), or NCT followed directly by eight digits, goes to the ID lookup, which answers it, as data when /search.json was asked.
 Access-Control-Allow-Origin
+An answer that lists attempts says: “
 Around the names it reads only these words:
-Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above: from the left, the names holding the longest run of those words, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
+Below each answer it shows other names in DeepFind's records, each in full, with what kind of name it is and how many attempts hold it: from the left, the names holding the longest run of the words typed (apart from the words in the list above and a single letter or digit on its own); when attempts are listed, also the names holding the longest run of two or more words of each name read, in each of its forms, and then the other names of the attempts listed. They are not what was typed.
 Cache-Control
-Capital letters, accents, the marks ™, ® and ©, brackets and these marks are ignored:
+Capital letters, accents, invisible characters and the marks ™, ® and © are ignored. Brackets and these marks end a word:
+Cc
+Cf
+Colchicine Adverse Reaction
 Content-Length
 Content-Type
 DeepFind's search: /search and /search.json (Day 11, the exact-name design, 7 Dec 2026). The search reads no meaning into a question (L-search-71). It lists attempts only for names written as DeepFind's records write them, and only when every word of the question is read. Everything it does is stated once, in RULES below, made from the constants it runs on; every page that describes the search prints RULES as they are (build.py), and check_site.py tests each rule against every name (Web, 7 Dec 2026, 21:18: the docs and the code must say the same). Vercel loads this file alone: no import from the repository. build.py writes the look and the index into the block below and imports this file to make /names, the docs and their examples, so the pages and the answers come from one code.
-Each word typed is in a name in DeepFind's records, but the question is not one name, nor one name of what an attempt tested and one of its conditions.
+Each word typed is in a name in DeepFind's records, but the question is not one name, nor one pair of names of the same attempt.
 Every name the search reads is listed at /names, and as data at /names.json and /names.txt.
 If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not one name, nor one pair of names of the same attempt.
-It lists attempts only for names written as DeepFind's records write them, with nothing else but the question words below. This says nothing about whether it was tried. </p> </div>
 It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.
 It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
+Ketamine Adverse Reaction
 Location
 NFKC
 NFKD
 Only the first
+Safety Issues
 Search | DeepFind, the library of failed attempts
 The search did not read:
-The search reads names only as DeepFind's records write them: what an attempt tested; what that was
+The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was
+This lists only the attempts whose records write the name as read; other attempts may write it another way. The names below hold the same words, and every name is at /names.
 This says nothing about whether it was tried.
+Toxicity
 What the search makes of a question: the names read, the attempts listed, the words not read, the names near.
 X-Robots-Tag
 \s*\(([^()]*)\)
@@ -7472,6 +7492,7 @@ an
 any
 anybody
 anyone
+anything
 application/json; charset=utf-8
 are
 attempt
@@ -7484,13 +7505,13 @@ conditions
 counts
 counts_against_claim
 cut
+data
 did
 do
 does
 ever
 every_name
 for
-format
 forms
 given with
 groups
@@ -7499,24 +7520,28 @@ has
 have
 headlines
 https://deepfind.com
+https://deepfind.com/known-problems.json
 https://deepfind.com/names.json
 https://deepfind.com/r/
+https://deepfind.com/search.json?q=
 https://deepfind.com/search?q=
 id
 ids
 in
 index
 is
-json
 kind
+known
+known_problem
+known_problems
 listed
 lists
 matched
 name
 names
-names that hold the longest runs of the typed words that are not question words (rules(), "near")
 names_with_these_words
 near
+negative
 never
 noindex
 noindex, follow
@@ -7525,12 +7550,16 @@ not_read
 of
 on
 other
+other names that hold the typed words, and the words of the names read (rules(), "near")
+partial
 participants
 patients
 people
+positive
 public, max-age=0, must-revalidate
 q
 question
+read
 read_first_characters
 row
 rules
@@ -7539,6 +7568,7 @@ set the index (build.py calls this with the store's names to make the docs' exam
 signs
 somebody
 someone
+something
 studied
 studies
 study
@@ -7550,6 +7580,7 @@ the
 the answer as HTML, the same fields as answer_data()
 the answer's sentence for one group, in the records' own words (L-search-71)
 the forms of a name the search reads (rules(), "forms"): as written; one bracketed word of two or more letters alone, and the name without it; a name with commas in reverse order
+the registry's conditions the search reads for one attempt (rules() "conditions")
 trial
 trials
 tried
@@ -7564,10 +7595,12 @@ which
 why nothing is listed, in the same words on the page and in the data
 why_none
 with
+with or without
 words
 yes
 “
 ”
+”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied.
 ™®©
 
 ## render.py's words
@@ -8268,6 +8301,7 @@ What it answers, run on this build:
 deepfind-records.jsonl
 (
 ,
+,;
 <small>
 Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record
 Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.</p><ol class="hits">
@@ -8288,7 +8322,7 @@ in a later run (which read
 is not under
 mapper
 mapper (
-names of what attempts tested and the conditions they studied.
+names of what attempts tested, what that was compared with, added to or given with, and the conditions they studied.
 names, as DeepFind's records write them. Each opens its attempts. As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.</p>
 of 5:
 of the
@@ -8303,7 +8337,7 @@ records,
 records, free and with no account.
 records</span></p> <dl class="facts"><div><dt>What it holds</dt><dd>
 running numbers between
-so far, each line its first sentence.</span></a></li><li><a href="/names"><b>Every name the search reads</b><span>What attempts tested and the conditions they studied, as the records write them.</span></a></li><li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
+so far, each line its first sentence.</span></a></li><li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, what that was compared with, added to or given with, and the conditions they studied, as the records write them.</span></a></li><li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
 so far.
 to
 · <code>
@@ -8392,6 +8426,7 @@ $id
 /schema/
 /schema/negative-result-record/0.1.json): the schema every record validates against, at its own `$id` - [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
 /search
+/search.json?q=
 /search.json?q=Sorafenib): `/search.json?q=<question>`, the same answer as the page `/search?q=<question>` - [Every name the search reads](
 /search?q=
 /sitemap.xml
@@ -8447,7 +8482,7 @@ $id
 </span></li>
 </span></p>
 </span><span class="t">Tier
-</span><span>Studied:
+</span><span>Conditions in its registry entry:
 </title> <meta name="description" content="
 </ul>
 </ul><p>What it answers, run on this build:</p><ul class="plain">
@@ -8465,7 +8500,7 @@ $id
 <h1 class="big">The library of failed attempts</h1><p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.</p><p class="lede">So far it holds
 <h1 class="big">The library</h1><p class="lede">Every record DeepFind has issued:
 <h2>
-<h2>Search</h2><dl class="rows"><div><dt><code>/search.json?q=&lt;question&gt;</code></dt><dd>The search's answer as data: what it read, what it did not, the attempts listed with what each tested and studied, the names with the words typed, and the rules. <code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a></dd></div><div><dt><code>/names.json</code></dt><dd>Every name the search reads, with its kind and the IDs of its attempts (also <code>/names.txt</code>, and <a href="/names">/names</a> for people). Send a name exactly as written there.</dd></div></dl><p>How DeepFind's search reads a question:</p><ul class="plain">
+<h2>Search</h2><dl class="rows"><div><dt><code>/search.json?q=&lt;question&gt;</code></dt><dd>The search's answer as data: the names it read, the words it did not read, the attempts listed with what each tested, the conditions in its registry entry and whether it has a known problem, the other names that hold the words, and the rules. <code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a></dd></div><div><dt><code>/names.json</code></dt><dd>Every name the search reads, with its kind and the IDs of its attempts (also <code>/names.txt</code>, and <a href="/names">/names</a> for people). Send a name exactly as written there.</dd></div></dl><p>How DeepFind's search reads a question:</p><ul class="plain">
 <h2>Using the records</h2><p>
 <i class="on"></i>
 <i></i>
@@ -8567,6 +8602,7 @@ What the issued records say about their claims, from the records alone (second b
 What the tested treatment was added to
 What the tested treatment was compared with
 What the tested treatment was given with
+What the tested treatment was given with or without
 Who answers "does it count against the claim?", said from the records alone (A-83, L-page-25: the field after counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the pages turn the backticks into <code>. check_site.py holds every word of it to the store.
 \s*\((?:and \d+ more (?:interventions?|treatments?)|each in arms of its own)\)
 \s*\(planned enrolment [^)]*\)
@@ -8686,6 +8722,7 @@ opposite_result
 phrase
 public
 r
+read
 record_id
 records
 records_with_a_known_problem
@@ -8751,6 +8788,7 @@ where-to-publish.html
 whoever each record's `stop_reasons_by` names
 why
 why_none
+with or without
 written
 yes
 {ID: [{says, answer_if_confirmed}]} from the store's known-problems.json, in its class order.

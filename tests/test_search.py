@@ -187,3 +187,104 @@ def test_damage_a_name_held_by_a_record_that_does_not_write_it():
     target["ids"] = sorted(target["ids"] + [other])
     m.load(names, m.ATTEMPTS)
     caught(m, "whose claim and conditions do not write it")
+
+
+# The fix round after A-109 (7 Dec 2026, night): a damage for each new guard
+
+
+def _add_name(m, name, kind, rid):
+    names = copy.deepcopy(m.NAMES)
+    names.append({"name": name, "kind": kind, "written": [name], "forms": [list(f) for f in m.forms(name)], "ids": [rid]})
+    m.load(names, m.ATTEMPTS)
+
+
+@needs_build
+def test_damage_a_status_read_beside_its_opposite():          # rules() "conditions" (A-109-1)
+    m = fresh()
+    _add_name(m, "Estrogen Receptor Positive", "condition", "DF000000015230")
+    caught(m, "though its registry also lists")
+
+
+@needs_build
+def test_damage_a_harm_read_as_a_condition():                  # rules() "conditions" (A-109-3)
+    m = fresh()
+    _add_name(m, "Toxicity", "condition", "DF000000005239")
+    caught(m, "a harm of what it tested")
+
+
+@needs_build
+def test_damage_a_listing_without_its_caveat():                # rules() "partial" (A-109-5)
+    m = fresh()
+    keep = m.answer_data
+
+    def answer_data(q, r=None):
+        d = keep(q, r)
+        d["partial"] = None
+        return d
+    m.answer_data = answer_data
+    caught(m, "without saying the listing may be a part")
+
+
+@needs_build
+def test_damage_a_joiner_read_as_a_space():                    # rules() "signs" (A-109-6: TAK-875 is TAK875)
+    m = fresh()
+    keep = m.tokens
+    m.tokens = lambda s: keep(s.replace("-", " "))
+    assert not m.read("TAK-875", False)["groups"]
+    caught(m, "TAK-875")
+
+
+@needs_build
+def test_damage_an_id_from_the_data_sent_to_a_page():          # rules() "ids" (A-109-9)
+    m = fresh()
+    keep = m.respond
+
+    def respond(p):
+        st, hd, b = keep(p)
+        if st == 302:
+            hd = dict(hd, Location=hd["Location"].replace(".json", "").replace("%2Ejson", ""))
+        return st, hd, b
+    m.respond = respond
+    caught(m, "not sent to the lookup's data")
+
+
+@needs_build
+def test_damage_the_data_without_the_known_problem_mark():     # the page and the data say the same (A-109-10)
+    m = fresh()
+    keep = m.answer_data
+
+    def answer_data(q, r=None):
+        d = keep(q, r)
+        for a in d["attempts"]:
+            a["known_problem"] = False
+        return d
+    m.answer_data = answer_data
+    caught(m, "known problem differs between the page and the data")
+
+
+@needs_build
+def test_damage_the_population_words_said_unread():            # rules() "other" (A-109-7)
+    m = fresh()
+    keep = m.read
+
+    def read(q, with_near=True):
+        r = keep(q, with_near)
+        if not r["groups"]:
+            r["unread"] = r["unread"] + [w for w in r["words"] if w in m.POPULATION_WORDS]
+        return r
+    m.read = read
+    caught(m, "before 'with', which the word list reads")
+
+
+@needs_build
+def test_damage_the_page_says_its_own_reason():                # the page and the data say the same (A-109-8)
+    m = fresh()
+    keep = m.answer_data
+
+    def answer_data(q, r=None):
+        d = keep(q, r)
+        if d["why_none"]:
+            d["why_none"] = "No attempt of this yet."
+        return d
+    m.answer_data = answer_data
+    caught(m, "is not the rule's")
