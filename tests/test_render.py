@@ -163,7 +163,7 @@ def test_no_scripts_no_outside_resources(out):
         assert not any(k.startswith("on") for k in attrs), (t, attrs)
         if t == "link":
             # round 5: RFC 5829's links between versions
-            assert attrs.get("rel") in ("canonical", "alternate", "version-history", "predecessor-version",
+            assert attrs.get("rel") in ("icon", "apple-touch-icon", "canonical", "alternate", "version-history", "predecessor-version",
                                         "successor-version", "latest-version")
     assert "display:none" not in out["html"].replace(" ", "")
     # The one file a page may load is DeepFind Sans, from the same site, and the text shows at once without it
@@ -172,9 +172,10 @@ def test_no_scripts_no_outside_resources(out):
     assert "font-display:swap" in out["html"] and '"DeepFind Sans",system-ui' in out["html"]
     # the record's own page stays under 20 KB; the bar's styles, the Menu and the footer's list, the same on every page
     # (the design's, requests 48 to 54, 6 Dec 2026), add about 7 KB, and the bar's search box (Day 11, request 50) about
-    # 1.5 KB more: held to 9 KB together
+    # 1.5 KB more, and the Guide and Add DeepFind to your AI in the Menu and the footer (the release of 8 Dec 2026) about
+    # 150 bytes: held to 9.5 KB together
     shared = len((sitenav.CSS + sitenav.BOX + sitenav.menu() + sitenav.footer_nav()).encode())
-    assert len(out["html"].encode()) - shared < 20_000 and shared < 9_000
+    assert len(out["html"].encode()) - shared < 20_000 and shared < 9_500
 
 
 # Rule 5: trust visible at a glance: tier, source, date, depositor
@@ -477,9 +478,12 @@ def test_the_menu_and_the_footer_list_only_live_pages_and_nothing_from_the_proto
     # /search exists, and every 'to come' line"; /where-to-publish joins "Share a failed attempt" once it is live
     # Day 11 (7 Dec 2026): Search and every name the search reads are live, and the search box takes IDs, so "Look up an
     # ID" is in no Menu (request 49)
-    assert sitenav.GROUPS == [("Find", [("Search", "/search"), ("Library", "/r"), ("Every name the search reads", "/names")]),
+    # the release of 8 Dec 2026: the guide and Add DeepFind to your AI are live (D3, D6)
+    assert sitenav.GROUPS == [("Find", [("Search", "/search"), ("Library", "/r"), ("Every name the search reads", "/names"),
+                                        ("Guide", "/guide")]),
                               ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
-                              ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api")]),
+                              ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api"),
+                                                       ("Add DeepFind to your AI", "/ai")]),
                               ("About", [("What DeepFind is", "/")])]
     assert sitenav.BOX in sitenav.bar(render.LOGO) and "<form" not in sitenav.bar(render.LOGO, sitenav.HOME_BACK, False)
     assert [sitenav.has_box(p) for p in ("/", "/search", "/search?q=x", "/404", "/r/DF000000000389", "/names")] == \

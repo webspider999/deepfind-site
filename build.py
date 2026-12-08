@@ -30,6 +30,7 @@ import collections
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -476,8 +477,9 @@ def build(store: Path, out: Path) -> dict:
     (out / "index.html").write_text(frontdoor.page(plain_home, guide.sheet(gparts),
                                                    guide.kelp_items(gparts, [k for k, _ in SEARCH.rules()]),
                                                    SEARCH_EXAMPLES), encoding="utf-8")
-    for d in ("s", "clips"):                                  # Kelp's frames and their timings (the prototype's files)
-        shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
+    if os.environ.get("DEEPFIND_LIGHT") != "1":               # Kelp's frames and their timings (the prototype's files),
+        for d in ("s", "clips"):                              # 15 MB: the tests build hundreds of sites without them
+            shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
     for f in (HERE / "static" / "root").iterdir():            # the icons, the share card and the manifest
         shutil.copyfile(f, out / f.name)
 

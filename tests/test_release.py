@@ -1,0 +1,167 @@
+"""The release of 8 Dec 2026: the front door at /, /guide, /ai, /api's layout and /library. Each check of check_site.py
+that guards them is shown to fail on the damage it exists for (a test per guard, with the real case it came from)."""
+import hashlib
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import build  # noqa: E402
+import check_site  # noqa: E402
+import guide  # noqa: E402
+
+STORE = ROOT / "_records"
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    if not (STORE / "records").is_dir():
+        pytest.skip("run build.sh first: it fetches the store")
+    out = tmp_path_factory.mktemp("rel") / "public"
+    build.build(STORE, out)
+    return out
+
+
+def damaged(site, tmp_path, rel, fn):
+    out = tmp_path / "public"
+    shutil.copytree(site, out)
+    f = out / rel
+    if isinstance(fn, bytes):
+        f.write_bytes(fn)
+    else:
+        f.write_text(fn(f.read_text(encoding="utf-8")), encoding="utf-8")
+    return out
+
+
+def test_the_release_pages_pass(site):
+    smod = check_site.load_search()
+    assert check_site.check_taken(site, smod) == []
+    assert check_site.check_frontdoor(site) == []
+
+
+def test_a_guide_sentence_no_other_page_says_fails(site, tmp_path):
+    # D3: the guide may say only what the site says; the prototype's guide said "Yes. We found N attempts" of a search
+    # that no longer answers Yes
+    out = damaged(site, tmp_path, "guide.html", lambda t: t.replace(
+        "<p>Read the whole record, not only its first line.</p>",
+        "<p>Read the whole record, not only its first line.</p><p>The search answers Yes when an attempt is on record.</p>", 1))
+    errs = check_site.check_taken(out, check_site.load_search())
+    assert any("The search answers Yes" in e for e in errs)
+
+
+def test_a_guide_sentence_that_drifts_from_its_page_fails(site, tmp_path):
+    out = damaged(site, tmp_path, "guide.html", lambda t: t.replace("not only its first line", "not only its first lines", 1))
+    assert any("first lines" in e for e in check_site.check_taken(out, check_site.load_search()))
+
+
+def test_kelps_part_is_the_approved_one(site, tmp_path):
+    out = damaged(site, tmp_path, "guide.html", lambda t: t.replace("He does not search on his own", "He searches on his own", 1))
+    assert any("Kelp part" in e for e in check_site.check_taken(out, check_site.load_search()))
+
+
+def test_ai_page_takes_its_sentences(site, tmp_path):
+    out = damaged(site, tmp_path, "ai.html", lambda t: t.replace(
+        "Cite an ID exactly as it is; never shorten, renumber or invent one.", "Cite an ID as you like.", 1))
+    assert any("Cite an ID as you like" in e for e in check_site.check_taken(out, check_site.load_search()))
+
+
+def test_ai_page_has_no_server_and_no_blanks(site):
+    t = (site / "ai.html").read_text(encoding="utf-8")
+    for w in ("MCP", "class=\"blank\"", "ADDRESS", "tool name", "Designed ahead", "privacy policy"):
+        assert w not in t
+
+
+def test_the_front_door_keeps_the_plain_home_page(site, tmp_path):
+    # design rule 4: the main AI crawlers run no script (the plain pages' README); / must be whole without it
+    out = damaged(site, tmp_path, "index.html", lambda t: t.replace('<div class="plainhome">', '<div class="plainhome" hidden>', 1)
+                  .replace("<main>", "<main hidden>", 1).replace(build.HOME_LEDE, "", 1))
+    assert any("home page" in e for e in check_site.check_frontdoor(out))
+
+
+def test_kelps_answers_are_the_guides(site, tmp_path):
+    out = damaged(site, tmp_path, "index.html", lambda t: t.replace(
+        "It never answers Yes or No.", "It answers Yes when something was tried.", 1))
+    assert any("which the guide does not say" in e for e in check_site.check_frontdoor(out))
+
+
+@pytest.mark.parametrize("bad", ["fetch('records.json')", "This prototype holds only drafts", "DF900002388193",
+                                 "Yes. We found 3 attempts.", "https://claude.ai/artifact/x", "p/r/DF000000000389.html", "#cosign"])
+def test_nothing_of_the_prototype_ships(site, tmp_path, bad):
+    out = damaged(site, tmp_path, "index.html", lambda t: t.replace("</body>", f"<!-- {bad} --></body>", 1))
+    assert check_site.check_frontdoor(out)
+
+
+def test_kelps_frames_are_the_prototypes_bytes(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEEPFIND_LIGHT", "0")             # one full build, frames and all
+    out = tmp_path / "public"
+    build.build(STORE, out)
+    assert check_site.check_frontdoor(out) == []
+    (out / "s" / "float-a100.avif").write_bytes(b"not a frame")
+    assert any("s/float-a100.avif" in e for e in check_site.check_frontdoor(out))
+
+
+def test_the_front_door_is_made_from_v170():
+    fd = ROOT / "static" / "frontdoor"
+    assert hashlib.sha256((fd / "v170.html").read_bytes()).hexdigest() == \
+        "c4ebf4412368be002ccd830c7f0f76585199e95b7d1bfd22439f723c2678831d"
+    js = (fd / "front.js").read_text(encoding="utf-8")
+    for p in ('["@@GUIDE@@"]', '["@@KELP@@"]', '["@@CHIPS@@"]'):
+        assert js.count(p) == 1
+    for gone in ("records.json", "Yes. We found", "DF9", "This prototype", "claude.ai", "Add a failed attempt"):
+        assert gone not in js, gone
+    assert "fetch('/search.json?q='" in js and "openStatic('/r/'" in js
+
+
+def test_the_front_doors_script_and_styles_are_approved_by_hash():
+    t = (ROOT / "site-text.txt").read_text(encoding="utf-8")
+    fd = ROOT / "static" / "frontdoor"
+    for f in ("front.css", "front.js"):
+        h = hashlib.sha256((fd / f).read_text(encoding="utf-8").encode("utf-8")).hexdigest().upper()
+        assert f"<{f} SHA-256 {h}>" in t, f"{f} changed: approve it with check_site.py --approve-text"
+
+
+def test_library_goes_to_the_library():
+    v = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert [r for r in v["redirects"] if not r.get("has")] == [check_site.LIBRARY_REDIRECT]
+
+
+def test_an_unapproved_redirect_fails(tmp_path, monkeypatch, site):
+    raw = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    raw["redirects"].insert(0, {"source": "/guide", "destination": "/r", "permanent": True})
+    fake = tmp_path / "repo"
+    fake.mkdir()
+    (fake / "vercel.json").write_text(json.dumps(raw), encoding="utf-8")
+    monkeypatch.setattr(check_site, "HERE", fake)
+    assert any("not the one approved" in e for e in check_site.check_redirects(site))
+
+
+def test_api_lists_every_reason_as_a_row(site):
+    t = (site / "api.html").read_text(encoding="utf-8")
+    shown = set(re.findall(r'<th scope="row"><code>([a-z_]+)</code></th>', t))
+    assert shown == check_site.lookup_reasons()
+    assert '<nav class="parts"' in t and 'id="reasons"' in t and "<th scope=\"col\">Meaning</th>" in t
+
+
+def test_the_menu_lists_the_guide_and_ai(site):
+    for page in ("guide.html", "ai.html", "r/index.html", "api.html"):
+        t = (site / page).read_text(encoding="utf-8")
+        assert '<a href="/guide"' in t and '<a href="/ai"' in t
+
+
+def test_the_site_line_carries_the_mark(site):
+    for page in ("guide.html", "r/index.html", "r/DF000000000389.html"):
+        t = (site / page).read_text(encoding="utf-8")
+        assert "DeepFind™ is the library of failed attempts." in t
+    assert "AI search engine" not in "".join(f.read_text(encoding="utf-8") for f in site.glob("*.html"))
+
+
+def test_guide_parts_quote_the_search_rules_word_for_word(site):
+    t = (site / "guide.html").read_text(encoding="utf-8")
+    smod = check_site.load_search()
+    for _, s in smod.rules():
+        assert guide.html.escape(s) in t

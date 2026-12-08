@@ -495,7 +495,7 @@ def test_vercel_config():
     # 4 Dec 2026: the old portal is off deepfind.com in every form (GitHub only); nothing here leads there
     raw = (ROOT / "vercel.json").read_text()
     assert "radar.deepfind.com" not in raw and "webworksa1.github.io" not in raw
-    assert v.get("redirects") == check_site.VERSION_REDIRECTS      # only the version parameter's (A-87, L-page-35)
+    assert v.get("redirects") == [check_site.LIBRARY_REDIRECT] + check_site.VERSION_REDIRECTS     # D2 of 8 Dec: /library      # only the version parameter's (A-87, L-page-35)
     assert check_site.check_headers() == []   # L-page-15 was claim-false: this test never read the headers (A-89)
 
 
@@ -1132,7 +1132,7 @@ def test_the_check_catches_damage_to_the_machine_files(site, tmp_path, damage, e
     elif damage == "robots_disallows":
         robots.write_text(robots.read_text() + "Disallow: /r/\n")
     elif damage == "llms_dead_link":
-        llms.write_text(llms.read_text() + "\n- [Guide](https://deepfind.com/guide): how to read records\n")
+        llms.write_text(llms.read_text() + "\n- [Privacy](https://deepfind.com/privacy): what DeepFind keeps\n")
     elif damage == "llms_off_site_link":
         llms.write_text(llms.read_text() + "\n- [Mirror](https://example.org/deepfind): a copy\n")
     elif damage == "llms_no_h1":
@@ -1150,9 +1150,9 @@ def test_the_check_catches_damage_to_the_machine_files(site, tmp_path, damage, e
     elif damage == "llms_unissued_id":
         llms.write_text(llms.read_text() + f"\nFor example {id_of(999999)}.\n")
     elif damage == "api_misses_a_reason":
-        api.write_text(re.sub(r"<div><dt><code>two_versions</code></dt>.*?</div>", "", api.read_text(), flags=re.S))
+        api.write_text(re.sub(r'<tr><th scope="row"><code>two_versions</code></th>.*?</tr>', "", api.read_text(), flags=re.S))
     elif damage == "api_invents_a_reason":
-        api.write_text(api.read_text().replace("<dt><code>two_ids</code></dt>", "<dt><code>rate_limited</code></dt>"))
+        api.write_text(api.read_text().replace('<th scope="row"><code>two_ids</code></th>', '<th scope="row"><code>rate_limited</code></th>'))
     elif damage == "api_missing":
         api.unlink()
     errs = check_site.check(STORE, copy)
@@ -1222,7 +1222,7 @@ def test_the_check_catches_what_the_blind_read_found(site, tmp_path, damage, exp
     elif damage == "credit_wrong_address":
         llms.write_text(llms.read_text().replace(f"/r/{rid}\"", f"/r/{id_of(4)}\"", 1))
     elif damage == "llms_bare_dead_url":
-        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/guide for more.\n")
+        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/privacy for more.\n")
     elif damage == "llms_field_after":
         llms.write_text(llms.read_text() + "\nThe field after it says who judged that.\n")
     elif damage == "llms_no_coverage":

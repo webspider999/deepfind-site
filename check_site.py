@@ -23,6 +23,7 @@ import functools
 import hashlib
 import html
 import json
+import os
 import ast
 import importlib.util
 import re
@@ -652,10 +653,12 @@ def check_frontdoor(out: Path) -> list[str]:
                      (r"\bp/r/", "the prototype's static pages"), (r"#add\b|#claim\b|#cosign\b", "a Stage 1 screen")):
         if re.search(rx, s):
             errs.append(f"index.html: carries {what}")
-    for line in (HERE / "static" / "frontdoor" / "assets.sha256").read_text(encoding="utf-8").splitlines():
+    for line in (FRONTDOOR / "assets.sha256").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
         h, rel, _ = line.split("  ")
+        if FRAME.match(rel) and os.environ.get("DEEPFIND_LIGHT") == "1":
+            continue                                   # a test build without the frames (build.py; tests/conftest.py)
         p = out / rel
         if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
             errs.append(f"{rel}: not the front door's file its manifest names")
@@ -2085,7 +2088,7 @@ def site_text(store: Path, out: Path) -> str:
                    and f.suffix not in (".woff2", ".jsonl", ".avif", ".webp", ".png", ".ico")
                    and not str(f.relative_to(out)).startswith(("clips/", "s/")))
     parts.append("## files\n" + "\n".join(sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file()
-                                                    and not own(f))))
+                                                    and not own(f) and not FRAME.match(str(f.relative_to(out))))))
     for f in built:
         t = f.read_text(encoding="utf-8")
         if str(f.relative_to(out)) == "index.html":    # the front door: its styles and script are approved by their hashes
@@ -2124,12 +2127,16 @@ def site_text(store: Path, out: Path) -> str:
     return "\n\n".join(parts) + "\n"
 
 
+FRONTDOOR = Path(__file__).resolve().parent / "static" / "frontdoor"   # the front door's committed sources
+FRAME = re.compile(r"(s|clips)/")      # Kelp's frames and timings: held by check_frontdoor to the manifest, not listed
+
+
 def front_marked(t: str) -> str:
     """/ with the front door's style block and script replaced by the SHA-256 of the committed files they are made from
     (static/frontdoor/front.css and front.js; tools/frontdoor_make.py makes them): a change to either changes the
     approved text. The data the script is filled with (Kelp's answers, the guide's parts, the example searches) is shown
     in full, since it is words the site says."""
-    fd = HERE / "static" / "frontdoor"
+    fd = FRONTDOOR
     css = (fd / "front.css").read_text(encoding="utf-8")
     js = (fd / "front.js").read_text(encoding="utf-8")
     h = lambda s: "SHA-256 " + hashlib.sha256(s.encode("utf-8")).hexdigest().upper()     # capitals: norm() keeps them
