@@ -80,11 +80,17 @@ def rules() -> list[tuple[str, str]]:
     ]
 
 
+def as_read(s: str) -> str:
+    """the question as rules() "signs" says it is read: the marks and Unicode's Cf characters dropped, then NFKC; every
+    test on a question runs on this (A115-1: the ID test ran on the raw question)"""
+    s = "".join(c for c in s if c not in DROPPED_MARKS and unicodedata.category(c) != "Cf")
+    return unicodedata.normalize("NFKC", s)    # after the marks are dropped: NFKC spells \u2122 "TM"
+
+
 def tokens(s: str) -> list[tuple[str, str]]:
     """(word as read, word as typed): letters and digits run together; each other sign is a word of its own unless
     rules() "signs" says otherwise."""
-    s = "".join(c for c in s if c not in DROPPED_MARKS and unicodedata.category(c) != "Cf")
-    s = unicodedata.normalize("NFKC", s)       # after the marks are dropped: NFKC spells \u2122 "TM"
+    s = as_read(s)
     out, cur, raw = [], "", ""
     for i, c in enumerate(s):
         if c.isalnum():
@@ -384,7 +390,7 @@ def respond(path_and_query: str) -> tuple[int, dict, bytes]:
     q = parse_qs(u.query)
     question = (q.get("q") or [""])[0]
     as_json = u.path.endswith(".json")
-    if ID_SHAPE.search(question[:MAX_CHARS]):              # rules(), "ids": the lookup answers every ID (request 49)
+    if ID_SHAPE.search(as_read(question[:MAX_CHARS])):     # rules(), "ids", on the question as read (A115-1)
         target = "/lookup?id=" + quote(question[:MAX_CHARS])   # as typed; the lookup reads it as /api says (A-110-4)
         return 302, {"Location": target, "X-Robots-Tag": "noindex"}, b""
     d = answer_data(question)

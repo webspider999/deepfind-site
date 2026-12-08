@@ -198,3 +198,20 @@ def test_the_holdings_say_what_the_record_pages_say(site):
     assert "their stop may rest on such evidence" not in t
     for i in ("DF000000001747", "DF000000014842"):
         assert 'count against the claim?&quot; is &quot;Unclear&quot;' in (site / "r" / f"{i}.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("q", ["ＤＦ０００００００００３８９",
+                               "DF000000­000389", "DF000000​000389", "ＮＣＴ００１４２１６８"])
+def test_an_id_written_as_the_rules_read_it_goes_to_the_lookup(q):
+    # A115-1: full-width and invisible characters, which the "signs" rule says are read as plain ones or ignored
+    status, headers, _ = build.SEARCH.respond("/search.json?q=" + __import__("urllib.parse").parse.quote(q))
+    assert status == 302 and headers["Location"].startswith("/lookup?id=")
+
+
+def test_the_front_door_sends_every_id_through_the_lookup():
+    # A115-2, A115-3: an answer as data or text is opened as it is, an empty answer never shown, #/r/ through the search
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    assert "if (!ans) throw" in js and "location.href = a.away" in js
+    hash_route = js[js.index("function startHash()"):]
+    hash_route = hash_route[:hash_route.index("\n  }")]
+    assert "fetchFor(" in hash_route and "openStatic(" not in hash_route

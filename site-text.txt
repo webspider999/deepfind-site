@@ -3537,7 +3537,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </nav>
 </div>
 <script>
-<front.js SHA-256 A4366F3F78ABD7916EFF6598B29E550E931D364ABA7C5D0BA257D47FF0C8CC78>
+<front.js SHA-256 C7970A8A8D293E0E1183583191FE42BDA11CF4E5D57881938A664B462DB1C363>
 <KELP>
 {"id": "what", "q": "What is DeepFind?", "keys": ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts"], "from": "From DeepFind's guide: What DeepFind is", "a": ["DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.", "Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]}
 {"id": "holds", "q": "What does DeepFind hold?", "keys": ["deepfind", "hold", "holds", "many", "trials", "records", "much", "contain", "contains", "number", "size", "have", "has", "chosen", "choose"], "from": "From DeepFind's guide: What DeepFind is", "a": ["So far it holds
@@ -9336,6 +9336,7 @@ the
 the answer as HTML, the same fields as answer_data()
 the answer's sentence for one group, in the records' own words (L-search-71)
 the forms of a name the search reads (rules(), "forms"): as written; one bracketed word of two or more letters alone, and the name without it; a name with commas in reverse order
+the question as rules() "signs" says it is read: the marks and Unicode's Cf characters dropped, then NFKC; every test on a question runs on this (A115-1: the ID test ran on the raw question)
 the registry's conditions the search reads for one attempt (rules() "conditions")
 trial
 trials

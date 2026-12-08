@@ -106,11 +106,18 @@ FUNCTIONS = {
     fetch('/search.json?q=' + encodeURIComponent(q)).then(function (res) {
       var u = new URL(res.url, location.href);
       if (res.redirected && /^\/r\//.test(u.pathname)) return { record: u.pathname };
-      if (res.redirected && u.pathname === '/lookup') return res.text().then(function (t) { return { lookup: t }; });
+      if (res.status >= 500) throw new Error(res.status);
+      if (res.redirected && u.pathname === '/lookup') {
+        // the lookup answers as a page, as data or as text (/api); data and text are opened as they are, as a record's
+        // .json and .txt are (A115-2)
+        if (!/text\/html/.test(res.headers.get('content-type') || '')) return { away: u.pathname + u.search };
+        return res.text().then(function (t) { return { lookup: t }; });
+      }
       if (!res.ok) throw new Error(res.status);
       return res.json().then(function (d) { return { data: d }; });
     }).then(function (a) {
       if (tok !== asking) return;
+      if (a.away) { say(''); location.href = a.away; return; }
       if (a.record) {
         say('');
         if (/\.(json|txt)$/.test(a.record)) { location.href = a.record; return; }
@@ -119,6 +126,7 @@ FUNCTIONS = {
       }
       if (a.lookup) {
         var doc = new DOMParser().parseFromString(a.lookup, 'text/html'), ans = doc.querySelector('main .answer'), h = ans && ans.querySelector('b');
+        if (!ans) throw new Error('no answer');         // never an empty sheet (A115-2)
         var ps = ans ? Array.prototype.map.call(ans.querySelectorAll('p'), function (p) { return p.textContent.replace(/\s+/g, ' ').trim(); }).filter(Boolean) : [];
         show(function () { fillId(q, h ? h.textContent.replace(/\s+/g, ' ').trim() : '', ps.join(' ')); }); return;
       }
@@ -174,7 +182,8 @@ FUNCTIONS = {
   }""",
     "startHash": r"""function startHash() {
     var h = location.hash.replace(/^#\/?/, ''), m; if (!h) return;
-    if ((m = h.match(/^r\/(DF\d{12})(\/v\d+)?$/))) { openStatic('/r/' + m[1] + (m[2] || ''), 'record', RECQ, null, 'open', m[2] ? null : { id: m[1] }); return; }
+    // an ID after #/r/ goes the way a typed one does: the search, then the lookup, which answers every form (A115-3)
+    if ((m = h.match(/^r\/(.+)$/i))) { var id = m[1]; try { id = decodeURIComponent(id); } catch (e) {} $('q').value = id; fetchFor(id); return; }
     if (h === 'guide' || h === 'kelp' || h === 'search') route(h);
   }""",
 }
