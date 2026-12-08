@@ -67,7 +67,7 @@ const KelpHelp = typeof document !== "undefined" && document.getElementById("kh"
     const ranked = rank(t, scope, page);
     const [best, s1] = ranked[0], [second, s2] = ranked[1];
     if (s1 < 3) {
-      say("DeepFind's guide does not answer that, and I only answer from it, so I won't guess. These are questions I can answer here:", "k");
+      say("I could not match that to a question I can answer, and I answer only from DeepFind's guide and the page that is open, so I won't guess. These are questions I can answer here:", "k");
       chips(rest()); return;
     }
     answer(best);
@@ -201,7 +201,6 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   var STOP = ' the what was were does did and for with without how why this that has have had been being tried try trying are any not work works worked working can could would should will you your our its about tell show give from into onto than then when where which who whom whether there their they them also just like want know need much many more most some other others ever anyone someone something anything thing things way ways use used using get got does done doing make made very really still here only out off over under yes ';
   function words(s) { return (s || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); }
   function stem(x) { return x.length > 3 && /[^s]s$/.test(x) ? x.slice(0, -1) : x; }
-  function search() { return []; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function nid(r) { return r.id; }
   function src(r) { return r.source.name; }
@@ -750,7 +749,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (/\b(who|what) are you\b/i.test(t)) { fanswer(KA.BY.kelp); return; }
     var r = KA.rank(t, c.scope, c.page);
     if (!r.length || r[0][1] < 3) {
-      psay('DeepFind\'s guide does not answer that, and I only answer from it, so I won\'t guess.' + (search(t).length ? ' To find out whether something has been tried, type it in the search box and I will fetch it.' : ' These are questions I can answer here.'));
+      psay('I could not match that to a question I can answer, and I answer only from DeepFind\'s guide and the page that is open, so I won\'t guess. These are questions I can answer here.');
       fchips(c); return;
     }
     fanswer(r[0][0]);

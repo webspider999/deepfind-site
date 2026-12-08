@@ -1231,7 +1231,7 @@ table.reasons td.sts{padding-top:.2rem}
 </p>
 <p>The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes.
 </p>
-<p>The lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters above; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record.
+<p>The lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters below; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record.
 </p>
 <p>The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
 </p>
@@ -1484,10 +1484,11 @@ table.reasons td.sts{padding-top:.2rem}
 <p>What it answers, run on this build:
 </p>
 <ul class="plain">
-<li><code>has sorafenib been tried</code>:
-<N> attempts tested Sorafenib.
+<li><code>has ancrod been tried</code>:
+<N> attempts tested Ancrod (Viprinex).
 </li>
-<li><code>sorafenib in patients with hepatocellular carcinoma</code>: 1 attempt tested Sorafenib and studied Hepatocellular Carcinoma.
+<li><code>ancrod in patients with stroke</code>:
+<N> attempts tested Ancrod (Viprinex) and studied Stroke.
 </li>
 <li><code>viral pneumonia</code>: 1 attempt studied Pneumonia, Viral.
 </li>
@@ -2904,7 +2905,7 @@ main{overflow-wrap:anywhere}
 <meta name="theme-color" content="#f4fafc">
 <link rel="preload" href="/fonts/DeepFindSans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-<front.css SHA-256 4CC1BB9E829457AE4A07FA50CB04860217881563A61FEFA9067F9C6F29A69689>
+<front.css SHA-256 98D35998DDDA5CBCF5D67EDEF2AD276AC80EDC00A7E2D716B7B52C761B677166>
 html.js .plainhome{display:none}
 html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display:none!important}
 #list li.ghead{list-style:none;margin:16px 0 4px;padding:0 2px;font-size:12px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;font-weight:650;color:#5d6781}
@@ -3537,7 +3538,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </nav>
 </div>
 <script>
-<front.js SHA-256 C7970A8A8D293E0E1183583191FE42BDA11CF4E5D57881938A664B462DB1C363>
+<front.js SHA-256 6581E871E505C4021214B70673A35BABF7861B271747490394F241465504A3B2>
 <KELP>
 {"id": "what", "q": "What is DeepFind?", "keys": ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts"], "from": "From DeepFind's guide: What DeepFind is", "a": ["DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.", "Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]}
 {"id": "holds", "q": "What does DeepFind hold?", "keys": ["deepfind", "hold", "holds", "many", "trials", "records", "much", "contain", "contains", "number", "size", "have", "has", "chosen", "choose"], "from": "From DeepFind's guide: What DeepFind is", "a": ["So far it holds
@@ -3584,8 +3585,8 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <ID>.txt; every record at once at /bulk; every address a program uses at /api and, for language models, at /llms.txt."]]]
 ["Kelp", [["p", "Kelp is the octopus on DeepFind's front page. Type into the box under him and he brings the search's answer on his sheet; open a line of it and the record opens as its own page beside him. He answers questions about DeepFind from this guide and, on a record's page, from that page's own notes, and says so when they do not answer. He does not search on his own, judge a record or give advice."]]]
 <CHIPS>
-"has sorafenib been tried"
-"sorafenib in patients with hepatocellular carcinoma"
+"has ancrod been tried"
+"ancrod in patients with stroke"
 "viral pneumonia"
 "HCC after sorafenib"
 </script>
@@ -4667,9 +4668,10 @@ How DeepFind's search reads a question:
 - Only the first 300 characters of a question are read.
 - Every name the search reads is listed at /names, and as data at /names.json and /names.txt.
 What it answers, run on this build:
-- `has sorafenib been tried`:
-<N> attempts tested Sorafenib.
-- `sorafenib in patients with hepatocellular carcinoma`: 1 attempt tested Sorafenib and studied Hepatocellular Carcinoma.
+- `has ancrod been tried`:
+<N> attempts tested Ancrod (Viprinex).
+- `ancrod in patients with stroke`:
+<N> attempts tested Ancrod (Viprinex) and studied Stroke.
 - `viral pneumonia`: 1 attempt studied Pneumonia, Viral.
 - `HCC after sorafenib`: No attempt is listed. The search did not read: “HCC”, “after”. This says nothing about whether it was tried.
 ## Search
@@ -8188,6 +8190,7 @@ yet
 #
 %[0-9A-Fa-f]{2}|\+
 &
+'
 '01' -> '1', '1.0' -> '1', '1.1' stays '1.1', '-1' and '1E3' stay as written: the version asked for, as a string.
 'VERSION TWO' -> 'VERSION 2', 'SECOND VERSION' / '2ND VERSION' -> 'VERSION 2', so one reading serves them all
 's versions are served as data only
@@ -9037,6 +9040,7 @@ PRE-CORRECTION
 PRECORRECTION
 PREVIOUS
 PRIOR
+S[.,;:]*
 That is not a DeepFind ID
 The ID is well formed, but DeepFind has not issued it. Check the digits, or find the record in the library.
 The ID part of what was typed or pasted: a record's address (https://deepfind.com/r/ <ID>, deepfind.com/r/ <ID>, /r/ <ID>) or a lookup address (deepfind.com/lookup?id= <ID>) gives its ID, with any ending; a slash at the end is dropped; quotes, brackets, Markdown marks, closing punctuation and a leading "DeepFind record" round it are dropped.
@@ -9148,6 +9152,7 @@ zero
 ­​‌‍⁠﻿‎‏‪‫‬‭‮⁦⁧⁨⁩
 ²³¹⁰ⁱ⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉
 ‐‑‒–—―−﹣－
+’
 …
 
 ## the search function's words
@@ -10162,7 +10167,7 @@ $id
 .</p></section> <section id="what"><h2>What is in it, and what is not</h2> <ul class="plain"><li>Issued records only. Drafts never enter the file.</li><li>
 .json
 .json">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/
-.json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters above; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
+.json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters below; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
 .json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes). Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`, and `issued_as` for a reviewed draft; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`, and `issued_as:` for a reviewed draft.
 .json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it - [A record as plain text](
 .txt
@@ -10411,6 +10416,7 @@ address
 ai.html
 all
 along
+ancrod in patients with stroke
 answer_if_confirmed
 api
 api.html
@@ -10467,7 +10473,7 @@ forms
 frontdoor
 given with
 guide.html
-has sorafenib been tried
+has ancrod been tried
 headlines
 holds
 home_lede
@@ -10550,7 +10556,6 @@ selection
 settled
 site_line
 sitemap.xml
-sorafenib in patients with hepatocellular carcinoma
 source
 stars
 static

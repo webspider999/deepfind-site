@@ -249,6 +249,11 @@ def read_ask(raw: str) -> tuple[list[str], set, str, str]:
         lead, path = re.match(r"([)\]\"'>*`\u300d\u300f\u3011\u3015\u3009\u300b\u2019\u201d\u00bb\u203a]*)([./@:;,=A-Z0-9_\-+]*)",
                               path.split("#")[0]).groups()
         query = query if lead + path == word.partition("?")[0].split("#")[0] else ""
+        # a possessive after the ID is the sentence's, not letters run on to it: "What were DF000000000389's results?",
+        # "DF000000000389’s stop reason", "NCT00023881's" (A-118: answered 400 "letters run on to an ID (s)", while /api
+        # says an ID is read in a sentence; L-release-26). Only 's or ’s and a word's end: "'x", "'S1" stay unread.
+        if lead[-1:] in ("'", "\u2019") and re.fullmatch(r"S[.,;:]*", path):
+            path = path[1:]
         # a pasted lookup address: its query continues after the ID ("…?id=ID&v=2") or came before it ("…?v=2&id=ID")
         # (A-92: both served version 1)
         if word.startswith("&"):

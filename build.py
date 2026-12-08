@@ -890,7 +890,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             "citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the "
             "page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and "
             "<code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The "
-            "lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters above; "
+            "lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters below; "
             "<code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data "
             "holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and "
             f"<code>issued_as</code> for a reviewed draft. {code(ID_FIELD)}. {code(statuses_md())}</dd></div></dl>"
@@ -1051,8 +1051,9 @@ def names_files(out: Path, names: list) -> None:
                                           canonical=render.SITE + "/names"), encoding="utf-8")
 
 
-SEARCH_EXAMPLES = ("has sorafenib been tried", "sorafenib in patients with hepatocellular carcinoma", "viral pneumonia",
-                   "HCC after sorafenib")
+# every example's attempts carry no known problem: an example is a claim about the records it lands on (A-118: the pair
+# "sorafenib in patients with hepatocellular carcinoma" listed DF000000010671, a known fixed-dose backbone; L-release-29)
+SEARCH_EXAMPLES = ("has ancrod been tried", "ancrod in patients with stroke", "viral pneumonia", "HCC after sorafenib")
 
 
 def search_examples() -> list[tuple[str, str]]:

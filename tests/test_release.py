@@ -224,3 +224,64 @@ def test_the_front_door_sends_every_id_through_the_lookup():
     hash_route = js[js.index("function startHash()"):]
     hash_route = hash_route[:hash_route.index("\n  }")]
     assert "fetchFor(" in hash_route and "openStatic(" not in hash_route
+
+
+# After the live reads (A-117, A-118; release decision D18)
+
+@pytest.mark.parametrize("q", ["What were DF000000000389's results?", "DF000000000389’s stop reason", "NCT00023881's results",
+                               "'DF000000000389's'", "DF000000000389's."])
+def test_a_possessive_after_an_id_is_the_sentences(q):
+    # A118-1 (L-release-26): the search sends the question to the lookup as typed, which answered 400 "letters run on to
+    # an ID (s)", while /api and llms.txt say an ID is read in a sentence
+    from urllib.parse import quote
+    st, hd, _ = build.SEARCH.respond("/search?q=" + quote(q))
+    assert st == 302 and hd["Location"].startswith("/lookup?id=")
+    sys.path.insert(0, str(ROOT / "api"))
+    import lookup
+    assert lookup.answer("/lookup?id=" + quote(q))[:2][1].get("Location") == "/r/DF000000000389"
+
+
+@pytest.mark.parametrize("q", ["DF000000000389A", "DF000000000389x.json", "DF000000000389'x", "DF000000000389'S1",
+                               "DF000000000389'sx", "DF000000000389's/v1"])
+def test_letters_run_on_to_an_id_are_still_not_read(q):
+    # the A-92 guard stands: only 's or ’s and a word's end is the sentence's
+    from urllib.parse import quote
+    sys.path.insert(0, str(ROOT / "api"))
+    import lookup
+    assert lookup.answer("/lookup?id=" + quote(q))[0] == 400
+
+
+def test_kelp_says_his_miss_is_his_not_the_guides():
+    # A117-1 (L-release-27): "DeepFind's guide does not answer that" to "if nothing is listed, was it never tried?", which
+    # the guide answers; the pointer to the search box after it was dead code (search() returned [])
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    assert "guide does not answer that" not in js and "function search()" not in js
+    assert js.count("I could not match that to a question I can answer") == 2
+
+
+def test_no_example_lands_on_a_record_with_a_known_problem(site):
+    # A118-4 (L-release-29): the pair example on llms.txt and /api listed DF000000010671, a known fixed-dose backbone
+    listed = check_site.listed_ids(site)
+    for q, _ in build.search_examples():
+        assert not [a["id"] for a in build.SEARCH.answer_data(q)["attempts"] if a["id"] in listed], q
+    assert "sorafenib in patients with hepatocellular carcinoma" not in (site / "llms.txt").read_text(encoding="utf-8")
+
+
+def test_the_examples_check_fails_on_an_example_with_a_known_problem(site, monkeypatch):
+    monkeypatch.setattr(build, "SEARCH_EXAMPLES", ("sorafenib in patients with hepatocellular carcinoma",))
+    errs = check_site.check_search(STORE, site, check_site.load_search())
+    assert any("DF000000010671" in e and "known-problems.json" in e for e in errs)
+
+
+def test_the_version_parameters_are_where_api_says(site):
+    # A117-5 (L-release-30): "the version parameters above", listed below it since the design's layout
+    t = (site / "api.html").read_text(encoding="utf-8")
+    at = t.index("any of the version parameters below")
+    assert re.search(r"<code>v</code>, <code>version</code>", t[at:]) or "rev or revision" in t[at:].replace("</code>", "").replace("<code>", "")
+
+
+def test_the_card_keeps_room_for_kelps_bar_on_narrow_screens():
+    # A117-2 (L-release-28): on a phone the record's last lines sat under "Need help? Ask Kelp."; fdfoot.py measures it
+    css = (ROOT / "static" / "frontdoor" / "front.css").read_text(encoding="utf-8")
+    narrow = css[css.index("@media (max-width: 999px){"):]
+    assert "#page #sp{ padding-bottom: 82px; }" in narrow[:400]

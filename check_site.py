@@ -1078,6 +1078,13 @@ def check_search(store: Path, out: Path, smod=None) -> list[str]:
             want = " ".join(d["headlines"]) if d["listed"] else "No attempt is listed. " + d["why_none"]
             if a != want or (html.escape(a) if esc_ else a) not in t:
                 errs.append(f"/{f}: its example {q!r} is not what the search answers")
+    # an example is a claim about the records it lands on: none lists a record DeepFind itself doubts (A-118: the pair
+    # "sorafenib in patients with hepatocellular carcinoma" listed DF000000010671 on llms.txt and /api; L-release-29)
+    listed = listed_ids(out)
+    for q, _ in build.search_examples():
+        doubted = [a["id"] for a in smod.answer_data(q)["attempts"] if a["id"] in listed]
+        if doubted:
+            errs.append(f"search: the example {q!r} lists {', '.join(doubted)}, listed in known-problems.json")
     page = smod.respond("/search?q=sorafenib")[2].decode("utf-8")
     for _, x in smod.rules():
         if html.escape(x) not in page:
