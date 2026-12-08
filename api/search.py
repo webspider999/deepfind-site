@@ -320,13 +320,9 @@ def body(d: dict) -> str:
     if d["listed"]:
         out.append('<div class="answer" role="status">' + "".join(f"<b>{_e(h)}</b>" for h in d["headlines"])
                    + f"<p>{_e(d['partial'])}</p></div>")
-        against = [a["id"] for a in d["attempts"] if a["counts_against_claim"] == "yes"]
-        other = [a["id"] for a in d["attempts"] if a["counts_against_claim"] != "yes"]
-        if against:
-            out.append(f'<h2>Counts against the claim ({len(against)})</h2><ul class="hits">{_rows(against)}</ul>')
-        if other:
-            out.append(f'<h2>Does not count against the claim, or unclear ({len(other)})</h2>'
-                       f'<ul class="hits">{_rows(other)}</ul>')
+        # one list, no heading about the claim: a heading over the rows would state each record's stored answer, which
+        # its page qualifies when it has a known problem (A113-1: DF000000001747's answer is unclear, not yes)
+        out.append(f'<ul class="hits">{_rows([a["id"] for a in d["attempts"]])}</ul>')
     elif d["question"].strip():
         out.append('<div class="answer" role="status"><b>No attempt is listed.</b><p>' + _e(d["why_none"]) + "</p></div>")
     if d["names_with_these_words"]:

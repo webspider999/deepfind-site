@@ -3537,7 +3537,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </nav>
 </div>
 <script>
-<front.js SHA-256 374544C53C4929A7D9F570F5E0A6720B035333C9DE06F16A5A8BBCFBBC31A1DF>
+<front.js SHA-256 A4366F3F78ABD7916EFF6598B29E550E931D364ABA7C5D0BA257D47FF0C8CC78>
 <KELP>
 {"id": "what", "q": "What is DeepFind?", "keys": ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts"], "from": "From DeepFind's guide: What DeepFind is", "a": ["DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.", "Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]}
 {"id": "holds", "q": "What does DeepFind hold?", "keys": ["deepfind", "hold", "holds", "many", "trials", "records", "much", "contain", "contains", "number", "size", "have", "has", "chosen", "choose"], "from": "From DeepFind's guide: What DeepFind is", "a": ["So far it holds
@@ -9182,7 +9182,6 @@ with”
 (?i)\b(positive|negative)\b
 (rule id, sentence): what the search does, written from the constants above.
 (word as read, word as typed): letters and digits run together; each other sign is a word of its own unless rules() "signs" says otherwise.
-) </h2> <ul class="hits">
 *
 ,
 ,
@@ -9204,14 +9203,13 @@ with”
 <b>
 <div class="answer" role="status">
 <div class="answer" role="status"><b>No attempt is listed.</b> <p>
-<h2>Counts against the claim (
-<h2>Does not count against the claim, or unclear (
 <h2>How the search reads </h2> <ul class="plain">
 <h2>Names with these words </h2> <p class="hint">Other names in DeepFind's records that hold the words typed. They are not what was typed: open one to see its attempts. </p> <ul class="plain">
 <li>
 <li><a href="
 <p class="hint">Only the first
 <p>
+<ul class="hits">
 A condition is not read for an attempt whose registry entry also lists its opposite (the same words with Positive for Negative), nor when it names a harm or the safety of what was tested:
 A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”).
 A question holding DF followed by ten or more digits (spaces or dashes between them allowed), or NCT followed directly by eight digits, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes.
@@ -9357,7 +9355,6 @@ why_none
 with
 with or without
 words
-yes
 “
 ”
 ”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied.

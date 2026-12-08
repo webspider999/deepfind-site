@@ -165,3 +165,16 @@ def test_guide_parts_quote_the_search_rules_word_for_word(site):
     smod = check_site.load_search()
     for _, s in smod.rules():
         assert guide.html.escape(s) in t
+
+
+@pytest.mark.parametrize("q", ["XL999", "XL999 renal cell carcinoma", "flexor tendon injury", "breast cancer"])
+def test_no_answer_heads_its_rows_with_the_claim(q):
+    # A113-1: DF000000001747 and DF000000014842 were listed under "Counts against the claim" while their pages say the
+    # answer is unclear, not yes; an answer lists its attempts with no heading about the claim, on /search and the sheet
+    d = build.SEARCH.answer_data(q)
+    assert d["listed"]
+    page = build.SEARCH.body(d)
+    assert "against the claim" not in page.lower()
+    assert page.count('<ul class="hits">') == 1
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    assert "against the claim" not in js.lower()

@@ -50,7 +50,7 @@ FUNCTIONS = {
     var sh = $('sheet'); sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap');
     $('sq').textContent = q; var list = $('list'), wb = $('within'); list.textContent = ''; $('kinds').textContent = ''; list.scrollTop = 0;
     lastData = d;
-    lastHits = (d.attempts || []).map(function (a, i) { return { n: i + 1, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], counts: a.counts_against_claim, known: !!a.known_problem }; });
+    lastHits = (d.attempts || []).map(function (a, i) { return { n: i + 1, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], known: !!a.known_problem }; });
     within = wb.value = ''; wb.hidden = true;
     $('sort').hidden = true; $('sort').textContent = '';
     var cut = d.read_first_characters ? 'Only the first ' + d.read_first_characters + ' characters were read. ' : '';
@@ -63,17 +63,12 @@ FUNCTIONS = {
     var words = within.toLowerCase().split(/\s+/).filter(Boolean);
     var hits = lastHits.filter(function (r) { if (!words.length) return true; var hay = [r.summary, r.tested, r.conditions.join(' '), r.id].join(' ').toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
     shown = []; shownBtn = [];
-    [['yes', 'Counts against the claim'], ['other', 'Does not count against the claim, or unclear']].forEach(function (g) {
-      var gh = hits.filter(function (r) { return g[0] === 'yes' ? r.counts === 'yes' : r.counts !== 'yes'; });
-      if (!gh.length) return;
-      list.appendChild(el('li', 'ghead', g[1] + ' (' + gh.length + ')'));
-      gh.forEach(function (r) {
-        var li = el('li'), b = el('button'); b.type = 'button'; shown.push(r); shownBtn.push(b);
-        var l = el('span'); l.appendChild(el('span', 'c', r.summary));
-        l.appendChild(el('span', 'o', 'Tested: ' + r.tested + (r.conditions.length ? ' · Conditions in its registry entry: ' + r.conditions.join('; ') : '') + ' · ' + r.id)); b.appendChild(l);
-        var m = el('span', 'r'); if (r.known) m.appendChild(el('span', 'k', 'Known problem')); b.appendChild(m);
-        b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
-      });
+    hits.forEach(function (r) {
+      var li = el('li'), b = el('button'); b.type = 'button'; shown.push(r); shownBtn.push(b);
+      var l = el('span'); l.appendChild(el('span', 'c', r.summary));
+      l.appendChild(el('span', 'o', 'Tested: ' + r.tested + (r.conditions.length ? ' · Conditions in its registry entry: ' + r.conditions.join('; ') : '') + ' · ' + r.id)); b.appendChild(l);
+      var m = el('span', 'r'); if (r.known) m.appendChild(el('span', 'k', 'Known problem')); b.appendChild(m);
+      b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
     });
     var near = (lastData && lastData.names_with_these_words) || [];
     if (near.length) {
