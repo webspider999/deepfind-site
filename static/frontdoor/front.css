@@ -1,6 +1,6 @@
 
   
-  @font-face{ font-family: "DeepFind Sans"; src: url("fonts/DeepFindSans.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+  @font-face{ font-family: "DeepFind Sans"; src: url("/fonts/DeepFindSans.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
   
   :root.js{ color-scheme: light; --ink: #17151f; --mute: #4a5266; --navy: #34407a; --paper: #fbf8ef; --page: #f4f6fa; --line: #c9ced9; --no: #8a2b1d; --nobg: #fbe6e1; }
   

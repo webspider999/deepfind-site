@@ -523,6 +523,7 @@ def guide_sources(records: list, held: str) -> dict:
     site_line = re.split(r"(?<=\.)\s+(?=[A-Z])", render.SITE_LINE, maxsplit=1)[1]
     return {
         "home_lede": HOME_LEDE, "holds": f"So far it holds {held}.", "site_line": site_line, "coverage": COVERAGE,
+        "verdicts": verdicts(records).replace("`", ""),
         "rules": dict(SEARCH.rules()), "id_line": id_line(EXAMPLE["id"]),
         "read_whole": "Read the whole record, not only its first line.",
         "library": f"Every record DeepFind has issued: {held}.", "library_line": LIBRARY_LINE, "stars": LIBRARY_STARS,
@@ -926,7 +927,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
                                        "What an AI assistant or agent that can open web addresses can read on DeepFind, and how to use what it finds.",
                                        aipage.body(ex, n, size / 1e6, llms_cc,
                                                    guide.sentence_with(verdicts(records), "known-problems.json").replace("`", ""),
-                                                   COVERAGE),
+                                                   COVERAGE, dict(SEARCH.rules())["ids"]),
                                        "/ai", canonical=site + "/ai", css=aipage.CSS), encoding="utf-8")
 
 

@@ -64,6 +64,7 @@ def page(plain: str, guide_sheet: list, kelp_items: list, chips: list) -> str:
     plainpart, menu = body[:i], body[i:]
     menu = _one(menu, '<a href="/search">Search</a>', '<a href="/search" data-open="search">Search</a>')
     menu = _one(menu, '<a href="/guide">Guide</a>', '<a href="/guide" data-open="guide">Guide</a>')
+    menu = _one(menu, '<a href="/guide#what">What DeepFind is</a>', '<a href="/guide#what" data-open="guide">What DeepFind is</a>')
     js = (HERE / "front.js").read_text(encoding="utf-8")
     js = _one(js, '["@@GUIDE@@"]', as_js(guide_sheet))
     js = _one(js, '["@@KELP@@"]', as_js(kelp_items))

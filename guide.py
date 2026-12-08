@@ -36,7 +36,7 @@ def parts(src: dict) -> list:
     """src: the site's own words, passed by build.py (see build.guide_sources)."""
     r = src["rules"]                                   # {rule id: sentence}, api/search.py rules()
     return [
-        ("what", "What DeepFind is", [src["home_lede"], src["holds"], src["site_line"], src["coverage"]]),
+        ("what", "What DeepFind is", [src["home_lede"], src["holds"], src["verdicts"], src["site_line"], src["coverage"]]),
         ("search", "How to search", [[r[k] for k in r]]),
         ("id", "Opening a record by its ID", [r["ids"], src["id_line"]]),
         ("library", "The library", [src["library"], src["library_line"], src["stars"]]),
@@ -90,21 +90,35 @@ def sheet(ps: list) -> list:
 
 # Kelp's questions: the question and the words that bring it are the front door's (UI); every answer is guide sentences.
 QUESTIONS = [
-    ("what", "What is DeepFind?", ["what", "deepfind", "about", "library", "site", "is"], "what", [0, 2]),
-    ("holds", "What does DeepFind hold?", ["hold", "holds", "many", "trials", "records", "much", "contain"], "what", [1, 3]),
-    ("notall", "Is this every failed attempt?", ["every", "all", "complete", "everything", "missing", "never", "exhaustive"], "what", [3]),
-    ("search", "How does the search read a question?", ["search", "read", "reads", "question", "type", "words", "find", "how"], "search", None),
-    ("none", "Why is nothing listed?", ["nothing", "none", "listed", "empty", "results", "result", "zero", "missing"], "search", ["other", "never"]),
-    ("yesno", "Does the search answer yes or no?", ["yes", "answer", "verdict", "work", "works", "safe", "effective"], "search", ["never"]),
-    ("names", "Where is every name the search reads?", ["names", "name", "index", "spell", "spelling", "written", "spelt"], "search", ["index", "partial", "forms"]),
-    ("id", "How do I open a record by its ID?", ["id", "ids", "df", "nct", "digits", "lookup", "number", "open"], "id", None),
-    ("library", "Where is every record?", ["library", "every", "list", "browse", "all", "records", "stars", "tier", "confidence"], "library", None),
-    ("record", "How do I read a record?", ["record", "page", "read", "first", "whole", "line"], "record", None),
-    ("counts", "What does counting against the claim mean?", ["counts", "count", "against", "claim", "settle", "verdict"], "record", [1]),
-    ("known", "What is a known problem?", ["known", "problem", "problems", "wrong", "error", "mistake", "flag"], "known", None),
-    ("cite", "How do I cite a record?", ["cite", "citation", "credit", "reference", "citing"], "cite", None),
-    ("licence", "Can I reuse the records?", ["reuse", "licence", "license", "copy", "train", "training", "ccby", "free", "commercial"], "cite", [0]),
-    ("programs", "Can a program or an AI model read DeepFind?", ["program", "programs", "api", "json", "ai", "model", "agent", "data", "llms", "bulk", "download"], "programs", None),
+    # Kelp answers a typed question only when every word of it is one of these words or his question's own (score() in the
+    # front door, A112-3): no word here may be one a question about a treatment would use (work, safe, effective, help)
+    ("what", "What is DeepFind?", ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts"], "what", [0, 3]),
+    ("holds", "What does DeepFind hold?", ["deepfind", "hold", "holds", "many", "trials", "records", "much", "contain",
+                                           "contains", "number", "size", "have", "has", "chosen", "choose"], "what", [1, 2, 4]),
+    ("notall", "Is this every failed attempt?", ["every", "all", "complete", "everything", "missing", "never", "exhaustive",
+                                                 "failed", "attempt", "attempts", "tried"], "what", [4]),
+    ("search", "How does the search read a question?", ["search", "read", "reads", "question", "questions", "type", "words",
+                                                         "find", "searching"], "search", None),
+    ("none", "Why is nothing listed?", ["nothing", "none", "listed", "empty", "results", "result", "zero", "missing", "found",
+                                        "find", "no", "list", "why"], "search", ["other", "never"]),
+    ("yesno", "Does the search answer yes or no?", ["yes", "answer", "answers", "verdict", "search"], "search", ["never"]),
+    ("names", "Where is every name the search reads?", ["names", "name", "index", "spell", "spelling", "written", "spelt",
+                                                        "every", "list", "search", "reads"], "search", ["index", "partial", "forms"]),
+    ("id", "How do I open a record by its ID?", ["id", "ids", "df", "nct", "digits", "lookup", "number", "open", "type",
+                                                 "record", "check"], "id", None),
+    ("library", "Where is every record?", ["library", "every", "list", "browse", "all", "records", "record", "stars", "star",
+                                           "tier", "confidence", "see"], "library", None),
+    ("record", "How do I read a record?", ["record", "page", "read", "first", "whole", "line", "understand"], "record", None),
+    ("counts", "What does counting against the claim mean?", ["counts", "count", "against", "claim", "settle", "verdict",
+                                                              "mean", "means", "yes"], "record", [1]),
+    ("known", "What is a known problem?", ["known", "problem", "problems", "wrong", "error", "errors", "mistake", "flag",
+                                           "flagged", "review", "reviews", "issue", "issues"], "known", None),
+    ("cite", "How do I cite a record?", ["cite", "citation", "credit", "reference", "citing", "record", "records", "id"], "cite", None),
+    ("licence", "Can I reuse the records?", ["reuse", "licence", "license", "copy", "train", "training", "ccby", "free",
+                                             "commercial", "use", "records", "allowed"], "cite", [0]),
+    ("programs", "Can a program or an AI model read DeepFind?", ["program", "programs", "api", "json", "ai", "model",
+                                                                  "models", "agent", "data", "llms", "bulk", "download",
+                                                                  "deepfind", "read"], "programs", None),
     ("kelp", "Who is Kelp?", ["kelp", "octopus", "who", "you", "helper"], "kelp", None),
 ]
 

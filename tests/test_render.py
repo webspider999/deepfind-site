@@ -484,7 +484,7 @@ def test_the_menu_and_the_footer_list_only_live_pages_and_nothing_from_the_proto
                               ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
                               ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api"),
                                                        ("Add DeepFind to your AI", "/ai")]),
-                              ("About", [("What DeepFind is", "/")])]
+                              ("About", [("What DeepFind is", "/guide#what")])]
     assert sitenav.BOX in sitenav.bar(render.LOGO) and "<form" not in sitenav.bar(render.LOGO, sitenav.HOME_BACK, False)
     assert [sitenav.has_box(p) for p in ("/", "/search", "/search?q=x", "/404", "/r/DF000000000389", "/names")] == \
         [False, False, False, False, True, True]

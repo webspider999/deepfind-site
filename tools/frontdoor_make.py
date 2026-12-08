@@ -51,7 +51,7 @@ FUNCTIONS = {
     $('sq').textContent = q; var list = $('list'), wb = $('within'); list.textContent = ''; $('kinds').textContent = ''; list.scrollTop = 0;
     lastData = d;
     lastHits = (d.attempts || []).map(function (a, i) { return { n: i + 1, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], counts: a.counts_against_claim, known: !!a.known_problem }; });
-    within = wb.value = ''; wb.hidden = lastHits.length < 2; wb.placeholder = (phone() ? 'Search these ' : 'Search within these ') + lastHits.length + ' attempts'; wb.setAttribute('aria-label', 'Search within these ' + lastHits.length + ' attempts');
+    within = wb.value = ''; wb.hidden = true;
     $('sort').hidden = true; $('sort').textContent = '';
     var cut = d.read_first_characters ? 'Only the first ' + d.read_first_characters + ' characters were read. ' : '';
     if (d.listed) { $('ah').textContent = d.headlines.join(' '); $('ap').textContent = cut + (d.partial || ''); }
@@ -75,7 +75,6 @@ FUNCTIONS = {
         b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
       });
     });
-    if (words.length && !hits.length) list.appendChild(el('li', 'none', 'None of these ' + lastHits.length + ' attempts ' + (lastHits.length === 1 ? 'mentions' : 'mention') + ' "' + within.trim() + '".'));
     var near = (lastData && lastData.names_with_these_words) || [];
     if (near.length) {
       list.appendChild(el('li', 'ghead', 'Names with these words'));
@@ -90,7 +89,7 @@ FUNCTIONS = {
     if (lastData) {
       var q = lastData.question;
       [['How the search reads', '/guide#search'], ['This answer as a page', '/search?q=' + encodeURIComponent(q)], ['as data', '/search.json?q=' + encodeURIComponent(q)]].forEach(function (x, i) {
-        if (i) f.appendChild(document.createTextNode(' · ')); var a = el('a', '', x[0]); a.href = x[1]; f.appendChild(a);
+        if (i) f.appendChild(document.createTextNode(' · ')); var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; f.appendChild(a);
       });
     }
   }""",
@@ -168,6 +167,16 @@ FUNCTIONS = {
   }""",
     "pask": "function pask(q) { fask(q); }",
     "greet": "function greet() { var gc = chatCtx(); if (gc) fgreet(gc); }",
+    "score": r"""function score(e, toks){
+    let s = 0; const qw = tokens(e.q);
+    for (const t of toks) {
+      if (e.keys.includes(t)) s += 3;
+      else if (t.length >= 6 && e.keys.some(k => k.length >= 6 && (k.startsWith(t.slice(0, 6)) || t.startsWith(k.slice(0, 6))))) s += 2;
+      else if (qw.includes(t)) s += 1;
+      else return 0;
+    }
+    return s;
+  }""",
     "startHash": r"""function startHash() {
     var h = location.hash.replace(/^#\/?/, ''), m; if (!h) return;
     if ((m = h.match(/^r\/(DF\d{12})(\/v\d+)?$/))) { openStatic('/r/' + m[1] + (m[2] || ''), 'record', RECQ, null, 'open', m[2] ? null : { id: m[1] }); return; }
@@ -204,7 +213,21 @@ TEXT = [      # (old, new): exact pieces of v170's script, each found exactly on
      "    var kn = m.querySelector('.note.known'); if (kn) add('knownhere', 'What is this record\\'s known problem?', ['known', 'problem', 'problems', 'wrong', 'error', 'mistake', 'flag', 'review', 'reviews'], [txt(kn)]);\n    return !!wd;\n"),
     # openStatic fetches the live page itself, and names it in the address as #/r/<ID>
     ("fetch(tm ? tm.src : file)", "fetch(file)"),
-    ("'#/' + file);", "'#/' + file.replace(/^\\//, ''));"),
+    ("'#/' + file);", "file);"),                       # the address bar shows the record's own address (A112-5)
+    # leaving a record: the front page's own address again; a hide that comes after a record opened again is dropped (A112-1)
+    ("try { if (location.hash.indexOf('#/r/') === 0 || location.hash.indexOf('#/p/') === 0) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}",
+     "try { if (location.hash.indexOf('#/r/') === 0 || /^\\/r\\//.test(location.pathname)) history.replaceState(null, '', '/'); } catch (e) {}"),
+    ("setTimeout(function () { pg.hidden = true; pg.classList.remove('out');",
+     "setTimeout(function () { if (here) return; pg.hidden = true; pg.classList.remove('out');"),
+    # Kelp's frames and timings from the site's root, whatever address the bar shows
+    ("return 's/' + name + SUF", "return '/s/' + name + SUF"),
+    ("fetch('clips/meta.json')", "fetch('/clips/meta.json')"),
+    # the boxes ask for what the search reads (A112-6)
+    ("$('q').placeholder = ph ? 'Has this been tried?' : 'Has this been tried? Describe what you want to try'; $('pq').placeholder = ph ? 'Search again' : 'Has this been tried? Describe what you want to try';",
+     "$('q').placeholder = ph ? 'A treatment or a condition' : 'Has this been tried? A treatment or a condition'; $('pq').placeholder = ph ? 'A treatment or a condition' : 'Has this been tried? A treatment or a condition';"),
+    # "What changed?" keeps an address's words (A112-8); the way back from a record's version is "Back to the record" (A112-9)
+    ("function (a) { a.remove(); }", "function (a) { a.replaceWith(a.textContent); }"),
+    ("/^p\\/r\\//.test(fromStatic.file)", "/^\\/?r\\//.test(fromStatic.file)"),
 ]
 APPEND_AFTER = ("function footNote() { return ''; }",
                 "\n  var lastData = null, asking = 0, RECQ = " + RECQ + ";      // the live front door: the last answer, the search asked last, a record's own questions")
@@ -272,6 +295,7 @@ def scope_css(css: str) -> str:
             return "html.js " + s
         return s
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)                 # comments out first: theirs hold ; and @
+    css = css.replace('url("fonts/', 'url("/fonts/')
     out, i = [], 0
     for m in re.finditer(r"([^{}@;]+)\{", css):
         sel = m.group(1)
@@ -295,6 +319,8 @@ def main() -> int:
     body = re.sub(r"\s*<noscript>.*?</noscript>", "", body, count=1, flags=re.S)
     body = re.sub(r"\s*<!-- menu:start -->.*?<!-- menu:end -->", "", body, count=1, flags=re.S)
     body = body.replace("<span>Answers only from this record</span>", "<span>Questions about this page</span>")   # what drawPanel says on a page
+    body = body.replace('placeholder="Has this been tried? Describe what you want to try"', 'placeholder="Has this been tried? A treatment or a condition"')
+    body = body.replace('aria-label="Search the record"', 'aria-label="Search DeepFind"')
     body, n = re.subn(r'<a class="addb"[^>]*>.*?</a>', "", body, count=1, flags=re.S)
     if n != 1:
         raise SystemExit("frontdoor_make: no Add a failed attempt in the bar")

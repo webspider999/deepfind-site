@@ -17,30 +17,31 @@ USE = ["Read the whole record, not only its first line.",
        "Cite an ID exactly as it is; never shorten, renumber or invent one."]
 
 
-def rows(ex: str, n: int, size: float, licence: str, known: str, coverage: str) -> tuple:
+def rows(ex: str, n: int, size: float, licence: str, known: str, coverage: str, ids_rule: str) -> tuple:
     """(address shown, link, what it is): each 'what' a sentence /api says of that address"""
     return [
         ("/llms.txt", "/llms.txt", OWN[0]),
         ("/api", "/api", "Every address a program uses, and every answer the ID lookup gives."),
         ("/search.json?q=<question>", "/search.json?q=Sorafenib",
-         "The search's answer as data: the names it read, the words it did not read, the attempts listed with what each "
-         "tested, the conditions in its registry entry and whether it has a known problem, the other names that hold the "
-         "words typed, and the rules."),
+         ("The search's answer as data: the names it read, the words it did not read, the attempts listed with what each "
+          "tested, the conditions in its registry entry and whether it has a known problem, the other names that hold the "
+          "words typed, and the rules.", ids_rule)),
         ("/r/<ID>.json", f"/r/{ex}.json",
          "The record as data (application/json), on the Negative Result Record format 0.1: exactly the file the record "
          "store holds."),
         ("/lookup?id=<ID>", f"/lookup?id={ex}.json",
          "An issued ID is sent to its record (302). Add .json or .txt to the ID to be sent to the record's data or text."),
-        ("/bulk/deepfind-records.jsonl", "/bulk",
+        ("/bulk/deepfind-records.jsonl", "/bulk/deepfind-records.jsonl",
          f"Every issued record, one per line (JSON Lines, application/jsonl), the same data as each record's own address: "
          f"{n:,} records, {size:.1f} MB."),
     ], [coverage, known, licence]
 
 
-def body(ex: str, n: int, size: float, licence: str, known: str, coverage: str) -> str:
-    today, more = rows(ex, n, size, licence, known, coverage)
+def body(ex: str, n: int, size: float, licence: str, known: str, coverage: str, ids_rule: str) -> str:
+    today, more = rows(ex, n, size, licence, known, coverage, ids_rule)
     lis = "".join(f'<li><div class="ad"><a href="{html.escape(link)}"><code>{html.escape(a)}</code></a></div>'
-                  f'<div class="what"><p>{html.escape(w)}</p></div></li>' for a, link, w in today)
+                  f'<div class="what">{"".join(f"<p>{html.escape(x)}</p>" for x in (w if isinstance(w, tuple) else (w,)))}'
+                  "</div></li>" for a, link, w in today)
     use = "".join(f"<li>{html.escape(s)}</li>" for s in USE + more)
     return ('<div class="ai"><h1 class="big">Add DeepFind to your AI</h1>'
             '<p class="lede">What an AI assistant or agent that can open web addresses can read on DeepFind, and how to use '
@@ -66,6 +67,7 @@ CSS = """
 .ai .eps .ad a{text-decoration:none}
 .ai .eps .what{min-width:0;font-size:.95rem}
 .ai .eps .what p{margin:0}
+.ai .eps .what p+p{margin-top:.4rem;color:var(--muted);font-size:.9rem}
 .ai ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
 .ai ul.plain li{margin:.4rem 0}
 @media (max-width:640px){.ai section{scroll-margin-top:8rem}.ai .eps li{grid-template-columns:minmax(0,1fr)}}

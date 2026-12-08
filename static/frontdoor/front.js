@@ -19,6 +19,7 @@ const KelpAnswers = (() => {
       if (e.keys.includes(t)) s += 3;
       else if (t.length >= 6 && e.keys.some(k => k.length >= 6 && (k.startsWith(t.slice(0, 6)) || t.startsWith(k.slice(0, 6))))) s += 2;
       else if (qw.includes(t)) s += 1;
+      else return 0;
     }
     return s;
   }
@@ -210,7 +211,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     $('sq').textContent = q; var list = $('list'), wb = $('within'); list.textContent = ''; $('kinds').textContent = ''; list.scrollTop = 0;
     lastData = d;
     lastHits = (d.attempts || []).map(function (a, i) { return { n: i + 1, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], counts: a.counts_against_claim, known: !!a.known_problem }; });
-    within = wb.value = ''; wb.hidden = lastHits.length < 2; wb.placeholder = (phone() ? 'Search these ' : 'Search within these ') + lastHits.length + ' attempts'; wb.setAttribute('aria-label', 'Search within these ' + lastHits.length + ' attempts');
+    within = wb.value = ''; wb.hidden = true;
     $('sort').hidden = true; $('sort').textContent = '';
     var cut = d.read_first_characters ? 'Only the first ' + d.read_first_characters + ' characters were read. ' : '';
     if (d.listed) { $('ah').textContent = d.headlines.join(' '); $('ap').textContent = cut + (d.partial || ''); }
@@ -241,7 +242,6 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
         b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
       });
     });
-    if (words.length && !hits.length) list.appendChild(el('li', 'none', 'None of these ' + lastHits.length + ' attempts ' + (lastHits.length === 1 ? 'mentions' : 'mention') + ' "' + within.trim() + '".'));
     var near = (lastData && lastData.names_with_these_words) || [];
     if (near.length) {
       list.appendChild(el('li', 'ghead', 'Names with these words'));
@@ -256,7 +256,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (lastData) {
       var q = lastData.question;
       [['How the search reads', '/guide#search'], ['This answer as a page', '/search?q=' + encodeURIComponent(q)], ['as data', '/search.json?q=' + encodeURIComponent(q)]].forEach(function (x, i) {
-        if (i) f.appendChild(document.createTextNode(' · ')); var a = el('a', '', x[0]); a.href = x[1]; f.appendChild(a);
+        if (i) f.appendChild(document.createTextNode(' · ')); var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; f.appendChild(a);
       });
     }
   }
@@ -314,9 +314,9 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (!here) return; var fl = here.flow; here = null; cancelAnimationFrame(mraf);
     if (fl === 'add') { var cf = $('app-add'); try { if (cf) cf.contentWindow.location.reload(); } catch (e) {} } mraf = 0; panel(false, true); $('water').classList.remove('calm');
 
-    var pg = $('page'); if (still) { pg.hidden = true; flowOff(); } else { pg.classList.add('out'); setTimeout(function () { pg.hidden = true; pg.classList.remove('out'); if (!here || !here.flow) flowOff(); }, 190); }
+    var pg = $('page'); if (still) { pg.hidden = true; flowOff(); } else { pg.classList.add('out'); setTimeout(function () { if (here) return; pg.hidden = true; pg.classList.remove('out'); if (!here || !here.flow) flowOff(); }, 190); }
     try { if (fl && /^#\/(add|claim|cosign)\//.test(location.hash)) history.replaceState({ app: fl }, '', '#/' + fl); } catch (e) {}
-    try { if (location.hash.indexOf('#/r/') === 0 || location.hash.indexOf('#/p/') === 0) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try { if (location.hash.indexOf('#/r/') === 0 || /^\/r\//.test(location.pathname)) history.replaceState(null, '', '/'); } catch (e) {}
     var back = how === 'back' && state === 'hold', done = false, t0 = performance.now(), wait = still ? 0 : 200;
     function reveal() {
       if (done) return; var left = wait - (performance.now() - t0); if (left > 4) { setTimeout(reveal, left); return; }
@@ -396,7 +396,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (ph && sh.parentNode !== document.body) { document.body.appendChild(sh); sh.classList.add('psheet'); sh.style.width = ''; }
     else if (!ph && sh.parentNode === document.body) { sh.classList.remove('psheet'); tool.appendChild(sh); }
     document.documentElement.classList.toggle('pup', ph && state === 'hold');
-    $('q').placeholder = ph ? 'Has this been tried?' : 'Has this been tried? Describe what you want to try'; $('pq').placeholder = ph ? 'Search again' : 'Has this been tried? Describe what you want to try';
+    $('q').placeholder = ph ? 'A treatment or a condition' : 'Has this been tried? A treatment or a condition'; $('pq').placeholder = ph ? 'A treatment or a condition' : 'Has this been tried? A treatment or a condition';
     return ph;
   }
   function sizeSheet() {
@@ -449,7 +449,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   var cur = null, cache = {}, raf = 0, W = 1900, H = 1200, K = 1, SUF = '-w1', EXT = '.webp';
   var gen = 0;
 
-  function sheetUrl(name, k) { return 's/' + name + SUF + ('0' + k).slice(-2) + EXT; }
+  function sheetUrl(name, k) { return '/s/' + name + SUF + ('0' + k).slice(-2) + EXT; }
   function pickSheets() {
     return new Promise(function (res) { var im = new Image(); im.onload = function () { res(im.width === 2); }; im.onerror = function () { res(false); }; im.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAJgAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAALm1kYXQSAAoIGAA2iAhoNCAyGBlHh4Yhh5555oAAAJBAyRxglBEg+gv56A=='; }).then(function (ok) {
       var iw = window.innerWidth, ih = window.innerHeight, tch = navigator.maxTouchPoints > 0, need = Math.max((iw < 700 || ih < 520 ? Math.min((ih - 224) / 549, iw / 470) : Math.min((ih - 52 - (ih <= 700 ? 140 : 172)) / 472, iw / 466)), tch ? Math.min((iw - 224) / 549, ih / 470) : 0) * (window.devicePixelRatio || 1);
@@ -878,7 +878,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   function curStatic() { return here && here.static ? { file: here.file, scope: here.scope, ids: here.base, title: here.title, back: fromStatic, rec: here.rec } : null; }
   function goBackStatic() { var f = fromStatic; if (!f) return false; if (f.js) { pendingFrom = f.back || null; openRecord(f.rec, lastRow); return true; } openStatic(f.file, f.scope, f.ids, f.back, 'back', f.rec); return true; }
   function backLabel() {
-    if (here && fromStatic) return /^p\/r\//.test(fromStatic.file) ? 'Back to the record' : ({ 'p/corrections.html': 'Back to corrections' }[fromStatic.file] || 'Back to ' + fromStatic.title);
+    if (here && fromStatic) return /^\/?r\//.test(fromStatic.file) ? 'Back to the record' : ({ 'p/corrections.html': 'Back to corrections' }[fromStatic.file] || 'Back to ' + fromStatic.title);
     if (state === 'hold') {
       if (appOn) return 'Back to ' + APPNAME[appOn];
       if (guideAt >= 100) return 'Back to the library';
@@ -932,7 +932,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (wd) add('whywd', 'Why was it withdrawn?', ['why', 'withdrawn', 'withdraw', 'withdrawal', 'removed', 'instead', 'replaced', 'replaces', 'duplicate', 'evidence'],
       Array.prototype.map.call(wd.children, function (c) { var t = txt(c); if (c.matches('a.instead')) return 'Use instead: record ' + txt(c.querySelector('code')) + ': ' + txt(c.querySelector('span')); return t === 'Use instead:' ? '' : t; }));
     if (ver || old) { var cur = m.querySelector('ol.versions > li'), why = ver && cur ? txt(cur.querySelector(':scope > p.why') || cur.querySelector(':scope > p')) : '';
-      add('changed', 'What changed?', ['changed', 'change', 'changes', 'corrected', 'correction', 'version', 'versions', 'different', 'updated', 'earlier'], [(function (n) { var c = n.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('a'), function (a) { a.remove(); }); return txt(c).replace(/[\s·]+$/, ''); })((ver || old).querySelector('p') || ver || old), why ? 'Why: ' + why : '']); }
+      add('changed', 'What changed?', ['changed', 'change', 'changes', 'corrected', 'correction', 'version', 'versions', 'different', 'updated', 'earlier'], [(function (n) { var c = n.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('a'), function (a) { a.replaceWith(a.textContent); }); return txt(c).replace(/[\s·]+$/, ''); })((ver || old).querySelector('p') || ver || old), why ? 'Why: ' + why : '']); }
     if (rv) add('checking', 'What correction is being checked?', ['checked', 'checking', 'check', 'correction', 'pending', 'review', 'sent', 'author'], [txt(rv.querySelector('p'))]);
     var kn = m.querySelector('.note.known'); if (kn) add('knownhere', 'What is this record\'s known problem?', ['known', 'problem', 'problems', 'wrong', 'error', 'mistake', 'flag', 'review', 'reviews'], [txt(kn)]);
     return !!wd;
@@ -953,7 +953,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       $('pback').textContent = backLabel();
       document.body.classList.add('reading'); $('water').classList.add('calm');
       $('page').classList.remove('out'); $('page').classList.remove('only'); $('pq').value = ''; drawPanel(); greet();
-      try { history[how === 'link' ? 'pushState' : how === 'back' || was ? 'replaceState' : 'pushState']({ p: file }, '', '#/' + file.replace(/^\//, '')); } catch (e) {}
+      try { history[how === 'link' ? 'pushState' : how === 'back' || was ? 'replaceState' : 'pushState']({ p: file }, '', file); } catch (e) {}
       if (was) { panel(false, true); $('page').scrollTop = 0; card.classList.remove('turn'); void card.offsetWidth; card.classList.add('turn'); sp.focus({ preventScroll: true }); return; }
       panel(false, true); card.classList.remove('turn'); $('mini').classList.add('wait'); $('page').hidden = false; $('page').scrollTop = 0;
       fitMini(); if (mf && mfw !== mcv.width) buildMini(); if (mf) startMini(); else { var seen = false; play('float', { loop: true, onframe: function () { if (!seen) { seen = true; $('mini').classList.remove('wait'); } } }); }
@@ -981,7 +981,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (h === 'guide' || h === 'kelp' || h === 'search') route(h);
   }
 
-  pickSheets().then(function () { return Promise.all([fetch('clips/meta.json').then(function (r) { return r.json(); }), Promise.resolve({ records: [], topics: [], chips: ["@@CHIPS@@"], live: true })]); }).then(function (a) { meta = a[0]; addRecords(a[1].records); TOPICS = a[1].topics; CHIPS = a[1].chips || []; DRAFTS = a[1].drafts || {}; LIVE = a[1].live === true;  return load('float'); }).then(function () {
+  pickSheets().then(function () { return Promise.all([fetch('/clips/meta.json').then(function (r) { return r.json(); }), Promise.resolve({ records: [], topics: [], chips: ["@@CHIPS@@"], live: true })]); }).then(function (a) { meta = a[0]; addRecords(a[1].records); TOPICS = a[1].topics; CHIPS = a[1].chips || []; DRAFTS = a[1].drafts || {}; LIVE = a[1].live === true;  return load('float'); }).then(function () {
     $('load').remove(); set('float', false); frameView(); say('Ask whether something has been tried.'); play('float', { loop: true }); setTimeout(buildMini, 4500); $('kelpq').style.visibility = 'visible'; setTimeout(startHash, 500);
     ['focusin', 'pointerdown'].forEach(function (ev) { $('ask').addEventListener(ev, warm); }); $('lensq').addEventListener('pointerenter', warm); $('lensq').addEventListener('focus', warm);
   }).catch(function () { $('load').textContent = 'Could not load. Refresh the page.'; });
