@@ -55,9 +55,9 @@ def rules() -> list[tuple[str, str]]:
                   "name and not in the list above; if there are none, it says that the question is not read as one name, "
                   "nor as one pair of names of the same attempt."),
         ("signs", "Capital letters, accents, invisible formatting characters (Unicode's Cf) and the marks \u2122, \u00ae "
-                  "and \u00a9 are ignored. Spaces, brackets and these marks end a word: "
-                  + " ".join(c for c in SEPARATORS if c not in "()[]{}") + ". So does a hyphen, dash or slash between two "
-                  "letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same "
+                  "and \u00a9 are ignored. Spaces, brackets and the marks "
+                  + " ".join(c for c in SEPARATORS if c not in "()[]{}") + " end a word. So does any of "
+                  + " ".join(JOINERS) + " between two letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same "
                   "(its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or "
                   "a hyphen on its own, is read as a word, so the name must hold it too."),
         ("forms", "A name with one bracketed part that is a single word of two or more letters, and not one of the words "
@@ -68,7 +68,8 @@ def rules() -> list[tuple[str, str]]:
         ("never", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, "
                   "only that the question was not read as one name or one pair of names."),
         ("near", "Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the "
-                 "words in the list above and a single letter or digit on its own: from the left, for each stretch of "
+                 "words in the list above and any single character on its own (a letter, a digit or a sign): from the "
+                 "left, for each stretch of "
                  "those words, the other names holding the longest run of them, each in full, with what kind of name it "
                  "is and how many attempts hold it. They are not what was typed."),
         ("ids", "A question holding DF followed by ten or more digits (spaces or dashes between them allowed), or NCT "
@@ -227,7 +228,7 @@ def near(words: list, exclude: set = frozenset()) -> list[int]:
         for j in range(len(rest), i, -1):
             run = tuple(rest[i:j])
             if len(run) == 1 and len(run[0]) == 1:
-                continue                       # a single letter or digit on its own (A-109-17)
+                continue                       # any single character on its own, a sign too (A-109-17, A-111-1)
             cand = set.intersection(*(WORD_NAMES.get(w, set()) for w in run))
             hits = [n for n in cand if n not in exclude and n not in out
                     and any(f[k:k + len(run)] == run for f in map(tuple, NAMES[n]["forms"])

@@ -308,3 +308,16 @@ def test_damage_near_shows_names_of_the_attempts_listed():     # rules() "near" 
         return keep(words, exclude) + [n for n, nm in enumerate(m.NAMES) if n not in exclude and listed & set(nm["ids"])]
     m.near = near
     caught(m, "which holds none of its words")
+
+
+@needs_build
+def test_damage_a_single_sign_taken_as_a_run():                # rules() "near" (A-111-1: any single character)
+    m = fresh()
+    keep = m.near
+
+    def near(words, exclude=frozenset()):
+        extra = [n for n, nm in enumerate(m.NAMES) if any("%" in f for f in nm["forms"])] if "%" in words else []
+        return keep(words, exclude) + [n for n in extra if n not in exclude]
+    m.near = near
+    assert m.read("%")["near"]
+    caught(m, "through a single character on its own")

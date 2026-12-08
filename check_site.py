@@ -800,6 +800,13 @@ def rule_tests(smod, records: list) -> dict:
                 fs = [tuple(f) for f in smod.NAMES[n]["forms"]]
                 if not any(w in f for f in fs for w in rest):
                     errs.append(f"search: {q!r} shows {smod.NAMES[n]['name']!r}, which holds none of its words")
+        for q in ("%", "-", "+", "x", "5", "5% minoxidil", "HER2-"):      # any single character on its own is no run
+            r = smod.read(q)
+            one = [w for w in r["words"] if len(w) == 1]
+            for n in r["near"]:
+                if any(w in f and not any(x in f for x in r["words"] if len(x) > 1) for f in smod.NAMES[n]["forms"]
+                       for w in one):
+                    errs.append(f"search: {q!r} shows {smod.NAMES[n]['name']!r} through a single character on its own")
         for q, want in (("has sorafenib been tried", "sorafenib tosylate"), ("sorafenib tosylate", "Sorafenib")):
             if want.casefold() not in [smod.NAMES[n]["name"].casefold() for n in smod.read(q)["near"]]:
                 errs.append(f"search: {q!r} does not show {want!r}, which holds the words of the name it read")
