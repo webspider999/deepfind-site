@@ -451,7 +451,7 @@ def build(store: Path, out: Path) -> dict:
             + '<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>'
             + '<ul class="doors">'
             f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
-            f'<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, what that was compared with, added to or given with, and the conditions they studied, as the records write them.</span></a></li>'
+            f'<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, the other treatments their claims name beside it, and the conditions they studied, as the records write them.</span></a></li>'
             f'<li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li>'
             f'<li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li>'
             "</ul>")
@@ -966,7 +966,7 @@ def names_files(out: Path, names: list) -> None:
             'As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.</p>' + "".join(secs))
     (out / "names.html").write_text(shell("Every name the search reads | DeepFind",
                                           f"Every name DeepFind's search reads: {len(names):,} names of what attempts tested, "
-                                          "what that was compared with, added to or given with, and the conditions they studied.",
+                                          "of the other treatments their claims name beside it, and of the conditions they studied.",
                                           body, "/names",
                                           canonical=render.SITE + "/names"), encoding="utf-8")
 
@@ -999,7 +999,7 @@ def search_section_html() -> str:
     return ("<h2>Search</h2><dl class=\"rows\">"
             '<div><dt><code>/search.json?q=&lt;question&gt;</code></dt><dd>The search\'s answer as data: the names it read, '
             'the words it did not read, the attempts listed with what each tested, the conditions in its registry entry and '
-            'whether it has a known problem, the other names that hold the words, and the rules. '
+            'whether it has a known problem, the other names that hold the words typed, and the rules. '
             '<code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a></dd></div>'
             '<div><dt><code>/names.json</code></dt><dd>Every name the search reads, with its kind and the IDs of its attempts '
             '(also <code>/names.txt</code>, and <a href="/names">/names</a> for people). Send a name exactly as written there.'

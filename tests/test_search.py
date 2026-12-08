@@ -226,26 +226,26 @@ def test_damage_a_listing_without_its_caveat():                # rules() "partia
 
 
 @needs_build
-def test_damage_a_joiner_read_as_a_space():                    # rules() "signs" (A-109-6: TAK-875 is TAK875)
+def test_damage_a_joiner_dropped():                            # rules() "signs" (A-110: TAK-875 is TAK 875)
     m = fresh()
     keep = m.tokens
-    m.tokens = lambda s: keep(s.replace("-", " "))
+    m.tokens = lambda s: keep(s.replace("-", ""))
     assert not m.read("TAK-875", False)["groups"]
     caught(m, "TAK-875")
 
 
 @needs_build
-def test_damage_an_id_from_the_data_sent_to_a_page():          # rules() "ids" (A-109-9)
+def test_damage_an_id_sent_with_an_ending_added():             # rules() "ids" (A-110-4: as typed)
     m = fresh()
     keep = m.respond
 
     def respond(p):
         st, hd, b = keep(p)
-        if st == 302:
-            hd = dict(hd, Location=hd["Location"].replace(".json", "").replace("%2Ejson", ""))
+        if st == 302 and p.startswith("/search.json"):
+            hd = dict(hd, Location=hd["Location"] + ".json")
         return st, hd, b
     m.respond = respond
-    caught(m, "not sent to the lookup's data")
+    caught(m, "not sent to the lookup as it was typed")
 
 
 @needs_build
@@ -288,3 +288,23 @@ def test_damage_the_page_says_its_own_reason():                # the page and th
         return d
     m.answer_data = answer_data
     caught(m, "is not the rule's")
+
+
+@needs_build
+def test_damage_question_words_said_to_be_in_names():          # rules() "other" (A-110-5)
+    m = fresh()
+    keep = m.not_listed
+    m.not_listed = lambda d: keep(d) if d["not_read"] else "Each word typed is in a name. " + keep(d)
+    caught(m, "though they are question words")
+
+
+@needs_build
+def test_damage_near_shows_names_of_the_attempts_listed():     # rules() "near" (A-110-1)
+    m = fresh()
+    keep = m.near
+
+    def near(words, exclude=frozenset()):
+        listed = {i for n in exclude for i in m.NAMES[n]["ids"]}
+        return keep(words, exclude) + [n for n, nm in enumerate(m.NAMES) if n not in exclude and listed & set(nm["ids"])]
+    m.near = near
+    caught(m, "which holds none of its words")

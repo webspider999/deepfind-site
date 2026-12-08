@@ -719,6 +719,10 @@ def rule_tests(smod, records: list) -> dict:
 
     def t_other():
         errs = []
+        for q in ("what was tried", "has anything been tried?", "the", "which trials"):
+            d = smod.answer_data(q)
+            if d["why_none"] and "in a name" in d["why_none"]:
+                errs.append(f"search: {q!r} says its words are in a name, though they are question words (A-110-5)")
         for p in smod.POPULATION_WORDS:
             d = smod.answer_data(f"zzunread in {p} with zzother")
             if p in [x.casefold() for x in d["not_read"]]:
@@ -745,13 +749,16 @@ def rule_tests(smod, records: list) -> dict:
             for q in (n["name"] + " +", n["name"] + " -", "+" + n["name"]):
                 if _ids(smod, q):
                     errs.append(f"search: {q!r} lists attempts though the sign is in no name")
-        for n in names:                                # a joiner: between a letter and a digit ignored, else a word end
+        for n in names:                                # a joiner between two letters or digits ends a word
             for w in n["written"]:
                 for m in re.finditer(r"(?<=[^\W_])[-/\u2010-\u2014](?=[^\W_])", w):
-                    l, r_ = w[m.start() - 1], w[m.end()]
-                    q = w[:m.start()] + ("" if l.isdigit() != r_.isdigit() else " ") + w[m.end():]
+                    q = w[:m.start()] + " " + w[m.end():]
                     if not set(n["ids"]) <= {i for v in _ids(smod, q).values() for i in v}:
                         errs.append(f"search: {q!r} does not list {w!r}, as the joiner rule says it reads it")
+                    joined = w[:m.start()] + w[m.end():]
+                    if set(n["ids"]) & {i for v in _ids(smod, joined).values() for i in v} and \
+                            smod.key(joined) not in [tuple(f) for f in n["forms"]] and len(smod.key(w)) > 1:
+                        errs.append(f"search: {joined!r} lists {w!r}, though the rule says the joiner ends a word")
         return errs
 
     def t_forms():
@@ -789,16 +796,11 @@ def rule_tests(smod, records: list) -> dict:
                   "nucleos(t)ide analogue", "NSCLC"]:
             r = smod.read(q)
             rest = [w for w in r["words"] if w not in smod.QUESTION_WORDS and len(w) > 1]
-            rest += [w for g in r["groups"] for n in g for f in smod.NAMES[n]["forms"] for w in f if len(w) > 1]
-            listed = {i for g in r["groups"] for n in g for i in smod.NAMES[n]["ids"]}
             for n in r["near"]:
                 fs = [tuple(f) for f in smod.NAMES[n]["forms"]]
-                if not any(w in f for f in fs for w in rest) and not listed & set(smod.NAMES[n]["ids"]):
+                if not any(w in f for f in fs for w in rest):
                     errs.append(f"search: {q!r} shows {smod.NAMES[n]['name']!r}, which holds none of its words")
-        r = smod.read("NSCLC")                         # a name read: runs of two words or more, never "recurrent" alone
-        if any("Myeloid" in smod.NAMES[n]["name"] or smod.NAMES[n]["name"].startswith("Small") for n in r["near"]):
-            errs.append("search: 'NSCLC' shows myeloid leukemia or small cell names, through part of the name it read")
-        for q, want in (("AML", "Acute Myeloid Leukemia"), ("has sorafenib been tried", "sorafenib tosylate")):
+        for q, want in (("has sorafenib been tried", "sorafenib tosylate"), ("sorafenib tosylate", "Sorafenib")):
             if want.casefold() not in [smod.NAMES[n]["name"].casefold() for n in smod.read(q)["near"]]:
                 errs.append(f"search: {q!r} does not show {want!r}, which holds the words of the name it read")
                 if any(n in g for g in r["groups"]):
@@ -814,9 +816,11 @@ def rule_tests(smod, records: list) -> dict:
         for q in ("sorafenib", "DFS", "dfs 2", "NCT", "ivacaftor in dF508 cystic fibrosis", "NCT 01348503"):
             if smod.respond("/search?q=" + quote(q))[0] != 200:
                 errs.append(f"search: {q!r} is sent to the lookup, though the rule's ID shape is not in it")
-        st, hd, _ = smod.respond("/search.json?q=" + quote("DF000000000389"))
-        if not hd.get("Location", "").endswith(quote(".json")) and not hd.get("Location", "").endswith(".json"):
-            errs.append("search: /search.json with an ID is not sent to the lookup's data")
+        for path in ("/search", "/search.json"):         # as typed, from the page and from the data alike (A-110-4)
+            q = "is DF000000010671 a failure?"
+            st, hd, _ = smod.respond(f"{path}?q=" + quote(q))
+            if hd.get("Location") != "/lookup?id=" + quote(q):
+                errs.append(f"search: {path} with an ID is not sent to the lookup as it was typed")
         return errs
 
     def t_cut():                                       # the number the sentence states, not the code's constant
