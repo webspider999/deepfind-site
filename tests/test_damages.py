@@ -149,8 +149,8 @@ CODE = [
      "'NCT00023881' answers 200"),
     # the port of the design's bar, Menu, footer, /bulk and /where-to-publish (6 Dec 2026): a page listed that does not
     # exist, a page that loses its Menu, and a list of journals left past its recheck
-    ("D44", "L-page-46", lambda d: edit(d / "sitenav.py", '("Find", [("Library", "/r"), ("Look up an ID", "/lookup")]),',
-        '("Find", [("Search", "/search"), ("Library", "/r"), ("Look up an ID", "/lookup")]),'), "which this site does not serve"),
+    ("D44", "L-page-46", lambda d: edit(d / "sitenav.py", '("Every name the search reads", "/names")]),',
+        '("Every name the search reads", "/names"), ("Guide", "/guide")]),'), "which this site does not serve"),
     ("D45", "L-page-46", lambda d: edit(d / "render.py", "{sitenav.menu()}\n</body>", "</body>"), "Menu panels"),
     ("D46", "L-page-46", lambda d: edit(d / "publish.py", "CHECKED = datetime.date(2026, 12, 3)", "CHECKED = datetime.date(2026, 5, 1)"),
      "recheck every entry"),
@@ -228,8 +228,8 @@ OUT = [
      "does not carry robots"),
     ("D19", "L-check-32", lambda d: edit(d / "public" / "index.html", "</main>",
         "<p>Every record is at www.deepfind.com/records/all.</p></main>"), "every address here is written"),
-    ("D20", "L-check-32", lambda d: edit(d / "public" / "llms.txt", "There is no search",
-        "Records are also at deepfind.com/r/all.json. There is no search"), "every address here is written"),
+    ("D20", "L-check-32", lambda d: edit(d / "public" / "llms.txt", "How DeepFind's search reads",
+        "Records are also at deepfind.com/r/all.json. How DeepFind's search reads"), "every address here is written"),
     # the seventh blind read's damages that went unseen (A-91, 6 Dec 2026)
     ("D28", "L-check-34", lambda d: edit(d / "public" / "r" / f"{UNCLEAR_ONE}.txt",
         r'Its answer to "Does it count against the claim\?" (?:may be|is)[^.]*\.', "", regex=True), "does not say the answer"),
@@ -367,10 +367,10 @@ OUT = [
      "page title is not what happened"),
     ("S13", "L-page-14", lambda d: edit(page(LATE)(d), r'"name": "[^"]*?\. Claim tested: ', '"name": "', regex=True),
      "JSON-LD name"),
-    ("S14", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "There is no search",
-        "The field after counts_against_claim says who judged it. There is no search"), "differs from site-text.txt"),
-    ("S15", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "There is no search",
-        "`transferability` names who judged it. There is no search"), "differs from site-text.txt"),
+    ("S14", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "How DeepFind's search reads",
+        "The field after counts_against_claim says who judged it. How DeepFind's search reads"), "differs from site-text.txt"),
+    ("S15", "L-page-25", lambda d: edit(d / "public" / "llms.txt", "How DeepFind's search reads",
+        "`transferability` names who judged it. How DeepFind's search reads"), "differs from site-text.txt"),
     ("S16", "L-check-23", lambda d: (lambda f: f.write_bytes(f.read_bytes().replace(b'"title"', b'"title" ', 1)))(
         d / "public" / "schema" / "negative-result-record" / "0.1.json"), "schema is not served at its own $id"),
     ("S30", "L-check-20", lambda d: (lambda f: (f.write_bytes(f.read_bytes().replace(b"was terminated", b"was completed", 1)),

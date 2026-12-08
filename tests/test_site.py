@@ -97,7 +97,7 @@ def get(path):
 def test_lookup_alone_is_the_form():
     status, headers, body = get("/lookup")
     assert status == 200 and '<form class="ask" action="/lookup"' in body
-    assert '<a href="/lookup" aria-current="page">Look up an ID</a>' in body           # in the Menu (6 Dec 2026)
+    assert ">Look up an ID</a>" not in body.split('<div id="dmenu"')[1]   # in no Menu since Day 11 (request 49)
     assert '<a class="back" href="/">Back to DeepFind</a>' in body and '<nav class="fnav"' in body
     assert '<link rel="canonical" href="https://deepfind.com/lookup">' in body
 
@@ -443,6 +443,10 @@ def test_a_record_at_version_2_is_served_with_its_earlier_version_kept(tmp_path,
     s = fn.read_text(encoding="utf-8")
     a, b = s.index(build.FUNCTION_START), s.index(build.FUNCTION_END) + len(build.FUNCTION_END)
     fn.write_text(s[:a] + build.function_block(store) + s[b:], encoding="utf-8")
+    fn = here / "api" / "search.py"                   # the search's index for this store too (Day 11)
+    s = fn.read_text(encoding="utf-8")
+    a, b = s.index(build.SEARCH_START), s.index(build.SEARCH_END) + len(build.SEARCH_END)
+    fn.write_text(s[:a] + build.search_block(store) + s[b:], encoding="utf-8")
     monkeypatch.setattr(check_site, "HERE", here)
     assert check_site.check(store, out) == []
     page = (out / "r" / f"{V2_ID}.html").read_text(encoding="utf-8")
@@ -542,6 +546,7 @@ def test_a_stale_issued_list_stops_the_build(site, tmp_path, monkeypatch):
     src, k = re.subn(r"^ISSUED = .*$", "ISSUED = [(3, 4)]", (ROOT / "api" / "lookup.py").read_text(), flags=re.M)
     assert k == 1
     (fake / "api" / "lookup.py").write_text(src)
+    shutil.copy(ROOT / "api" / "search.py", fake / "api" / "search.py")   # the search function (Day 11)
     monkeypatch.setattr(check_site, "HERE", fake)
     assert any("ISSUED holds" in e for e in check_site.check(STORE, out))
 
@@ -643,6 +648,7 @@ def test_check_site_reads_the_value_python_uses(site, tmp_path, monkeypatch):
     fake = tmp_path / "site"
     (fake / "api").mkdir(parents=True)
     (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text() + "\nISSUED = [(3, 4)]\n")
+    shutil.copy(ROOT / "api" / "search.py", fake / "api" / "search.py")   # the search function (Day 11)
     shutil.copy(ROOT / "build.py", fake / "build.py")
     shutil.copy(ROOT / "render.py", fake / "render.py")
     shutil.copy(ROOT / "launch.json", fake / "launch.json")
@@ -657,6 +663,7 @@ def test_check_site_checks_the_functions_footer_and_hint(site, tmp_path, monkeyp
     fake = tmp_path / "site"
     (fake / "api").mkdir(parents=True)
     (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text().replace("every swap", "almost every swap", 1))
+    shutil.copy(ROOT / "api" / "search.py", fake / "api" / "search.py")   # the search function (Day 11)
     monkeypatch.setattr(check_site, "HERE", fake)
     assert any("run build.py --function" in e for e in check_site.check(STORE, out))
 
@@ -672,6 +679,7 @@ def test_check_site_checks_the_function_as_python_serves_it(site, tmp_path, monk
     fake = tmp_path / "site"
     (fake / "api").mkdir(parents=True)
     (fake / "api" / "lookup.py").write_text((ROOT / "api" / "lookup.py").read_text() + "\n" + change + "\n")
+    shutil.copy(ROOT / "api" / "search.py", fake / "api" / "search.py")   # the search function (Day 11)
     for f in ("build.py", "render.py", "launch.json"):
         shutil.copy(ROOT / f, fake / f)
     (fake / "negative-result-record").symlink_to(ROOT / "negative-result-record")
@@ -877,7 +885,7 @@ def test_the_approved_text_holds_for_any_store(site):
 # Seventh check of 3 Dec 2026: fixed numbers, generated words, templates and every string are approved
 @needs_store
 @pytest.mark.parametrize("where,old,new", [
-    ("index.html", "DF and 12 digits", "DF and 10 digits"),
+    ("404.html", "DF and 12 digits", "DF and 10 digits"),
     ("index.html", "CC BY 4.0", "CC BY 2.0"),
     ("r/index.html", "from 1 (one depositor", "from 1 (one checked depositor"),
     ("index.html", "</svg>", "<text>peer-reviewed</text></svg>"),
@@ -913,6 +921,7 @@ def test_generated_and_template_words_need_approval(site, tmp_path, monkeypatch,
         shutil.copy(ROOT / f, fake / f) if (fake / f).parent.exists() else (fake.mkdir(exist_ok=True), shutil.copy(ROOT / f, fake / f))
     (fake / "api").mkdir(exist_ok=True)
     shutil.copy(ROOT / "api" / "lookup.py", fake / "api" / "lookup.py")
+    shutil.copy(ROOT / "api" / "search.py", fake / "api" / "search.py")   # the search function (Day 11)
     (fake / "negative-result-record").symlink_to(ROOT / "negative-result-record")
     (fake / "static").symlink_to(ROOT / "static")
     t = (fake / source).read_text()
@@ -1035,6 +1044,7 @@ def test_every_template_string_needs_approval(tmp_path, monkeypatch, source, old
         shutil.copy(ROOT / f, fake / f)
     (fake / "api").mkdir()
     shutil.copy(ROOT / "api" / "lookup.py", fake / "api" / "lookup.py")
+    shutil.copy(ROOT / "api" / "search.py", fake / "api" / "search.py")   # the search function (Day 11)
     (fake / "negative-result-record").symlink_to(ROOT / "negative-result-record")
     (fake / "static").symlink_to(ROOT / "static")
     t = (fake / source).read_text()
@@ -1122,7 +1132,7 @@ def test_the_check_catches_damage_to_the_machine_files(site, tmp_path, damage, e
     elif damage == "robots_disallows":
         robots.write_text(robots.read_text() + "Disallow: /r/\n")
     elif damage == "llms_dead_link":
-        llms.write_text(llms.read_text() + "\n- [Search](https://deepfind.com/search): search records\n")
+        llms.write_text(llms.read_text() + "\n- [Guide](https://deepfind.com/guide): how to read records\n")
     elif damage == "llms_off_site_link":
         llms.write_text(llms.read_text() + "\n- [Mirror](https://example.org/deepfind): a copy\n")
     elif damage == "llms_no_h1":
@@ -1182,7 +1192,7 @@ def test_the_machine_files_say_only_what_the_site_serves(site):
     assert check_site.check_machine_files(out, {p.stem: (p, json.loads(p.read_text())) for p in (STORE / "records").rglob("*.json")}) == []
     # nothing on the page for programs promises what is not built: no search API, no key, no snapshot yet
     api = (out / "api.html").read_text()
-    assert "There is no search for programs yet" in api and "snapshot" not in api.lower() and "DOI" not in api
+    assert "/search.json?q=" in api and "snapshot" not in api.lower() and "DOI" not in api
 
 
 # The blind read of Day 10 (A-83, 5 Dec 2026): what it found, each a damage the check must now catch.
@@ -1212,7 +1222,7 @@ def test_the_check_catches_what_the_blind_read_found(site, tmp_path, damage, exp
     elif damage == "credit_wrong_address":
         llms.write_text(llms.read_text().replace(f"/r/{rid}\"", f"/r/{id_of(4)}\"", 1))
     elif damage == "llms_bare_dead_url":
-        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/search for more.\n")
+        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/guide for more.\n")
     elif damage == "llms_field_after":
         llms.write_text(llms.read_text() + "\nThe field after it says who judged that.\n")
     elif damage == "llms_no_coverage":

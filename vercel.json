@@ -203,6 +203,14 @@
     {
       "source": "/r/:id+",
       "destination": "/api/lookup?missing=1&id=:id+"
+    },
+    {
+      "source": "/search",
+      "destination": "/api/search"
+    },
+    {
+      "source": "/search.json",
+      "destination": "/api/search"
     }
   ],
   "headers": [
@@ -273,6 +281,10 @@
   ],
   "functions": {
     "api/lookup.py": {
+      "maxDuration": 10,
+      "excludeFiles": "{public,_records,_pydeps,negative-result-record,tests,static}/**"
+    },
+    "api/search.py": {
       "maxDuration": 10,
       "excludeFiles": "{public,_records,_pydeps,negative-result-record,tests,static}/**"
     }

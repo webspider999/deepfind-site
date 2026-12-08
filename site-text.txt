@@ -9,6 +9,7 @@ fonts/OFL.txt
 index.html
 known-problems.json
 llms.txt
+names.html
 r/index.html
 robots.txt
 schema/negative-result-record/0.1.json
@@ -93,12 +94,21 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .site a.back:hover{background:rgba(23,27,43,.06)}
 .site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
 .site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:699px){
 .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
 .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
 .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
 .site .dbtn{order:2}
+.site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
 }
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
 @media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
 footer .fnav ul{list-style:none;margin:0;padding:0}
 footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
@@ -262,9 +272,11 @@ main{overflow-wrap:anywhere}
 <h2>Find
 </h2>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -317,9 +329,11 @@ main{overflow-wrap:anywhere}
 <p>Find
 </p>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -433,12 +447,21 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .site a.back:hover{background:rgba(23,27,43,.06)}
 .site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
 .site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:699px){
 .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
 .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
 .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
 .site .dbtn{order:2}
+.site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
 }
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
 @media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
 footer .fnav ul{list-style:none;margin:0;padding:0}
 footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
@@ -571,7 +594,15 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+</svg></a>
+<form class="ps" action="/search" method="get" role="search">
+<input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">
+<button type="submit" aria-label="Search" title="Search">
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 16.6V4.4M4.8 9.6L10 4.4l5.2 5.2"/>
+</svg>
+</button>
+</form><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
 <button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
 <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
 <path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
@@ -762,8 +793,61 @@ main{overflow-wrap:anywhere}
 </dd>
 </div>
 </dl>
-<p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.
+<h2>Search
+</h2>
+<dl class="rows">
+<div>
+<dt><code>/search.json?q=&lt;question&gt;</code>
+</dt>
+<dd>The search's answer as data: what it read, what it did not, the attempts listed with what each tested and studied, the names with the words typed, and the rules. <code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a>
+</dd>
+</div>
+<div>
+<dt><code>/names.json</code>
+</dt>
+<dd>Every name the search reads, with its kind and the IDs of its attempts (also <code>/names.txt</code>, and <a href="/names">/names</a> for people). Send a name exactly as written there.
+</dd>
+</div>
+</dl>
+<p>How DeepFind's search reads a question:
 </p>
+<ul class="plain">
+<li>The search reads names only as DeepFind&#x27;s records write them: what an attempt tested; what that was compared with, added to or given with; and the conditions its trial&#x27;s registry entry lists, which the answers call what it studied.
+</li>
+<li>It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.
+</li>
+<li>Around the names it reads only these words: a, an, any, anybody, anyone, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition.
+</li>
+<li>If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not one name, nor one pair of names of the same attempt.
+</li>
+<li>Capital letters, accents, the marks ™, ® and ©, brackets and these marks are ignored: , . ; : &#x27; &quot; ‘ ’ “ ” ? !; so is a hyphen, dash or slash between two letters or digits. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
+</li>
+<li>A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”).
+</li>
+<li>It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
+</li>
+<li>Below each answer it shows other names in DeepFind&#x27;s records that hold the words typed, apart from the words in the list above: from the left, the names holding the longest run of those words, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
+</li>
+<li>A question holding DF followed by a digit (spaces or dashes between them allowed), or NCT followed by eight digits, goes to the ID lookup, which answers it.
+</li>
+<li>Only the first 300 characters of a question are read.
+</li>
+<li>Every name the search reads is listed at /names, and as data at /names.json and /names.txt.
+</li>
+</ul>
+<p>What it answers, run on this build:
+</p>
+<ul class="plain">
+<li><code>has sorafenib been tried</code>:
+<N> attempts tested Sorafenib.
+</li>
+<li><code>sorafenib in patients with hepatocellular carcinoma</code>: 1 attempt tested Sorafenib and studied Hepatocellular Carcinoma.
+</li>
+<li><code>viral pneumonia</code>: 1 attempt studied Pneumonia, Viral.
+</li>
+<li><code>HCC after sorafenib</code>: No attempt is listed. The search did not read: “HCC”, “after”. This says nothing about whether it was tried.
+</li>
+</ul>
 <h2>Using the records
 </h2>
 <p>These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
@@ -787,9 +871,11 @@ main{overflow-wrap:anywhere}
 <h2>Find
 </h2>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -842,9 +928,11 @@ main{overflow-wrap:anywhere}
 <p>Find
 </p>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -962,12 +1050,21 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .site a.back:hover{background:rgba(23,27,43,.06)}
 .site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
 .site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:699px){
 .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
 .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
 .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
 .site .dbtn{order:2}
+.site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
 }
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
 @media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
 footer .fnav ul{list-style:none;margin:0;padding:0}
 footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
@@ -1130,7 +1227,15 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+</svg></a>
+<form class="ps" action="/search" method="get" role="search">
+<input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">
+<button type="submit" aria-label="Search" title="Search">
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 16.6V4.4M4.8 9.6L10 4.4l5.2 5.2"/>
+</svg>
+</button>
+</form><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
 <button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
 <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
 <path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
@@ -1267,9 +1372,11 @@ records = [json.loads(line) for line in f]</code>
 <h2>Find
 </h2>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -1322,9 +1429,11 @@ records = [json.loads(line) for line in f]</code>
 <p>Find
 </p>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -1516,12 +1625,21 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .site a.back:hover{background:rgba(23,27,43,.06)}
 .site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
 .site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:699px){
 .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
 .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
 .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
 .site .dbtn{order:2}
+.site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
 }
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
 @media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
 footer .fnav ul{list-style:none;margin:0;padding:0}
 footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
@@ -1675,19 +1793,18 @@ main{overflow-wrap:anywhere}
 <N> trials and made
 <N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 7 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </p>
-<label class="asklabel" for="id">Look up a DeepFind ID
-</label>
-<form class="ask" action="/lookup" method="get" role="search">
-<input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="
-<ID>" value="">
-<button type="submit">Look up
+<form class="ask" action="/search" method="get" role="search">
+<input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">
+<button type="submit">Search
 </button>
 </form>
-<p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.
+<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a>
 </p>
 <ul class="doors">
 <li><a href="/r"><b>The library</b><span>Every issued record,
 <N> so far, each line its first sentence.</span></a>
+</li>
+<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested and the conditions they studied, as the records write them.</span></a>
 </li>
 <li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a>
 </li>
@@ -1701,9 +1818,11 @@ main{overflow-wrap:anywhere}
 <h2>Find
 </h2>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -1756,9 +1875,11 @@ main{overflow-wrap:anywhere}
 <p>Find
 </p>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -2853,7 +2974,29 @@ A DeepFind ID is DF and 12 digits: a running number of ten digits, then two chec
 Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record
 <ID>, https://deepfind.com/r/
 <ID>". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
-There is no search for programs yet: to find records on a topic, read the library or the file of every record.
+How DeepFind's search reads a question:
+- The search reads names only as DeepFind's records write them: what an attempt tested; what that was compared with, added to or given with; and the conditions its trial's registry entry lists, which the answers call what it studied.
+- It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.
+- Around the names it reads only these words: a, an, any, anybody, anyone, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition.
+- If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not one name, nor one pair of names of the same attempt.
+- Capital letters, accents, the marks ™, ® and ©, brackets and these marks are ignored: , . ; : ' " ‘ ’ “ ” ? !; so is a hyphen, dash or slash between two letters or digits. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
+- A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”).
+- It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
+- Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above: from the left, the names holding the longest run of those words, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
+- A question holding DF followed by a digit (spaces or dashes between them allowed), or NCT followed by eight digits, goes to the ID lookup, which answers it.
+- Only the first 300 characters of a question are read.
+- Every name the search reads is listed at /names, and as data at /names.json and /names.txt.
+What it answers, run on this build:
+- `has sorafenib been tried`:
+<N> attempts tested Sorafenib.
+- `sorafenib in patients with hepatocellular carcinoma`: 1 attempt tested Sorafenib and studied Hepatocellular Carcinoma.
+- `viral pneumonia`: 1 attempt studied Pneumonia, Viral.
+- `HCC after sorafenib`: No attempt is listed. The search did not read: “HCC”, “after”. This says nothing about whether it was tried.
+## Search
+- [Search as data](https://deepfind.com/search.json?q=Sorafenib): `/search.json?q=
+<question>`, the same answer as the page `/search?q=
+<question>`
+- [Every name the search reads](https://deepfind.com/names.json): `/names.json` (and `/names.txt`); send a name exactly as written there
 ## A record
 - [A record as data](https://deepfind.com/r/
 <ID>.json): `/r/
@@ -2886,19 +3029,17 @@ There is no search for programs yet: to find records on a topic, read the librar
 - [The JSON Schema](https://deepfind.com/schema/negative-result-record/0.1.json): the schema every record validates against, at its own `$id`
 - [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
 
-## /r/index.html
+## /names.html
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The library:
-<N> records | DeepFind, the library of failed attempts
+<title>Every name the search reads | DeepFind
 </title>
-<meta name="description" content="Every record DeepFind has issued:
-<N> so far.">
+<meta name="description" content="Every name DeepFind&#x27;s search reads: 583 names of what attempts tested and the conditions they studied.">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://deepfind.com/r">
+<link rel="canonical" href="https://deepfind.com/names">
 <style>
 @font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
 :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
@@ -2967,12 +3108,21 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .site a.back:hover{background:rgba(23,27,43,.06)}
 .site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
 .site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:699px){
 .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
 .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
 .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
 .site .dbtn{order:2}
+.site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
 }
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
 @media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
 footer .fnav ul{list-style:none;margin:0;padding:0}
 footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
@@ -3105,7 +3255,15 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+</svg></a>
+<form class="ps" action="/search" method="get" role="search">
+<input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">
+<button type="submit" aria-label="Search" title="Search">
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 16.6V4.4M4.8 9.6L10 4.4l5.2 5.2"/>
+</svg>
+</button>
+</form><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
 <button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
 <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
 <path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
@@ -3115,16 +3273,35 @@ main{overflow-wrap:anywhere}
 </button>
 </header>
 <main>
-<h1 class="big">The library
+<h1 class="big">Every name the search reads
 </h1>
-<p class="lede">Every record DeepFind has issued:
-<HOLDINGS>. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
-<N> trials and made
-<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Since then 66 have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov mapper 0.13.1 in a later run (which read
-<N> trials and made
-<N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 7 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
+<p class="lede">583 names, as DeepFind's records write them. Each opens its attempts. As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.
 </p>
-<ROWS>
+<h2>What an attempt tested (264)
+</h2>
+<ul class="plain">
+<NAMES>
+</ul>
+<h2>What the tested treatment was compared with (2)
+</h2>
+<ul class="plain">
+<NAMES>
+</ul>
+<h2>What the tested treatment was added to (12)
+</h2>
+<ul class="plain">
+<NAMES>
+</ul>
+<h2>What the tested treatment was given with (1)
+</h2>
+<ul class="plain">
+<NAMES>
+</ul>
+<h2>Conditions studied (304)
+</h2>
+<ul class="plain">
+<NAMES>
+</ul>
 </main>
 <footer>
 <nav class="fnav" aria-label="Everything on DeepFind">
@@ -3132,9 +3309,11 @@ main{overflow-wrap:anywhere}
 <h2>Find
 </h2>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -3187,9 +3366,370 @@ main{overflow-wrap:anywhere}
 <p>Find
 </p>
 <ul>
+<li><a href="/search">Search</a>
+</li>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/names" aria-current="page">Every name the search reads</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>Share a failed attempt
+</p>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>For programs and AI
+</p>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div class="dg">
+<p>About
+</p>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+</body>
+</html>
+
+## /r/index.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The library:
+<N> records | DeepFind, the library of failed attempts
+</title>
+<meta name="description" content="Every record DeepFind has issued:
+<N> so far.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://deepfind.com/r">
+<style>
+@font-face{font-family:"DeepFind Sans";src:url("/fonts/DeepFindSans.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--fg:#1a1a1a;--muted:#5d5d5d;--line:#e3e3e0;--bg:#fff;--soft:#f6f6f3;--accent:#0b5cad;--warn:#b3261e;--star:#cfd3dc}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a9a9a9;--line:#343434;--bg:#121212;--soft:#1c1c1c;--accent:#86bdf5;--warn:#f2b8b5;--star:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 "DeepFind Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,footer{max-width:44rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+.bn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+article{overflow-wrap:anywhere}
+h1{font-size:1.45rem;line-height:1.38;font-weight:650;margin:1.75rem 0 1.25rem}
+h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:2.2rem 0 .5rem}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:3px solid var(--muted);padding:.55rem .8rem;margin:0 0 1.25rem;font-size:.92rem}
+.note.withdrawn{border-left-color:var(--warn)}
+.note.corrected{border-left-color:var(--accent)}
+article.earlier{border-left:3px dashed var(--accent);padding-left:1rem}
+.versions li{margin:0 0 1rem}.versions .why{margin:.3rem 0}.versions del{background:#fde8e8;color:#8a1c1c}
+.versions ins{background:#e6f4ea;text-decoration:underline;color:#14532d}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}.versions .was{color:var(--muted)}
+dl{margin:0}
+dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{margin:0}
+small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.1rem 0}
+.trust div{padding:.55rem 0 .6rem;min-width:0}
+.trust dt{font-size:.7rem}
+.trust dd{margin-top:.1rem;font-weight:600;font-size:.93rem}
+.trust small{font-size:.78rem;line-height:1.35}
+.trust a{overflow-wrap:anywhere}
+.trust a.sid{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-weight:500}
+.scale{display:flex;gap:2px;margin:.22rem 0 .12rem}
+.scale i{width:.82rem;height:.82rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.scale i.on{background:var(--fg)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:1.1rem 0 0}
+.answers.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem .8rem;overflow-wrap:anywhere}
+.answers dt{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent)}
+.answers dd{margin-top:.22rem;font-size:1.05rem;line-height:1.3;font-weight:650}
+.answers small{margin-top:.3rem;font-size:.8rem;line-height:1.4}
+.answers div.wide{grid-column:1/-1;padding:.65rem .9rem .75rem}
+.answers div.wide dd{margin-top:.2rem;font-size:.93rem;line-height:1.5;font-weight:400}
+.rows{margin-top:.25rem}
+.rows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows dt{padding-top:.2rem}
+.rows dt,.rows dd{min-width:0}
+blockquote{margin:0;padding:.4rem 0 .4rem 1rem;border-left:3px solid var(--line);font-size:1.06rem}
+p{margin:.25rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:normal;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1rem}
+ul.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+ul.tags li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;font-size:.86rem}
+.tail{margin-top:2.8rem;border-top:1px solid var(--line);font-size:.92rem}
+.tailh{margin:1.1rem 0 0;font-size:1rem;font-weight:650}
+.tail h2{margin-top:1.5rem}
+.tail .rows div{grid-template-columns:9.5rem minmax(0,1fr);padding:.4rem 0}
+.cite{background:var(--soft);padding:.6rem .8rem;border-radius:6px}
+.citenote{margin:.4rem 0 0;font-size:.84rem;color:var(--muted)}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+@media (max-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.answers,.answers.four{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rows div,.tail .rows div{grid-template-columns:minmax(0,1fr);gap:.1rem}h1{font-size:1.3rem}}
+:root{--brand:#3558d6;--dm-bg:var(--bg);--dm-fg:var(--fg);--dm-mute:var(--muted);--dm-line:var(--line);--dm-btn:var(--bg)}
+.site{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.site a.home{display:block;line-height:0;flex:none;color:var(--fg);text-decoration:none}
+.site .sp{flex:1 1 0;min-width:0}
+.site .logo{display:block;height:43.8px;width:auto;overflow:visible;position:relative;top:3px}
+.site a.back{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;color:var(--brand);text-decoration:none;white-space:nowrap}
+.site a.back:hover{background:rgba(23,27,43,.06)}
+.site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (max-width:699px){
+.site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
+.site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
+.site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
+.site .dbtn{order:2}
+.site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
+}
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
+@media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
+footer .fnav ul{list-style:none;margin:0;padding:0}
+footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+footer .fnav h2{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);font-weight:650}
+footer .fnav li{margin:.28rem 0;line-height:1.35}
+footer .fnav a{color:var(--muted);text-decoration:none}
+footer .fnav a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:640px){footer .fnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbtn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:56px;height:42px;margin:0;padding:0;border:0;border-radius:999px;background:var(--dm-glass,rgba(255,255,255,.55));color:var(--dm-ink,#1c2a80);box-shadow:inset 0 0 0 1px var(--dm-edge,rgba(255,255,255,.95)),0 4px 16px rgba(30,60,110,.13);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font:inherit;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.dbtn:hover{background:var(--dm-glass-h,rgba(255,255,255,.86))}
+.dbtn:active{transform:scale(.96)}
+.dbtn svg,.dmenu .dx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.dbtn svg{overflow:visible}
+.dbtn svg path{transform-box:fill-box;transform-origin:center}
+.dbtn:hover svg path{animation:dm-ripple .9s ease-in-out infinite}
+.dbtn:hover svg path:nth-child(2){animation-delay:.15s}
+.dbtn:hover svg path:nth-child(3){animation-delay:.3s}
+@keyframes dm-ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.dbtn:focus-visible{outline:2.5px solid var(--dm-brand,#3558d6);outline-offset:3px}
+.dmenu :focus-visible{outline:2px solid var(--dm-brand,#3558d6);outline-offset:2px}
+.dmenu{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--dm-fg,#161b2b);overflow:clip;display:block;visibility:hidden;pointer-events:none;transition:visibility 0s linear .42s}
+.dmenu:popover-open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.dmenu::backdrop{background:transparent}
+.dmenu .scrim{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(14,20,36,.32);opacity:0;cursor:default;transition:opacity .42s cubic-bezier(.37,0,.63,1)}
+.dmenu:popover-open .scrim{opacity:1;transition-duration:.46s}
+.dmenu .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(23rem,calc(100vw - 3.25rem));overflow:auto;overscroll-behavior:contain;padding:12px 30px 36px;background:var(--dm-bg,#fff);box-shadow:-20px 0 52px rgba(14,20,36,.16);transform:translateX(100%);transition:transform .42s cubic-bezier(.37,0,.63,1);text-align:left}
+.dmenu:popover-open .dpanel{transform:none;transition-duration:.46s}
+.dmenu .dhead{display:flex;justify-content:flex-end;margin:0 -16px 0 0}
+.dmenu .dx{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--dm-soft,rgba(22,27,43,.06));color:var(--dm-fg,#161b2b);cursor:pointer;transition:background .15s}
+.dmenu .dx:hover{background:var(--dm-soft-h,rgba(22,27,43,.12))}
+.dmenu .dg p{margin:20px 0 4px;font-size:11.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--dm-mute,#5d6781)}
+.dmenu .dg:first-of-type p{margin-top:6px}
+.dmenu ul{list-style:none;margin:0;padding:0}
+.dmenu li{margin:0}
+.dmenu a{display:block;padding:9px 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--dm-fg,#161b2b);text-decoration:none;cursor:pointer}
+.dmenu a:hover{color:var(--dm-brand,#3558d6)}
+.dmenu a[aria-current]{color:var(--dm-brand,#3558d6);font-weight:650}
+@media (max-width:420px){.dbtn{width:54px;height:40px}.dmenu .dpanel{padding:10px 24px 32px}.dmenu .dhead{margin-right:-12px}}
+@media (prefers-reduced-motion:reduce){.dbtn{transition:none}.dbtn:active{transform:none}.dbtn:hover svg path{animation:none}.dmenu .dpanel{transform:none;opacity:0;transition:opacity .42s cubic-bezier(.37,0,.63,1)}.dmenu:popover-open .dpanel{opacity:1;transition-duration:.46s}}
+.big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem}
+.ask{display:flex;gap:.5rem;margin:1.2rem 0 0}
+.ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem}
+.ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6}
+.ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap}
+.ask button:hover{background:#2a47b3}
+.asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem}
+.asklabel+.ask{margin-top:.55rem}
+.hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)}
+.answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.answer b{display:block;font-size:1.05rem}
+.doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)}
+.doors a:hover{border-color:#3558d6}
+.doors b{display:block;font-weight:650;color:var(--accent)}
+.doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem}
+.hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}
+.hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)}
+.hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5}
+.hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em}
+.meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
+.meta .k{color:var(--fg);font-weight:600}
+.go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
+.go a.btn:hover{background:#2a47b3}
+.go span{color:var(--muted);font-size:.93rem}
+.hash{font-size:.82rem;word-break:break-all}
+main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+main pre code{font-size:1em}
+ul.plain{margin:.55rem 0 0;padding-left:1.15rem}
+ul.plain li{margin:.35rem 0}
+.meta .t{display:inline-flex;align-items:center;gap:.3rem}
+.meta code{font-size:.8rem}
+.stars{display:inline-flex;gap:1px}
+.stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)}
+.stars i.on{background:var(--fg)}
+main{overflow-wrap:anywhere}
+@media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
+@media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
+</style>
+</head>
+<body>
+<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-193.04 -210 984.04 320" class="logo" aria-hidden="true" focusable="false">
+<g transform="translate(-119.52 -169.64) rotate(0 0 99.82) scale(1.24)">
+<g fill="none" stroke="#3558d6" stroke-width="18" stroke-linecap="round">
+<path d="M-39 96V138">
+</path>
+<path d="M-13 96V152">
+</path>
+<path d="M13 96V152">
+</path>
+<path d="M39 96V138">
+</path>
+</g>
+<path d="M-48 102V48A48 48 0 0 1 0 0H0A48 48 0 0 1 48 48V102Z" fill="#3558d6">
+</path>
+<ellipse cx="-18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+<ellipse cx="18" cy="61.92" rx="9.5" ry="12.5" fill="#ffffff">
+</ellipse>
+</g>
+<g fill="none" stroke="currentColor" stroke-linecap="butt">
+<path d="M95 0V-150" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="50" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M121 -50H211A45 45 0 1 0 200.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M233 -50H323A45 45 0 1 0 312.47 -21.07" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M347 -100V96" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="392" cy="-50" r="45" stroke-width="10">
+</circle>
+<path d="M481 0V-119A26 26 0 0 1 507 -145H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M460 -95H511" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M538 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 0V-100" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M568 -50A45 45 0 0 1 658 -50V0" stroke-width="10" stroke-linejoin="round">
+</path>
+<path d="M772 0V-196" stroke-width="10" stroke-linejoin="round">
+</path>
+<circle cx="727" cy="-50" r="45" stroke-width="10">
+</circle>
+</g>
+<circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
+</circle>
+</svg></a>
+<form class="ps" action="/search" method="get" role="search">
+<input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">
+<button type="submit" aria-label="Search" title="Search">
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 16.6V4.4M4.8 9.6L10 4.4l5.2 5.2"/>
+</svg>
+</button>
+</form><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 10c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+<path d="M3 14.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
+</svg>
+</button>
+</header>
+<main>
+<h1 class="big">The library
+</h1>
+<p class="lede">Every record DeepFind has issued:
+<HOLDINGS>. Every record so far counts against its claim; none that does not, or cannot say, has been issued yet. They come from one run of DeepFind&#x27;s ClinicalTrials.gov mapper (0.12), which read
+<N> trials and made
+<N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Since then 66 have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov mapper 0.13.1 in a later run (which read
+<N> trials and made
+<N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 7 of them the answer may be <code>unclear</code>, not the <code>yes</code> they carry, since the format says evidence from outside a trial never counts against its claim and their stop may rest on such evidence. Of the issued ones, 122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general. Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
+</p>
+<ROWS>
+</main>
+<footer>
+<nav class="fnav" aria-label="Everything on DeepFind">
+<div>
+<h2>Find
+</h2>
+<ul>
+<li><a href="/search">Search</a>
+</li>
+<li><a href="/r">Library</a>
+</li>
+<li><a href="/names">Every name the search reads</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>Share a failed attempt
+</h2>
+<ul>
+<li><a href="/where-to-publish">Where to publish a failed attempt</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>For programs and AI
+</h2>
+<ul>
+<li><a href="/bulk">Download everything</a>
+</li>
+<li><a href="/api">API</a>
+</li>
+</ul>
+</div>
+<div>
+<h2>About
+</h2>
+<ul>
+<li><a href="/">What DeepFind is</a>
+</li>
+</ul>
+</div>
+</nav>
+<p>DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
+</p>
+<p>For programs: every record as data at <code>/r/&lt;ID&gt;.json</code> and as plain text at <code>/r/&lt;ID&gt;.txt</code>; every record at once at <a href="/bulk">/bulk</a>; every address a program uses at <a href="/api">/api</a> and, for language models, at <a href="/llms.txt">/llms.txt</a>. Written on the <a href="https://github.com/webspider999/negative-result-record">Negative Result Record</a> format 0.1 (CC0).
+</p>
+</footer>
+<div id="dmenu" class="dmenu" popover>
+<button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
+</button>
+<nav class="dpanel" aria-label="Everything on DeepFind">
+<div class="dhead">
+<button type="button" class="dx" popovertarget="dmenu" popovertargetaction="hide" aria-label="Close the menu" autofocus>
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+</svg>
+</button>
+</div>
+<div class="dg">
+<p>Find
+</p>
+<ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r" aria-current="page">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -4496,6 +5036,10 @@ Sitemap: https://deepfind.com/sitemap.xml
 </loc>
 </url>
 <url>
+<loc>https://deepfind.com/names
+</loc>
+</url>
+<url>
 <loc>https://deepfind.com/bulk
 </loc>
 </url>
@@ -4593,12 +5137,21 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .site a.back:hover{background:rgba(23,27,43,.06)}
 .site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
 .site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:699px){
 .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
 .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
 .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
 .site .dbtn{order:2}
+.site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
 }
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
 @media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
 footer .fnav ul{list-style:none;margin:0;padding:0}
 footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
@@ -4748,7 +5301,15 @@ main{overflow-wrap:anywhere}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
+</svg></a>
+<form class="ps" action="/search" method="get" role="search">
+<input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">
+<button type="submit" aria-label="Search" title="Search">
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 16.6V4.4M4.8 9.6L10 4.4l5.2 5.2"/>
+</svg>
+</button>
+</form><span class="sp"></span><a class="back" href="/">Back to DeepFind</a>
 <button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
 <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
 <path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
@@ -4987,9 +5548,11 @@ main{overflow-wrap:anywhere}
 <h2>Find
 </h2>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -5042,9 +5605,11 @@ main{overflow-wrap:anywhere}
 <p>Find
 </p>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -5259,12 +5824,21 @@ footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;border-top:1px sol
 .site a.back:hover{background:rgba(23,27,43,.06)}
 .site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
 .site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:699px){
 .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
 .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
 .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
 .site .dbtn{order:2}
+.site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
 }
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
 @media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
 footer .fnav ul{list-style:none;margin:0;padding:0}
 footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
@@ -5357,7 +5931,15 @@ footer .fnav a:hover{color:var(--fg);text-decoration:underline}
 </g>
 <circle cx="538" cy="-122.2" r="12.3" fill="none" stroke="#3558d6" stroke-width="6.3">
 </circle>
-</svg></a><span class="sp"></span><a class="back" href="/r">Back to the library</a>
+</svg></a>
+<form class="ps" action="/search" method="get" role="search">
+<input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">
+<button type="submit" aria-label="Search" title="Search">
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 16.6V4.4M4.8 9.6L10 4.4l5.2 5.2"/>
+</svg>
+</button>
+</form><span class="sp"></span><a class="back" href="/r">Back to the library</a>
 <button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">
 <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
 <path d="M3 5.5c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"/>
@@ -5655,9 +6237,11 @@ footer .fnav a:hover{color:var(--fg);text-decoration:underline}
 <h2>Find
 </h2>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -5710,9 +6294,11 @@ footer .fnav a:hover{color:var(--fg);text-decoration:underline}
 <p>Find
 </p>
 <ul>
+<li><a href="/search">Search</a>
+</li>
 <li><a href="/r">Library</a>
 </li>
-<li><a href="/lookup">Look up an ID</a>
+<li><a href="/names">Every name the search reads</a>
 </li>
 </ul>
 </div>
@@ -6794,6 +7380,196 @@ zero
 ‐‑‒–—―−﹣－
 …
 
+## the search function's words
+</body> </html>
+</footer>
+</main> <footer>
+</style> </head> <body>
+<link rel="canonical" href="https://deepfind.com/search">
+<main> <h1 class="big">Has this been tried? </h1> <form class="ask" action="/search" method="get" role="search"> <input name="q" type="search" aria-label="Search DeepFind" placeholder="A treatment or a condition" autocomplete="off" value="
+<style>
+and studied
+characters of a question are read.
+characters were read. </p>
+just before a condition.
+or
+studied
+tested
+tested a treatment
+with”
+| DeepFind search
+·
+">
+"> <button type="submit">Search </button> </form>
+">this answer as data</a> </p>
+&format=json
+()[]{}
+()[]{},.;:'"‘’“”?!
+(?i)(? <![a-z])d\s*f[\s\-‐-—]*[0-9]|(? <![a-z])nct\s*[0-9]{8}(?![0-9])
+(rule id, sentence): what the search does, written from the constants above.
+(word as read, word as typed): letters and digits run together; each other sign is a word of its own unless it is a separator (see rules(), "signs").
+) </h2> <ul class="hits">
+*
+,
+,
+-‐‑‒–—/
+.
+.
+.json
+/lookup?id=
+; and
+; and the conditions its trial's registry entry lists, which the answers call what it studied.
+; so is a hyphen, dash or slash between two letters or digits. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
+<!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
+</a> <span class="meta">
+</b>
+</div>
+</li>
+</span> </li>
+</title> <meta name="description" content="Find attempts in DeepFind's library by what they tested or the condition they studied."> <meta name="robots" content="
+</ul>
+</ul> <p class="hint"><a href="/names">Every name the search reads</a> · <a href="/names.json">as data</a> · <a href="/search.json?q=
+<b>
+<div class="answer" role="status">
+<div class="answer" role="status"><b>No attempt is listed.</b> <p>
+<h2>Counts against the claim (
+<h2>Does not count against the claim, or unclear (
+<h2>How the search reads </h2> <ul class="plain">
+<h2>Names with these words </h2> <p class="hint">Other names in DeepFind's records that hold the words typed. They are not what was typed: open one to see its attempts. </p> <ul class="plain">
+<li>
+<li><a href="
+<p class="hint">Only the first
+A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”).
+A question holding DF followed by a digit (spaces or dashes between them allowed), or NCT followed by eight digits, goes to the ID lookup, which answers it.
+Access-Control-Allow-Origin
+Around the names it reads only these words:
+Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above: from the left, the names holding the longest run of those words, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
+Cache-Control
+Capital letters, accents, the marks ™, ® and ©, brackets and these marks are ignored:
+Content-Length
+Content-Type
+DeepFind's search: /search and /search.json (Day 11, the exact-name design, 7 Dec 2026). The search reads no meaning into a question (L-search-71). It lists attempts only for names written as DeepFind's records write them, and only when every word of the question is read. Everything it does is stated once, in RULES below, made from the constants it runs on; every page that describes the search prints RULES as they are (build.py), and check_site.py tests each rule against every name (Web, 7 Dec 2026, 21:18: the docs and the code must say the same). Vercel loads this file alone: no import from the repository. build.py writes the look and the index into the block below and imports this file to make /names, the docs and their examples, so the pages and the answers come from one code.
+Each word typed is in a name in DeepFind's records, but the question is not one name, nor one name of what an attempt tested and one of its conditions.
+Every name the search reads is listed at /names, and as data at /names.json and /names.txt.
+If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not one name, nor one pair of names of the same attempt.
+It lists attempts only for names written as DeepFind's records write them, with nothing else but the question words below. This says nothing about whether it was tried. </p> </div>
+It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.
+It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
+Location
+NFKC
+NFKD
+Only the first
+Search | DeepFind, the library of failed attempts
+The search did not read:
+The search reads names only as DeepFind's records write them: what an attempt tested; what that was
+This says nothing about whether it was tried.
+What the search makes of a question: the names read, the attempts listed, the words not read, the names near.
+X-Robots-Tag
+\s*\(([^()]*)\)
+a
+added to
+an
+any
+anybody
+anyone
+application/json; charset=utf-8
+are
+attempt
+attempted
+attempts
+been
+compared with
+condition
+conditions
+counts
+counts_against_claim
+cut
+did
+do
+does
+ever
+every_name
+for
+format
+forms
+given with
+groups
+had
+has
+have
+headlines
+https://deepfind.com
+https://deepfind.com/names.json
+https://deepfind.com/r/
+https://deepfind.com/search?q=
+id
+ids
+in
+index
+is
+json
+kind
+listed
+lists
+matched
+name
+names
+names that hold the longest runs of the typed words that are not question words (rules(), "near")
+names_with_these_words
+near
+never
+noindex
+noindex, follow
+noindex, nofollow
+not_read
+of
+on
+other
+participants
+patients
+people
+public, max-age=0, must-revalidate
+q
+question
+read_first_characters
+row
+rules
+search
+set the index (build.py calls this with the store's names to make the docs' examples and /names)
+signs
+somebody
+someone
+studied
+studies
+study
+subjects
+summary
+tested
+text/html; charset=utf-8
+the
+the answer as HTML, the same fields as answer_data()
+the answer's sentence for one group, in the records' own words (L-search-71)
+the forms of a name the search reads (rules(), "forms"): as written; one bracketed word of two or more letters alone, and the name without it; a name with commas in reverse order
+trial
+trials
+tried
+try
+unread
+url
+utf-8
+was
+were
+what
+which
+why nothing is listed, in the same words on the page and in the data
+why_none
+with
+words
+yes
+“
+”
+™®©
+
 ## render.py's words
 </article> </main> <footer>
 </body> </html>
@@ -7473,8 +8249,11 @@ written up in a peer-reviewed paper
 yes
 
 ## build.py's words
+## Search - [Search as data](
 Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`).
 Sitemap:
+What it answers, run on this build:
+## A record - [A record as data](
 - [Every answer the lookup gives](
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap} .go a.btn:hover{background:#2a47b3} .go span{color:var(--muted);font-size:.93rem} .hash{font-size:.82rem;word-break:break-all} main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere} main pre code{font-size:1em} ul.plain{margin:.55rem 0 0;padding-left:1.15rem} ul.plain li{margin:.35rem 0} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 .dl section{margin-top:2.2rem} .dl h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .45rem} .dl p{margin:.45rem 0 0} .dl .lede{margin-bottom:0} .dlcard{margin:1.4rem 0 0;padding:1rem 1.1rem 1.05rem;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:0 14px 14px 0;background:var(--soft)} .dlcard .go{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .dlcard .go a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.55rem 1.2rem;white-space:nowrap} .dlcard .go a.btn:hover{background:#2a47b3} .dlcard .go span{color:var(--muted);font-size:.93rem} .facts{margin:.85rem 0 0;padding:0} .facts div{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.1rem 1rem;padding:.5rem 0;border-top:1px solid var(--line)} .facts dt{color:var(--muted);font-size:.9rem} .facts dd{margin:0;font-size:.95rem} .hash{display:block;font-size:.82rem;line-height:1.45;word-break:break-all} .dl p.aside{margin-top:.8rem;font-size:.92rem;color:var(--muted)} .snaps{list-style:none;margin:.8rem 0 0;padding:0;border-top:1px solid var(--line)} .snaps li{padding:.7rem 0 .75rem;border-bottom:1px solid var(--line)} .snaps .sn{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem} .snaps .sn b{font-weight:650} .snaps .sn span{font-size:.92rem;color:var(--muted)} .snaps .sl{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.92rem} .snaps li.due{border-bottom-style:dashed} .snaps li.due .sl span{color:var(--muted)} .snaps small{display:inline-block;font-size:.76rem;border:1px dashed var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)} .dl pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap} .dl pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1em} .dl ul.plain{margin:.55rem 0 0;padding-left:1.15rem} .dl ul.plain li{margin:.35rem 0} @media (max-width:520px){.facts div{grid-template-columns:minmax(0,1fr)}} @media (prefers-color-scheme:dark){.dlcard .go a.btn{background:#4a6ee0}}
@@ -7488,6 +8267,7 @@ Sitemap:
 <style>
 deepfind-records.jsonl
 (
+,
 <small>
 Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record
 Each line is the record's first sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.</p><ol class="hits">
@@ -7499,6 +8279,7 @@ Whether a record counts against its claim is about that one attempt alone, not a
 Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p><p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
 and
 and made
+attempt
 cannot say (the field `counts_against_claim`).
 count against their claim,
 do not and
@@ -7507,6 +8288,8 @@ in a later run (which read
 is not under
 mapper
 mapper (
+names of what attempts tested and the conditions they studied.
+names, as DeepFind's records write them. Each opens its attempts. As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.</p>
 of 5:
 of the
 of them counting against their claim) and passed the same checks; each earlier version stays at its own address
@@ -7520,12 +8303,12 @@ records,
 records, free and with no account.
 records</span></p> <dl class="facts"><div><dt>What it holds</dt><dd>
 running numbers between
-so far, each line its first sentence.</span></a></li><li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
+so far, each line its first sentence.</span></a></li><li><a href="/names"><b>Every name the search reads</b><span>What attempts tested and the conditions they studied, as the records write them.</span></a></li><li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
 so far.
 to
 · <code>
 " value="
-". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`. There is no search for programs yet: to find records on a topic, read the library or the file of every record. ## A record - [A record as data](
+". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 ">
 "> <meta name="robots" content="
 "><button type="submit">Look up</button></form><p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.</p>
@@ -7534,18 +8317,23 @@ to
 ">Negative Result Record</a> format 0.1, whose spec names every field.</dd></div><div><dt>SHA-256</dt><dd><code class="hash">
 ">Negative Result Record</a> format 0.1: exactly the file the record store holds. <a href="/r/
 # --- end of look ---
+# --- end of look and index ---
+# --- look and index: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
 # --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
 # DeepFind > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds
 # Every page may be read; a page DeepFind doubts says noindex itself. Not to be crawled, each by its own line: every earlier version's data and text, the data, text and version list of each record listed in /known-problems.json until it is clean, and, while any record is listed, the bulk file and its SHA-256.
 $id
 '240 clinical trials stopped early, all from ClinicalTrials.gov' or, for a mixed library, one group per source and kind.
 'running numbers 3 to 242 (DF000000000389 to DF000000024251)': the IDs between are not all records (A-84).
+(question, the search's own answer to it): run, never written by hand (Web, 7 Dec 2026, 21:18)
+)
 )
 ) and are the ones that passed every check before an ID was issued
 ) comes with HTTP 200, so read `reason`, not the status; at an address under `/r/` that holds no record the same answers come with HTTP 404. The others:
 ), which read
 ): `/r/<ID>`, for people - [The library](
 ): the spec, the JSON Schema and the validator (CC0) - [The JSON Schema](
+)</h2><ul class="plain">
 *.json
 ,
 ,
@@ -7559,6 +8347,9 @@ $id
 , holding every record issued by
 , not open or closed
 , the example used here, is an issued record: running number
+,? (
+-
+- `
 --function
 --out
 --records
@@ -7591,12 +8382,18 @@ $id
 /bulk/deepfind-records.jsonl.sha256) - [The sitemap](
 /lookup
 /lookup?id=
+/names
+/names, /names.json and /names.txt: every name the search reads, by kind, each a link to its answer (rules(), "index")
+/names.json): `/names.json` (and `/names.txt`); send a name exactly as written there
 /r
 /r): every issued record, its first line and its ID ## Checking an ID - [Look up an ID](
 /r/
 /r/<ID>/versions.json: each version's address, data, content hash, who made it, why and what changed
 /schema/
 /schema/negative-result-record/0.1.json): the schema every record validates against, at its own `$id` - [The record store](https://github.com/webspider999/deepfind-records): every issued record, and the ledger of the checks each passed; its AGENTS.md gives the terms in plain words
+/search
+/search.json?q=Sorafenib): `/search.json?q=<question>`, the same answer as the page `/search?q=<question>` - [Every name the search reads](
+/search?q=
 /sitemap.xml
 /sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out ## The format and the record store - [The Negative Result Record format](
 /v
@@ -7610,18 +8407,22 @@ $id
 404.html
 :
 :
+: a claim in a form the search does not know:
 : every record issued so far,
+: tested_on does not list the registry's conditions:
 : the data written differs from the store's file
 ;
 ; a withdrawn record stays in, marked withdrawn in its <code>status</code> with the reason, so a copy made before it was withdrawn can be put right. Leave withdrawn records out before you count.
 ; for
 ; not every number between is issued)
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>
+</a> <span class="meta">
 </a><p class="meta">
 </b> <span>due
 </code>
 </code> (each record's page also gives the full reference, under Cite this record). What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.</p><p>Every issued record, and the ledger of the checks each passed, is in the <a href="https://github.com/webspider999/deepfind-records">record store</a>; its AGENTS.md gives the terms in plain words.</p>
 </code>. Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.</p><p>What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>: in today's file,
+</code>:
 </code></dt><dd>
 </code></span>
 </code><small><a href="/bulk/deepfind-records.jsonl.sha256">The same, as a file</a></small></dd></div></dl> </div> <p class="aside">
@@ -7629,6 +8430,7 @@ $id
 </dd></div><div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site serves it now.</dd></div><div><dt>Format</dt><dd>One record per line (JSON Lines), the same data as each record's own address, <code>/r/&lt;ID&gt;.json</code>, on the <a href="
 </dl><h2>Download everything</h2><dl class="rows"><div><dt><a href="/bulk"><code>/bulk</code></a></dt><dd>The page for the file: how to check your copy, read it and credit it.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, <code>application/jsonl</code>), the same data as each record's own address:
 </lastmod></url>
+</li>
 </li><li>There is no single list of changes yet. Every record lists its own versions at <code>/r/&lt;ID&gt;/versions.json</code>, and the record store's ledger (<code>ledger/issued.jsonl</code> on GitHub) has a line for every record issued and every correction, with its date. To bring a copy up to date, download the file again and compare its SHA-256.</li></ul><p>Every record is also its own file in the <a href="https://github.com/webspider999/deepfind-records">record store</a> on GitHub, with the ledger of every ID issued and the checks each record passed. Its AGENTS.md gives the terms in plain words.</p></section> </div>
 </loc></url>
 </loc><lastmod>
@@ -7642,8 +8444,13 @@ $id
 </small></dd></div>
 </span>
 </span> <small>not made yet</small></div> <div class="sl"><span>Download</span> <span>SHA-256</span> <span>What it holds</span> <span>DOI</span></div></li></ul>
+</span></li>
+</span></p>
 </span><span class="t">Tier
+</span><span>Studied:
 </title> <meta name="description" content="
+</ul>
+</ul><p>What it answers, run on this build:</p><ul class="plain">
 <?xml version="1.0" encoding="UTF-8"?> <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <code>
 <div class="dl"> <h1 class="big">Download everything</h1> <p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p> <div class="dlcard"> <p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a><span><code>deepfind-records.jsonl</code>,
@@ -7651,14 +8458,24 @@ $id
 <div><dt><code>/r/&lt;ID&gt;/v&lt;N&gt;</code></dt><dd>An earlier version as it was issued: its page, its data (<code>.json</code>, byte for byte the file the record store keeps) and its text (<code>.txt</code>). The current version's number sends to the record itself.</dd></div>
 <div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record's first version, sent to the record itself: every record is still at its first version.</dd></div>
 <div><dt><code>/r/&lt;ID&gt;/versions.json</code></dt><dd>Every version of the record, as data: each one's address, content hash, date, who made it, and for a correction why and what changed. <a href="/r/
+<form class="ask" action="/search" method="get" role="search"><input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off"><button type="submit">Search</button></form>
+<h1 class="big">Every name the search reads</h1><p class="lede">
 <h1 class="big">For programs and AI models</h1><p class="lede">Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text. No key or account is needed, and any web page may fetch them (<code>Access-Control-Allow-Origin: *</code>) at <code>https://deepfind.com</code> addresses, as every address here is written; <code>www.deepfind.com</code> only redirects there, and a browser does not follow that redirect for another site's page.</p><h2>A record</h2><dl class="rows"><div><dt><code>/r/&lt;ID&gt;</code></dt><dd>The record's page, for people. <a href="/r/
 <h1 class="big">Nothing at this address</h1><p class="lede">DeepFind has no page here. A record's address is <code>/r/</code> and its ID.</p>
 <h1 class="big">The library of failed attempts</h1><p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.</p><p class="lede">So far it holds
 <h1 class="big">The library</h1><p class="lede">Every record DeepFind has issued:
+<h2>
+<h2>Search</h2><dl class="rows"><div><dt><code>/search.json?q=&lt;question&gt;</code></dt><dd>The search's answer as data: what it read, what it did not, the attempts listed with what each tested and studied, the names with the words typed, and the rules. <code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a></dd></div><div><dt><code>/names.json</code></dt><dd>Every name the search reads, with its kind and the IDs of its attempts (also <code>/names.txt</code>, and <a href="/names">/names</a> for people). Send a name exactly as written there.</dd></div></dl><p>How DeepFind's search reads a question:</p><ul class="plain">
+<h2>Using the records</h2><p>
 <i class="on"></i>
 <i></i>
 <label class="asklabel" for="id">Look up a DeepFind ID</label><form class="ask" action="/lookup" method="get" role="search"><input id="id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="
+<li>
 <li><a class="s" href="/r/
+<li><a href="/search?q=
+<li><code>
+<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>
+<p class="meta"><span>Tested:
 <p>
 <p><b>No snapshot has been made yet: the first is due on
 <span class="k">
@@ -7671,14 +8488,18 @@ $id
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 A line of the machine files' Markdown as HTML: escaped, its `backticks` as <code>.
 A page around `body`: the bar (the logo, the way back `back`, the Menu, with `current` marked in it), the footer's list of pages and lines, and the Menu's panel (sitenav.py, 6 Dec 2026). `css`: the page's own styles.
+ATTEMPTS =
 An ID starting DF9 that passes the check digits: a draft's ID is never issued or cited; when the record drafted under it was reviewed and issued under an ID of its own, the message and issued_as name that ID.
 An ending DeepFind does not serve (.xml, .csv and the like): a record is a page, .json or .txt. Its found says whether the ID is issued.
 At `/lookup` an answer about the ID itself (
 BAR =
+BAR_ANSWER =
 Builds deepfind.com's pages from the record store (Day 9, 3 Dec 2026). python3 build.py --records <checkout of deepfind-records> --out public python3 build.py --function --records <store> rewrite the block in api/lookup.py: the pages' look and the store's issued running numbers (run it whenever site.lock moves) Writes, for every issued record in the store, the three files its permanent address serves (render.py: the page, the data byte for byte as stored, the plain text), and the pages around them: / what DeepFind is, the ID lookup, the way into the library /r the library: every issued record, newest number last /bulk Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read and credit it (request 56, in the design track's layout since 6 Dec 2026) /where-to-publish where to publish a failed attempt: journals and other places by field, each checked (request 47; publish.py) /404.html the page for any address that holds nothing /robots.txt every crawler welcome and where the sitemap is, or, while launch.json keeps crawlers closed, every crawler asked to stay out /sitemap.xml the pages offered to search engines (Day 10; earlier versions and listed records left out) /llms.txt how a language model reads DeepFind, in short (Day 10, the llmstxt.org layout) /api every address a program uses, and every answer the ID lookup gives (Day 10) /lookup, and any /r/<address> that holds no record, are answered by api/lookup.py (vercel.json). Every page has the bar (the logo, the way back, the Menu) and the footer's list of pages: sitenav.py (6 Dec 2026). Drafts never reach here: the store holds issued records only, and render.py refuses a draft ID.
 CRAWLERS_OPEN =
 CSS =
 ClinicalTrials.gov
+Conditions listed in the registry:
+Conditions studied
 DF*.json
 DF000000000389
 DRAFTS =
@@ -7696,6 +8517,8 @@ Each record as it is now. Every record is still at its first version
 Each record as it is now; an earlier version keeps its own address, <code>/r/&lt;ID&gt;/v&lt;N&gt;</code>.
 Every address a program uses to read DeepFind's records, and every answer its ID lookup gives.
 Every issued DeepFind record in one JSON Lines file with its SHA-256:
+Every name DeepFind's search reads:
+Every name the search reads | DeepFind
 Every reason's HTTP status, said from REASONS (A-84: a sentence written by hand said every miss at /lookup is 200).
 Every record DeepFind has issued:
 Every record so far counts against its claim; none that does not, or cannot say, has been issued yet.
@@ -7705,14 +8528,19 @@ FOOTER =
 FORM =
 For a study stopped early the answer is worked out from its `stop_reasons`. Who assigned those is named in `stop_reasons_by`, the field just before `counts_against_claim`; the format's spec says how every other kind of record is judged.
 For programs and AI models | DeepFind
+HCC after sorafenib
 HTTP
+How DeepFind's search reads a question:
 ID -> its current version, for records past version 1 (round 5): the lookup sends an earlier version to its address
 ISSUED =
 In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far,
 LOGO =
 MENU =
+NAMES =
+NAMES and ATTEMPTS for api/search.py: every name the search reads, merged where only capitals or signs the search ignores differ, shown as most records write it; and every attempt's row as the library shows it, with what it tested and studied as written
 NCT[0-9]{8}
 Negative
+No attempt is listed.
 Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null.
 Nothing at this address | DeepFind
 Nothing at this address.
@@ -7734,12 +8562,20 @@ User-agent: * Disallow: /
 VERSIONS =
 Well formed, but no record has this ID yet.
 What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never defined). The example is the store's first issued record.
+What an attempt tested
 What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said all 240 count against their claim, so a model could take the file for a cross-section of stopped trials).
+What the tested treatment was added to
+What the tested treatment was compared with
+What the tested treatment was given with
 Who answers "does it count against the claim?", said from the records alone (A-83, L-page-25: the field after counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the pages turn the backticks into <code>. check_site.py holds every word of it to the store.
+\s*\((?:and \d+ more (?:interventions?|treatments?)|each in arms of its own)\)
+\s*\(planned enrolment [^)]*\)
+^In the trial "((?:[^"]|"(?!, ))*)", (.*?),? (?:meets this trial\'s primary outcome|can be used safely as tested|shows a benefit)\b
 ^then
 __main__
 `
 `,
+`:
 `id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id` and `two_ids`); `issued` is true whenever that ID is issued, whatever else was wrong with the request (an issued ID asked for plainly is sent to its record); `found` says the same, kept for programs that read it; for a draft that was reviewed and issued, `issued_as` gives the ID it was issued as. Only what is attached to the ID is read as part of the request: an ending or a version right after it on the same line (`/v2`, `@v2`, `.2`, ` version 2`, ` version two`, ` second version`, ` rev 2`, ` edition 2`, ` - v2`, ` [v2]`, ` latest version`, ` previous version`, ` original version`), or a version parameter in the ID's own address: `v`, `version`, `versions`, `ver`, `rev` or `revision`, its value a number, `v2`, a word (`two`, `second`), `latest` or `previous`, in any case at `/lookup`; on a record's own file (`/r/<ID>.json?v=2`) only all lower case, all capitals or a capital first are read. A ClinicalTrials.gov number of an issued record is read as that record's ID; letters run on to an ID's twelve digits answer `unknown_form`
 a model
 a model, named with its version, which can misread a stop reason
@@ -7748,11 +8584,14 @@ abandoned
 about
 active
 added
+added to
 address
 all
+along
 answer_if_confirmed
 api
 api.html
+api/search.py as a module: the pages print its rules and run its code for their examples (Day 11, 7 Dec 2026)
 at /lookup
 attempt
 attempts
@@ -7760,13 +8599,18 @@ bulk
 bulk_sha256
 changed
 changes
+claim
 classes
 clinical trial
 clinical trials
 closed
+compared with
+condition
+conditions
 confidence_tier
 content_hash
 corrected
+counts
 counts_against_claim
 crawlers
 curated
@@ -7777,9 +8621,12 @@ date
 dates
 deepfind-records.jsonl
 deepfind-records.jsonl.sha256
+deepfind_search
+description
 draft ID -> the ID it was issued as, from the ledger (A-86: the draft answer pointed to the ledger without naming it).
 draft_id
 dropped before a real test
+entities
 entries
 event
 failed_replication
@@ -7788,6 +8635,10 @@ fails_check_digits
 failure_type
 field
 fonts
+forms
+given with
+has sorafenib been tried
+headlines
 id
 ids
 import
@@ -7796,6 +8647,7 @@ index.html
 issued.jsonl
 json
 kind
+kind name attempts
 known
 known-problems.json
 lack of efficacy or futility
@@ -7804,7 +8656,9 @@ launch.json: crawlers is
 launch.json: deepfind.com is served before it is open to crawlers (Web, 5 Dec 2026, 15:56). While "crawlers" is "closed", robots.txt asks every crawler to stay out and vercel.json sends noindex, nofollow on every response.
 ledger
 licence
+listed
 llms.txt
+llms.txt's part on the search: the rules and examples before the sections (under a section only links)
 lookup.py
 made_by
 mapper
@@ -7812,6 +8666,10 @@ material
 method_dead_end
 model
 name
+names
+names.html
+names.json
+names.txt
 never_issued
 no
 no_such_version
@@ -7825,6 +8683,7 @@ number
 open
 open: every page may be read, and the pages DeepFind doubts (earlier versions, records listed with a known problem) say noindex themselves, which a crawler can see only if it may fetch them (A-96); the files with no such mark may not be fetched: each earlier version's data and text, each listed record's data, text and version list, and the bulk file while any record is listed (Web, 6 Dec 2026: keep all listed records out of search indexes until each is clean). Only Disallow lines, each a plain path, no Allow and no wildcard, so every reading of robots.txt agrees: the longest match of RFC 9309 and Google, the matched length of Python's parser, and the first match of the 1994 draft (A-97: Allow: /r/*/versions.json won over a listed record's own line in Python's reading). earlier: (ID, N) for each earlier version. Closed: every crawler asked to stay out.
 opposite_result
+phrase
 public
 r
 record_id
@@ -7834,15 +8693,20 @@ reserved_not_issued
 robots.txt
 robots.txt, sitemap.xml, llms.txt and the page for programs (/api): what crawlers, models and programs read first. Each says only what the build itself serves; check_site.py holds them to the built files and to the store.
 round 5 (6 Dec 2026): each record's ledger lines, version 1 first, and every earlier version as published, kept by the store at versions/<number // 1000>/<ID>/v<N>.json (design requests 40 and 41)
+row
 rules
 run
 running numbers
 runs
 runs.json
+s
 safety or side effects
 says
+search
+search.py
 selection
 sitemap.xml
+sorafenib in patients with hepatocellular carcinoma
 source
 static
 status
@@ -7854,6 +8718,8 @@ stopped for
 stopped_early
 store_true
 summary
+tested
+tested_on
 that did not replicate
 that did not reproduce
 that found no effect
@@ -7867,6 +8733,7 @@ trials
 trials_read
 two_ids
 two_versions
+type
 unclear
 under /r/
 unknown_form
@@ -7877,10 +8744,15 @@ v*.json
 version
 versions
 versions.json
+viral pneumonia
 were
+what the search reads of one record: tested names, (connector, name) pairs, conditions, and the claim's phrase
 where-to-publish.html
 whoever each record's `stop_reasons_by` names
 why
+why_none
+written
 yes
 {ID: [{says, answer_if_confirmed}]} from the store's known-problems.json, in its class order.
-…</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div><div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt><dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl><p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p><h2>Using the records</h2><p>
+|
+…</code></dd></div><div><dt><code>/sitemap.xml</code></dt><dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div><div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div><div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt><dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl>

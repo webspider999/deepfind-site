@@ -1,0 +1,6652 @@
+# Every question the blind reads A-98 to A-108 asked of the Day 11 searches, and the gold rows' questions (7 Dec 2026): the search is replayed on all of them on every build (check_site.check_search).
+vitamin D
+vitamin C
+vitamin E
+vitamin B12 deficiency
+type 1 diabetes
+type I diabetes
+type one diabetes
+type 2 diabetes
+type II diabetes
+T2DM
+diabetes
+diabetic
+diabetic kidney disease
+diabetic nephropathy
+stage IV breast cancer
+stage 4 breast cancer
+stage four breast cancer
+stage IIIB lung cancer
+stage III NSCLC
+grade 3
+grade IV glioma
+class III
+phase 2
+phase II sorafenib
+IL-2
+IL 2
+interleukin-2
+aldesleukin
+Proleukin
+IL-12
+interleukin 12
+IL-15
+factor VIII
+T cell lymphoma
+T-cell lymphoma
+B cell lymphoma
+NK cell
+natural killer cells
+CD20
+BRCA
+BRCA1
+EGFR
+EGFR mutant lung cancer
+ALK
+BRAF
+KRAS
+PD-1
+PD-L1
+anti-PD-1
+checkpoint inhibitor
+immunotherapy
+chemotherapy
+chemo
+radiotherapy
+radiation therapy
+SBRT
+stereotactic radiotherapy
+surgery
+cesarean section
+caesarean section
+C-section
+kidney transplant
+kidney transplantation
+stem cell transplant
+bone marrow transplant
+stem cell transplantation
+hematopoietic stem cell transplantation
+X-linked
+XL999
+XL 999
+XL-999
+TAK875
+TAK 875
+fasiglifam
+AMN107
+GDC-0032
+YM155
+LBH589
+panobinostat
+Farydak
+ADI-PEG 20
+ADI PEG20
+pegylated arginine deiminase
+5-FU
+5FU
+5 fluorouracil
+fluorouracil
+FOLFOX
+FOLFIRI
+FOLFIRINOX
+CAPOX
+mFOLFOX6
+tumour
+tumours
+tumors
+solid tumours
+neuroendocrine tumours
+leukemias
+transplants
+infections
+infection
+children
+child
+kids
+children with leukemia
+children with cancer
+pediatric cancer
+paediatric
+infants
+premature infants
+preterm babies
+newborns
+neonates
+babies eye exam pain
+pregnant women
+pregnancy
+pregnant
+women with breast cancer
+men with prostate cancer
+elderly AML
+older adults with AML
+adults with schizophrenia
+schizophrenia
+healthy volunteers
+healthy
+veterans
+ICU patients
+imatinib-resistant GIST
+imatinib refractory GIST
+imatinib resistant gastrointestinal stromal tumor
+steroid-refractory ulcerative colitis
+steroid refractory GVHD
+lamivudine-resistant hepatitis B
+lamivudine resistant HBV
+sorafenib-experienced HCC
+sorafenib pretreated liver cancer
+previously treated ovarian cancer
+treatment-naive
+BCG-unresponsive bladder cancer
+EGFR TKI resistant NSCLC
+anti-PD-1 refractory melanoma
+ibrutinib-refractory CLL
+relapsed refractory multiple myeloma
+relapsed or refractory AML
+refractory AML
+bevacizumab vs placebo
+sorafenib versus sunitinib
+sunitinib compared with bevacizumab
+bevacizumab with chemotherapy
+bevacizumab added to chemotherapy
+bevacizumab in combination with paclitaxel
+placebo-controlled
+compared with standard of care
+add-on therapy
+plus radiotherapy
+bevacizumab or sorafenib
+dasatinib or imatinib
+not bevacizumab
+sorafenib not breast cancer
+sorafenib without chemotherapy
+breast cancer but not metastatic
+overall survival
+progression-free survival lung cancer
+response rate
+toxicity
+cardiotoxicity
+cardiac toxicity
+neurotoxicity
+hepatotoxicity
+liver toxicity
+liver damage
+futility
+slow accrual
+poor enrollment
+funding
+sponsor decision
+safety concerns
+deaths
+serious adverse events
+QT prolongation
+bleeding
+haemorrhage
+trials stopped for liver toxicity
+trials stopped for lack of efficacy in diabetes
+Has anyone tried bevacizumab for breast cancer?
+What happened when ketamine was given for sedation?
+Did sorafenib fail in breast cancer?
+Why was the TAK-875 trial stopped?
+Show me trials stopped because of liver toxicity
+I want to test colchicine after cardiac surgery - has it been done?
+Has dasatinib been tried in polycythemia vera?
+Are there failed trials of nivolumab?
+list all failed trials of pembrolizumab
+which drugs failed in ALS
+what failed in Alzheimer's disease
+Alzheimer's
+Alzheimers
+dementia
+Parkinson's disease
+depression
+major depressive disorder
+bipolar disorder
+bipolar I disorder
+bipolar 1
+schizophrenia agitation
+agitation
+anxiety
+autism
+ADHD
+epilepsy
+seizures
+migraine
+stroke
+ischaemic stroke
+ischemic stroke
+traumatic brain injury
+TBI
+concussion
+pain
+chronic pain
+postoperative pain
+post-operative pain
+neuropathic pain
+chemotherapy-induced neuropathy
+nausea
+chemotherapy-induced nausea
+sepsis
+septic shock
+pneumonia
+asthma
+cystic fibrosis
+CF
+bronchiectasis
+tuberculosis
+malaria
+leishmaniasis
+kala-azar
+sleeping sickness
+HAT
+human african trypanosomiasis
+obesity
+weight loss
+hypertension
+high blood pressure
+cholesterol
+atherosclerosis
+peripheral artery disease
+PAD
+restenosis
+in-stent restenosis
+stent
+glaucoma
+cataract
+myopia
+macular degeneration
+AMD
+retinopathy of prematurity
+ROP
+corneal blindness
+alopecia
+hair loss
+alopecia areata
+psoriasis
+eczema
+atopic dermatitis
+hidradenitis suppurativa
+HS
+pyoderma gangrenosum
+epidermolysis bullosa
+wound healing
+osteoarthritis
+knee osteoarthritis
+OA
+gout
+osteoporosis
+back pain
+labour
+labor induction
+epidural
+anaesthesia
+anesthesia
+sedation
+colonoscopy
+bowel prep
+constipation
+IBS
+irritable bowel syndrome
+Clostridium difficile
+C. diff
+anastomotic leak
+bevacizumab
+Has bevacizumab been tried?
+has sorafenib been tried
+Has imatinib failed?
+is dasatinib safe
+does ketamine work for depression
+ketamine depression
+ketamine sedation
+colchicine atrial fibrillation
+colchicine after heart surgery
+Is colchicine effective for atrial fibrillation?
+Avastin
+Avastin breast cancer
+Nexavar liver cancer
+Gleevec GIST
+Glivec gastrointestinal stromal tumour
+Herceptin
+Herceptin breast cancer
+trastuzumab
+trastuzumab deruxtecan
+Enhertu
+Kadcyla
+T-DM1
+ado-trastuzumab emtansine
+Abraxane
+nab-paclitaxel
+paclitaxel
+Taxol
+Xyotax
+paclitaxel poliglumex
+Doxil
+Caelyx
+liposomal doxorubicin
+doxorubicin
+Onivyde
+irinotecan
+nanoliposomal irinotecan
+Spravato
+esketamine
+Ketalar
+Lipitor
+atorvastatin
+statins
+Humira
+Ozempic
+semaglutide
+metformin
+metformin ER
+insulin
+Tylenol
+acetaminophen
+ibuprofen
+aspirin
+Lovenox
+Clexane
+enoxaparin
+heparin
+warfarin
+Neupogen
+filgrastim
+Neulasta
+Sprix
+ketorolac
+Toradol
+nasal ketorolac
+Duramorph
+morphine
+MS Contin
+Abilify
+aripiprazole
+Abilify Maintena
+Adasuve
+loxapine
+inhaled loxapine
+Campath
+alemtuzumab
+Lemtrada
+BCG
+BCG vaccine
+Tice BCG
+bacillus Calmette-Guerin
+tuberculosis vaccine
+TB vaccine
+MM
+multiple myeloma
+myeloma
+CLL
+chronic lymphocytic leukaemia
+CML
+AML
+acute myeloid leukaemia
+MDS
+GVHD
+graft versus host disease
+COPD
+IBD
+Crohn's
+Crohns disease
+CD
+UC
+ulcerative colitis
+RA
+rheumatoid arthritis
+SLE
+lupus
+lupus nephritis
+MS
+multiple sclerosis
+ALS
+Lou Gehrig's disease
+PNH
+paroxysmal nocturnal hemoglobinuria
+PAH
+pulmonary hypertension
+PE
+pulmonary embolism
+DVT
+VTE
+AF
+afib
+A-fib
+atrial flutter
+HF
+CHF
+heart failure
+MI
+heart attack
+CAD
+coronary artery disease
+CKD
+chronic kidney disease
+kidney failure
+renal failure
+AKI
+acute kidney injury
+ARDS
+COVID
+COVID 19
+covid-19 pneumonia
+SARS-CoV-2
+long covid
+HIV
+HIV-1
+HBV
+hepatitis B
+chronic hepatitis B
+HCV
+hepatitis C
+HPV
+HPV 16
+cervical cancer
+CIN 3
+CIN2
+GIST
+DLBCL
+FL
+follicular lymphoma
+MCL
+mantle cell lymphoma
+WM
+Waldenstrom
+PV
+polycythaemia vera
+ET
+essential thrombocythemia
+myelofibrosis
+NSCLC
+non small cell lung cancer
+SCLC
+small cell lung cancer
+TNBC
+triple negative breast cancer
+HER2+ breast cancer
+HER2 positive breast cancer
+ER+ breast cancer
+ER positive breast cancer
+ER-negative breast cancer
+PR positive
+CRPC
+mCRPC
+castration-resistant prostate cancer
+hormone refractory prostate cancer
+prostate cancer
+HCC
+hepatocellular carcinoma
+liver cancer
+RCC
+kidney cancer
+renal cancer
+bladder cancer
+urothelial carcinoma
+GBM
+glioblastoma
+brain tumour
+brain tumours
+brain cancer
+glioma
+melanoma
+uveal melanoma
+skin cancer
+basal cell carcinoma
+BCC
+squamous cell carcinoma
+SCC
+cutaneous squamous cell carcinoma
+head and neck cancer
+HNSCC
+nasopharyngeal carcinoma
+NPC
+thyroid cancer
+oesophageal cancer
+esophageal cancer
+gastric cancer
+stomach cancer
+pancreatic cancer
+PDAC
+colon cancer
+rectal cancer
+bowel cancer
+colorectal carcinoma
+ovarian cancer
+platinum-resistant ovarian cancer
+platinum sensitive ovarian cancer
+endometrial cancer
+sarcoma
+soft tissue sarcoma
+osteosarcoma
+neuroblastoma
+leukaemia
+childhood leukemia
+paediatric brain tumour
+blood cancer
+haematological malignancies
+lymphoma
+Hodgkin lymphoma
+ How DeepFind works: the guide | DeepFind 
+ DeepFind Back to DeepFind 
+ How DeepFind works 
+ The guide, in 7 parts. 
+ What DeepFind is Why failures matter How to search Reading an attempt Kinds of failure Confidence, 1 to 5 Citing and reuse 
+ Part 1 of 7 What DeepFind is 
+ DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read. 
+ Science keeps what worked and throws away what did not. A failed attempt is rarely written up, so the next person, and now the next AI agent, tries the same thing and pays for it again. 
+ It is for researchers deciding what to try next, and for AI models and agents that need to know what has already failed. You search it before you start: has this been tried, and what happened? 
+ Next: Why failures matter 
+ Part 2 of 7 Why failures matter 
+ The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of attempts, most of them failures, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new. 
+ What DeepFind takes from it: 
+ The study's bank belonged to one project at a time. DeepFind is the same idea made public, permanent and citable, and open to any field. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named. 
+ The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned. 
+ Read the study (arXiv:2606.21024, ICML 2026 AI4Research Workshop) 
+ Next: How to search 
+ Part 3 of 7 How to search 
+ Type what you want to try into the search box: a drug, a treatment, a condition, or one of each (bevacizumab breast cancer). Press Enter. 
+ To open a record you already know, type its ID (DF and 12 digits) into the same box. A real ID goes straight to its record. If a digit is wrong, missing or swapped with its neighbour, the box says so instead of searching. 
+ The answer lists every attempt it found, in two lists: those that count against their own claim, and those that do not or are unclear. A record counts against its own claim, not against your idea. 
+ Open any attempt to read its full record. Programs ask the same question at /search.json?q= and get the answer as data; the details are on the page For programs and AI models . 
+ Next: Reading an attempt 
+ Part 4 of 7 Reading an attempt 
+ Each attempt in an answer is one sentence saying what was tested, on what, what happened and how sure. Under it are its kind of failure, its confidence, its field, its source and its DeepFind ID, and “Known problem” when reviews since it was issued found something a reader may get wrong; its page says what. 
+ A record's own page answers three questions first. 
+ Below those come the claim, what it was tested on, the method, what happened, and where the record came from. 
+ Next: Kinds of failure 
+ Part 5 of 7 Kinds of failure 
+ The record format names seven kinds of failure. So far every record DeepFind holds is one kind: 
+ Stopped early The study ended before it could finish. A stop counts against the claim only when it was for a reason the claim is about; each record says whether its stop does. 
+ One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea. 
+ Next: Confidence, 1 to 5 
+ Part 6 of 7 Confidence, 1 to 5 
+ Confidence says who stands behind a record, shown as a word and as stars out of five: from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again). So far every record is at one tier: 
+ 3 of 5: Registry It is on file in an official registry or a curated database. 
+ Confidence is not the strength of the evidence. For that, look at what it was tested on and how many. 
+ Next: Citing and reuse 
+ Part 7 of 7 Citing and reuse 
+ Every record has a permanent ID that starts with DF, and its own address. Its last two digits are check digits, so the search box catches every single wrong digit and every swap of two neighbouring digits in an ID typed into it. 
+ Records are free to reuse under the CC BY 4.0 licence, including for training AI models. Credit the record by its ID and link. Content taken from a source stays under that source's own terms. 
+ At the foot of each record are the line to cite it by and the same record as data. 
+ To use many records at once, Download everything in the Menu gives every issued record in one file. From 1 January 2027 a snapshot is made each month the records change, each with its own DOI to cite. 
+ A draft, whose ID starts with DF9, cannot be cited or reused, and its DF9 ID is never issued. A draft that passes DeepFind's checks is issued as a record with a new ID, which the lookup names; until then, cite its source. 
+ Back to the top 
+ Find Search Library Guide Share a failed attempt Where to publish a failed attempt For programs and AI Download everything API About What DeepFind is 
+ DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt does not settle a question. 
+ Records are CC BY 4.0 : reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms. 
+ For programs: every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt ; every record at once at /bulk ; every address a program uses at /api and, for language models, at /llms.txt . Written on the Negative Result Record format 0.1 (CC0). 
+ For programs and AI models | DeepFind 
+"bevacizumab"
+&lt;b&gt;bevacizumab
+&lt;b&gt;bevacizumab&lt;/b&gt;
+&lt;i&gt;sorafenib&lt;/i&gt;
+'bevacizumab'
+**bevacizumab**
+0.5 mg colchicine
+1 mg colchicine
+10 mg TZP-102
+100 mg ketamine
+2 drugs
+2nd line hepatocellular carcinoma
+5 FU
+5-FU esophageal cancer
+<b>bevacizumab</b>
+<b>dasatinib</b>
+ALL
+ALL BEVACIZUMAB TRIALS
+ALL TRIALS FOR ALL
+ALL in children
+ALL leukemia
+AR positive
+Abiraterone Metastatic
+Adavosertib Blast
+Adavosertib Recurrent
+Adavosertib Refractory
+Adcetris
+Adcetris GVHD
+Adriamycin
+Advil
+Afinitor
+Alimta
+Alzheimer's disease
+Angelman syndrome
+Atezolizumab Lymphoma
+Avastin colorectal cancer
+Avastin®
+Avastin® breast cancer
+Avonex
+B-cell lymphoma
+BCL-2
+BCL-2 positive
+BCL2
+BCR-ABL
+BEVACIZUMAB
+BEZ235 Metastatic
+BIIB023 lupus
+BIIB092 Supranuclear
+BRCA2
+Bardoxolone Diabetes
+Bardoxolone Renal
+Belinostat Blast
+Belinostat Recurrent
+Belinostat Refractory
+Belinostat refractory AML
+Benlysta
+Bevacizumab™
+CAR-T cell therapy
+CD patients
+CD30
+CIN 2
+CIN III
+CIN-3
+CIN3
+COPD exacerbation
+COVID infection
+COVID long haulers
+COVID-19
+COVID-19 pneumonia
+COVID-19 vaccine
+COVID19
+COVID‑19
+Camptosar
+Camptosar colorectal cancer
+Can sorafenib treat liver cancer?
+Carboplatin Carcinoma
+Carboplatin Recurrent
+Cartilage Osteoarthritis
+Cellcept
+Crohn's disease
+DF HCC
+DF/HCC
+Decitabine Acute
+Did glycine work for COVID-19?
+Did someone already try ancrod for acute ischemic stroke?
+Did sunitinib fail in lung cancer?
+Does sunitinib work for breast cancer?
+Dovitinib Non-small
+Doxil breast cancer
+EB
+EBV
+ER
+ER patients ketamine
+Ebola virus
+Eliquis
+Enbrel
+Envarsus
+Epstein-Barr virus
+Erbitux
+Erlotinib Non-small
+Etopophos
+Evomela
+Ewing sarcoma
+External Carcinoma
+FL lymphoma
+FOLFOX colorectal cancer
+FOLFOX6
+Factor VIII
+FibroFix Osteoarthritis
+GA
+GS-9219 Chronic
+GW823093C Diabetes
+Gemcitabine Localized
+Gemcitabine Recurrent
+Gemzar
+Gemzar pancreatic cancer
+Gleevec
+Glivec
+Glycine ARDS
+Glycine Pneumonia
+Graves disease
+H1N1
+HAS KETAMINE BEEN TRIED FOR SEDATION
+HD
+HDAC inhibitor
+HER-2/neu negative
+HER2
+HER2 negative breast cancer
+HER2 neu negative breast cancer
+HER2- breast cancer
+HER2-positive breast cancer
+HER2/neu
+HER2/neu negative breast cancer
+HER2/neu positive
+HER2−negative breast cancer
+HIV infection
+HIV-2
+HPV infection
+HR positive breast cancer
+HS brensocatib
+Has anybody tested memantine in multiple sclerosis?
+Has anyone given haloperidol for delirium?
+Has anyone tested ketamine for sedation?
+Has anyone tried bevacizumab for brain tumors?
+Has bevacizumab failed?
+Has cesarean section been tried?
+Has interferon been tried for COVID-19?
+Has kidney transplant been tried?
+Has pembrolizumab been tried for germ cell tumors?
+Has sunitinib failed in breast cancer?
+Has surgery been tried?
+HbA1c reduction
+HepTcell Hepatitis
+How did selepressin do in septic shock?
+Human Localized
+Huntington's disease
+I am an AI research assistant working on a literature review and I would like to know whether anyone has ever tried using bevacizumab together with paclitaxel and carboplatin in patients with advanced non-small cell lung cancer who had not received any prior chemotherapy and what happened in those trials and why they stopped early please
+I would like to know whether there has been any clinical trial anywhere in the world in which researchers gave bevacizumab to adult women who had been diagnosed with metastatic HER2-negative breast cancer and whether that trial was stopped early, and if so, why it was stopped and what the investigators concluded about the safety of the drug in that population
+IBS-C
+IFN beta
+IIIB
+IL-15 melanoma
+IL-6
+IL15
+IL‑2
+IS BEVACIZUMAB SAFE?
+Imbruvica
+Inarigivir Hepatitis
+Interferon-ß-1a
+Is atacicept safe for lupus?
+Is bevacizumab safe in breast cancer?
+Is there a failed trial of hydroxyurea for MS?
+Is there any evidence that colchicine prevents atrial fibrillation after heart surgery?
+Is there evidence that dasatinib works in pancreatic cancer?
+Kaletra
+Kaletra glioma
+Kayexalate
+Keytruda
+Keytruda™
+LEO 124249 alopecia
+LGL leukemia
+Lantus
+Look up sorafenib for HCC
+Loxapine Refractory
+Lynparza
+MS Contin morphine
+MS patients
+MabThera
+MabThera follicular lymphoma
+Methotrexate Uveitis
+Methyl Diabetes
+Methyl Renal
+Monitored Anesthesia Care
+NHL
+NIDDM
+Nexavar
+Niemann-Pick type C
+Nivolumab NK-Cell
+Nivolumab Primary
+Nivolumab Refractory
+Nucleoside Hepatitis
+Opaxio
+Opdivo
+PARP inhibitor
+PARP inhibitorskin cancer
+PD
+PD-1 inhibitor
+PI3K inhibitor
+PIK3CA
+PR
+PR negative breast cancer
+PR rate
+PSP
+PTCL
+PV pemphigus vulgaris
+Paraplatin
+Parkinson's disease PD
+Pembrolizumab Genital
+Ph positive
+Ph+ ALL
+Polycythemia vera PV
+Prader-Willi syndrome
+RSV virus
+Revlimid
+Rituxan
+Should I take bevacizumab
+Should I use dasatinib for pancreatic cancer?
+Sprycel
+Stellate Pain
+Steri-Drape
+Sutent
+Sutent kidney cancer
+T-DM1 breast cancer
+T2D
+TAK-875 vs placebo
+TB
+TDM1
+TKI
+TNF-α
+TP53
+TP53 mutated AML
+TZP-102
+TZP-102 10 mg
+Tarceva
+Tarceva pancreatic cancer
+Tasigna
+Taxol breast cancer
+Taxotere
+Tell me about sunitinib breast cancer trials
+Temodar
+Temodar glioblastoma
+Ularitide Cirrhosis
+Ultomiris
+V404 Uveitis
+VEGF
+VEGF inhibitor
+VELCADE Adenocarcinoma
+VELCADE Carcinoma
+VIN 3
+Velcade
+WHO grade IV
+Waldenström macroglobulinemia
+Was nivolumab tested in lymphoma?
+West Nile virus
+What happened when they tried sorafenib in breast cancer?
+What was tried for Huntington's disease?
+Which trials of bevacizumab failed?
+Why did ravulizumab fail in ALS?
+Why was the ancrod stroke trial stopped?
+X linked
+XL999 cancer
+XL999 failed in kidney cancer
+Xarelto
+Xeloda
+Xeloda colorectal cancer
+Xtandi
+Xtandi breast cancer
+YM155 Lymphoma
+YM155 refractory DLBCL
+Zika virus
+Zytiga prostate cancer
+`bevacizumab`
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+abiraterone
+able breast cancer
+able heart failure
+able sorafenib
+acute
+acute ALS
+acute Alzheimer's disease
+acute COPD
+acute COVID-19
+acute CTCL
+acute Crohn's disease
+acute HIV
+acute Hodgkin lymphoma
+acute Huntington's disease
+acute NHL
+acute Parkinson's disease
+acute SLE
+acute T-cell lymphoma
+acute acute lymphoblastic leukemia
+acute acute myeloid leukemia
+acute alopecia
+acute ascites
+acute asthma
+acute atrial fibrillation
+acute bipolar disorder
+acute bladder cancer
+acute blood cancer
+acute bowel cancer
+acute brain cancer
+acute brain tumor
+acute breast cancer
+acute cancer
+acute carcinoma
+acute cervical cancer
+acute chronic lymphocytic leukemia
+acute chronic myeloid leukemia
+acute cirrhosis
+acute colon cancer
+acute colorectal cancer
+acute cystic fibrosis
+acute depression
+acute diabetes
+acute diffuse large B-cell lymphoma
+acute endometrial cancer
+acute esophageal cancer
+acute follicular lymphoma
+acute gastric cancer
+acute glioblastoma
+acute glioma
+acute graft versus host disease
+acute hair loss
+acute head and neck cancer
+acute heart attack
+acute heart disease
+acute heart failure
+acute hepatitis B
+acute hepatitis C
+acute hepatocellular carcinoma
+acute high blood pressure
+acute hypertension
+acute inflammatory bowel disease
+acute ischemic stroke
+acute kidney cancer
+acute kidney failure
+acute leukemia
+acute liver cancer
+acute liver damage
+acute liver disease
+acute lung cancer
+acute lung disease
+acute lupus
+acute lymphoblastic leukemia
+acute lymphoma
+acute macular degeneration
+acute malaria
+acute malignancy
+acute mantle cell lymphoma
+acute melanoma
+acute mesothelioma
+acute multiple myeloma
+acute multiple sclerosis
+acute myelodysplastic syndrome
+acute myeloid leukemia
+acute myeloma
+acute neuroblastoma
+acute non-Hodgkin lymphoma
+acute non-small cell lung cancer
+acute osteoarthritis
+acute ovarian cancer
+acute pain
+acute pancreatic cancer
+acute pneumonia
+acute prostate cancer
+acute psoriasis
+acute pulmonary arterial hypertension
+acute rectal cancer
+acute renal cell carcinoma
+acute renal failure
+acute rheumatoid arthritis
+acute sarcoma
+acute schizophrenia
+acute sepsis
+acute skin cancer
+acute small cell lung cancer
+acute solid tumors
+acute stomach cancer
+acute stroke
+acute thyroid cancer
+acute traumatic brain injury
+acute tuberculosis
+acute tumor
+acute type 1 diabetes
+acute type 2 diabetes
+acute ulcerative colitis
+add bevacizumab to chemotherapy
+add on therapy
+additional breast cancer
+additional heart failure
+additional sorafenib
+adjuvant breast cancer
+adjuvant heart failure
+adjuvant sorafenib
+administration breast cancer
+administration heart failure
+administration sorafenib
+ado-trastuzumab
+adrenal cancer
+adult
+adult ALS
+adult Alzheimer's disease
+adult COPD
+adult COVID-19
+adult Crohn's disease
+adult HIV
+adult Hodgkin lymphoma
+adult Huntington's disease
+adult Parkinson's disease
+adult T-cell lymphoma
+adult acute lymphoblastic leukemia
+adult acute myeloid leukemia
+adult alopecia
+adult ascites
+adult asthma
+adult atrial fibrillation
+adult bipolar disorder
+adult bladder cancer
+adult brain tumor
+adult breast cancer
+adult cervical cancer
+adult chronic lymphocytic leukemia
+adult chronic myeloid leukemia
+adult cirrhosis
+adult colon cancer
+adult colorectal cancer
+adult cystic fibrosis
+adult depression
+adult diabetes
+adult diffuse large B-cell lymphoma
+adult endometrial cancer
+adult esophageal cancer
+adult follicular lymphoma
+adult gastric cancer
+adult glioblastoma
+adult glioma
+adult graft versus host disease
+adult head and neck cancer
+adult heart failure
+adult hepatitis B
+adult hepatitis C
+adult hepatocellular carcinoma
+adult hypertension
+adult ischemic stroke
+adult kidney cancer
+adult leukemia
+adult liver cancer
+adult lung cancer
+adult lupus
+adult lymphoma
+adult macular degeneration
+adult malaria
+adult mantle cell lymphoma
+adult melanoma
+adult mesothelioma
+adult multiple myeloma
+adult multiple sclerosis
+adult myelodysplastic syndrome
+adult myeloma
+adult neuroblastoma
+adult non-Hodgkin lymphoma
+adult non-small cell lung cancer
+adult osteoarthritis
+adult ovarian cancer
+adult pain
+adult pancreatic cancer
+adult pneumonia
+adult prostate cancer
+adult psoriasis
+adult pulmonary arterial hypertension
+adult rectal cancer
+adult renal cell carcinoma
+adult rheumatoid arthritis
+adult sarcoma
+adult schizophrenia
+adult sepsis
+adult small cell lung cancer
+adult solid tumors
+adult stomach cancer
+adult stroke
+adult thyroid cancer
+adult traumatic brain injury
+adult tuberculosis
+adult type 1 diabetes
+adult type 2 diabetes
+adult ulcerative colitis
+adults breast cancer
+adults heart failure
+adults sorafenib
+adults with COVID-19
+adults with alopecia areata
+advanced
+advanced ALS
+advanced Alzheimer's disease
+advanced COPD
+advanced COVID-19
+advanced CTCL
+advanced Crohn's disease
+advanced HIV
+advanced Hodgkin lymphoma
+advanced Huntington's disease
+advanced NHL
+advanced Parkinson's disease
+advanced SLE
+advanced T-cell lymphoma
+advanced acute lymphoblastic leukemia
+advanced acute myeloid leukemia
+advanced alopecia
+advanced ascites
+advanced asthma
+advanced atrial fibrillation
+advanced bipolar disorder
+advanced bladder cancer
+advanced blood cancer
+advanced bowel cancer
+advanced brain cancer
+advanced brain tumor
+advanced breast cancer
+advanced cancer
+advanced carcinoma
+advanced cervical cancer
+advanced chronic lymphocytic leukemia
+advanced chronic myeloid leukemia
+advanced cirrhosis
+advanced colon cancer
+advanced colorectal cancer
+advanced cystic fibrosis
+advanced depression
+advanced diabetes
+advanced diffuse large B-cell lymphoma
+advanced endometrial cancer
+advanced esophageal cancer
+advanced follicular lymphoma
+advanced gastric cancer
+advanced glioblastoma
+advanced glioma
+advanced graft versus host disease
+advanced hair loss
+advanced head and neck cancer
+advanced heart attack
+advanced heart disease
+advanced heart failure
+advanced hepatitis B
+advanced hepatitis C
+advanced hepatocellular carcinoma
+advanced high blood pressure
+advanced hypertension
+advanced inflammatory bowel disease
+advanced ischemic stroke
+advanced kidney cancer
+advanced kidney failure
+advanced leukemia
+advanced liver cancer
+advanced liver damage
+advanced liver disease
+advanced lung cancer
+advanced lung disease
+advanced lupus
+advanced lymphoma
+advanced macular degeneration
+advanced malaria
+advanced malignancy
+advanced mantle cell lymphoma
+advanced melanoma
+advanced mesothelioma
+advanced multiple myeloma
+advanced multiple sclerosis
+advanced myelodysplastic syndrome
+advanced myeloma
+advanced neuroblastoma
+advanced non-Hodgkin lymphoma
+advanced non-small cell lung cancer
+advanced osteoarthritis
+advanced ovarian cancer
+advanced pain
+advanced pancreatic cancer
+advanced pneumonia
+advanced prostate cancer
+advanced psoriasis
+advanced pulmonary arterial hypertension
+advanced rectal cancer
+advanced renal cell carcinoma
+advanced renal failure
+advanced rheumatoid arthritis
+advanced sarcoma
+advanced schizophrenia
+advanced sepsis
+advanced skin cancer
+advanced small cell lung cancer
+advanced solid tumors
+advanced stomach cancer
+advanced stroke
+advanced thyroid cancer
+advanced traumatic brain injury
+advanced tuberculosis
+advanced tumor
+advanced type 1 diabetes
+advanced type 2 diabetes
+advanced ulcerative colitis
+adverse events
+af
+afatinib
+afib vanoxerine
+aflibercept cancer
+after breast cancer
+after failure of imatinib
+after heart failure
+after sorafenib
+alcohol
+all bevacizumab trials
+alzheimers
+amoxapine
+amphetamine
+amyloidosis
+anaemia
+anal cancer
+androgen receptor positive breast cancer
+anemia
+anlotinib
+anti-TNF
+anti-VEGF
+antibody therapy
+apatinib
+apnoea
+appropriate breast cancer
+appropriate heart failure
+appropriate sorafenib
+aripiprazole methamphetamine
+arm lymphedema
+arteritis
+arthritis
+artritis
+ascites
+assessment breast cancer
+assessment heart failure
+assessment sorafenib
+asthama
+atacicept lupus
+atezolizumab
+atezolizumab lymphoma
+atrial fibrillation
+atrial ﬁbrillation
+atropine pediatric
+available breast cancer
+available heart failure
+available sorafenib
+avelumab
+axitinib
+azacitidine-refractory MDS
+bacterial infection
+bad breast cancer
+bad heart failure
+bad sorafenib
+ball joint
+bardoxolone renal
+before breast cancer
+before heart failure
+before sorafenib
+best breast cancer
+best heart failure
+best sorafenib
+better breast cancer
+better heart failure
+better sorafenib
+bevacizimab
+bevacizumab &amp; sorafenib
+bevacizumab 15 mg/kg
+bevacizumab 15mg/kg
+bevacizumab cancer
+bevacizumab colon cancer
+bevacizumab efficacy
+bevacizumab failed
+bevacizumab failure
+bevacizumab lung
+bevacizumab negative
+bevacizumab not breast cancer
+bevacizumab plus chemotherapy
+bevacizumab pneumonoultramicroscopicsilicovolcanoconiosispneumonoultramicroscopicsilicovolcanoconiosispneumonoultramicroscopicsilicovolcanoconiosispneumonoultramicroscopicsilicovolcanoconiosispneumonoultramicroscopicsilicovolcanoconiosispneumonoultramicroscopicsilicovolcanoconiosispneumonoultramicroscopicsilicovolcanoconiosispneumonoultramicroscopicsilicovolcanoconiosis
+bevacizumab virus
+bevacizumab&amp;sorafenib
+bevacizumab+
+bevacizumab+paclitaxel
+bevacizumab+sorafenib
+bevacizumab, sorafenib
+bevacizumab, sorafenib, sunitinib
+bevacizumab-based chemotherapy
+bevacizumab-refractory colorectal cancer
+bevacizumab-resistant glioblastoma
+bevacizumab.
+bevacizumab/sorafenib
+bevacizumab;sorafenib
+bevacizumabb
+bevacizumab breast cancer
+bevacizumab💊
+bevacizumib
+bevacizumáb
+bevacіzumab
+beva­cizumab
+beva​cizumab
+big breast cancer
+big heart failure
+big sorafenib
+biliary infection
+biliary tract cancer
+bipolar disorder type 1
+bipolar type 1
+bipolar type I
+bladder infection
+blind breast cancer
+blind heart failure
+blind sorafenib
+block Pain
+blood cancers
+blood infection
+blood pressure
+blood sugar
+blood thinner pregnancy
+blood transfusion
+body weight
+bone infection
+bone metastases
+bortezomib cancer
+bortezomib leukemia
+bortezomib multiple myeloma
+bortezomib refractory myeloma
+bortezomib-refractory multiple myeloma
+bortezomib-resistant Leukemia
+bortezomib-resistant myeloma
+bosutinib
+brain infection
+brain injury
+brain metastases
+brain stem
+brain tumor
+breast cancer
+breast cancer but not bevacizumab
+breast cancer virus
+breast cancer without bevacizumab
+breast carcinoma
+breast infection
+breast&nbsp;cancer
+brensocatib hidradenitis
+brest cancer
+burns
+cabazitaxel
+can I take colchicine after heart surgery
+cancer stem cell
+cannabinoid
+cannabis
+capecitabine colon cancer
+carboplatin Carcinoma
+carboplatin+paclitaxel
+carcinoid
+cardiac arrest
+cardiac failure
+cardiac surgery
+cartilage repair
+catheter infection
+cell therapy
+central breast cancer
+central heart failure
+central sorafenib
+certain breast cancer
+certain heart failure
+certain sorafenib
+cervical infection
+cervical intraepithelial neoplasia 2
+cervical intraepithelial neoplasia grade 3
+cetuximab
+cf
+checkpoint inhibitors
+chest infection
+children breast cancer
+children heart failure
+children sorafenib
+cholangiocarcinoma
+chrohns disease
+chronic
+chronic ALS
+chronic Alzheimer's disease
+chronic COPD
+chronic COVID-19
+chronic CTCL
+chronic Crohn's disease
+chronic HIV
+chronic Hodgkin lymphoma
+chronic Huntington's disease
+chronic NHL
+chronic Parkinson's disease
+chronic SLE
+chronic T-cell lymphoma
+chronic acute lymphoblastic leukemia
+chronic acute myeloid leukemia
+chronic alopecia
+chronic ascites
+chronic asthma
+chronic atrial fibrillation
+chronic bipolar disorder
+chronic bladder cancer
+chronic blood cancer
+chronic bowel cancer
+chronic brain cancer
+chronic brain tumor
+chronic breast cancer
+chronic cancer
+chronic carcinoma
+chronic cervical cancer
+chronic chronic lymphocytic leukemia
+chronic chronic myeloid leukemia
+chronic cirrhosis
+chronic colon cancer
+chronic colorectal cancer
+chronic cystic fibrosis
+chronic depression
+chronic diabetes
+chronic diffuse large B-cell lymphoma
+chronic endometrial cancer
+chronic esophageal cancer
+chronic follicular lymphoma
+chronic gastric cancer
+chronic glioblastoma
+chronic glioma
+chronic graft versus host disease
+chronic hair loss
+chronic head and neck cancer
+chronic heart attack
+chronic heart disease
+chronic heart failure
+chronic hepatitis C
+chronic hepatocellular carcinoma
+chronic high blood pressure
+chronic hypertension
+chronic inflammatory bowel disease
+chronic ischemic stroke
+chronic kidney cancer
+chronic kidney failure
+chronic leukemia
+chronic liver cancer
+chronic liver damage
+chronic liver disease
+chronic lung cancer
+chronic lung disease
+chronic lupus
+chronic lymphocytic leukemia
+chronic lymphoma
+chronic macular degeneration
+chronic malaria
+chronic malignancy
+chronic mantle cell lymphoma
+chronic melanoma
+chronic mesothelioma
+chronic multiple myeloma
+chronic multiple sclerosis
+chronic myelodysplastic syndrome
+chronic myelogenous leukemia
+chronic myeloid leukemia
+chronic myeloma
+chronic neuroblastoma
+chronic non-Hodgkin lymphoma
+chronic non-small cell lung cancer
+chronic osteoarthritis
+chronic ovarian cancer
+chronic pancreatic cancer
+chronic pneumonia
+chronic prostate cancer
+chronic psoriasis
+chronic pulmonary arterial hypertension
+chronic rectal cancer
+chronic renal cell carcinoma
+chronic renal failure
+chronic rheumatoid arthritis
+chronic sarcoma
+chronic schizophrenia
+chronic sepsis
+chronic skin cancer
+chronic small cell lung cancer
+chronic solid tumors
+chronic stomach cancer
+chronic stroke
+chronic thyroid cancer
+chronic traumatic brain injury
+chronic tuberculosis
+chronic tumor
+chronic type 1 diabetes
+chronic type 2 diabetes
+chronic ulcerative colitis
+cirrhosis
+cisplatin cancer
+cisplatin-resistant lung cancer
+claims about sorafenib
+class III obesity
+clear breast cancer
+clear cell sarcoma
+clear heart failure
+clear sorafenib
+clofarabine refractory multiple myeloma
+cocaine
+coeliac disease
+colchicin
+colchicine 0.5 mg
+colchicine 0.5mg
+colchicine 0.5mg twice daily
+colitis
+colon infection
+colorectal cancer
+combination breast cancer
+combination heart failure
+combination sorafenib
+common breast cancer
+common heart failure
+common liver toxicity
+common sorafenib
+compare breast cancer
+compare heart failure
+compare sorafenib
+comparing breast cancer
+comparing heart failure
+comparing sorafenib
+congestive heart failure
+controlled breast cancer
+controlled heart failure
+controlled sorafenib
+cooling after cardiac arrest
+corneal ulcer
+coronavirus
+course of antibiotics
+covid 2019
+covid19
+current breast cancer
+current heart failure
+current sorafenib
+cutaneous T cell lymphoma
+cystic fib
+cystitis
+daily breast cancer
+daily heart failure
+daily sorafenib
+dasatanib
+dasatinib PV
+dasatinib breast cancer
+dasatinib cancer
+dasatinib pancreatic cancer
+dasatinib polycythemia
+dasatinib versus imatinib
+dasatinib-resistant CML
+dasatnib
+deep vein thrombosis
+dermatitis
+device infection
+diabetes infection
+diabetes type 2
+diabeties
+diabetis
+did not meet primary endpoint
+different breast cancer
+different heart failure
+different sorafenib
+difficult breast cancer
+difficult heart failure
+difficult sorafenib
+diffuse large B-cell lymphoma
+docetaxel-refractory prostate cancer
+dose breast cancer
+dose heart failure
+dose sorafenib
+dostarlimab
+double breast cancer
+double heart failure
+double sorafenib
+dry eye
+due breast cancer
+due heart failure
+due sorafenib
+during breast cancer
+during heart failure
+during sorafenib
+durvalumab
+durvalumabb
+e.g. bevacizumab
+early
+early ALS
+early Alzheimer's disease
+early COPD
+early COVID-19
+early CTCL
+early Crohn's disease
+early HIV
+early Hodgkin lymphoma
+early Huntington's disease
+early NHL
+early Parkinson's disease
+early SLE
+early T-cell lymphoma
+early acute lymphoblastic leukemia
+early acute myeloid leukemia
+early alopecia
+early ascites
+early asthma
+early atrial fibrillation
+early bipolar disorder
+early bladder cancer
+early blood cancer
+early bowel cancer
+early brain cancer
+early brain tumor
+early breast cancer
+early cancer
+early carcinoma
+early cervical cancer
+early chronic lymphocytic leukemia
+early chronic myeloid leukemia
+early cirrhosis
+early colon cancer
+early colorectal cancer
+early cystic fibrosis
+early depression
+early diabetes
+early diffuse large B-cell lymphoma
+early endometrial cancer
+early esophageal cancer
+early follicular lymphoma
+early gastric cancer
+early glioblastoma
+early glioma
+early graft versus host disease
+early hair loss
+early hair lossbortezomib-refractory multiple myeloma
+early head and neck cancer
+early heart attack
+early heart disease
+early heart failure
+early hepatitis B
+early hepatitis C
+early hepatocellular carcinoma
+early high blood pressure
+early hypertension
+early inflammatory bowel disease
+early ischemic stroke
+early kidney cancer
+early kidney failure
+early leukemia
+early liver cancer
+early liver damage
+early liver disease
+early lung cancer
+early lung disease
+early lupus
+early lymphoma
+early macular degeneration
+early malaria
+early malignancy
+early mantle cell lymphoma
+early melanoma
+early mesothelioma
+early multiple myeloma
+early multiple sclerosis
+early myelodysplastic syndrome
+early myeloma
+early neuroblastoma
+early non-Hodgkin lymphoma
+early non-small cell lung cancer
+early osteoarthritis
+early ovarian cancer
+early pain
+early pancreatic cancer
+early pneumonia
+early prostate cancer
+early psoriasis
+early pulmonary arterial hypertension
+early rectal cancer
+early renal cell carcinoma
+early renal failure
+early rheumatoid arthritis
+early sarcoma
+early schizophrenia
+early sepsis
+early skin cancer
+early small cell lung cancer
+early solid tumors
+early sorafenib
+early stage
+early stage ALS
+early stage Alzheimer's disease
+early stage COPD
+early stage COVID-19
+early stage Crohn's disease
+early stage HIV
+early stage Hodgkin lymphoma
+early stage Huntington's disease
+early stage Parkinson's disease
+early stage T-cell lymphoma
+early stage acute lymphoblastic leukemia
+early stage acute myeloid leukemia
+early stage alopecia
+early stage ascites
+early stage asthma
+early stage atrial fibrillation
+early stage bipolar disorder
+early stage bladder cancer
+early stage brain tumor
+early stage breast cancer
+early stage cervical cancer
+early stage chronic lymphocytic leukemia
+early stage chronic myeloid leukemia
+early stage cirrhosis
+early stage colon cancer
+early stage colorectal cancer
+early stage cystic fibrosis
+early stage depression
+early stage diabetes
+early stage diffuse large B-cell lymphoma
+early stage endometrial cancer
+early stage esophageal cancer
+early stage follicular lymphoma
+early stage gastric cancer
+early stage glioblastoma
+early stage glioma
+early stage graft versus host disease
+early stage head and neck cancer
+early stage heart failure
+early stage hepatitis B
+early stage hepatitis C
+early stage hepatocellular carcinoma
+early stage hypertension
+early stage ischemic stroke
+early stage kidney cancer
+early stage leukemia
+early stage liver cancer
+early stage lung cancer
+early stage lupus
+early stage lymphoma
+early stage macular degeneration
+early stage malaria
+early stage mantle cell lymphoma
+early stage melanoma
+early stage mesothelioma
+early stage multiple myeloma
+early stage multiple sclerosis
+early stage myelodysplastic syndrome
+early stage myeloma
+early stage neuroblastoma
+early stage non-Hodgkin lymphoma
+early stage non-small cell lung cancer
+early stage osteoarthritis
+early stage ovarian cancer
+early stage pain
+early stage pancreatic cancer
+early stage pneumonia
+early stage prostate cancer
+early stage psoriasis
+early stage pulmonary arterial hypertension
+early stage rectal cancer
+early stage renal cell carcinoma
+early stage rheumatoid arthritis
+early stage sarcoma
+early stage schizophrenia
+early stage sepsis
+early stage small cell lung cancer
+early stage solid tumors
+early stage stomach cancer
+early stage stroke
+early stage thyroid cancer
+early stage traumatic brain injury
+early stage tuberculosis
+early stage type 1 diabetes
+early stage type 2 diabetes
+early stage ulcerative colitis
+early stomach cancer
+early stroke
+early thyroid cancer
+early traumatic brain injury
+early tuberculosis
+early tumor
+early type 1 diabetes
+early type 2 diabetes
+early ulcerative colitis
+easy breast cancer
+easy heart failure
+easy sorafenib
+economic breast cancer
+economic heart failure
+economic sorafenib
+effect breast cancer
+effect heart failure
+effect sorafenib
+effective breast cancer
+effective heart failure
+effective sorafenib
+efficacy breast cancer
+efficacy heart failure
+efficacy sorafenib
+efficiency breast cancer
+efficiency heart failure
+efficiency sorafenib
+elderly
+elderly ALS
+elderly Alzheimer's disease
+elderly COPD
+elderly COVID-19
+elderly Crohn's disease
+elderly HIV
+elderly Hodgkin lymphoma
+elderly Huntington's disease
+elderly Parkinson's disease
+elderly T-cell lymphoma
+elderly acute lymphoblastic leukemia
+elderly acute myeloid leukemia
+elderly alopecia
+elderly ascites
+elderly asthma
+elderly atrial fibrillation
+elderly bipolar disorder
+elderly bladder cancer
+elderly brain tumor
+elderly breast cancer
+elderly cervical cancer
+elderly chronic lymphocytic leukemia
+elderly chronic myeloid leukemia
+elderly cirrhosis
+elderly colon cancer
+elderly colorectal cancer
+elderly cystic fibrosis
+elderly depression
+elderly diabetes
+elderly diffuse large B-cell lymphoma
+elderly endometrial cancer
+elderly esophageal cancer
+elderly follicular lymphoma
+elderly gastric cancer
+elderly glioblastoma
+elderly glioma
+elderly graft versus host disease
+elderly head and neck cancer
+elderly heart failure
+elderly hepatitis B
+elderly hepatitis C
+elderly hepatocellular carcinoma
+elderly hypertension
+elderly ischemic stroke
+elderly kidney cancer
+elderly leukemia
+elderly liver cancer
+elderly lung cancer
+elderly lupus
+elderly lymphoma
+elderly macular degeneration
+elderly malaria
+elderly mantle cell lymphoma
+elderly melanoma
+elderly mesothelioma
+elderly multiple myeloma
+elderly multiple sclerosis
+elderly myelodysplastic syndrome
+elderly myeloma
+elderly neuroblastoma
+elderly non-Hodgkin lymphoma
+elderly non-small cell lung cancer
+elderly osteoarthritis
+elderly ovarian cancer
+elderly pain
+elderly pancreatic cancer
+elderly patients with AML
+elderly pneumonia
+elderly prostate cancer
+elderly psoriasis
+elderly pulmonary arterial hypertension
+elderly rectal cancer
+elderly renal cell carcinoma
+elderly rheumatoid arthritis
+elderly sarcoma
+elderly schizophrenia
+elderly sepsis
+elderly small cell lung cancer
+elderly solid tumors
+elderly sorafenib
+elderly stomach cancer
+elderly stroke
+elderly thyroid cancer
+elderly traumatic brain injury
+elderly tuberculosis
+elderly type 1 diabetes
+elderly type 2 diabetes
+elderly ulcerative colitis
+enoxaparin 40 mg
+enoxaparine 40 mg daily
+entire breast cancer
+entire heart failure
+entire sorafenib
+environmental breast cancer
+environmental heart failure
+environmental sorafenib
+enzalutamide
+epidural analgesia
+erlotinib
+erlotinib cancer
+erlotnib
+escalation breast cancer
+escalation heart failure
+escalation sorafenib
+estrogen receptor positive triple negative breast cancer
+evaluate breast cancer
+evaluate heart failure
+evaluate sorafenib
+evaluation breast cancer
+evaluation heart failure
+evaluation sorafenib
+everolimus-resistant Graft vs Host Disease
+everolimus-resistant lymphoma
+everolmus
+external fixation
+eye infection
+factor X
+fast breast cancer
+fast heart failure
+fast sorafenib
+few breast cancer
+few heart failure
+few sorafenib
+fib
+fibroma
+fibrosis
+final breast cancer
+final heart failure
+final sorafenib
+financial breast cancer
+financial heart failure
+financial sorafenib
+first breast cancer
+first heart failure
+first sorafenib
+first-line sorafenib
+fish oil
+flow cytometry
+flu
+fluorouracil head and neck cancer
+foetal
+folic acid
+following breast cancer
+following heart failure
+following sorafenib
+free breast cancer
+free heart failure
+free sorafenib
+full breast cancer
+full heart failure
+full sorafenib
+fungal infection
+gallbladder cancer
+garlic alopecia
+garlic for hair loss
+gastritis
+gastroparesis
+gefitinib
+gel for wound
+gemcitabine cancer
+gemcitabine pancreatic cancer
+gemcitabine-based chemotherapy
+gemcitabine/cisplatin
+gene editing
+gene fusion
+gene therapy
+general breast cancer
+general heart failure
+general sorafenib
+geographic atrophy
+germ cell tumor
+giant cell
+glioblastma
+glioblastoma multiform
+gliomas
+glipizide
+glyburide
+good breast cancer
+good heart failure
+good sorafenib
+grade 3 glioma
+grade 4 glioma
+grade III glioma
+grade four glioma
+grade-3 glioma
+graft infection
+graft rejection
+granisetron
+great breast cancer
+great heart failure
+great sorafenib
+haematological malignancy
+haemophilia
+happy breast cancer
+happy heart failure
+happy sorafenib
+hard breast cancer
+hard heart failure
+hard sorafenib
+has vitamin A been tried
+heart arrest
+heart disease
+heart failure toxicity
+heart infection
+heart valve disease
+heavily pretreated breast cancer
+hematologic malignancies
+hematologic malignancy
+hemophilia
+hepatitis
+hepatitis A
+hepatitis B viruses
+hepatitis C infection
+hepatitis C virus
+hepatitis D
+hepatitis E
+hepatits B
+hepatoma
+hepatorenal syndrome
+herpes virus
+high breast cancer
+high grade
+high grade ALS
+high grade Alzheimer's disease
+high grade COPD
+high grade COVID-19
+high grade Crohn's disease
+high grade HIV
+high grade Hodgkin lymphoma
+high grade Huntington's disease
+high grade Parkinson's disease
+high grade T-cell lymphoma
+high grade acute lymphoblastic leukemia
+high grade acute myeloid leukemia
+high grade alopecia
+high grade ascites
+high grade asthma
+high grade atrial fibrillation
+high grade bipolar disorder
+high grade bladder cancer
+high grade brain tumor
+high grade breast cancer
+high grade cervical cancer
+high grade chronic lymphocytic leukemia
+high grade chronic myeloid leukemia
+high grade cirrhosis
+high grade colon cancer
+high grade colorectal cancer
+high grade cystic fibrosis
+high grade depression
+high grade diabetes
+high grade diffuse large B-cell lymphoma
+high grade endometrial cancer
+high grade esophageal cancer
+high grade follicular lymphoma
+high grade gastric cancer
+high grade glioblastoma
+high grade glioma
+high grade graft versus host disease
+high grade head and neck cancer
+high grade heart failure
+high grade hepatitis B
+high grade hepatitis C
+high grade hepatocellular carcinoma
+high grade hypertension
+high grade ischemic stroke
+high grade kidney cancer
+high grade leukemia
+high grade liver cancer
+high grade lung cancer
+high grade lupus
+high grade lymphoma
+high grade macular degeneration
+high grade malaria
+high grade mantle cell lymphoma
+high grade melanoma
+high grade mesothelioma
+high grade multiple myeloma
+high grade multiple sclerosis
+high grade myelodysplastic syndrome
+high grade myeloma
+high grade neuroblastoma
+high grade non-Hodgkin lymphoma
+high grade non-small cell lung cancer
+high grade osteoarthritis
+high grade ovarian cancer
+high grade pain
+high grade pancreatic cancer
+high grade pneumonia
+high grade prostate cancer
+high grade psoriasis
+high grade pulmonary arterial hypertension
+high grade rectal cancer
+high grade renal cell carcinoma
+high grade rheumatoid arthritis
+high grade sarcoma
+high grade schizophrenia
+high grade sepsis
+high grade small cell lung cancer
+high grade solid tumors
+high grade stomach cancer
+high grade stroke
+high grade thyroid cancer
+high grade traumatic brain injury
+high grade tuberculosis
+high grade type 1 diabetes
+high grade type 2 diabetes
+high grade ulcerative colitis
+high heart failure
+high sorafenib
+high-dose breast cancer
+high-dose heart failure
+high-dose sorafenib
+hormone therapy
+how was sorafenib tested
+huge breast cancer
+huge heart failure
+huge sorafenib
+human breast cancer
+human heart failure
+human papillomavirus vaccine
+human sorafenib
+hyperbaric oxygen
+hyperglycemia
+hyperkalemia
+hypoglycemia
+hypokalemia
+hypomethylating agent refractory MDS
+hypotension
+hypothermia
+hypoxia
+ibrutinib-resistant mantle cell lymphoma
+ileitis
+imatinab
+imatinb
+imatinib intolerant GIST
+imatinib-refractory GIST
+imatinib-resistant CML
+imatinib-resistant chronic myeloid leukemia
+impact breast cancer
+impact heart failure
+impact sorafenib
+important breast cancer
+important heart failure
+important sorafenib
+improve breast cancer
+improve heart failure
+improve sorafenib
+improving breast cancer
+improving heart failure
+improving sorafenib
+in stent restenosis
+incidence breast cancer
+incidence heart failure
+incidence sorafenib
+infants breast cancer
+infants heart failure
+infants pain
+infants sorafenib
+influenza
+influenza A
+influenza virus
+instent restenosis
+insulin dependent diabetes
+insulin-resistant diabetes
+insulin-treated diabetes
+interferon &#946;-1a
+interferon beta
+interferon beta-1a
+interferon β-1a
+interferon-β-1a
+interleukin 2
+interleukin-15
+international breast cancer
+international heart failure
+international sorafenib
+intravenous breast cancer
+intravenous heart failure
+intravenous sorafenib
+ipilimumab
+ipilumumab
+is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it is it bevacizumab
+ischaemia
+ischemia
+isoniazid X Linked Erythropoietic Protoporphyria
+juvenile diabetes
+keratitis
+keratoconus
+ketamin
+ketamine 100mg
+ketamine 100mg/ml
+ketamine pediatric
+ketorolac kidney stones
+key breast cancer
+key heart failure
+key sorafenib
+keytruda resistant germ cell cancer
+kidney carcinoma
+kidney diseases
+kidney infection
+kidney stones
+kinase inhibitor
+knee arthroplasty
+knee infection
+knee pain
+label breast cancer
+label heart failure
+label sorafenib
+lack of efficacy
+lamivudine
+lamivudine resistant chronic hepatitis B
+lamivudine resistant hepatitis B
+lamivudine-resistant HBV
+large breast cancer
+large heart failure
+large sorafenib
+laser eye surgery
+laser hair removal
+last breast cancer
+last heart failure
+last sorafenib
+late breast cancer
+late heart failure
+late sorafenib
+left breast cancer
+left heart failure
+left sorafenib
+leg ulcers
+lenalidomide lymphoma
+lenalidomide-refractory multiple myeloma
+lenalidomide-refractory myeloma
+leucovorin
+leukemai
+leukemia
+leukemia virus
+leukopenia
+levoleucovorin
+light therapy
+lipoma
+little breast cancer
+little heart failure
+little sorafenib
+liver disease
+liver failure
+liver infection
+liver metastases
+liver neoplasm
+liver transplant
+liver tumor
+local breast cancer
+local heart failure
+local sorafenib
+locally advanced
+locally advanced ALS
+locally advanced Alzheimer's disease
+locally advanced COPD
+locally advanced COVID-19
+locally advanced CTCL
+locally advanced Crohn's disease
+locally advanced HIV
+locally advanced Hodgkin lymphoma
+locally advanced Huntington's disease
+locally advanced NHL
+locally advanced Parkinson's disease
+locally advanced SLE
+locally advanced T-cell lymphoma
+locally advanced acute lymphoblastic leukemia
+locally advanced acute myeloid leukemia
+locally advanced alopecia
+locally advanced ascites
+locally advanced asthma
+locally advanced atrial fibrillation
+locally advanced bipolar disorder
+locally advanced bladder cancer
+locally advanced blood cancer
+locally advanced bowel cancer
+locally advanced brain cancer
+locally advanced brain tumor
+locally advanced breast cancer
+locally advanced cancer
+locally advanced carcinoma
+locally advanced cervical cancer
+locally advanced chronic lymphocytic leukemia
+locally advanced chronic myeloid leukemia
+locally advanced cirrhosis
+locally advanced colon cancer
+locally advanced colorectal cancer
+locally advanced cystic fibrosis
+locally advanced depression
+locally advanced diabetes
+locally advanced diffuse large B-cell lymphoma
+locally advanced endometrial cancer
+locally advanced esophageal cancer
+locally advanced follicular lymphoma
+locally advanced gastric cancer
+locally advanced glioblastoma
+locally advanced glioma
+locally advanced graft versus host disease
+locally advanced hair loss
+locally advanced head and neck cancer
+locally advanced heart attack
+locally advanced heart disease
+locally advanced heart failure
+locally advanced hepatitis B
+locally advanced hepatitis C
+locally advanced hepatocellular carcinoma
+locally advanced high blood pressure
+locally advanced hypertension
+locally advanced inflammatory bowel disease
+locally advanced ischemic stroke
+locally advanced kidney cancer
+locally advanced kidney failure
+locally advanced leukemia
+locally advanced liver cancer
+locally advanced liver damage
+locally advanced liver disease
+locally advanced lung cancer
+locally advanced lung disease
+locally advanced lupus
+locally advanced lymphoma
+locally advanced macular degeneration
+locally advanced malaria
+locally advanced malignancy
+locally advanced mantle cell lymphoma
+locally advanced melanoma
+locally advanced mesothelioma
+locally advanced multiple myeloma
+locally advanced multiple sclerosis
+locally advanced myelodysplastic syndrome
+locally advanced myeloma
+locally advanced neuroblastoma
+locally advanced non-Hodgkin lymphoma
+locally advanced non-small cell lung cancer
+locally advanced osteoarthritis
+locally advanced ovarian cancer
+locally advanced pain
+locally advanced pancreatic cancer
+locally advanced pneumonia
+locally advanced prostate cancer
+locally advanced psoriasis
+locally advanced pulmonary arterial hypertension
+locally advanced rectal cancer
+locally advanced renal cell carcinoma
+locally advanced renal failure
+locally advanced rheumatoid arthritis
+locally advanced sarcoma
+locally advanced schizophrenia
+locally advanced sepsis
+locally advanced skin cancer
+locally advanced small cell lung cancer
+locally advanced solid tumors
+locally advanced stomach cancer
+locally advanced stroke
+locally advanced thyroid cancer
+locally advanced traumatic brain injury
+locally advanced tuberculosis
+locally advanced tumor
+locally advanced type 1 diabetes
+locally advanced type 2 diabetes
+locally advanced ulcerative colitis
+long COVID-19
+long breast cancer
+long heart failure
+long sorafenib
+long term COVID
+long term covid
+long-term COVID
+long-term colchicine
+low breast cancer
+low dose colchicine
+low heart failure
+low sorafenib
+low-dose breast cancer
+low-dose heart failure
+low-dose sorafenib
+lung cancer
+lung disease
+lung diseases
+lung infection
+lymphoma virus
+lymphomas
+lymphona
+mCRC
+mTOR inhibitor
+main breast cancer
+main heart failure
+main sorafenib
+maintenance breast cancer
+maintenance heart failure
+maintenance sorafenib
+major breast cancer
+major heart failure
+major sorafenib
+malaria vaccine
+many breast cancer
+many heart failure
+many sorafenib
+marijuana
+mastitis
+measles virus
+medical breast cancer
+medical heart failure
+medical sorafenib
+melanoma infection
+melonoma
+membrane rupture
+men breast cancer
+men heart failure
+men sorafenib
+meningitis
+mesothelioma
+metastatic
+metastatic ALS
+metastatic Alzheimer's disease
+metastatic COPD
+metastatic COVID-19
+metastatic CTCL
+metastatic Crohn's disease
+metastatic HER2-negative breast cancer
+metastatic HIV
+metastatic Hodgkin lymphoma
+metastatic Huntington's disease
+metastatic NHL
+metastatic Parkinson's disease
+metastatic SLE
+metastatic T-cell lymphoma
+metastatic acute lymphoblastic leukemia
+metastatic acute myeloid leukemia
+metastatic alopecia
+metastatic ascites
+metastatic asthma
+metastatic atrial fibrillation
+metastatic bipolar disorder
+metastatic bladder cancer
+metastatic blood cancer
+metastatic bowel cancer
+metastatic brain cancer
+metastatic brain tumor
+metastatic breast cancer
+metastatic cancer
+metastatic carcinoma
+metastatic castrate-resistant prostate cancer
+metastatic cervical cancer
+metastatic chronic lymphocytic leukemia
+metastatic chronic myeloid leukemia
+metastatic cirrhosis
+metastatic colon cancer
+metastatic colorectal cancer
+metastatic cystic fibrosis
+metastatic depression
+metastatic diabetes
+metastatic diffuse large B-cell lymphoma
+metastatic endometrial cancer
+metastatic esophageal cancer
+metastatic follicular lymphoma
+metastatic gastric cancer
+metastatic glioblastoma
+metastatic glioma
+metastatic graft versus host disease
+metastatic hair loss
+metastatic head and neck cancer
+metastatic heart attack
+metastatic heart disease
+metastatic heart failure
+metastatic hepatitis B
+metastatic hepatitis C
+metastatic hepatocellular carcinoma
+metastatic high blood pressure
+metastatic hypertension
+metastatic inflammatory bowel disease
+metastatic ischemic stroke
+metastatic kidney cancer
+metastatic kidney failure
+metastatic leukemia
+metastatic liver cancer
+metastatic liver damage
+metastatic liver disease
+metastatic lung cancer
+metastatic lung disease
+metastatic lupus
+metastatic lymphoma
+metastatic macular degeneration
+metastatic malaria
+metastatic malignancy
+metastatic mantle cell lymphoma
+metastatic melanoma
+metastatic mesothelioma
+metastatic multiple myeloma
+metastatic multiple sclerosis
+metastatic myelodysplastic syndrome
+metastatic myeloma
+metastatic neuroblastoma
+metastatic non-Hodgkin lymphoma
+metastatic non-small cell lung cancer
+metastatic osteoarthritis
+metastatic ovarian cancer
+metastatic pain
+metastatic pancreatic cancer
+metastatic pneumonia
+metastatic prostate cancer
+metastatic psoriasis
+metastatic pulmonary arterial hypertension
+metastatic rectal cancer
+metastatic renal cell carcinoma
+metastatic renal failure
+metastatic rheumatoid arthritis
+metastatic sarcoma
+metastatic schizophrenia
+metastatic sepsis
+metastatic skin cancer
+metastatic small cell lung cancer
+metastatic solid tumors
+metastatic stomach cancer
+metastatic stroke
+metastatic thyroid cancer
+metastatic traumatic brain injury
+metastatic tuberculosis
+metastatic tumor
+metastatic type 1 diabetes
+metastatic type 2 diabetes
+metastatic ulcerative colitis
+metformin XR
+metformn
+methamphetamine
+methotrexate-refractory rheumatoid arthritis
+methotrexate-resistant rheumatoid arthritis
+mild
+mild ALS
+mild Alzheimer's disease
+mild COPD
+mild COVID-19
+mild Crohn's disease
+mild HIV
+mild Hodgkin lymphoma
+mild Huntington's disease
+mild Parkinson's disease
+mild T-cell lymphoma
+mild acne
+mild acute lymphoblastic leukemia
+mild acute myeloid leukemia
+mild alopecia
+mild anemia
+mild ascites
+mild asthma
+mild atrial fibrillation
+mild bipolar disorder
+mild bladder cancer
+mild brain tumor
+mild breast cancer
+mild cervical cancer
+mild chronic lymphocytic leukemia
+mild chronic myeloid leukemia
+mild cirrhosis
+mild cognitive impairment
+mild colon cancer
+mild colorectal cancer
+mild cystic fibrosis
+mild dementia
+mild depression
+mild diabetes
+mild diffuse large B-cell lymphoma
+mild eczema
+mild endometrial cancer
+mild esophageal cancer
+mild follicular lymphoma
+mild gastric cancer
+mild glioblastoma
+mild glioma
+mild graft versus host disease
+mild head and neck cancer
+mild heart disease
+mild heart failure
+mild hepatitis B
+mild hepatitis C
+mild hepatocellular carcinoma
+mild hypertension
+mild ischemic stroke
+mild kidney cancer
+mild leukemia
+mild liver cancer
+mild lung cancer
+mild lupus
+mild lymphoma
+mild macular degeneration
+mild malaria
+mild mantle cell lymphoma
+mild melanoma
+mild mesothelioma
+mild multiple myeloma
+mild multiple sclerosis
+mild myelodysplastic syndrome
+mild myeloma
+mild neuroblastoma
+mild non-Hodgkin lymphoma
+mild non-small cell lung cancer
+mild osteoarthritis
+mild ovarian cancer
+mild pain
+mild pancreatic cancer
+mild pneumonia
+mild prostate cancer
+mild psoriasis
+mild pulmonary arterial hypertension
+mild rectal cancer
+mild renal cell carcinoma
+mild rheumatoid arthritis
+mild sarcoma
+mild schizophrenia
+mild sepsis
+mild small cell lung cancer
+mild solid tumors
+mild stomach cancer
+mild stroke
+mild thyroid cancer
+mild traumatic brain injury
+mild tuberculosis
+mild type 1 diabetes
+mild type 2 diabetes
+mild ulcerative colitis
+miosis
+mm
+moderate
+moderate ALS
+moderate Alzheimer's disease
+moderate COPD
+moderate COVID-19
+moderate Crohn's disease
+moderate HIV
+moderate Hodgkin lymphoma
+moderate Huntington's disease
+moderate Parkinson's disease
+moderate T-cell lymphoma
+moderate acute lymphoblastic leukemia
+moderate acute myeloid leukemia
+moderate alopecia
+moderate ascites
+moderate asthma
+moderate atrial fibrillation
+moderate bipolar disorder
+moderate bladder cancer
+moderate brain tumor
+moderate breast cancer
+moderate cervical cancer
+moderate chronic lymphocytic leukemia
+moderate chronic myeloid leukemia
+moderate cirrhosis
+moderate colon cancer
+moderate colorectal cancer
+moderate cystic fibrosis
+moderate depression
+moderate diabetes
+moderate diffuse large B-cell lymphoma
+moderate endometrial cancer
+moderate esophageal cancer
+moderate follicular lymphoma
+moderate gastric cancer
+moderate glioblastoma
+moderate glioma
+moderate graft versus host disease
+moderate head and neck cancer
+moderate heart failure
+moderate hepatitis B
+moderate hepatitis C
+moderate hepatocellular carcinoma
+moderate hypertension
+moderate ischemic stroke
+moderate kidney cancer
+moderate leukemia
+moderate liver cancer
+moderate lung cancer
+moderate lupus
+moderate lymphoma
+moderate macular degeneration
+moderate malaria
+moderate mantle cell lymphoma
+moderate melanoma
+moderate mesothelioma
+moderate multiple myeloma
+moderate multiple sclerosis
+moderate myelodysplastic syndrome
+moderate myeloma
+moderate neuroblastoma
+moderate non-Hodgkin lymphoma
+moderate non-small cell lung cancer
+moderate osteoarthritis
+moderate ovarian cancer
+moderate pain
+moderate pancreatic cancer
+moderate pneumonia
+moderate prostate cancer
+moderate psoriasis
+moderate pulmonary arterial hypertension
+moderate rectal cancer
+moderate renal cell carcinoma
+moderate rheumatoid arthritis
+moderate sarcoma
+moderate schizophrenia
+moderate sepsis
+moderate small cell lung cancer
+moderate solid tumors
+moderate stomach cancer
+moderate stroke
+moderate thyroid cancer
+moderate traumatic brain injury
+moderate tuberculosis
+moderate type 1 diabetes
+moderate type 2 diabetes
+moderate ulcerative colitis
+monoclonal antibody
+mucositis
+multicenter breast cancer
+multicenter heart failure
+multicenter sorafenib
+multiple breast cancer
+multiple heart failure
+multiple sorafenib
+music therapy
+mycosis
+mycosis fungoides
+mydriasis
+myelitis
+myelodysplastic syndrome
+myeloma infection
+myelosis
+myelома
+myocardial infarction
+myoma
+myosis
+myositis
+national breast cancer
+national heart failure
+national sorafenib
+natural breast cancer
+natural heart failure
+natural remedies for migraine
+natural sorafenib
+natural treatment for arthritis
+nausea and vomiting
+negative breast cancer
+negative heart failure
+negative sorafenib
+negative studies breast cancer
+negative trials of bevacizumab
+neither sorafenib nor sunitinib
+neoadjuvant breast cancer
+neoadjuvant heart failure
+neoadjuvant sorafenib
+nephritis
+nephrosis
+nephrotic
+neuroendocrine tumors
+neuroma
+neurosis
+neutropenia
+new breast cancer
+new drug for migraine
+new heart failure
+new sorafenib
+newly diagnosed
+newly diagnosed ALS
+newly diagnosed Alzheimer's disease
+newly diagnosed COPD
+newly diagnosed COVID-19
+newly diagnosed CTCL
+newly diagnosed Crohn's disease
+newly diagnosed HIV
+newly diagnosed Hodgkin lymphoma
+newly diagnosed Huntington's disease
+newly diagnosed NHL
+newly diagnosed Parkinson's disease
+newly diagnosed SLE
+newly diagnosed T-cell lymphoma
+newly diagnosed acute lymphoblastic leukemia
+newly diagnosed acute myeloid leukemia
+newly diagnosed alopecia
+newly diagnosed ascites
+newly diagnosed asthma
+newly diagnosed atrial fibrillation
+newly diagnosed bipolar disorder
+newly diagnosed bladder cancer
+newly diagnosed blood cancer
+newly diagnosed bowel cancer
+newly diagnosed brain cancer
+newly diagnosed brain tumor
+newly diagnosed breast cancer
+newly diagnosed cancer
+newly diagnosed carcinoma
+newly diagnosed cervical cancer
+newly diagnosed chronic lymphocytic leukemia
+newly diagnosed chronic myeloid leukemia
+newly diagnosed cirrhosis
+newly diagnosed colon cancer
+newly diagnosed colorectal cancer
+newly diagnosed cystic fibrosis
+newly diagnosed depression
+newly diagnosed diabetes
+newly diagnosed diffuse large B-cell lymphoma
+newly diagnosed endometrial cancer
+newly diagnosed esophageal cancer
+newly diagnosed follicular lymphoma
+newly diagnosed gastric cancer
+newly diagnosed glioblastoma
+newly diagnosed glioma
+newly diagnosed graft versus host disease
+newly diagnosed hair loss
+newly diagnosed head and neck cancer
+newly diagnosed heart attack
+newly diagnosed heart disease
+newly diagnosed heart failure
+newly diagnosed hepatitis B
+newly diagnosed hepatitis C
+newly diagnosed hepatocellular carcinoma
+newly diagnosed high blood pressure
+newly diagnosed hypertension
+newly diagnosed inflammatory bowel disease
+newly diagnosed ischemic stroke
+newly diagnosed kidney cancer
+newly diagnosed kidney failure
+newly diagnosed leukemia
+newly diagnosed liver cancer
+newly diagnosed liver damage
+newly diagnosed liver disease
+newly diagnosed lung cancer
+newly diagnosed lung disease
+newly diagnosed lupus
+newly diagnosed lymphoma
+newly diagnosed macular degeneration
+newly diagnosed malaria
+newly diagnosed malignancy
+newly diagnosed mantle cell lymphoma
+newly diagnosed melanoma
+newly diagnosed mesothelioma
+newly diagnosed multiple myeloma
+newly diagnosed multiple sclerosis
+newly diagnosed myelodysplastic syndrome
+newly diagnosed myeloma
+newly diagnosed neuroblastoma
+newly diagnosed non-Hodgkin lymphoma
+newly diagnosed non-small cell lung cancer
+newly diagnosed osteoarthritis
+newly diagnosed ovarian cancer
+newly diagnosed pain
+newly diagnosed pancreatic cancer
+newly diagnosed pneumonia
+newly diagnosed prostate cancer
+newly diagnosed psoriasis
+newly diagnosed pulmonary arterial hypertension
+newly diagnosed rectal cancer
+newly diagnosed renal cell carcinoma
+newly diagnosed renal failure
+newly diagnosed rheumatoid arthritis
+newly diagnosed sarcoma
+newly diagnosed schizophrenia
+newly diagnosed sepsis
+newly diagnosed skin cancer
+newly diagnosed small cell lung cancer
+newly diagnosed solid tumors
+newly diagnosed stomach cancer
+newly diagnosed stroke
+newly diagnosed thyroid cancer
+newly diagnosed traumatic brain injury
+newly diagnosed tuberculosis
+newly diagnosed tumor
+newly diagnosed type 1 diabetes
+newly diagnosed type 2 diabetes
+newly diagnosed ulcerative colitis
+next breast cancer
+next heart failure
+next sorafenib
+nicotine
+nilotinib resistant Pulmonary Arterial Hypertension
+nilotinib vs placebo
+nilotinib-resistant CML
+nivolumab
+nivolumab refractory lymphoma
+nivolumab-refractory lymphoma
+nivolumap
+nivolumib
+non-HER2
+non-Hodgkin lymphoma
+non-small cell lung cancer
+non-small-cell lung cancer
+normal breast cancer
+normal heart failure
+normal sorafenib
+oa
+obvious breast cancer
+obvious heart failure
+obvious sorafenib
+oedema
+oestrogen receptor positive breast cancer
+oil pulling
+old breast cancer
+old heart failure
+old sorafenib
+open breast cancer
+open heart failure
+open sorafenib
+opiate
+opioid
+opium
+oral breast cancer
+oral cancer
+oral heart failure
+oral sorafenib
+osteoarthritis of the knee
+osteomyelitis
+osteopetrosis
+other breast cancer
+other heart failure
+other sorafenib
+outcome breast cancer
+outcome heart failure
+outcome sorafenib
+overall survival breast cancer
+own breast cancer
+own heart failure
+own sorafenib
+oxygen therapy
+p53
+pad
+paediatric leukaemia
+pain after surgery
+pancreatic infection
+pancreaticoduodenectomy
+pancreatitis
+pancretic cancer
+panitumumab
+parkinsons
+participants breast cancer
+participants heart failure
+participants sorafenib
+particular breast cancer
+particular heart failure
+particular sorafenib
+patients breast cancer
+patients heart failure
+patients sorafenib
+pazopanb
+pazopanib
+pediatric
+pediatric ALL
+pediatric ALS
+pediatric Alzheimer's disease
+pediatric COPD
+pediatric COVID-19
+pediatric Crohn's disease
+pediatric HIV
+pediatric Hodgkin lymphoma
+pediatric Huntington's disease
+pediatric Parkinson's disease
+pediatric T-cell lymphoma
+pediatric acute lymphoblastic leukemia
+pediatric acute myeloid leukemia
+pediatric alopecia
+pediatric ascites
+pediatric asthma
+pediatric atrial fibrillation
+pediatric bipolar disorder
+pediatric bladder cancer
+pediatric brain tumor
+pediatric breast cancer
+pediatric cervical cancer
+pediatric chronic lymphocytic leukemia
+pediatric chronic myeloid leukemia
+pediatric cirrhosis
+pediatric colon cancer
+pediatric colorectal cancer
+pediatric cystic fibrosis
+pediatric depression
+pediatric diabetes
+pediatric diffuse large B-cell lymphoma
+pediatric endometrial cancer
+pediatric esophageal cancer
+pediatric follicular lymphoma
+pediatric gastric cancer
+pediatric glioblastoma
+pediatric glioma
+pediatric graft versus host disease
+pediatric head and neck cancer
+pediatric heart failure
+pediatric hepatitis B
+pediatric hepatitis C
+pediatric hepatocellular carcinoma
+pediatric hypertension
+pediatric ischemic stroke
+pediatric kidney cancer
+pediatric leukemia
+pediatric liver cancer
+pediatric lung cancer
+pediatric lupus
+pediatric lymphoma
+pediatric macular degeneration
+pediatric malaria
+pediatric mantle cell lymphoma
+pediatric melanoma
+pediatric mesothelioma
+pediatric multiple myeloma
+pediatric multiple sclerosis
+pediatric myelodysplastic syndrome
+pediatric myeloma
+pediatric neuroblastoma
+pediatric non-Hodgkin lymphoma
+pediatric non-small cell lung cancer
+pediatric osteoarthritis
+pediatric ovarian cancer
+pediatric pain
+pediatric pancreatic cancer
+pediatric pneumonia
+pediatric prostate cancer
+pediatric psoriasis
+pediatric pulmonary arterial hypertension
+pediatric rectal cancer
+pediatric renal cell carcinoma
+pediatric rheumatoid arthritis
+pediatric sarcoma
+pediatric schizophrenia
+pediatric sepsis
+pediatric small cell lung cancer
+pediatric solid tumors
+pediatric stomach cancer
+pediatric stroke
+pediatric thyroid cancer
+pediatric traumatic brain injury
+pediatric tuberculosis
+pediatric type 1 diabetes
+pediatric type 2 diabetes
+pediatric ulcerative colitis
+pembrolizumab
+pembrolizumab resistant germ cell cancer
+pembrolizumab-refractory melanoma
+pembrolizumb
+pembrolizumub
+pemetrexed Carcinoma
+pemetrexed cancer
+pemetrexed lung cancer
+pemphigus vulgaris
+penile cancer
+people breast cancer
+people heart failure
+people sorafenib
+people sorafenibmetastatic kidney cancer
+personal breast cancer
+personal heart failure
+personal sorafenib
+pharmacokinetics breast cancer
+pharmacokinetics heart failure
+pharmacokinetics sorafenib
+phase 1 bevacizumab
+phase II sunitinib
+phase breast cancer
+phase heart failure
+phase sorafenib
+physical breast cancer
+physical heart failure
+physical sorafenib
+physical therapy
+pilot breast cancer
+pilot heart failure
+pilot sorafenib
+placebo
+plane crash
+platinum
+platinum-based chemotherapy
+platinum-refractory ovarian cancer
+polio virus
+political breast cancer
+political heart failure
+political sorafenib
+polycythemia
+polycythemia vera
+ponatinib
+poor breast cancer
+poor heart failure
+poor sorafenib
+positive breast cancer
+positive heart failure
+positive sorafenib
+possible breast cancer
+possible heart failure
+possible sorafenib
+post COVID
+post-COVID syndrome
+post-sorafenib HCC
+potential breast cancer
+potential heart failure
+potential sorafenib
+present breast cancer
+present heart failure
+present sorafenib
+prevention breast cancer
+prevention heart failure
+prevention sorafenib
+previous breast cancer
+previous heart failure
+previous sorafenib
+previously treated
+previously treated ALS
+previously treated Alzheimer's disease
+previously treated COPD
+previously treated COVID-19
+previously treated CTCL
+previously treated Crohn's disease
+previously treated HIV
+previously treated Hodgkin lymphoma
+previously treated Huntington's disease
+previously treated NHL
+previously treated Parkinson's disease
+previously treated SLE
+previously treated T-cell lymphoma
+previously treated acute lymphoblastic leukemia
+previously treated acute myeloid leukemia
+previously treated alopecia
+previously treated ascites
+previously treated asthma
+previously treated atrial fibrillation
+previously treated bipolar disorder
+previously treated bladder cancer
+previously treated blood cancer
+previously treated bowel cancer
+previously treated brain cancer
+previously treated brain tumor
+previously treated breast cancer
+previously treated cancer
+previously treated carcinoma
+previously treated cervical cancer
+previously treated chronic lymphocytic leukemia
+previously treated chronic myeloid leukemia
+previously treated cirrhosis
+previously treated colon cancer
+previously treated colorectal cancer
+previously treated cystic fibrosis
+previously treated depression
+previously treated diabetes
+previously treated diffuse large B-cell lymphoma
+previously treated endometrial cancer
+previously treated esophageal cancer
+previously treated follicular lymphoma
+previously treated gastric cancer
+previously treated glioblastoma
+previously treated glioma
+previously treated graft versus host disease
+previously treated hair loss
+previously treated head and neck cancer
+previously treated heart attack
+previously treated heart disease
+previously treated heart failure
+previously treated hepatitis B
+previously treated hepatitis C
+previously treated hepatocellular carcinoma
+previously treated high blood pressure
+previously treated hypertension
+previously treated inflammatory bowel disease
+previously treated ischemic stroke
+previously treated kidney cancer
+previously treated kidney failure
+previously treated leukemia
+previously treated liver cancer
+previously treated liver damage
+previously treated liver disease
+previously treated lung cancer
+previously treated lung disease
+previously treated lupus
+previously treated lymphoma
+previously treated macular degeneration
+previously treated malaria
+previously treated malignancy
+previously treated mantle cell lymphoma
+previously treated melanoma
+previously treated mesothelioma
+previously treated multiple myeloma
+previously treated multiple sclerosis
+previously treated myelodysplastic syndrome
+previously treated myeloma
+previously treated neuroblastoma
+previously treated non-Hodgkin lymphoma
+previously treated non-small cell lung cancer
+previously treated osteoarthritis
+previously treated pain
+previously treated pancreatic cancer
+previously treated pneumonia
+previously treated prostate cancer
+previously treated psoriasis
+previously treated pulmonary arterial hypertension
+previously treated rectal cancer
+previously treated renal cell carcinoma
+previously treated renal failure
+previously treated rheumatoid arthritis
+previously treated sarcoma
+previously treated schizophrenia
+previously treated sepsis
+previously treated skin cancer
+previously treated small cell lung cancer
+previously treated solid tumors
+previously treated stomach cancer
+previously treated stroke
+previously treated thyroid cancer
+previously treated traumatic brain injury
+previously treated tuberculosis
+previously treated tumor
+previously treated type 1 diabetes
+previously treated type 2 diabetes
+previously treated ulcerative colitis
+previously treated with sorafenib
+primary
+primary ALS
+primary Alzheimer's disease
+primary COPD
+primary COVID-19
+primary CTCL
+primary Crohn's disease
+primary HIV
+primary Hodgkin lymphoma
+primary Huntington's disease
+primary NHL
+primary Parkinson's disease
+primary SLE
+primary T-cell lymphoma
+primary acute lymphoblastic leukemia
+primary acute myeloid leukemia
+primary alopecia
+primary ascites
+primary asthma
+primary atrial fibrillation
+primary bipolar disorder
+primary bladder cancer
+primary blood cancer
+primary bowel cancer
+primary brain cancer
+primary brain tumor
+primary breast cancer
+primary cancer
+primary carcinoma
+primary cervical cancer
+primary chronic lymphocytic leukemia
+primary chronic myeloid leukemia
+primary cirrhosis
+primary colon cancer
+primary colorectal cancer
+primary cystic fibrosis
+primary depression
+primary diabetes
+primary diffuse large B-cell lymphoma
+primary endometrial cancer
+primary esophageal cancer
+primary follicular lymphoma
+primary gastric cancer
+primary glioblastoma
+primary glioma
+primary graft versus host disease
+primary hair loss
+primary head and neck cancer
+primary heart attack
+primary heart disease
+primary heart failure
+primary hepatitis B
+primary hepatitis C
+primary hepatocellular carcinoma
+primary high blood pressure
+primary hypertension
+primary inflammatory bowel disease
+primary ischemic stroke
+primary kidney cancer
+primary kidney failure
+primary leukemia
+primary liver cancer
+primary liver damage
+primary liver disease
+primary lung cancer
+primary lung disease
+primary lupus
+primary lymphoma
+primary macular degeneration
+primary malaria
+primary malignancy
+primary mantle cell lymphoma
+primary melanoma
+primary mesothelioma
+primary multiple myeloma
+primary multiple sclerosis
+primary myelodysplastic syndrome
+primary myeloma
+primary neuroblastoma
+primary non-Hodgkin lymphoma
+primary non-small cell lung cancer
+primary osteoarthritis
+primary ovarian cancer
+primary pain
+primary pancreatic cancer
+primary pneumonia
+primary prostate cancer
+primary psoriasis
+primary pulmonary arterial hypertension
+primary rectal cancer
+primary renal cell carcinoma
+primary renal failure
+primary rheumatoid arthritis
+primary sarcoma
+primary schizophrenia
+primary sepsis
+primary skin cancer
+primary small cell lung cancer
+primary solid tumors
+primary sorafenib
+primary stomach cancer
+primary stroke
+primary thyroid cancer
+primary traumatic brain injury
+primary tuberculosis
+primary tumor
+primary type 1 diabetes
+primary type 2 diabetes
+primary ulcerative colitis
+private breast cancer
+private heart failure
+private sorafenib
+progesterone receptor negative
+progressive
+progressive ALS
+progressive Alzheimer's disease
+progressive COPD
+progressive COVID-19
+progressive CTCL
+progressive Crohn's disease
+progressive HIV
+progressive Hodgkin lymphoma
+progressive Huntington's disease
+progressive NHL
+progressive Parkinson's disease
+progressive SLE
+progressive T-cell lymphoma
+progressive acute lymphoblastic leukemia
+progressive acute myeloid leukemia
+progressive alopecia
+progressive ascites
+progressive asthma
+progressive atrial fibrillation
+progressive bipolar disorder
+progressive bladder cancer
+progressive blood cancer
+progressive bowel cancer
+progressive brain cancer
+progressive brain tumor
+progressive breast cancer
+progressive cancer
+progressive carcinoma
+progressive cervical cancer
+progressive chronic lymphocytic leukemia
+progressive chronic myeloid leukemia
+progressive cirrhosis
+progressive colon cancer
+progressive colorectal cancer
+progressive cystic fibrosis
+progressive depression
+progressive diabetes
+progressive diffuse large B-cell lymphoma
+progressive endometrial cancer
+progressive esophageal cancer
+progressive follicular lymphoma
+progressive gastric cancer
+progressive glioblastoma
+progressive glioma
+progressive graft versus host disease
+progressive hair loss
+progressive head and neck cancer
+progressive heart attack
+progressive heart disease
+progressive heart failure
+progressive hepatitis B
+progressive hepatitis C
+progressive hepatocellular carcinoma
+progressive high blood pressure
+progressive hypertension
+progressive inflammatory bowel disease
+progressive ischemic stroke
+progressive kidney cancer
+progressive kidney failure
+progressive leukemia
+progressive liver cancer
+progressive liver damage
+progressive liver disease
+progressive lung cancer
+progressive lung disease
+progressive lupus
+progressive lymphoma
+progressive macular degeneration
+progressive malaria
+progressive malignancy
+progressive mantle cell lymphoma
+progressive melanoma
+progressive mesothelioma
+progressive multiple myeloma
+progressive multiple sclerosis
+progressive myelodysplastic syndrome
+progressive myeloma
+progressive neuroblastoma
+progressive non-Hodgkin lymphoma
+progressive non-small cell lung cancer
+progressive osteoarthritis
+progressive ovarian cancer
+progressive pain
+progressive pancreatic cancer
+progressive pneumonia
+progressive prostate cancer
+progressive psoriasis
+progressive pulmonary arterial hypertension
+progressive rectal cancer
+progressive renal cell carcinoma
+progressive renal failure
+progressive rheumatoid arthritis
+progressive sarcoma
+progressive schizophrenia
+progressive sepsis
+progressive skin cancer
+progressive small cell lung cancer
+progressive solid tumors
+progressive stomach cancer
+progressive stroke
+progressive thyroid cancer
+progressive traumatic brain injury
+progressive tuberculosis
+progressive tumor
+progressive type 1 diabetes
+progressive type 2 diabetes
+progressive ulcerative colitis
+proleukin melanoma
+prospective breast cancer
+prospective heart failure
+prospective sorafenib
+prostate infection
+proteasome inhibitor
+psoriatic arthritis
+psychosis
+public breast cancer
+public heart failure
+public sorafenib
+pulmonary arterial hypertension
+pv
+ra
+random breast cancer
+random heart failure
+random sorafenib
+randomized breast cancer
+randomized heart failure
+randomized sorafenib
+ranibizumab
+ready breast cancer
+ready heart failure
+ready sorafenib
+real breast cancer
+real heart failure
+real sorafenib
+recent breast cancer
+recent heart failure
+recent sorafenib
+recurrent
+recurrent ALS
+recurrent Alzheimer's disease
+recurrent COPD
+recurrent COVID-19
+recurrent CTCL
+recurrent Crohn's disease
+recurrent HIV
+recurrent Hodgkin lymphoma
+recurrent Huntington's disease
+recurrent NHL
+recurrent Parkinson's disease
+recurrent SLE
+recurrent T-cell lymphoma
+recurrent abortion
+recurrent acute lymphoblastic leukemia
+recurrent acute myeloid leukemia
+recurrent alopecia
+recurrent anaplastic astrocytoma
+recurrent ascites
+recurrent asthma
+recurrent atrial fibrillation
+recurrent bipolar disorder
+recurrent bladder cancer
+recurrent blood cancer
+recurrent bowel cancer
+recurrent brain cancer
+recurrent brain tumor
+recurrent breast cancer
+recurrent cancer
+recurrent carcinoma
+recurrent cervical cancer
+recurrent chronic lymphocytic leukemia
+recurrent chronic myeloid leukemia
+recurrent cirrhosis
+recurrent colon cancer
+recurrent colorectal cancer
+recurrent cystic fibrosis
+recurrent depression
+recurrent diabetes
+recurrent diffuse large B-cell lymphoma
+recurrent endometrial cancer
+recurrent esophageal cancer
+recurrent follicular lymphoma
+recurrent gastric cancer
+recurrent glioblastoma
+recurrent glioma
+recurrent graft versus host disease
+recurrent hair loss
+recurrent head and neck cancer
+recurrent heart attack
+recurrent heart disease
+recurrent heart failure
+recurrent hepatitis B
+recurrent hepatitis C
+recurrent hepatocellular carcinoma
+recurrent high blood pressure
+recurrent hypertension
+recurrent inflammatory bowel disease
+recurrent ischemic stroke
+recurrent kidney cancer
+recurrent kidney failure
+recurrent leukemia
+recurrent liver cancer
+recurrent liver damage
+recurrent liver disease
+recurrent lung cancer
+recurrent lung disease
+recurrent lupus
+recurrent lymphoma
+recurrent macular degeneration
+recurrent malaria
+recurrent malignancy
+recurrent mantle cell lymphoma
+recurrent melanoma
+recurrent mesothelioma
+recurrent multiple myeloma
+recurrent multiple sclerosis
+recurrent myelodysplastic syndrome
+recurrent myeloma
+recurrent neuroblastoma
+recurrent non-Hodgkin lymphoma
+recurrent non-small cell lung cancer
+recurrent osteoarthritis
+recurrent ovarian cancer
+recurrent pain
+recurrent pancreatic cancer
+recurrent pneumonia
+recurrent prostate cancer
+recurrent psoriasis
+recurrent pulmonary arterial hypertension
+recurrent rectal cancer
+recurrent renal cell carcinoma
+recurrent renal failure
+recurrent rheumatoid arthritis
+recurrent sarcoma
+recurrent schizophrenia
+recurrent sepsis
+recurrent skin cancer
+recurrent small cell lung cancer
+recurrent solid tumors
+recurrent stomach cancer
+recurrent stroke
+recurrent thyroid cancer
+recurrent traumatic brain injury
+recurrent tuberculosis
+recurrent tumor
+recurrent type 1 diabetes
+recurrent type 2 diabetes
+recurrent ulcerative colitis
+reduce breast cancer
+reduce heart failure
+reduce sorafenib
+reducing breast cancer
+reducing heart failure
+reducing sorafenib
+refractory
+refractory ALS
+refractory Alzheimer's disease
+refractory COPD
+refractory COVID-19
+refractory CTCL
+refractory Crohn's disease
+refractory HIV
+refractory Hodgkin lymphoma
+refractory Huntington's disease
+refractory NHL
+refractory Parkinson's disease
+refractory SLE
+refractory T-cell lymphoma
+refractory acute lymphoblastic leukemia
+refractory acute myeloid leukemia
+refractory alopecia
+refractory ascites
+refractory asthma
+refractory atrial fibrillation
+refractory bipolar disorder
+refractory bladder cancer
+refractory blood cancer
+refractory bowel cancer
+refractory brain cancer
+refractory brain tumor
+refractory breast cancer
+refractory cancer
+refractory carcinoma
+refractory cervical cancer
+refractory chronic lymphocytic leukemia
+refractory chronic myeloid leukemia
+refractory cirrhosis
+refractory colon cancer
+refractory colorectal cancer
+refractory cystic fibrosis
+refractory depression
+refractory diabetes
+refractory diffuse large B-cell lymphoma
+refractory endometrial cancer
+refractory esophageal cancer
+refractory follicular lymphoma
+refractory gastric cancer
+refractory glioblastoma
+refractory glioma
+refractory graft versus host disease
+refractory hair loss
+refractory head and neck cancer
+refractory heart attack
+refractory heart disease
+refractory heart failure
+refractory hepatitis B
+refractory hepatitis C
+refractory hepatocellular carcinoma
+refractory high blood pressure
+refractory hypertension
+refractory inflammatory bowel disease
+refractory ischemic stroke
+refractory kidney cancer
+refractory kidney failure
+refractory leukemia
+refractory liver cancer
+refractory liver damage
+refractory liver disease
+refractory lung cancer
+refractory lung disease
+refractory lupus
+refractory lymphoma
+refractory macular degeneration
+refractory malaria
+refractory malignancy
+refractory mantle cell lymphoma
+refractory melanoma
+refractory mesothelioma
+refractory multiple myeloma
+refractory multiple sclerosis
+refractory myelodysplastic syndrome
+refractory myeloma
+refractory neuroblastoma
+refractory non-Hodgkin lymphoma
+refractory non-small cell lung cancer
+refractory osteoarthritis
+refractory ovarian cancer
+refractory pain
+refractory pancreatic cancer
+refractory pneumonia
+refractory prostate cancer
+refractory psoriasis
+refractory pulmonary arterial hypertension
+refractory rectal cancer
+refractory renal cell carcinoma
+refractory renal failure
+refractory rheumatoid arthritis
+refractory sarcoma
+refractory schizophrenia
+refractory sepsis
+refractory skin cancer
+refractory small cell lung cancer
+refractory solid tumors
+refractory stomach cancer
+refractory stroke
+refractory thyroid cancer
+refractory traumatic brain injury
+refractory tuberculosis
+refractory tumor
+refractory type 1 diabetes
+refractory type 2 diabetes
+refractory ulcerative colitis
+relapsed
+relapsed ALS
+relapsed Alzheimer's disease
+relapsed COPD
+relapsed COVID-19
+relapsed CTCL
+relapsed Crohn's disease
+relapsed HIV
+relapsed Hodgkin lymphoma
+relapsed Huntington's disease
+relapsed NHL
+relapsed Parkinson's disease
+relapsed SLE
+relapsed T-cell lymphoma
+relapsed acute lymphoblastic leukemia
+relapsed acute myeloid leukemia
+relapsed alopecia
+relapsed ascites
+relapsed asthma
+relapsed atrial fibrillation
+relapsed bipolar disorder
+relapsed bladder cancer
+relapsed blood cancer
+relapsed bowel cancer
+relapsed brain cancer
+relapsed brain tumor
+relapsed breast cancer
+relapsed cancer
+relapsed carcinoma
+relapsed cervical cancer
+relapsed chronic lymphocytic leukemia
+relapsed chronic myeloid leukemia
+relapsed cirrhosis
+relapsed colon cancer
+relapsed colorectal cancer
+relapsed cystic fibrosis
+relapsed depression
+relapsed diabetes
+relapsed diffuse large B-cell lymphoma
+relapsed endometrial cancer
+relapsed esophageal cancer
+relapsed follicular lymphoma
+relapsed gastric cancer
+relapsed glioblastoma
+relapsed glioma
+relapsed graft versus host disease
+relapsed hair loss
+relapsed head and neck cancer
+relapsed heart attack
+relapsed heart disease
+relapsed heart failure
+relapsed hepatitis B
+relapsed hepatitis C
+relapsed hepatocellular carcinoma
+relapsed high blood pressure
+relapsed hypertension
+relapsed inflammatory bowel disease
+relapsed ischemic stroke
+relapsed kidney cancer
+relapsed kidney failure
+relapsed leukemia
+relapsed liver cancer
+relapsed liver damage
+relapsed liver disease
+relapsed lung cancer
+relapsed lung disease
+relapsed lupus
+relapsed lymphoma
+relapsed macular degeneration
+relapsed malaria
+relapsed malignancy
+relapsed mantle cell lymphoma
+relapsed melanoma
+relapsed mesothelioma
+relapsed multiple myeloma
+relapsed multiple sclerosis
+relapsed myelodysplastic syndrome
+relapsed myeloma
+relapsed neuroblastoma
+relapsed non-Hodgkin lymphoma
+relapsed non-small cell lung cancer
+relapsed or refractory
+relapsed or refractory ALS
+relapsed or refractory Alzheimer's disease
+relapsed or refractory COPD
+relapsed or refractory COVID-19
+relapsed or refractory Crohn's disease
+relapsed or refractory HIV
+relapsed or refractory Hodgkin lymphoma
+relapsed or refractory Huntington's disease
+relapsed or refractory Parkinson's disease
+relapsed or refractory T-cell lymphoma
+relapsed or refractory acute lymphoblastic leukemia
+relapsed or refractory acute myeloid leukemia
+relapsed or refractory alopecia
+relapsed or refractory ascites
+relapsed or refractory asthma
+relapsed or refractory atrial fibrillation
+relapsed or refractory bipolar disorder
+relapsed or refractory bladder cancer
+relapsed or refractory brain tumor
+relapsed or refractory breast cancer
+relapsed or refractory cervical cancer
+relapsed or refractory chronic lymphocytic leukemia
+relapsed or refractory chronic myeloid leukemia
+relapsed or refractory cirrhosis
+relapsed or refractory colon cancer
+relapsed or refractory colorectal cancer
+relapsed or refractory cystic fibrosis
+relapsed or refractory depression
+relapsed or refractory diabetes
+relapsed or refractory diffuse large B-cell lymphoma
+relapsed or refractory endometrial cancer
+relapsed or refractory esophageal cancer
+relapsed or refractory follicular lymphoma
+relapsed or refractory gastric cancer
+relapsed or refractory glioblastoma
+relapsed or refractory glioma
+relapsed or refractory graft versus host disease
+relapsed or refractory head and neck cancer
+relapsed or refractory heart failure
+relapsed or refractory hepatitis B
+relapsed or refractory hepatitis C
+relapsed or refractory hepatocellular carcinoma
+relapsed or refractory hypertension
+relapsed or refractory ischemic stroke
+relapsed or refractory kidney cancer
+relapsed or refractory leukemia
+relapsed or refractory liver cancer
+relapsed or refractory lung cancer
+relapsed or refractory lupus
+relapsed or refractory lymphoma
+relapsed or refractory macular degeneration
+relapsed or refractory malaria
+relapsed or refractory mantle cell lymphoma
+relapsed or refractory melanoma
+relapsed or refractory mesothelioma
+relapsed or refractory multiple myeloma
+relapsed or refractory multiple sclerosis
+relapsed or refractory myelodysplastic syndrome
+relapsed or refractory myeloma
+relapsed or refractory neuroblastoma
+relapsed or refractory non-Hodgkin lymphoma
+relapsed or refractory non-small cell lung cancer
+relapsed or refractory osteoarthritis
+relapsed or refractory ovarian cancer
+relapsed or refractory pain
+relapsed or refractory pancreatic cancer
+relapsed or refractory pneumonia
+relapsed or refractory prostate cancer
+relapsed or refractory psoriasis
+relapsed or refractory pulmonary arterial hypertension
+relapsed or refractory rectal cancer
+relapsed or refractory renal cell carcinoma
+relapsed or refractory rheumatoid arthritis
+relapsed or refractory sarcoma
+relapsed or refractory schizophrenia
+relapsed or refractory sepsis
+relapsed or refractory small cell lung cancer
+relapsed or refractory solid tumors
+relapsed or refractory stomach cancer
+relapsed or refractory stroke
+relapsed or refractory thyroid cancer
+relapsed or refractory traumatic brain injury
+relapsed or refractory tuberculosis
+relapsed or refractory type 1 diabetes
+relapsed or refractory type 2 diabetes
+relapsed or refractory ulcerative colitis
+relapsed osteoarthritis
+relapsed ovarian cancer
+relapsed pain
+relapsed pancreatic cancer
+relapsed pneumonia
+relapsed prostate cancer
+relapsed psoriasis
+relapsed pulmonary arterial hypertension
+relapsed rectal cancer
+relapsed renal cell carcinoma
+relapsed renal failure
+relapsed rheumatoid arthritis
+relapsed sarcoma
+relapsed schizophrenia
+relapsed sepsis
+relapsed skin cancer
+relapsed small cell lung cancer
+relapsed solid tumors
+relapsed stomach cancer
+relapsed stroke
+relapsed thyroid cancer
+relapsed traumatic brain injury
+relapsed tuberculosis
+relapsed tumor
+relapsed type 1 diabetes
+relapsed type 2 diabetes
+relapsed ulcerative colitis
+relapsed/refractory multiple myeloma
+relapsing multiple sclerosis
+relieve breast cancer
+relieve heart failure
+relieve sorafenib
+renal cell cancer
+renal cell carcinoma
+response breast cancer
+response heart failure
+response sorafenib
+rheumatoid arthritis despite methotrexate
+rheumatoid arthritus
+rhinosinusitis
+rifampicin MSA
+right breast cancer
+right heart failure
+right sorafenib
+rituximab cancer
+rituximab non-Hodgkin lymphoma
+rituximab-refractory lymphoma
+rituximab-resistant lymphoma
+role breast cancer
+role heart failure
+role sorafenib
+rucaparib
+safety breast cancer
+safety heart failure
+safety sorafenib
+salivary gland cancer
+same breast cancer
+same heart failure
+same sorafenib
+sars cov 2
+sars-cov2
+schizophrenai
+sclerosis
+second breast cancer
+second heart failure
+second sorafenib
+second-line HCC
+second-line after sorafenib
+secondary
+secondary ALS
+secondary Alzheimer's disease
+secondary COPD
+secondary COVID-19
+secondary Crohn's disease
+secondary HIV
+secondary Hodgkin lymphoma
+secondary Huntington's disease
+secondary Parkinson's disease
+secondary T-cell lymphoma
+secondary acute lymphoblastic leukemia
+secondary acute myeloid leukemia
+secondary alopecia
+secondary ascites
+secondary asthma
+secondary atrial fibrillation
+secondary bipolar disorder
+secondary bladder cancer
+secondary brain tumor
+secondary breast cancer
+secondary cervical cancer
+secondary chronic lymphocytic leukemia
+secondary chronic myeloid leukemia
+secondary cirrhosis
+secondary colon cancer
+secondary colorectal cancer
+secondary cystic fibrosis
+secondary depression
+secondary diabetes
+secondary diffuse large B-cell lymphoma
+secondary endometrial cancer
+secondary esophageal cancer
+secondary follicular lymphoma
+secondary gastric cancer
+secondary glioblastoma
+secondary glioma
+secondary graft versus host disease
+secondary head and neck cancer
+secondary heart failure
+secondary hepatitis B
+secondary hepatitis C
+secondary hepatocellular carcinoma
+secondary hypertension
+secondary ischemic stroke
+secondary kidney cancer
+secondary leukemia
+secondary liver cancer
+secondary lung cancer
+secondary lupus
+secondary lymphoma
+secondary macular degeneration
+secondary malaria
+secondary mantle cell lymphoma
+secondary melanoma
+secondary mesothelioma
+secondary multiple myeloma
+secondary multiple sclerosis
+secondary myelodysplastic syndrome
+secondary myeloma
+secondary neuroblastoma
+secondary non-Hodgkin lymphoma
+secondary non-small cell lung cancer
+secondary osteoarthritis
+secondary ovarian cancer
+secondary pain
+secondary pancreatic cancer
+secondary pneumonia
+secondary prostate cancer
+secondary psoriasis
+secondary pulmonary arterial hypertension
+secondary rectal cancer
+secondary renal cell carcinoma
+secondary rheumatoid arthritis
+secondary sarcoma
+secondary schizophrenia
+secondary sepsis
+secondary small cell lung cancer
+secondary solid tumors
+secondary stomach cancer
+secondary stroke
+secondary thyroid cancer
+secondary traumatic brain injury
+secondary tuberculosis
+secondary type 1 diabetes
+secondary type 2 diabetes
+secondary ulcerative colitis
+serious breast cancer
+serious heart failure
+serious sorafenib
+session musician
+several breast cancer
+several heart failure
+several sorafenib
+severe
+severe ALS
+severe Alzheimer's disease
+severe COPD
+severe COVID-19
+severe CTCL
+severe Crohn's disease
+severe HIV
+severe Hodgkin lymphoma
+severe Huntington's disease
+severe NHL
+severe Parkinson's disease
+severe SLE
+severe T-cell lymphoma
+severe acute lymphoblastic leukemia
+severe acute myeloid leukemia
+severe alopecia
+severe ascites
+severe asthma
+severe atrial fibrillation
+severe bipolar disorder
+severe bladder cancer
+severe blood cancer
+severe bowel cancer
+severe brain cancer
+severe brain tumor
+severe breast cancer
+severe cancer
+severe carcinoma
+severe cervical cancer
+severe chronic lymphocytic leukemia
+severe chronic myeloid leukemia
+severe cirrhosis
+severe colon cancer
+severe colorectal cancer
+severe cystic fibrosis
+severe depression
+severe diabetes
+severe diffuse large B-cell lymphoma
+severe endometrial cancer
+severe esophageal cancer
+severe follicular lymphoma
+severe gastric cancer
+severe glioblastoma
+severe glioma
+severe graft versus host disease
+severe hair loss
+severe head and neck cancer
+severe heart attack
+severe heart disease
+severe heart failure
+severe hepatitis B
+severe hepatitis C
+severe hepatocellular carcinoma
+severe high blood pressure
+severe hypertension
+severe inflammatory bowel disease
+severe ischemic stroke
+severe kidney cancer
+severe kidney failure
+severe leukemia
+severe liver cancer
+severe liver damage
+severe liver disease
+severe lung cancer
+severe lung disease
+severe lupus
+severe lymphoma
+severe macular degeneration
+severe malaria
+severe malignancy
+severe mantle cell lymphoma
+severe melanoma
+severe mesothelioma
+severe multiple myeloma
+severe multiple sclerosis
+severe myelodysplastic syndrome
+severe myeloma
+severe neuroblastoma
+severe non-Hodgkin lymphoma
+severe non-small cell lung cancer
+severe osteoarthritis
+severe ovarian cancer
+severe pain
+severe pancreatic cancer
+severe pneumonia
+severe prostate cancer
+severe psoriasis
+severe pulmonary arterial hypertension
+severe rectal cancer
+severe renal cell carcinoma
+severe renal failure
+severe rheumatoid arthritis
+severe sarcoma
+severe schizophrenia
+severe sepsis
+severe skin cancer
+severe small cell lung cancer
+severe solid tumors
+severe stomach cancer
+severe stroke
+severe thyroid cancer
+severe traumatic brain injury
+severe tuberculosis
+severe tumor
+severe type 1 diabetes
+severe type 2 diabetes
+severe ulcerative colitis
+severity breast cancer
+severity heart failure
+severity sorafenib
+sham
+shaped charge
+short bowel syndrome
+short breast cancer
+short heart failure
+short sorafenib
+short stature
+shoulder pain
+sickle cell disease
+significant breast cancer
+significant heart failure
+significant sorafenib
+similar breast cancer
+similar heart failure
+similar sorafenib
+simple breast cancer
+simple heart failure
+simple sorafenib
+simvastatin 40 mg
+single breast cancer
+single heart failure
+single sorafenib
+sinus infection
+sinusitis
+sirolimus
+sitagliptin added to metformin
+skin cancer erlotinib
+skin cancer melanoma
+skin cancers
+skin infection
+sleep apnea
+slow breast cancer
+slow heart failure
+slow sorafenib
+small breast cancer
+small cell carcinoma
+small heart failure
+small sorafenib
+social breast cancer
+social heart failure
+social sorafenib
+solid tumors
+sorafenib + bevacizumab
+sorafenib HCC
+sorafenib cancer
+sorafenib compared with placebo
+sorafenib hepatocellular carcinoma
+sorafenib infection
+sorafenib resistant hepatocellular carcinoma
+sorafenib vs sunitinib in kidney cancer
+sorafenib-naive HCC
+sorafenib-refractory HCC
+sorafenib-refractory liver cancer
+sorafenib²
+sorafinib
+sora­fenib
+special breast cancer
+special heart failure
+special sorafenib
+specific breast cancer
+specific heart failure
+specific sorafenib
+spinal cord injury
+stage 2 breast cancer
+stage 3
+stage 3 ALS
+stage 3 Alzheimer's disease
+stage 3 COPD
+stage 3 COVID-19
+stage 3 Crohn's disease
+stage 3 HIV
+stage 3 Hodgkin lymphoma
+stage 3 Huntington's disease
+stage 3 Parkinson's disease
+stage 3 T-cell lymphoma
+stage 3 acute lymphoblastic leukemia
+stage 3 acute myeloid leukemia
+stage 3 alopecia
+stage 3 ascites
+stage 3 asthma
+stage 3 atrial fibrillation
+stage 3 bipolar disorder
+stage 3 bladder cancer
+stage 3 brain tumor
+stage 3 breast cancer
+stage 3 cervical cancer
+stage 3 chronic lymphocytic leukemia
+stage 3 chronic myeloid leukemia
+stage 3 cirrhosis
+stage 3 colon cancer
+stage 3 colorectal cancer
+stage 3 cystic fibrosis
+stage 3 depression
+stage 3 diabetes
+stage 3 diffuse large B-cell lymphoma
+stage 3 endometrial cancer
+stage 3 esophageal cancer
+stage 3 follicular lymphoma
+stage 3 gastric cancer
+stage 3 glioblastoma
+stage 3 glioma
+stage 3 graft versus host disease
+stage 3 head and neck cancer
+stage 3 heart failure
+stage 3 hepatitis B
+stage 3 hepatitis C
+stage 3 hepatocellular carcinoma
+stage 3 hypertension
+stage 3 ischemic stroke
+stage 3 kidney cancer
+stage 3 leukemia
+stage 3 liver cancer
+stage 3 lung cancer
+stage 3 lupus
+stage 3 lymphoma
+stage 3 macular degeneration
+stage 3 malaria
+stage 3 mantle cell lymphoma
+stage 3 melanoma
+stage 3 mesothelioma
+stage 3 multiple myeloma
+stage 3 multiple sclerosis
+stage 3 myelodysplastic syndrome
+stage 3 myeloma
+stage 3 neuroblastoma
+stage 3 non-Hodgkin lymphoma
+stage 3 non-small cell lung cancer
+stage 3 osteoarthritis
+stage 3 ovarian cancer
+stage 3 pain
+stage 3 pancreatic cancer
+stage 3 pneumonia
+stage 3 prostate cancer
+stage 3 psoriasis
+stage 3 pulmonary arterial hypertension
+stage 3 rectal cancer
+stage 3 renal cell carcinoma
+stage 3 rheumatoid arthritis
+stage 3 sarcoma
+stage 3 schizophrenia
+stage 3 sepsis
+stage 3 small cell lung cancer
+stage 3 solid tumors
+stage 3 stomach cancer
+stage 3 stroke
+stage 3 thyroid cancer
+stage 3 traumatic brain injury
+stage 3 tuberculosis
+stage 3 type 1 diabetes
+stage 3 type 2 diabetes
+stage 3 ulcerative colitis
+stage 3B
+stage 3b NSCLC
+stage 4 NSCLC
+stage 4 melanoma
+stage 4 pancreatic cancer
+stage II breast cancer
+stage II/III breast cancer
+stage III breast cancer
+stage III lung cancer
+stage III melanoma
+stage IIIB breast cancer
+stage IIIC breast cancer
+stage IIIb NSCLC
+stage IV
+stage IV ALS
+stage IV Alzheimer's disease
+stage IV COPD
+stage IV COVID-19
+stage IV CTCL
+stage IV Crohn's disease
+stage IV HIV
+stage IV Hodgkin lymphoma
+stage IV Huntington's disease
+stage IV NHL
+stage IV Parkinson's disease
+stage IV SLE
+stage IV T-cell lymphoma
+stage IV acute lymphoblastic leukemia
+stage IV acute myeloid leukemia
+stage IV alopecia
+stage IV ascites
+stage IV asthma
+stage IV atrial fibrillation
+stage IV bipolar disorder
+stage IV bladder cancer
+stage IV blood cancer
+stage IV bowel cancer
+stage IV brain cancer
+stage IV brain tumor
+stage IV cancer
+stage IV carcinoma
+stage IV cervical cancer
+stage IV chronic lymphocytic leukemia
+stage IV chronic myeloid leukemia
+stage IV cirrhosis
+stage IV colon cancer
+stage IV colorectal cancer
+stage IV cystic fibrosis
+stage IV depression
+stage IV diabetes
+stage IV diffuse large B-cell lymphoma
+stage IV endometrial cancer
+stage IV esophageal cancer
+stage IV follicular lymphoma
+stage IV gastric cancer
+stage IV glioblastoma
+stage IV glioma
+stage IV graft versus host disease
+stage IV hair loss
+stage IV head and neck cancer
+stage IV heart attack
+stage IV heart disease
+stage IV heart failure
+stage IV hepatitis B
+stage IV hepatitis C
+stage IV hepatocellular carcinoma
+stage IV high blood pressure
+stage IV hypertension
+stage IV inflammatory bowel disease
+stage IV ischemic stroke
+stage IV kidney cancer
+stage IV kidney failure
+stage IV leukemia
+stage IV liver cancer
+stage IV liver damage
+stage IV liver disease
+stage IV lung cancer
+stage IV lung disease
+stage IV lupus
+stage IV lymphoma
+stage IV macular degeneration
+stage IV malaria
+stage IV malignancy
+stage IV mantle cell lymphoma
+stage IV melanoma
+stage IV mesothelioma
+stage IV multiple myeloma
+stage IV multiple sclerosis
+stage IV myelodysplastic syndrome
+stage IV myeloma
+stage IV neuroblastoma
+stage IV non-Hodgkin lymphoma
+stage IV non-small cell lung cancer
+stage IV osteoarthritis
+stage IV ovarian cancer
+stage IV pain
+stage IV pancreatic cancer
+stage IV pneumonia
+stage IV prostate cancer
+stage IV psoriasis
+stage IV pulmonary arterial hypertension
+stage IV rectal cancer
+stage IV renal cell carcinoma
+stage IV renal failure
+stage IV rheumatoid arthritis
+stage IV sarcoma
+stage IV schizophrenia
+stage IV sepsis
+stage IV skin cancer
+stage IV small cell lung cancer
+stage IV solid tumors
+stage IV stomach cancer
+stage IV stroke
+stage IV thyroid cancer
+stage IV traumatic brain injury
+stage IV tuberculosis
+stage IV tumor
+stage IV type 1 diabetes
+stage IV type 2 diabetes
+stage IV ulcerative colitis
+stage iii lung cancer
+stage three NSCLC
+stage three lung cancer
+stage-1 lung cancer
+stage-4 breast cancer
+stage4 breast cancer
+standard of care
+staph infection
+stem cell
+stem cell therapy for autism
+stem cell transplant Crohn's disease
+stem cell transplant for lupus
+stem cells
+stenosis
+stent infection
+steroid refractory ulcerative colitis
+steroid-refractory GVHD
+steroid-refractory colitis
+stopped early for safety bevacizumab
+stopped for toxicity
+stroke infection
+strong breast cancer
+strong heart failure
+strong sorafenib
+study breast cancer
+study heart failure
+study sorafenib
+subjects breast cancer
+subjects heart failure
+subjects sorafenib
+successful breast cancer
+successful heart failure
+successful sorafenib
+sunitinib cancer
+sunitinib in advanced breast cancer
+sunitinib plus bevacizumab
+sunitinib renal cell carcinoma
+sunitinib vegetables
+sunitnib
+sure breast cancer
+sure heart failure
+sure sorafenib
+surface infection
+symptoms breast cancer
+symptoms heart failure
+symptoms sorafenib
+system lupus
+tamoxifen
+targeted therapy
+tb
+temozolomide cancer
+temozolomide melanoma
+temozolomide-refractory glioblastoma
+temozolomide-resistant glioma
+temsirolimus
+tenofovir-resistant hepatitis B
+terminated for futility
+testicular cancer
+thalassemia
+the liver toxicity
+therapeutic hypothermia
+therapy breast cancer
+therapy heart failure
+therapy sorafenib
+third line myeloma
+third stage lung cancer
+throat cancer
+thrombocytopenia
+thrombosis
+thyroidectomy
+tissue plasminogen activator
+tolbutamide
+tolerability breast cancer
+tolerability heart failure
+tolerability sorafenib
+topical garlic
+total body irradiation
+total breast cancer
+total heart failure
+total knee replacement
+total sorafenib
+traditional breast cancer
+traditional heart failure
+traditional sorafenib
+transplant infection
+transplantation
+trastuzumab breast cancer
+trastuzumab-refractory breast cancer
+trastuzumab-resistant HER2-positive breast cancer
+treatment breast cancer
+treatment heart failure
+treatment resistant
+treatment resistant ALS
+treatment resistant Alzheimer's disease
+treatment resistant COPD
+treatment resistant COVID-19
+treatment resistant Crohn's disease
+treatment resistant HIV
+treatment resistant Hodgkin lymphoma
+treatment resistant Huntington's disease
+treatment resistant Parkinson's disease
+treatment resistant T-cell lymphoma
+treatment resistant acute lymphoblastic leukemia
+treatment resistant acute myeloid leukemia
+treatment resistant alopecia
+treatment resistant ascites
+treatment resistant asthma
+treatment resistant atrial fibrillation
+treatment resistant bipolar disorder
+treatment resistant bladder cancer
+treatment resistant brain tumor
+treatment resistant breast cancer
+treatment resistant cervical cancer
+treatment resistant chronic lymphocytic leukemia
+treatment resistant chronic myeloid leukemia
+treatment resistant cirrhosis
+treatment resistant colon cancer
+treatment resistant colorectal cancer
+treatment resistant cystic fibrosis
+treatment resistant depression
+treatment resistant diabetes
+treatment resistant diffuse large B-cell lymphoma
+treatment resistant endometrial cancer
+treatment resistant esophageal cancer
+treatment resistant follicular lymphoma
+treatment resistant gastric cancer
+treatment resistant glioblastoma
+treatment resistant glioma
+treatment resistant graft versus host disease
+treatment resistant head and neck cancer
+treatment resistant heart failure
+treatment resistant hepatitis B
+treatment resistant hepatitis C
+treatment resistant hepatocellular carcinoma
+treatment resistant hypertension
+treatment resistant ischemic stroke
+treatment resistant kidney cancer
+treatment resistant leukemia
+treatment resistant liver cancer
+treatment resistant lung cancer
+treatment resistant lupus
+treatment resistant lymphoma
+treatment resistant macular degeneration
+treatment resistant malaria
+treatment resistant mantle cell lymphoma
+treatment resistant melanoma
+treatment resistant mesothelioma
+treatment resistant multiple myeloma
+treatment resistant multiple sclerosis
+treatment resistant myelodysplastic syndrome
+treatment resistant myeloma
+treatment resistant neuroblastoma
+treatment resistant non-Hodgkin lymphoma
+treatment resistant non-small cell lung cancer
+treatment resistant osteoarthritis
+treatment resistant ovarian cancer
+treatment resistant pain
+treatment resistant pancreatic cancer
+treatment resistant pneumonia
+treatment resistant prostate cancer
+treatment resistant psoriasis
+treatment resistant pulmonary arterial hypertension
+treatment resistant rectal cancer
+treatment resistant renal cell carcinoma
+treatment resistant rheumatoid arthritis
+treatment resistant sarcoma
+treatment resistant schizophrenia
+treatment resistant sepsis
+treatment resistant small cell lung cancer
+treatment resistant solid tumors
+treatment resistant stomach cancer
+treatment resistant stroke
+treatment resistant thyroid cancer
+treatment resistant traumatic brain injury
+treatment resistant tuberculosis
+treatment resistant type 1 diabetes
+treatment resistant type 2 diabetes
+treatment resistant ulcerative colitis
+treatment sorafenib
+trial breast cancer
+trial heart failure
+trial sorafenib
+trials where pembrolizumab failed
+tumor size 5 mm
+two drugs
+type 2 diabetes mellitus
+type B
+type II diabetes TAK-875
+type-1 diabetes
+type1 diabetes
+type 2 diabetes
+tyrosine kinase inhibitor
+uc
+ularitide ascites
+ulcerative colitis visilizumab
+ulcerative collitis
+unresectable
+unresectable ALS
+unresectable Alzheimer's disease
+unresectable COPD
+unresectable COVID-19
+unresectable Crohn's disease
+unresectable HIV
+unresectable Hodgkin lymphoma
+unresectable Huntington's disease
+unresectable Parkinson's disease
+unresectable T-cell lymphoma
+unresectable acute lymphoblastic leukemia
+unresectable acute myeloid leukemia
+unresectable alopecia
+unresectable ascites
+unresectable asthma
+unresectable atrial fibrillation
+unresectable bipolar disorder
+unresectable bladder cancer
+unresectable brain tumor
+unresectable breast cancer
+unresectable cervical cancer
+unresectable chronic lymphocytic leukemia
+unresectable chronic myeloid leukemia
+unresectable cirrhosis
+unresectable colon cancer
+unresectable colorectal cancer
+unresectable cystic fibrosis
+unresectable depression
+unresectable diabetes
+unresectable diffuse large B-cell lymphoma
+unresectable endometrial cancer
+unresectable esophageal cancer
+unresectable follicular lymphoma
+unresectable gastric cancer
+unresectable glioblastoma
+unresectable glioma
+unresectable graft versus host disease
+unresectable head and neck cancer
+unresectable heart failure
+unresectable hepatitis B
+unresectable hepatitis C
+unresectable hepatocellular carcinoma
+unresectable hypertension
+unresectable ischemic stroke
+unresectable kidney cancer
+unresectable leukemia
+unresectable liver cancer
+unresectable lung cancer
+unresectable lupus
+unresectable lymphoma
+unresectable macular degeneration
+unresectable malaria
+unresectable mantle cell lymphoma
+unresectable melanoma
+unresectable mesothelioma
+unresectable multiple myeloma
+unresectable multiple sclerosis
+unresectable myelodysplastic syndrome
+unresectable myeloma
+unresectable neuroblastoma
+unresectable non-Hodgkin lymphoma
+unresectable non-small cell lung cancer
+unresectable osteoarthritis
+unresectable ovarian cancer
+unresectable pain
+unresectable pancreatic cancer
+unresectable pneumonia
+unresectable prostate cancer
+unresectable psoriasis
+unresectable pulmonary arterial hypertension
+unresectable rectal cancer
+unresectable renal cell carcinoma
+unresectable rheumatoid arthritis
+unresectable sarcoma
+unresectable schizophrenia
+unresectable sepsis
+unresectable small cell lung cancer
+unresectable solid tumors
+unresectable stomach cancer
+unresectable stroke
+unresectable thyroid cancer
+unresectable traumatic brain injury
+unresectable tuberculosis
+unresectable type 1 diabetes
+unresectable type 2 diabetes
+unresectable ulcerative colitis
+untreated
+untreated ALS
+untreated Alzheimer's disease
+untreated COPD
+untreated COVID-19
+untreated Crohn's disease
+untreated HIV
+untreated Hodgkin lymphoma
+untreated Huntington's disease
+untreated Parkinson's disease
+untreated T-cell lymphoma
+untreated acute lymphoblastic leukemia
+untreated acute myeloid leukemia
+untreated alopecia
+untreated ascites
+untreated asthma
+untreated atrial fibrillation
+untreated bipolar disorder
+untreated bladder cancer
+untreated brain tumor
+untreated breast cancer
+untreated cervical cancer
+untreated chronic lymphocytic leukemia
+untreated chronic myeloid leukemia
+untreated cirrhosis
+untreated colon cancer
+untreated colorectal cancer
+untreated cystic fibrosis
+untreated depression
+untreated diabetes
+untreated diffuse large B-cell lymphoma
+untreated endometrial cancer
+untreated esophageal cancer
+untreated follicular lymphoma
+untreated gastric cancer
+untreated glioblastoma
+untreated glioma
+untreated graft versus host disease
+untreated head and neck cancer
+untreated heart failure
+untreated hepatitis B
+untreated hepatitis C
+untreated hepatocellular carcinoma
+untreated hypertension
+untreated ischemic stroke
+untreated kidney cancer
+untreated leukemia
+untreated liver cancer
+untreated lung cancer
+untreated lupus
+untreated lymphoma
+untreated macular degeneration
+untreated malaria
+untreated mantle cell lymphoma
+untreated melanoma
+untreated mesothelioma
+untreated multiple myeloma
+untreated multiple sclerosis
+untreated myelodysplastic syndrome
+untreated myeloma
+untreated neuroblastoma
+untreated non-Hodgkin lymphoma
+untreated non-small cell lung cancer
+untreated osteoarthritis
+untreated ovarian cancer
+untreated pain
+untreated pancreatic cancer
+untreated pneumonia
+untreated prostate cancer
+untreated psoriasis
+untreated pulmonary arterial hypertension
+untreated rectal cancer
+untreated renal cell carcinoma
+untreated rheumatoid arthritis
+untreated sarcoma
+untreated schizophrenia
+untreated sepsis
+untreated small cell lung cancer
+untreated solid tumors
+untreated stomach cancer
+untreated stroke
+untreated thyroid cancer
+untreated traumatic brain injury
+untreated tuberculosis
+untreated type 1 diabetes
+untreated type 2 diabetes
+untreated ulcerative colitis
+uremia
+urinary tract infection
+use breast cancer
+use heart failure
+use sorafenib
+useful breast cancer
+useful heart failure
+useful sorafenib
+using breast cancer
+using heart failure
+using sorafenib
+uterine cancer
+uveitis
+uveitis methotrexate
+vaccinated
+vaccine
+valve replacement
+various breast cancer
+various heart failure
+various sorafenib
+vascular dementia
+venetoclax T-Cell Lymphoma Relapsed
+venetoclax-refractory AML
+venous leg ulcers
+venous thromboembolism
+versus breast cancer
+versus heart failure
+versus sorafenib
+vilobelimab pyoderma
+visilizumab refractory ulcerative colitis
+vitamin A
+vitamin B12
+volunteers breast cancer
+volunteers heart failure
+volunteers sorafenib
+vulvar cancer
+weekly breast cancer
+weekly heart failure
+weekly sorafenib
+weight loss drug
+wet macular degeneration
+whether acupuncture works
+whole breast cancer
+whole heart failure
+whole sorafenib
+wide breast cancer
+wide heart failure
+wide sorafenib
+with or without bevacizumab
+wm
+women breast cancer
+women heart failure
+women sorafenib
+women with HPV
+wound infection
+x x x x sunitinib
+young breast cancer
+young heart failure
+young sorafenib
+‏bevacizumab‎
+‏sorafenib‎
+ﬁbrillation
+ｂｅｖａｃｉｚｕｍａｂ
+🧬 lung cancer
+🧬 lung cancerAvastin
+metastatic NSCLC
+metastatic GIST
+metastatic mycosis fungoides
+metastatic astrocytoma
+metastatic pancreatitis
+metastatic epilepsy
+metastatic migraine
+metastatic ARDS
+metastatic germ cell tumor
+metastatic urothelial cancer
+metastatic transitional cell carcinoma
+metastatic neuroendocrine tumors
+metastatic carcinoid
+advanced NSCLC
+advanced GIST
+advanced mycosis fungoides
+advanced astrocytoma
+advanced pancreatitis
+advanced epilepsy
+advanced migraine
+advanced ARDS
+advanced germ cell tumor
+advanced urothelial cancer
+advanced transitional cell carcinoma
+advanced neuroendocrine tumors
+advanced carcinoid
+recurrent NSCLC
+recurrent GIST
+recurrent mycosis fungoides
+recurrent astrocytoma
+recurrent pancreatitis
+recurrent epilepsy
+recurrent migraine
+recurrent ARDS
+recurrent germ cell tumor
+recurrent urothelial cancer
+recurrent transitional cell carcinoma
+recurrent neuroendocrine tumors
+recurrent carcinoid
+relapsed NSCLC
+relapsed GIST
+relapsed mycosis fungoides
+relapsed astrocytoma
+relapsed pancreatitis
+relapsed epilepsy
+relapsed migraine
+relapsed ARDS
+relapsed germ cell tumor
+relapsed urothelial cancer
+relapsed transitional cell carcinoma
+relapsed neuroendocrine tumors
+relapsed carcinoid
+refractory NSCLC
+refractory GIST
+refractory mycosis fungoides
+refractory astrocytoma
+refractory pancreatitis
+refractory epilepsy
+refractory migraine
+refractory ARDS
+refractory germ cell tumor
+refractory urothelial cancer
+refractory transitional cell carcinoma
+refractory neuroendocrine tumors
+refractory carcinoid
+relapsed or refractory NSCLC
+relapsed or refractory GIST
+relapsed or refractory mycosis fungoides
+relapsed or refractory astrocytoma
+relapsed or refractory pancreatitis
+relapsed or refractory epilepsy
+relapsed or refractory migraine
+relapsed or refractory ARDS
+relapsed or refractory germ cell tumor
+relapsed or refractory urothelial cancer
+relapsed or refractory transitional cell carcinoma
+relapsed or refractory neuroendocrine tumors
+relapsed or refractory carcinoid
+severe NSCLC
+severe GIST
+severe mycosis fungoides
+severe astrocytoma
+severe pancreatitis
+severe epilepsy
+severe migraine
+severe ARDS
+severe germ cell tumor
+severe urothelial cancer
+severe transitional cell carcinoma
+severe neuroendocrine tumors
+severe carcinoid
+acute NSCLC
+acute GIST
+acute mycosis fungoides
+acute astrocytoma
+acute pancreatitis
+acute epilepsy
+acute migraine
+acute ARDS
+acute germ cell tumor
+acute urothelial cancer
+acute transitional cell carcinoma
+acute neuroendocrine tumors
+acute carcinoid
+chronic NSCLC
+chronic GIST
+chronic mycosis fungoides
+chronic astrocytoma
+chronic pancreatitis
+chronic epilepsy
+chronic migraine
+chronic ARDS
+chronic germ cell tumor
+chronic urothelial cancer
+chronic transitional cell carcinoma
+chronic neuroendocrine tumors
+chronic carcinoid
+early NSCLC
+early GIST
+early mycosis fungoides
+early astrocytoma
+early pancreatitis
+early epilepsy
+early migraine
+early ARDS
+early germ cell tumor
+early urothelial cancer
+early transitional cell carcinoma
+early neuroendocrine tumors
+early carcinoid
+stage III non-small cell lung cancer
+stage III small cell lung cancer
+stage III bladder cancer
+stage III ovarian cancer
+stage III prostate cancer
+stage III pancreatic cancer
+stage III colorectal cancer
+stage III colon cancer
+stage III glioblastoma
+stage III glioma
+stage III lymphoma
+stage III leukemia
+stage III myeloma
+stage III multiple myeloma
+stage III acute myeloid leukemia
+stage III chronic myeloid leukemia
+stage III chronic lymphocytic leukemia
+stage III diffuse large B-cell lymphoma
+stage III myelodysplastic syndrome
+stage III heart failure
+stage III COPD
+stage III pneumonia
+stage III COVID-19
+stage III hepatitis B
+stage III ulcerative colitis
+stage III Crohn's disease
+stage III type 2 diabetes
+stage III hypertension
+stage III stroke
+stage III neuroblastoma
+stage III sarcoma
+stage III GIST
+stage III head and neck cancer
+stage III renal cell carcinoma
+stage III hepatocellular carcinoma
+stage III liver cancer
+stage III gastric cancer
+stage III stomach cancer
+stage III cervical cancer
+stage III T-cell lymphoma
+stage III mycosis fungoides
+stage III astrocytoma
+stage III pancreatitis
+stage III cirrhosis
+stage III schizophrenia
+stage III depression
+stage III Alzheimer's disease
+stage III Parkinson's disease
+stage III ALS
+stage III asthma
+stage III psoriasis
+stage III rheumatoid arthritis
+stage III lupus
+stage III epilepsy
+stage III migraine
+stage III atrial fibrillation
+stage III tuberculosis
+stage III malaria
+stage III HIV
+stage III sepsis
+stage III ARDS
+stage III osteoarthritis
+stage III pain
+stage III solid tumors
+stage III germ cell tumor
+stage III urothelial cancer
+stage III transitional cell carcinoma
+stage III endometrial cancer
+stage III thyroid cancer
+stage III esophageal cancer
+stage III mesothelioma
+stage III neuroendocrine tumors
+stage III carcinoid
+stage IV NSCLC
+stage IV GIST
+stage IV mycosis fungoides
+stage IV astrocytoma
+stage IV pancreatitis
+stage IV epilepsy
+stage IV migraine
+stage IV ARDS
+stage IV germ cell tumor
+stage IV urothelial cancer
+stage IV transitional cell carcinoma
+stage IV neuroendocrine tumors
+stage IV carcinoid
+unresectable NSCLC
+unresectable GIST
+unresectable mycosis fungoides
+unresectable astrocytoma
+unresectable pancreatitis
+unresectable epilepsy
+unresectable migraine
+unresectable ARDS
+unresectable germ cell tumor
+unresectable urothelial cancer
+unresectable transitional cell carcinoma
+unresectable neuroendocrine tumors
+unresectable carcinoid
+newly diagnosed NSCLC
+newly diagnosed GIST
+newly diagnosed mycosis fungoides
+newly diagnosed astrocytoma
+newly diagnosed pancreatitis
+newly diagnosed epilepsy
+newly diagnosed migraine
+newly diagnosed ARDS
+newly diagnosed germ cell tumor
+newly diagnosed urothelial cancer
+newly diagnosed transitional cell carcinoma
+newly diagnosed neuroendocrine tumors
+newly diagnosed carcinoid
+untreated NSCLC
+untreated GIST
+untreated mycosis fungoides
+untreated astrocytoma
+untreated pancreatitis
+untreated epilepsy
+untreated migraine
+untreated ARDS
+untreated germ cell tumor
+untreated urothelial cancer
+untreated transitional cell carcinoma
+untreated neuroendocrine tumors
+untreated carcinoid
+locally advanced NSCLC
+locally advanced GIST
+locally advanced mycosis fungoides
+locally advanced astrocytoma
+locally advanced pancreatitis
+locally advanced epilepsy
+locally advanced migraine
+locally advanced ARDS
+locally advanced germ cell tumor
+locally advanced urothelial cancer
+locally advanced transitional cell carcinoma
+locally advanced neuroendocrine tumors
+locally advanced carcinoid
+high risk breast cancer
+high risk lung cancer
+high risk non-small cell lung cancer
+high risk NSCLC
+high risk small cell lung cancer
+high risk bladder cancer
+high risk ovarian cancer
+high risk prostate cancer
+high risk pancreatic cancer
+high risk colorectal cancer
+high risk colon cancer
+high risk melanoma
+high risk glioblastoma
+high risk glioma
+high risk lymphoma
+high risk leukemia
+high risk myeloma
+high risk multiple myeloma
+high risk acute myeloid leukemia
+high risk chronic myeloid leukemia
+high risk chronic lymphocytic leukemia
+high risk diffuse large B-cell lymphoma
+high risk myelodysplastic syndrome
+high risk heart failure
+high risk COPD
+high risk pneumonia
+high risk COVID-19
+high risk hepatitis B
+high risk ulcerative colitis
+high risk Crohn's disease
+high risk type 2 diabetes
+high risk hypertension
+high risk stroke
+high risk neuroblastoma
+high risk sarcoma
+high risk GIST
+high risk head and neck cancer
+high risk renal cell carcinoma
+high risk hepatocellular carcinoma
+high risk liver cancer
+high risk gastric cancer
+high risk stomach cancer
+high risk cervical cancer
+high risk T-cell lymphoma
+high risk mycosis fungoides
+high risk astrocytoma
+high risk pancreatitis
+high risk cirrhosis
+high risk schizophrenia
+high risk depression
+high risk Alzheimer's disease
+high risk Parkinson's disease
+high risk ALS
+high risk asthma
+high risk psoriasis
+high risk rheumatoid arthritis
+high risk lupus
+high risk epilepsy
+high risk migraine
+high risk atrial fibrillation
+high risk tuberculosis
+high risk malaria
+high risk HIV
+high risk sepsis
+high risk ARDS
+high risk osteoarthritis
+high risk pain
+high risk solid tumors
+high risk germ cell tumor
+high risk urothelial cancer
+high risk transitional cell carcinoma
+high risk endometrial cancer
+high risk thyroid cancer
+high risk esophageal cancer
+high risk mesothelioma
+high risk neuroendocrine tumors
+high risk carcinoid
+mild NSCLC
+mild GIST
+mild mycosis fungoides
+mild astrocytoma
+mild pancreatitis
+mild epilepsy
+mild migraine
+mild ARDS
+mild germ cell tumor
+mild urothelial cancer
+mild transitional cell carcinoma
+mild neuroendocrine tumors
+mild carcinoid
+moderate NSCLC
+moderate GIST
+moderate mycosis fungoides
+moderate astrocytoma
+moderate pancreatitis
+moderate epilepsy
+moderate migraine
+moderate ARDS
+moderate germ cell tumor
+moderate urothelial cancer
+moderate transitional cell carcinoma
+moderate neuroendocrine tumors
+moderate carcinoid
+inoperable breast cancer
+inoperable lung cancer
+inoperable non-small cell lung cancer
+inoperable NSCLC
+inoperable small cell lung cancer
+inoperable bladder cancer
+inoperable ovarian cancer
+inoperable prostate cancer
+inoperable pancreatic cancer
+inoperable colorectal cancer
+inoperable colon cancer
+inoperable melanoma
+inoperable glioblastoma
+inoperable glioma
+inoperable lymphoma
+inoperable leukemia
+inoperable myeloma
+inoperable multiple myeloma
+inoperable acute myeloid leukemia
+inoperable chronic myeloid leukemia
+inoperable chronic lymphocytic leukemia
+inoperable diffuse large B-cell lymphoma
+inoperable myelodysplastic syndrome
+inoperable heart failure
+inoperable COPD
+inoperable pneumonia
+inoperable COVID-19
+inoperable hepatitis B
+inoperable ulcerative colitis
+inoperable Crohn's disease
+inoperable type 2 diabetes
+inoperable hypertension
+inoperable stroke
+inoperable neuroblastoma
+inoperable sarcoma
+inoperable GIST
+inoperable head and neck cancer
+inoperable renal cell carcinoma
+inoperable hepatocellular carcinoma
+inoperable liver cancer
+inoperable gastric cancer
+inoperable stomach cancer
+inoperable cervical cancer
+inoperable T-cell lymphoma
+inoperable mycosis fungoides
+inoperable astrocytoma
+inoperable pancreatitis
+inoperable cirrhosis
+inoperable schizophrenia
+inoperable depression
+inoperable Alzheimer's disease
+inoperable Parkinson's disease
+inoperable ALS
+inoperable asthma
+inoperable psoriasis
+inoperable rheumatoid arthritis
+inoperable lupus
+inoperable epilepsy
+inoperable migraine
+inoperable atrial fibrillation
+inoperable tuberculosis
+inoperable malaria
+inoperable HIV
+inoperable sepsis
+inoperable ARDS
+inoperable osteoarthritis
+inoperable pain
+inoperable solid tumors
+inoperable germ cell tumor
+inoperable urothelial cancer
+inoperable transitional cell carcinoma
+inoperable endometrial cancer
+inoperable thyroid cancer
+inoperable esophageal cancer
+inoperable mesothelioma
+inoperable neuroendocrine tumors
+inoperable carcinoid
+secondary NSCLC
+secondary GIST
+secondary mycosis fungoides
+secondary astrocytoma
+secondary pancreatitis
+secondary epilepsy
+secondary migraine
+secondary ARDS
+secondary germ cell tumor
+secondary urothelial cancer
+secondary transitional cell carcinoma
+secondary neuroendocrine tumors
+secondary carcinoid
+primary NSCLC
+primary GIST
+primary mycosis fungoides
+primary astrocytoma
+primary pancreatitis
+primary epilepsy
+primary migraine
+primary ARDS
+primary germ cell tumor
+primary urothelial cancer
+primary transitional cell carcinoma
+primary neuroendocrine tumors
+primary carcinoid
+cisplatin 5 fluorouracil
+cisplatin 5-fluorouracil
+cisplatin 5-FU
+docetaxel cisplatin 5 fluorouracil
+docetaxel cisplatin 5-FU
+cisplatin and 5-FU
+hepatitis B and C
+leucovorin 5 fluorouracil
+irinotecan 5 fluorouracil
+oxaliplatin 5 fluorouracil
+hypertension vaccine
+vaccine for hypertension
+blood pressure vaccine
+COVID vaccine
+hepatitis B vaccine
+melanoma vaccine
+cancer vaccine
+monoclonal antibody melanoma
+antibody melanoma
+melanoma antibody
+kinase inhibitor lung cancer
+inhibitor leukemia
+oxygen therapy heart failure
+heart failure oxygen
+inhaled COPD
+COPD inhaler
+oral mucositis
+infusion stroke
+injection knee osteoarthritis
+knee osteoarthritis injection
+knee osteoarthritis implant
+cartilage implant knee
+stent restenosis
+laser restenosis
+graft peripheral arterial disease
+vascular graft peripheral artery disease
+bypass graft
+gel HPV
+HPV gel
+cervical HPV gel
+metastatic RCC
+vorinostat renal cell carcinoma
+vorinostat renal cell cancer
+vorinostat kidney cancer
+transitional cell carcinoma
+transitional cell cancer of the renal pelvis
+renal pelvis cancer
+urothelial cancer
+bevacizumab small cell lung cancer
+squamous cell lung cancer
+squamous cell carcinoma of the skin
+skin squamous cell carcinoma
+cscc
+cSCC
+SCC of the skin
+skin SCC
+squamous cell skin cancer
+large B cell lymphoma
+diffuse large B cell lymphoma
+hairy cell leukemia
+plasma cell myeloma
+clear cell carcinoma
+clear cell renal cell carcinoma
+merkel cell carcinoma
+head and neck squamous cell carcinoma
+squamous cell carcinoma of the head and neck
+SCCHN
+lung adenocarcinoma
+after progression on carboplatin and paclitaxel
+previously treated with carboplatin and paclitaxel
+lung cancer previously treated with carboplatin and paclitaxel
+refractory to lenalidomide and bortezomib
+multiple myeloma refractory to lenalidomide and bortezomib
+previously treated with imatinib and dasatinib
+CML previously treated with imatinib and dasatinib
+previously treated with sorafenib or sunitinib
+HCC after sorafenib
+second line HCC after sorafenib
+patients who failed imatinib
+GIST patients who failed imatinib
+imatinib resistant GIST
+sorafenib refractory HCC
+after prior sorafenib
+prior sorafenib
+prior imatinib
+prior bevacizumab
+bevacizumab pretreated
+previously treated with sorafenib hepatocellular carcinoma
+hepatocellular carcinoma previously treated with sorafenib
+HCC after sorafenib failure
+imatinib failure GIST
+GIST after failure of imatinib
+GIST resistant to imatinib
+GIST refractory to imatinib
+GIST progressed on imatinib
+pretreated with bortezomib
+myeloma refractory to bortezomib
+multiple myeloma pretreated with bortezomib
+CLL progressed after ibrutinib
+CLL progressing on ibrutinib
+melanoma after progression on pembrolizumab
+breast cancer after failure of first-line chemotherapy
+after failure of first line chemotherapy
+lung cancer previously treated with platinum
+NSCLC after platinum
+ovarian cancer resistant to platinum
+hepatitis B resistant to lamivudine
+ulcerative colitis refractory to steroids
+colitis refractory to steroids
+previously treated with bevacizumab
+after failure of bevacizumab
+bevacizumab after failure of chemotherapy
+sunitinib after failure of sorafenib
+pazopanib after failure of imatinib
+previously treated with interferon alfa
+failed on metformin type 2 diabetes
+type 2 diabetes inadequately controlled on metformin
+long term COVID-19
+long COVID
+long term hepatitis B
+long-term heart failure
+long term bevacizumab
+long-term sorafenib
+long term colchicine
+long term use of colchicine
+long term oxygen therapy
+long term care
+long-term diabetes
+long term pain
+in stent thrombosis
+add on treatment
+add on metformin
+in situ carcinoma
+carcinoma in situ
+knee
+has knee been tried
+leg
+blood
+heart
+lung
+breast
+skin
+eye
+liver
+kidney
+bone marrow
+arm
+head
+neck
+head and neck
+steroid
+steroids
+steroid refractory
+ERCP
+post-ERCP pancreatitis
+ERCP pancreatitis
+HTLV
+HTLV-1
+pegfilgrastim
+TIL
+tumor infiltrating lymphocytes
+platinum resistant
+platinum sensitive
+platinum-sensitive ovarian cancer
+platinum refractory germ cell tumor
+insulin treated diabetes
+heparin coated stent
+heparin bioactive surface
+Gore Viabahn
+folic acid pemetrexed
+bortezomib-resistant
+everolimus-resistant GVHD
+BCR-ABL positive
+BCR-ABL1
+Philadelphia chromosome positive
+leg ulcer
+ear infection
+respiratory infection
+surgical site infection
+hepatitis B virus
+hepatitis C virus infection
+human immunodeficiency virus
+human papilloma virus
+cervical HPV infection
+covid virus
+corona virus
+SARS-CoV-2 infection
+flu virus
+RSV infection
+respiratory syncytial virus
+herpes zoster virus
+CMV infection
+cytomegalovirus infection
+EBV infection
+hepatitis B virus infection
+chronic hepatitis B virus infection
+lamivudine resistant hepatitis B virus
+zika virus
+west nile virus
+ebola virus
+cancer virus
+oncolytic virus
+virus
+viral infection
+esophageal cancer 5-fluorouracil
+5-fluorouracil esophageal cancer
+colorectal cancer 5-fluorouracil
+head and neck cancer 5-fluorouracil
+oxaliplatin 5-fluorouracil
+docetaxel 5-fluorouracil
+radiotherapy 5-fluorouracil
+cetuximab 5-fluorouracil
+5-fluorouracil and cisplatin
+avastin breast cancer
+Velcade myeloma
+Glivec GIST
+Tarceva skin cancer
+Opdivo lung cancer
+Tecentriq lymphoma
+Imfinzi head and neck cancer
+Zolinza
+anti-PD-L1
+anti PD-1
+EGFR inhibitor
+TKI lung cancer
+mAb melanoma
+ICI
+CAR-T
+CAR T cell therapy
+CRC
+DM2
+HFrEF
+SAH
+TNF inhibitor
+covid 19
+SARS CoV 2
+dengue
+visceral leishmaniasis
+kids asthma
+preterm infants
+premature babies
+does bevacizumab work for breast cancer
+is sorafenib safe in liver cancer
+has ketamine been tried for depression
+did anyone try colchicine for atrial fibrillation
+can metformin prevent cancer
+what about hypothermia for brain injury
+any trials of glycine for covid
+was dasatinib tested in lung cancer
+bevacizumab or sunitinib
+bevacizumab without chemotherapy
+sorafenib versus placebo
+melanomma
+diarhea
+parkinsons disease
+crohns disease
+non hodgkins lymphoma
+hodgkin lymphoma
+breast breast cancer
+lung lung cancer
+cancer cancer
+bevacizumab bevacizumab
+sorafenib sorafenib hepatocellular carcinoma
+non small cell cell lung cancer
+heart failure failure
+congestive heart failure heart failure
+type 2 type 2 diabetes
+vitamin B
+hepatitis B C
+cisplatin and 5 fluorouracil
+5-fluorouracil
+type 2 diabetes stage 4 breast cancer
+HER2-negative breast cancer
+ER negative
+CD20 positive lymphoma
+B cell
+T cell
+arms
+each arm
+each in arms of its own
+arms of its own
+graft-vs-host disease
+graft vs host disease
+bevacizumab vs sorafenib
+tacrolimus vs everolimus
+graft-vs-host disease tacrolimus
+in stent occlusion
+in-stent thrombosis
+instent stenosis
+add-on treatment
+add on insulin
+add on to metformin
+add-on to metformin type 2 diabetes
+stage IIIA breast cancer
+stage 3b lung cancer
+stage 2 lung cancer
+stage I lung cancer
+stage 1 breast cancer
+stage IIb mycosis fungoides
+stage 3 mycosis fungoides
+stage 2 or 3 breast cancer
+stage II to III breast cancer
+stage 3 to 4 lung cancer
+grade 2 glioma
+type 2 or type 1 diabetes
+phase 2 breast cancer
+tb vaccine
+CXL
+corneal cross-linking myopia
+has myopia been tried
+venous occlusion
+has venous occlusion been tried
+vascular graft
+knee implant
+angiotensin vaccine
+advanced Stage III Non-Small Cell Lung Cancer
+advanced stage III NSCLC
+imatinib GIST
+lamivudine hepatitis B
+insulin type 2 diabetes
+vorinostat metastatic renal cell carcinoma
+has vorinostat been tried in renal cell carcinoma
+vorinostat RCC
+SAHA renal cell carcinoma
+Zolinza renal cell carcinoma
+bevacizumab risk
+what is the risk of bevacizumab
+is there a risk with bevacizumab in breast cancer
+what is the risk of bevacizumab in breast cancer
+bevacizumab breast cancer risk
+breast cancer risk
+rituximab risk
+TAK-875 risk
+fasiglifam risk
+what is the risk of TAK-875
+HPV risk
+851B HPV infection risk
+gemcitabine risk
+follicular lymphoma risk
+cardiovascular risk type 2 diabetes
+ascites cirrhosis
+ascites due to cirrhosis
+ascites due to liver cirrhosis
+satavaptan ascites due to cirrhosis
+taselisib related toxicity
+taselisib treatment related adverse events
+taselisib related side effects
+age related macular degeneration
+therapy related AML
+therapy-related acute myeloid leukemia
+ketamine sedation during procedures
+ketamine during surgery
+small cell lung cancer and other neuroendocrine tumors
+small cell lung cancer other neuroendocrine tumors
+INB03 pulmonary complications from COVID-19
+lung complications from COVID-19
+bevacizumab breast cancer at high risk
+breast cancer at risk
+venous occlusion made in-house
+AML post chemotherapy
+pancreatitis post ERCP
+indomethacin pancreatitis after ERCP
+indomethacin post ERCP pancreatitis
+ALK positive anaplastic large cell lymphoma
+ALK-positive anaplastic large cell lymphoma nivolumab
+BCL-2 negative peripheral T cell lymphoma venetoclax
+BCR-ABL1 negative leukemia
+controlled type 2 diabetes
+HCC patients who had been treated with sorafenib
+bevacizumab for breast cancer patients who had been treated with paclitaxel
+HCC with sorafenib failure
+drugs that reduce sorafenib toxicity
+bevacizumab against sorafenib in breast cancer
+heart failure patients who stopped oxygen therapy
+atropine for myopia in children
+atropine myopia children
+ketamine sedation in children
+sedation in children
+cataract in elderly
+healthy elderly
+myopia in kids
+insulin diabetes
+bevacizumab breast
+sorafenib liver
+sorafenib in adults
+bevacizumab in women with breast cancer
+COVID-19 in pregnant women
+bevacizumab breast cancer
+rituximab
+TAK-875
+851B HPV infection
+gemcitabine
+taselisib
+HCC-following-sorafenib
+sorafenib-following HCC
+HCC post-sorafenib
+sorafenib-failure HCC
+bevacizumab-failure colorectal cancer
+chemotherapy-related AML
+sorafenib-related toxicity HCC
+HER2-negative breast cancer lapatinib
+EGFR-negative NSCLC erlotinib
+terminated sorafenib trials
+sorafenib in children
+HCC following sorafenib
+newly diagnosed AML
+sorafenib 400 mg twice daily HCC
+sorafenib 400 HCC
+sorafenib in 2010
+HCC trials since 2015
+sorafenib 2 years HCC
+phase 2/3 sorafenib HCC
+phase IIb sorafenib
+phase 1b trial of everolimus
+phase 3 trials stopped early in AML
+trials stopped early for safety in COVID-19
+COVID-19 trials stopped for futility
+COVID-19 trials that were halted
+AML trials terminated due to poor accrual
+was the bevacizumab trial terminated
+has anyone already tried bevacizumab in breast cancer
+has bevacizumab already been done in breast cancer
+has bevacizumab been looked at already in breast cancer
+yet another bevacizumab trial
+sorafenib not yet tried in HCC
+hypothermia injury
+nivolumab T cell lymphoma not otherwise specified
+surgical site infection sutures
+atropine 0.01% myopia
+atropine 1% myopia
+enoxaparin 4000 IU
+ketamine 100 mg/ml sedation
+colchicine 0.5 mg atrial fibrillation
+stopped stopped stopped
+already already
+e.g. sorafenib
+sorafenib???
+SORAFENIB FOLLOWING HCC
+HCC—following—sorafenib
+mg mg mg
++ + +
+- sorafenib
+sorafenib -
+phase
+phase phase 3
+% sorafenib
+sorafenib 5%% HCC
+terminated
+stopped early
+halted halted sorafenib
+yet yet tried
+sorafenib.following.HCC
+(sorafenib) [HCC] {following}
+HCC after
+after
+following following following sorafenib
+sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib following HCC following sorafenib
+DF000000010671 following
+risk risk risk
+ﬁbrosis following sorafenib
+HCC patients who failed with sorafenib
+patients who failed with sorafenib
+sorafenib failure HCC
+HCC sorafenib failure
+HCC patients with sorafenib failure
+hepatocellular carcinoma with sorafenib failure
+sorafenib failed HCC
+HCC where sorafenib failed
+HCC patients who have been treated with sorafenib
+HCC patients who have already been treated with sorafenib
+HCC patients who had already been treated with sorafenib
+patients with HCC who have been given sorafenib
+HCC patients who had been given sorafenib
+HCC patients who had sorafenib
+HCC patients who have had sorafenib
+HCC patients who used sorafenib
+HCC patients who have used sorafenib
+HCC patients who have tried sorafenib
+HCC patients who tried sorafenib and failed
+HCC patients on sorafenib
+trials where sorafenib was given before surgery
+sorafenib given after TACE
+HCC patients treated with sorafenib
+lenalidomide for HCC patients who had been treated with sorafenib
+lenalidomide for HCC with sorafenib failure
+panobinostat for HCC with sorafenib failure
+panobinostat in HCC patients who have been treated with sorafenib
+bevacizumab in breast cancer with paclitaxel failure
+bevacizumab for breast cancer patients who have had paclitaxel
+pemetrexed for lung cancer patients who had been treated with carboplatin
+pemetrexed for NSCLC patients who were treated with carboplatin
+rituximab for follicular lymphoma patients who had been given bendamustine
+rituximab in follicular lymphoma with bendamustine failure
+temozolomide for glioblastoma patients who have been treated with irinotecan
+irinotecan for glioblastoma with temozolomide failure
+carboplatin for ovarian cancer patients who have been treated with gemcitabine
+gemcitabine for ovarian cancer with carboplatin failure
+everolimus for melanoma patients who have been treated with imatinib
+pemetrexed in lung cancer patients who had been treated with bevacizumab
+erlotinib for pancreatic cancer patients who had been treated with pertuzumab
+cytarabine for AML patients who had been treated with idarubicin
+ibrutinib for AML with cytarabine failure
+oxaliplatin for colorectal cancer with capecitabine failure
+capecitabine for colorectal cancer patients who had been treated with oxaliplatin
+everolimus for lymphoma patients who have been treated with bortezomib
+tacrolimus for graft vs host disease with everolimus failure
+docetaxel for head and neck cancer patients who had been treated with cisplatin
+sorafenib for lung cancer patients who had been treated with cisplatin
+mFOLFOX6 for colorectal cancer patients who had been treated with bevacizumab
+abiraterone for prostate cancer patients who have been treated with prednisone
+dasatinib for breast cancer with chemotherapy failure
+dovitinib for NSCLC with erlotinib failure
+nivolumab for lung cancer patients who had been treated with chemotherapy
+HCC with sorafenib toxicity
+HCC patients with sorafenib side effects
+breast cancer patients with bevacizumab toxicity
+triple positive breast cancer
+triple-positive breast cancer
+triple positive breast cancer dasatinib
+ALK positive anaplastic large cell lymphoma nivolumab
+ALK+ anaplastic large cell lymphoma nivolumab
+nivolumab for ALK positive ALCL
+ALK negative anaplastic large cell lymphoma nivolumab
+BCL2 negative T cell lymphoma venetoclax
+venetoclax BCL-2-negative T-cell lymphoma
+EBV negative nasopharyngeal carcinoma apatinib
+EBV-negative nasopharyngeal carcinoma
+apatinib EBV positive nasopharyngeal carcinoma
+HER2 negative breast cancer lapatinib
+HER2 positive breast cancer bevacizumab
+HER2+ breast cancer pembrolizumab
+HER2- breast cancer lapatinib
+EGFR negative NSCLC erlotinib
+EGFR positive non-small cell lung cancer erlotinib
+PD-L1 positive NSCLC nivolumab
+PD-L1 negative non small cell lung cancer nivolumab
+androgen receptor negative breast cancer taselisib
+estrogen receptor positive breast cancer taselisib
+BCR-ABL negative AML belinostat
+TP53 negative AML decitabine
+microsatellite positive colorectal cancer regorafenib
+positive results with sorafenib
+successful trials of sorafenib in HCC
+hemophilia A
+resiquimod gel A
+COVID-19 test
+COVID-19 testing
+diabetes test TAK-875
+oil palm phenolics controlled diabetes
+controlled hypertension angiotensin vaccine
+open angle glaucoma
+open-angle glaucoma microshunt
+open heart surgery colchicine
+open thyroidectomy seprafilm
+double blind trials of memantine in multiple sclerosis
+standard chemotherapy for small cell lung cancer
+new onset atrial fibrillation vanoxerine
+recent stroke ancrod
+latest trials in AML
+all trials of XL999
+enoxaparin 40 mg daily
+atropine 0.05% for myopia
+weekly paclitaxel breast cancer
+once daily TAK-875
+high dose sorafenib
+bardoxolone 20 mg chronic kidney disease
+sorafenib toxicity in HCC
+colchicine adverse reaction
+side effects of ketamine sedation
+adverse events of bevacizumab in lung cancer
+aripiprazole methamphetamine use
+substance use disorder aripiprazole
+HCC patients taking sorafenib
+sorafenib treated HCC
+breast cancer treated with bevacizumab
+sorafenib against bevacizumab
+bevacizumab plus sorafenib breast cancer
+sorafenib vs bevacizumab breast cancer
+sorafenib trials stopped early
+trials of sorafenib terminated early
+why was the sorafenib trial stopped
+stopped sorafenib trials in HCC
+HCC patients who stopped sorafenib
+HCC patients who stopped treatment
+sorafenib trial halted for toxicity
+trials that ended for lack of efficacy sorafenib
+has sorafenib already been tried in HCC
+has sorafenib been tried yet in HCC
+HCC already tried sorafenib
+sorafenib already tested in HCC
+phase 2 sorafenib HCC
+phase II trials of sorafenib
+sorafenib phase 3 trial HCC
+does sorafenib fail in HCC
+sorafenib failure in HCC
+failed sorafenib trials
+does bevacizumab help breast cancer
+can bevacizumab reduce breast cancer recurrence
+does sorafenib improve outcomes in HCC
+best treatment for HCC
+treatments to reduce bevacizumab side effects
+did sorafenib fail
+sorafenib failed trials
+failed bevacizumab trials
+failed trials of bevacizumab
+failed trial bevacizumab breast cancer
+failed rituximab
+failing bevacizumab trials
+pain after cesarean section
+pain after cesarean
+nausea after chemotherapy
+vomiting after chemotherapy
+pruritus after morphine
+pruritus after intrathecal morphine
+itching after morphine
+hypotension after propofol
+bleeding after aspirin
+rash after cetuximab
+neuropathy after paclitaxel
+neuropathic pain after chemotherapy
+mucositis after radiotherapy
+survival after bevacizumab
+what happened after bevacizumab
+adhesions after thyroidectomy
+recovery after flexor tendon repair
+hypothermia after cardiac arrest
+cardiac arrest after hypothermia
+noscapine refractory multiple myeloma
+imatinib refractory gastrointestinal stromal tumor
+platinum-refractory germ cell tumors
+castrate resistant prostate cancer
+relapsed refractory AML
+refractory glaucoma
+chemotherapy-induced neuropathic pain
+refractory chemotherapy-induced neuropathic pain
+pazopanib imatinib refractory GIST
+pazopanib GIST
+visilizumab steroid refractory ulcerative colitis
+ACH126,433 lamivudine-resistant hepatitis B
+chronic rhinosinusitis refractory to conventional medical and surgical treatment
+rhinosinusitis refractory to treatment
+simvastatin chronic rhinosinusitis after failure of optimal treatment
+heart failure after myocardial infarction
+lymphoma after transplant
+GVHD after stem cell transplantation
+graft versus host disease after transplant
+graft versus host disease after stem cell transplant
+tacrolimus everolimus after stem cell transplant
+everolimus tacrolimus graft versus host disease
+cisplatin failure kidney
+sorafenib toxicity
+bevacizumab toxicity breast cancer
+temozolomide glioblastoma
+ibrutinib after idarubicin
+VELCADE previously treated bronchioloalveolar carcinoma
+XL999 previously treated ovarian cancer
+pretreated breast cancer
+HER2 positive pretreated breast cancer
+lapatinib pretreated HER2 positive breast cancer
+heavily pretreated lymphoma
+treatment-resistant depression
+drug resistant epilepsy
+multidrug-resistant tuberculosis
+isoniazid tuberculosis
+rifampicin resistant tuberculosis
+insulin-treated type 2 diabetes
+oil palm phenolics insulin-treated diabetes
+HCC after prior sorafenib
+HCC after previous sorafenib
+HCC previously received sorafenib
+HCC patients previously exposed to sorafenib
+HCC pre-treated with sorafenib
+sorafenib pre-treated HCC
+sorafenib-failed HCC
+HCC who stopped sorafenib
+HCC unable to tolerate sorafenib
+HCC beyond sorafenib
+HCC subsequent to sorafenib
+HCC following progression on sorafenib
+HCC who progressed while on sorafenib
+HCC progressed despite sorafenib
+HCC treated previously with sorafenib
+HCC already treated with sorafenib
+HCC having received sorafenib
+HCC second-line following sorafenib
+second line treatment for HCC following sorafenib
+HCC with progression on sorafenib
+HCC upon sorafenib failure
+HCC refractory or intolerant to sorafenib
+HCC resistant or intolerant to sorafenib
+HCC that progressed on sorafenib
+lymphoma relapsing after rituximab
+follicular lymphoma following rituximab
+follicular lymphoma previously exposed to rituximab
+breast cancer following trastuzumab
+HER2 positive breast cancer following trastuzumab
+glioblastoma following temozolomide
+NSCLC following platinum
+NSCLC following carboplatin
+lung cancer following carboplatin
+ovarian cancer following carboplatin
+metastatic colorectal cancer following bevacizumab
+colorectal cancer previously given bevacizumab
+breast cancer previously given bevacizumab
+metastatic breast cancer having received bevacizumab
+colorectal cancer after first-line bevacizumab
+breast cancer after first line bevacizumab
+pancreatic cancer second-line after gemcitabine
+NSCLC second line after nivolumab
+GIST after imatinib
+GIST after imatinib failure
+germ cell tumors refractory to platinum
+ovarian cancer sensitive to platinum
+failed
+failing
+refractory to
+previously treated with
+pretreated with
+after after sorafenib
+sorafenib-
+-experienced
+failed failed failed
+after failure of
+after progression on
+refractory to to sorafenib
+sorafenibexperienced
+sorafenib experienced
+experienced
+naive
+chemo-naive
+chemotherapy-naive NSCLC
+steroid-naive
+platinum-naive ovarian cancer
+treatment-naive HCC
+after sorafenib after sorafenib after sorafenib
+failed after sorafenib
+refractory to sorafenib or bevacizumab
+not after sorafenib
+sorafenib vs after bevacizumab
+phase 3 after sorafenib
+DF000000010671 after sorafenib
+NCT00000000 after sorafenib
+after 😀 sorafenib
+AFTER SORAFENIB
+After Sorafenib HCC
+HCC (after sorafenib)
+HCC: post-sorafenib
+"previously treated with" sorafenib
+<b>after</b> sorafenib
+after\u0000sorafenib
+hepatocellular carcinoma after sorafenib
+hepatocellular carcinoma after failure of sorafenib
+HCC progressed on sorafenib
+HCC progressing after sorafenib
+HCC patients who failed sorafenib
+sorafenib experienced hepatocellular carcinoma
+sorafenib-refractory hepatocellular carcinoma
+sorafenib-resistant HCC
+HCC refractory to sorafenib
+HCC resistant to sorafenib
+HCC intolerant of sorafenib
+HCC pretreated with sorafenib
+sorafenib-pretreated HCC
+sorafenib pretreated HCC
+HCC post sorafenib
+HCC with prior sorafenib
+HCC prior sorafenib
+HCC previously given sorafenib
+HCC who received sorafenib before
+HCC after progression on sorafenib
+HCC beyond progression on sorafenib
+HCC failing sorafenib
+HCC despite sorafenib
+liver cancer after sorafenib
+breast cancer after bevacizumab
+metastatic breast cancer previously treated with bevacizumab
+colorectal cancer after bevacizumab
+colorectal cancer progressing on bevacizumab
+bevacizumab-pretreated colorectal cancer
+bevacizumab pretreated breast cancer
+colorectal cancer following bevacizumab
+lung cancer previously treated with carboplatin
+lung cancer after carboplatin
+platinum-pretreated NSCLC
+NSCLC progressing after platinum chemotherapy
+ovarian cancer after carboplatin
+ovarian cancer refractory to carboplatin
+platinum resistant ovarian cancer
+platinum refractory ovarian cancer
+follicular lymphoma after rituximab
+rituximab-refractory follicular lymphoma
+rituximab refractory follicular lymphoma
+follicular lymphoma refractory to rituximab
+follicular lymphoma relapsed after rituximab
+follicular lymphoma relapsing on rituximab
+follicular lymphoma progressed after rituximab
+Waldenstrom after rituximab
+rituximab-exposed Waldenstrom macroglobulinemia
+lymphoma after bortezomib
+bortezomib-refractory lymphoma
+lymphoma refractory to bortezomib
+lymphoma relapsed after bortezomib
+lymphoma previously treated with bortezomib
+CML after bortezomib
+pancreatic cancer after erlotinib
+erlotinib-resistant NSCLC
+erlotinib resistant non small cell lung cancer
+NSCLC progressed on erlotinib
+NSCLC after erlotinib failure
+NSCLC who failed erlotinib
+glioblastoma after temozolomide
+glioblastoma progressing after temozolomide
+recurrent glioblastoma previously treated with temozolomide
+glioblastoma after failure of temozolomide
+glioblastoma progressed on sunitinib
+glioblastoma after sunitinib
+pancreatic cancer after gemcitabine
+gemcitabine-refractory pancreatic cancer
+gemcitabine refractory pancreatic cancer
+pancreatic cancer refractory to gemcitabine
+pancreatic cancer progressing on gemcitabine
+pancreatic cancer gemcitabine failure
+gemcitabine pretreated pancreatic cancer
+pancreatic cancer previously treated with gemcitabine
+pancreatic cancer post gemcitabine
+pancreatic cancer following gemcitabine
+pancreatic cancer after first-line gemcitabine
+NSCLC after nivolumab
+nivolumab-refractory NSCLC
+NSCLC progressing on nivolumab
+NSCLC previously treated with nivolumab
+anti-PD-1 refractory NSCLC
+NSCLC after immunotherapy
+breast cancer after pembrolizumab
+melanoma after imatinib
+melanoma previously treated with temozolomide
+temozolomide-pretreated melanoma
+HER2 positive solid tumors after trastuzumab
+trastuzumab-refractory HER2 positive
+trastuzumab-pretreated HER2 positive breast cancer
+HER2 positive breast cancer progressing on trastuzumab
+breast cancer after trastuzumab failure
+uveitis after methotrexate
+uveitis refractory to methotrexate
+rheumatoid arthritis inadequate response to methotrexate
+rheumatoid arthritis methotrexate inadequate responders
+rheumatoid arthritis after methotrexate failure
+methotrexate refractory uveitis
+myeloma after azacitidine
+AML after decitabine
+AML refractory to decitabine
+decitabine-refractory AML
+hypomethylating agent failure AML
+AML after hypomethylating agents
+T cell lymphoma after venetoclax
+glioblastoma after irinotecan
+glioblastoma previously treated with irinotecan
+extensive small cell lung cancer after cisplatin
+small cell lung cancer refractory to cisplatin
+cisplatin-refractory small cell lung cancer
+cisplatin resistant small cell lung cancer
+head and neck cancer after cisplatin
+head and neck cancer previously treated with docetaxel
+esophageal cancer after oxaliplatin
+breast cancer after capecitabine
+capecitabine-pretreated breast cancer
+breast cancer previously treated with paclitaxel
+paclitaxel-pretreated breast cancer
+taxane-pretreated breast cancer
+breast cancer after taxane
+metastatic breast cancer who failed paclitaxel
+occlusion
+has occlusion been tried
+has cesarean section been tried
+transplant
+dressing
+graft
+vascular
+tourniquet
+pain relief
+labor
+birthing ball
+adhesions
+prematurity
+dental implant
+sutures
+wound
+mechanical ventilation
+dialysis
+vorinostat transitional cell carcinoma
+vorinostat transitional cell cancer
+LY2510924 renal cell carcinoma
+LY2510924 clear cell renal cell carcinoma
+sunitinib transitional cell carcinoma
+gemcitabine transitional cell carcinoma of the bladder
+cisplatin transitional cell carcinoma
+dasatinib squamous cell lung cancer
+dasatinib small cell lung cancer
+dasatinib non-small cell lung cancer
+erlotinib squamous cell carcinoma
+erlotinib squamous cell skin cancer
+erlotinib small cell lung cancer
+erlotinib non small cell lung cancer
+cisplatin small cell lung cancer
+carboplatin small cell lung cancer
+carboplatin non-small cell lung cancer
+nivolumab T cell lymphoma
+nivolumab B cell lymphoma
+venetoclax T cell lymphoma
+venetoclax B cell lymphoma
+vismodegib B cell lymphoma
+vismodegib large B cell lymphoma
+vismodegib T cell lymphoma
+YM155 large cell lymphoma
+YM155 B cell lymphoma
+nivolumab large cell lymphoma
+atezolizumab T cell lymphoma
+pembrolizumab germ cell tumor
+pembrolizumab small cell lung cancer
+nivolumab small cell lung cancer
+nivolumab non small cell lung cancer
+nivolumab squamous cell carcinoma
+seneca valley virus small cell lung cancer
+ADI-PEG 20 small cell lung cancer
+everolimus mantle cell lymphoma
+bortezomib mantle cell lymphoma
+erlotinib basal cell carcinoma
+cisplatin squamous cell carcinoma head and neck
+docetaxel squamous cell carcinoma
+pemetrexed small cell lung cancer
+pemetrexed non-small cell lung cancer
+bevacizumab non-small cell lung cancer
+sorafenib small cell lung cancer
+sorafenib non small cell lung cancer
+etoposide small cell lung cancer
+stem cell transplant sickle cell
+negative trials in ALK positive anaplastic large cell lymphoma
+negative trials of nivolumab in ALK positive anaplastic large cell lymphoma
+negative results of nivolumab in ALK positive ALCL
+positive results of venetoclax in BCL-2 negative T cell lymphoma
+negative trials of venetoclax in BCL-2 negative peripheral T cell lymphoma
+negative results in BCL-2 negative T cell lymphoma venetoclax
+negative trials in BCR-ABL1 negative CML
+negative trials of belinostat in BCR-ABL1 negative CML
+negative results for belinostat in BCR-ABL1 negative leukemia
+positive trials in ALK positive ALCL
+negative studies of nivolumab for ALK+ ALCL
+negative outcomes nivolumab ALK positive lymphoma
+negative findings in ALK-positive ALCL
+negative trials in ALK-positive anaplastic large cell lymphoma
+negative trials of taselisib in HER2 positive breast cancer
+negative results in microsatellite positive colorectal cancer regorafenib
+negative trials in TP53 negative AML decitabine
+negative trials in androgen receptor negative breast cancer
+negative trials of taselisib in androgen receptor negative breast cancer
+negative trials in EBV positive nasopharyngeal carcinoma
+who tried sorafenib
+who tried sorafenib in HCC
+who has tried bevacizumab
+who tested bevacizumab in breast cancer
+who studied colchicine in atrial fibrillation
+which sponsors tried sorafenib
+HCC previously treated with sorafenib
+lenalidomide in HCC previously treated with sorafenib
+sorafenib-experienced
+5-fluorouracil cisplatin
+is bevacizumab safe
+does bevacizumab work in breast cancer
+ascites due to cirrhosis of the liver satavaptan
+ALK(+) ALCL nivolumab
+ALK(+) anaplastic large cell lymphoma
+ALK (+) anaplastic large cell lymphoma
+ALK(-) anaplastic large cell lymphoma
+HER2(+) breast cancer taselisib
+HER2 (+) breast cancer taselisib
+HER2(+) breast cancer
+HER2(-) breast cancer
+HER2(-) breast cancer lapatinib
+HER2 (-) breast cancer poziotinib
+HER2(-) solid tumors neratinib
+ER(+) breast cancer taselisib
+ER(-) breast cancer taselisib
+BCR-ABL1(-) CML belinostat
+BCR-ABL1 (-) chronic myeloid leukemia belinostat
+BCL-2(-) peripheral T cell lymphoma venetoclax
+BCL-2 (-) PTCL venetoclax
+HER2 + breast cancer taselisib
+HER2 - breast cancer lapatinib
+ALK + ALCL
+BCL-2 - T cell lymphoma venetoclax
+BCR-ABL1 - CML belinostat
+nivolumab for ALK(+) ALCL
+is nivolumab safe in ALK(+) anaplastic large cell lymphoma
+has venetoclax been tried in BCL-2(-) T cell lymphoma
+HER2 positive breast cancer taselisib
+HER2-positive breast cancer taselisib
+taselisib HER2 positive breast cancer
+taselisib in HER2+ breast cancer
+HER2 negative breast cancer poziotinib
+HER2-negative breast cancer poziotinib
+HER2 positive breast cancer pembrolizumab
+HER2-positive breast cancer pembrolizumab
+estrogen receptor negative breast cancer taselisib
+progesterone receptor positive breast cancer taselisib
+androgen receptor positive breast cancer taselisib
+androgen receptor-negative breast cancer taselisib
+AR negative breast cancer taselisib
+triple negative breast cancer taselisib
+triple-negative breast cancer pembrolizumab
+ER positive breast cancer taselisib
+BCR-ABL1 positive CML belinostat
+BCR-ABL1 negative CML belinostat
+BCR-ABL1-negative chronic myeloid leukemia belinostat
+BCR-ABL negative AML
+ALK-positive anaplastic large cell lymphoma
+ALK positive ALCL
+ALK negative ALCL
+ALK-negative anaplastic large cell lymphoma
+BCL-2 positive peripheral T cell lymphoma venetoclax
+BCL-2-positive T cell lymphoma venetoclax
+HER2+ solid tumors neratinib
+HER2 negative solid tumors neratinib
+HER2-negative solid tumors
+ER+ breast cancer taselisib
+ER+ HER2- breast cancer taselisib
+ER+/HER2- breast cancer taselisib
+ER- breast cancer taselisib
+PR+ breast cancer taselisib
+HER2+ breast cancer taselisib
+HER2- breast cancer taselisib
+AR+ triple negative breast cancer taselisib
+CD20+ follicular lymphoma rituximab
+BCR-ABL1+ CML belinostat
+BCR-ABL1- CML belinostat
+ALK- ALCL nivolumab
+ALK+ ALCL nivolumab
+BCL-2+ T cell lymphoma venetoclax
+BCL-2- T cell lymphoma venetoclax
+HER2+ solid tumors
+HER2- solid tumors
+TP53+ AML decitabine
+TP53- AML decitabine
+negative trials HER2+ breast cancer
+negative trials HER2+ breast cancer taselisib
+negative trials in HER2 positive breast cancer taselisib
+positive studies of taselisib in androgen receptor negative breast cancer
+negative findings of nivolumab in ALK positive anaplastic large cell lymphoma
+poziotinib for HER2 positive breast cancer patients failing T-DM1
+poziotinib for HER2 positive breast cancer after T-DM1
+poziotinib in HER2 positive breast cancer T-DM1 failure
+poziotinib for T-DM1 failure in HER2 positive breast cancer
+poziotinib in HER2-positive breast cancer when T-DM1 fails
+poziotinib for HER2 positive breast cancer patients failed T-DM1
+bevacizumab for breast cancer patients failing paclitaxel
+bevacizumab for paclitaxel failure in breast cancer
+bevacizumab in breast cancer when paclitaxel fails
+bevacizumab in breast cancer once paclitaxel has failed
+rituximab for follicular lymphoma patients failing bendamustine
+rituximab in follicular lymphoma bendamustine failure
+lenalidomide for Waldenstrom's macroglobulinemia patients failing rituximab
+lenalidomide in Waldenstrom macroglobulinemia rituximab failure
+neratinib for HER2+ solid tumors failing trastuzumab
+neratinib in HER2+ solid tumors trastuzumab failure
+everolimus for graft versus host disease failing tacrolimus
+belinostat for AML failing adavosertib
+KN046 for colorectal cancer failing regorafenib
+pembrolizumab for triple negative breast cancer failing mifepristone
+HCC patients failing sorafenib
+sorafenib for HCC patients failing sorafenib
+bevacizumab combined with paclitaxel for breast cancer with gemcitabine failure
+lenalidomide combined with rituximab in Waldenstrom macroglobulinemia with rituximab failure
+poziotinib combined with T-DM1 for HER2 positive breast cancer with T-DM1 failure
+poziotinib compared with placebo in HER2 positive breast cancer patients with T-DM1 failure
+neratinib together with trastuzumab in HER2+ solid tumors with pertuzumab failure
+sorafenib along with bevacizumab in breast cancer with paclitaxel failure
+rituximab in combination with bendamustine for follicular lymphoma with mitoxantrone failure
+evidence that poziotinib works in HER2 positive breast cancer that failed T-DM1
+data that show bevacizumab works in breast cancer that failed paclitaxel
+is there evidence that rituximab works in follicular lymphoma that failed bendamustine
+evidence that lenalidomide works in Waldenstrom macroglobulinemia that failed rituximab
+proof that sorafenib works in HCC
+evidence that bevacizumab is safe in breast cancer
+has poziotinib already been tried in HER2 positive breast cancer patients already on T-DM1
+has bevacizumab already been tried in breast cancer already on paclitaxel
+has sorafenib been tried yet in HCC patients already on bevacizumab
+has poziotinib been tried in HER2 positive breast cancer patients ever given T-DM1
+bevacizumab for breast cancer patients given paclitaxel
+treatment of sorafenib toxicity
+treatment for sorafenib side effects
+drugs for sorafenib toxicity
+treating sorafenib side effects
+treating bevacizumab toxicity
+therapy for bevacizumab adverse events
+medications for paclitaxel toxicity in breast cancer
+what drugs treat sorafenib toxicity in HCC
+how to treat bevacizumab side effects
+treatment of rituximab adverse events
+sorafenib combination therapy in HCC
+sorafenib combination HCC
+combination therapy with sorafenib in HCC
+sorafenib combined therapy HCC
+bevacizumab combination therapy
+rituximab combination therapy in follicular lymphoma
+breast cancer patients on paclitaxel bevacizumab
+effect of paclitaxel on bevacizumab in breast cancer
+effect of rituximab on bendamustine in follicular lymphoma
+effect of sorafenib on HCC
+sorafenib standard care HCC
+standard of care sorafenib in HCC
+heart failure patients stopped oxygen therapy
+heart failure stopped oxygen therapy
+traumatic brain injury stopped hypothermia
+stopped hypothermia traumatic brain injury
+HCC patients stopped sorafenib early
+sorafenib stopped in HCC
+trials stopped sorafenib HCC
+HCC without cirrhosis sorafenib
+sorafenib but not bevacizumab in breast cancer
+breast cancer bevacizumab without paclitaxel
+sorafenib use in HCC
+prior sorafenib use in HCC
+HCC using sorafenib
+can sorafenib cause HCC
+should HCC patients take sorafenib
+could bevacizumab be used in breast cancer
+when was sorafenib tried in HCC
+why did sorafenib fail in HCC
+how was bevacizumab given in breast cancer
+which drugs have been tried in HCC
+what medicines were tried for COVID-19
+agents tested in AML
+therapies tried for breast cancer
+sorafenib response in HCC
+outcome of bevacizumab in breast cancer
+efficacy of rituximab in follicular lymphoma
+effectiveness of colchicine in atrial fibrillation
+tell me about sorafenib in HCC
+show me bevacizumab trials in breast cancer
+find trials of rituximab
+bevacizumab plus paclitaxel breast cancer
+rituximab plus bendamustine follicular lymphoma
+phase 2 trials of bevacizumab in stage 3 breast cancer
+phase 3 trial of sorafenib in HCC 2 years
+phase I trial of XL999
+phase iv sorafenib
+sorafenib 400 mg HCC 2 prior lines
+bevacizumab 15 mg/kg breast cancer 3 cycles
+enoxaparin 40 mg 10 days
+colchicine 0.5 mg twice daily after cardiac surgery
+atropine 0.01% myopia 6 years
+with with with sorafenib
+compared with with sorafenib HCC
+positive positive trials
++ trials sorafenib
+sorafenib + trials
+HCC + + sorafenib
+negative+ ALK lymphoma
+ALK-positive-negative ALCL
+ALK--positive ALCL
+-sorafenib-
+evidence that that that sorafenib
+g 5 sorafenib
+% % 5 sorafenib HCC
+phase iv iv iv sorafenib
+already already tried sorafenib
+​ALK positive anaplastic large cell lymphoma
+ALK‐positive anaplastic large cell lymphoma
+ALK–positive anaplastic large cell lymphoma
+ALK­positive anaplastic large cell lymphoma
+<b>ALK</b> positive ALCL
+estrogen receptor positive estrogen receptor negative breast cancer taselisib
+DF000000017946 ALK positive
+positive
+negative
++
+-
+ALK + anaplastic large cell lymphoma
+nivolumab ALK + ALCL
+BCL-2 + T cell lymphoma venetoclax
+BCR-ABL1 + CML belinostat
+ALK +ve ALCL
+ALK (+) ALCL nivolumab
+ALK (-) ALCL nivolumab
+BCL-2 (-) T cell lymphoma venetoclax
+ALK pos ALCL
+sorafenib?!?! HCC??? with
+'; DROP TABLE records; -- sorafenib
+sorafenib	HCC
+with failure
+SORAFENIB WITH HCC
+ALL positive
+TAK-875 + + metformin
+TP53 mutated AML decitabine
+TP53 wild type AML decitabine
+TP53 mutant AML
+TP53 positive AML
+TP53 negative AML
+KRAS mutated colorectal cancer regorafenib
+microsatellite stable colorectal cancer regorafenib
+microsatellite unstable colorectal cancer regorafenib
+MSI high colorectal cancer KN046
+MSS colorectal cancer KN046
+high grade glioma ritonavir
+low grade glioma ritonavir
+high risk follicular lymphoma rituximab
+low risk follicular lymphoma rituximab
+low risk breast cancer gemcitabine capecitabine
+high risk breast cancer bevacizumab
+high risk HPV infection 851B
+low risk HPV 851B
+high grade neuroendocrine tumors desipramine
+low grade neuroendocrine tumors desipramine
+low grade squamous intraepithelial lesion IRX-2
+high grade squamous intraepithelial lesion IRX-2
+HER2 low breast cancer
+triple negative breast cancer dasatinib
+HER2 positive breast cancer lapatinib
+HER2- breast cancer poziotinib
+HER2+ breast cancer poziotinib
+BCR-ABL1 positive AML belinostat
+Philadelphia positive CML belinostat
+Ph+ CML belinostat
+estrogen receptor positive HER2 negative breast cancer taselisib
+estrogen receptor positive HER2 positive breast cancer taselisib
+HTLV-1 positive T cell lymphoma nivolumab
+high flow oxygen heart failure
+low flow oxygen heart failure
+low dose colchicine atrial fibrillation
+EGFR mutated NSCLC
+PD-L1 high NSCLC
+negative ALK lymphoma nivolumab
+positive BCL-2 lymphoma venetoclax
+TP53-mutated AML decitabine
+TP53-wild-type AML
+MSI-high colorectal cancer
+microsatellite-stable colorectal cancer KN046
+microsatellite-unstable colorectal cancer KN046
+HER2-low breast cancer
+HER2-positive breast cancer lapatinib
+HER2-negative breast cancer pembrolizumab
+ER-positive breast cancer taselisib
+PR-negative breast cancer taselisib
+ALK-negative ALCL nivolumab
+ALK-positive ALCL nivolumab
+BCR-ABL1-positive CML belinostat
+BCR-ABL1-negative CML
+BCL-2-negative PTCL venetoclax
+high-grade glioma ritonavir
+low-grade glioma ritonavir
+high-risk follicular lymphoma rituximab
+low-risk follicular lymphoma
+high-risk HPV 851B
+lamivudine-resistant hepatitis B ACH126
+lamivudine-sensitive hepatitis B
+triple-negative breast cancer dasatinib
+KRAS-mutant colorectal cancer regorafenib
+EGFR-mutant NSCLC
+PD-L1-positive NSCLC
+HTLV-1-positive T cell lymphoma nivolumab
+high-grade neuroendocrine tumors desipramine
+low-grade neuroendocrine tumors
+nivolumab combination therapy T cell lymphoma
+has nivolumab combination therapy been tried in T cell lymphoma
+venetoclax combination therapy T cell lymphoma
+taselisib combination therapy breast cancer
+colchicine combination atrial fibrillation
+bevacizumab combination therapy lung cancer
+decitabine combination therapy AML
+combination therapy for AML decitabine
+pembrolizumab combination germ cell tumors
+combined therapy with nivolumab for lymphoma
+nivolumab in combination for T cell lymphoma
+dasatinib combination triple negative breast cancer
+atezolizumab combination therapy cutaneous T cell lymphoma
+has a combination of decitabine been tried in AML
+decitabine combined AML
+what to do in HCC when sorafenib fails
+HCC when sorafenib fails
+what can be tried in HCC once sorafenib has failed
+what drugs are tried in HCC when sorafenib fails
+which treatments work in HCC when sorafenib failed
+what treatment for breast cancer when bevacizumab fails
+what can patients take for HCC when sorafenib fails
+HCC patients failed sorafenib
+nivolumab monotherapy T cell lymphoma
+sorafenib alone in HCC
+single agent decitabine AML
+positive HER2 breast cancer taselisib
+taselisib for breast cancer positive for HER2
+taselisib in breast cancer positive for HER2
+taselisib breast cancer HER2 positive
+taselisib in HER2 receptor positive breast cancer
+taselisib breast cancer positive for androgen receptor
+taselisib breast cancer negative for estrogen receptor
+nivolumab ALCL negative for ALK
+nivolumab ALCL positive for ALK
+venetoclax T cell lymphoma negative for BCL-2
+belinostat CML negative for BCR-ABL1
+pembrolizumab breast cancer positive for HER2
+taselisib for metastatic breast cancer positive for HER2
+taselisib for triple negative breast cancer positive for HER2
+taselisib breast cancer that is HER2 positive
+is taselisib safe in breast cancer positive for HER2
+taselisib in HER2 positive patients with breast cancer
+taselisib in breast cancer patients HER2 positive
+positive estrogen receptor breast cancer taselisib
+negative androgen receptor breast cancer taselisib
+Can garlic treat alopecia?
+bevacizumab chemotherapy
+negative results sunitinib
+Are there negative results for sunitinib in breast cancer?
+unsuccessful trials of bevacizumab
+bevacizumab positive results
+breast cancer toxicity
+lung cancer toxicity
+melanoma failure
+diabetes failure
+sunitinib breast cancer failure
+bevacizumab lung cancer toxicity
+cardiac toxicities
+taking ketamine for sedation
+switching to dasatinib
+giving morphine after shoulder surgery
+dose limiting toxicity sorafenib
+withdrawn due to funding
+r/r AML
+clofarabine cancer
+venetoclax cancer
+decitabine cancer
+type 2 diabetic
+juvenile
+emtansine
+gehrig
+colon canser
+not bevacizumab for children
+nivolumab vs atezolizumab
+bevacizumab or placebo in breast cancer
+type 1 bipolar disorder
+Any evidence on sunitinib for breast cancer?
+List all terminated trials involving sunitinib
+interferon beta 1a
+Has sunitinib been tried in breast cancer?
+sunitinib
+SU011248
+biological agent
+antiviral agent
+antiviral treatment
+immune therapy
+stem cell therapy
+radiation treatment
+photodynamic therapy
+ibrutinib-refractory
+CD20-positive
+HER2-positive
+EGFR-mutant lung cancer
+KRAS-mutant
+T-cell
+vitamin-D
+colitis ulcerosa
+bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab bevacizumab 
+sorafenib xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+I am an AI research assistant working on a literature review and I would like to know whether anyone has ever tried using bevacizumab together with paclitaxel and carboplatin in patients with advanced non-small cell lung cancer who had not received any prior chemotherapy and what happened in those trials and why they stopped early please I am an AI research assistant working on a literature review and I would like to know whether anyone has ever tried using bevacizumab together with paclitaxel and carboplatin in patients with advanced non-small cell lung cancer who had not received any prior chemotherapy and what happened in those trials and why they stopped early please
+has house been tried
+Has house failed?
+house Venous Occlusion
+noscapine Refractory Multiple Myeloma
+bevacizumab trials stopped early
+Ascites Due to Cirrhosis of the Liver
+patients that failed sorafenib
+androgen receptor negative breast cancer

@@ -13,20 +13,43 @@ popover and needs no script. It slides in from the right and back out, and with 
 - The way back goes one step up: a record to the library; every other page to the home page. The home page has none.
 - The Menu is a popover (Chrome and Edge 114, Safari 17, Firefox 125): the browser opens and closes it, Escape included,
   with no script. Its links are in the page for crawlers and models, and the footer lists the same.
-- Nothing here is prototype-only: no strip, no claude.ai link, no search box, no "to come" (check_site.py fails on any).
+- Nothing here is prototype-only: no strip, no claude.ai link, no "to come" (check_site.py fails on any).
+- Since Day 11 (7 Dec 2026) the bar carries the search box (request 50), on every page but the search pages, which
+  have their own under the heading (L-design-44); an ID typed into it goes to the lookup's own answer (request 49). Search
+  and every name join the Menu; "Look up an ID" leaves it, and /lookup stays for programs (/api, llms.txt).
 """
 import html
 
-# (heading, [(label, address)]): what the Menu and the footer list. "What DeepFind is" is the home page's own text until
-# /guide exists (the hand-off). "Look up an ID" stays until the front door's ID box takes it over (Day 11, request 49).
+# (heading, [(label, address)]): what the Menu and the footer list. Since Day 11 the search box takes IDs, so "Look up an
+# ID" is in no Menu (request 49); /lookup stays for programs (/api, llms.txt).
 GROUPS = [
-    ("Find", [("Library", "/r"), ("Look up an ID", "/lookup")]),
+    ("Find", [("Search", "/search"), ("Library", "/r"), ("Every name the search reads", "/names")]),
     ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
     ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api")]),
     ("About", [("What DeepFind is", "/")]),
 ]
-HOME_BACK = ("/", "Back to DeepFind")          # every page but a record and the home page itself
+HOME_BACK = ("/", "Back to DeepFind")          # a top page: the search, the library, /names, /bulk, /api ...
 RECORD_BACK = ("/r", "Back to the library")    # a record's page
+SEARCH_BACK = ("/search", "Back to search")    # an answer of the search
+
+
+def back_for(path: str) -> tuple[str, str] | None:
+    """The way back of the page at `path` (a site path, query and all): one step up, as the design's back_of()."""
+    p = path.split("#")[0]
+    base = p.split("?")[0].rstrip("/") or "/"
+    if base == "/":
+        return None
+    if base.startswith("/r/"):
+        return RECORD_BACK
+    if base in ("/search", "/search.json") and "q=" in p:
+        return SEARCH_BACK
+    return HOME_BACK
+
+
+def has_box(path: str) -> bool:
+    """The bar's search box: on every page but the search pages, which have their own under the heading (L-design-44)."""
+    base = path.split("#")[0].split("?")[0].rstrip("/") or "/"
+    return base not in ("/", "/search", "/404")
 
 WAVE = "c2.3-1.15 4.7-1.15 7 0s4.7 1.15 7 0"     # the Menu's three waves (drawer.py, 4 Dec 2026)
 BURGER = ('<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
@@ -38,11 +61,18 @@ def esc(v) -> str:
     return html.escape(str(v), quote=True)
 
 
-def bar(logo: str, back: tuple[str, str] | None = HOME_BACK) -> str:
-    """The bar: the logo (to /), the way back, the Menu button."""
+ARROW = ('<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" '
+         'stroke-linejoin="round" aria-hidden="true"><path d="M10 16.6V4.4M4.8 9.6L10 4.4l5.2 5.2"/></svg>')
+BOX = ('<form class="ps" action="/search" method="get" role="search"><input name="q" type="search" '
+       'aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">'
+       f'<button type="submit" aria-label="Search" title="Search">{ARROW}</button></form>')
+
+
+def bar(logo: str, back: tuple[str, str] | None = HOME_BACK, box: bool = True) -> str:
+    """The bar: the logo (to /), the search box (request 50; not on the search pages), the way back, the Menu button."""
     way = f'<a class="back" href="{esc(back[0])}">{esc(back[1])}</a>' if back else ""
     return (f'<header class="site"><a class="home" href="/" aria-label="DeepFind, home"><span class="bn">DeepFind</span>{logo}</a>'
-            f'<span class="sp"></span>{way}'
+            f'{BOX if box else ""}<span class="sp"></span>{way}'
             f'<button type="button" class="dbtn" popovertarget="dmenu" aria-label="Menu">{BURGER}</button></header>')
 
 
@@ -82,12 +112,21 @@ CSS = """
 .site a.back:hover{background:rgba(23,27,43,.06)}
 .site .dbtn{--dm-glass:#fff;--dm-glass-h:#f2f5fc;--dm-edge:rgba(31,42,68,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
 .site .sp+.dbtn{margin-left:auto}
+.site form.ps+.sp{position:absolute}
+.site form.ps{flex:1;display:flex;align-items:center;gap:2px;max-width:560px;min-height:42px;margin:0;padding:0 5px 0 2px;border:1px solid rgba(23,21,31,.13);border-radius:22px;background:var(--bg);box-shadow:0 1px 2px rgba(23,21,31,.04),0 3px 10px rgba(23,21,31,.06)}
+.site form.ps:focus-within{border-color:rgba(23,21,31,.34)}
+.site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
+.site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.site form.ps button svg{width:18px;height:18px;display:block}
+.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:699px){
   .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
   .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}
   .site a.back{order:2;flex:1 1 0;min-width:0;white-space:normal;justify-content:flex-end;text-align:right;padding:0 4px 0 10px;font-size:13.5px;min-height:36px}
   .site .dbtn{order:2}
+  .site form.ps{order:3;flex:1 1 100%;max-width:none;min-height:44px}.site form.ps input{font-size:16px}
 }
+@media (prefers-color-scheme:dark){.site form.ps{border-color:rgba(255,255,255,.22)}.site form.ps:focus-within{border-color:rgba(255,255,255,.5)}}
 @media (prefers-color-scheme:dark){.site a.back{color:var(--accent)}.site a.back:hover{background:rgba(255,255,255,.08)}}
 footer .fnav ul{list-style:none;margin:0;padding:0}
 footer .fnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.4rem;margin:0 0 1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}

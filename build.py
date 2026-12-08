@@ -34,12 +34,25 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import render  # noqa: E402
 import sitenav  # noqa: E402
 import publish  # noqa: E402
+import importlib.util  # noqa: E402
+
+
+def _load_search():
+    """api/search.py as a module: the pages print its rules and run its code for their examples (Day 11, 7 Dec 2026)"""
+    spec = importlib.util.spec_from_file_location("deepfind_search", HERE / "api" / "search.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+SEARCH = _load_search()
 
 TIER = {c: (name, i) for i, (c, name, _) in enumerate(render.TIERS, start=1)}
 
@@ -159,7 +172,7 @@ def shell(title: str, desc: str, body: str, current: str | None = None, robots: 
 </style>
 </head>
 <body>
-{sitenav.bar(render.LOGO, back)}
+{sitenav.bar(render.LOGO, back, box=sitenav.has_box(current or ''))}
 <main>
 {body}
 </main>
@@ -227,6 +240,11 @@ def versions_doc(current: dict) -> dict:
 def first_issued(store: Path) -> str:
     lines = [json.loads(x) for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     return min(lines, key=lambda x: x["number"])["id"]
+
+
+SEARCH_FORM = ('<form class="ask" action="/search" method="get" role="search"><input name="q" type="search" '
+               'aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off">'
+               '<button type="submit">Search</button></form>')
 
 
 def lookup_form(value: str = "") -> str:
@@ -405,6 +423,10 @@ def build(store: Path, out: Path) -> dict:
                                                           encoding="utf-8")
     n = len(records)
     held = holdings(records)
+    # the search's names: /names, its data, and the index the docs' examples run on (api/search.py, Day 11)
+    names, attempts = search_index(records)
+    SEARCH.load(names, attempts)
+    names_files(out, names)
     # the store's known-problems.json, byte for byte, where a program reading records finds it (A-91: only on GitHub)
     if (store / "known-problems.json").is_file():
         (out / "known-problems.json").write_bytes((store / "known-problems.json").read_bytes())
@@ -425,9 +447,11 @@ def build(store: Path, out: Path) -> dict:
             '<p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source '
             "records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can "
             f"read.</p><p class=\"lede\">So far it holds {esc(held)}. {code(verdicts(records))}</p>"
-            + lookup_form()
+            + SEARCH_FORM
+            + '<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>'
             + '<ul class="doors">'
             f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
+            f'<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested and the conditions they studied, as the records write them.</span></a></li>'
             f'<li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li>'
             f'<li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li>'
             "</ul>")
@@ -651,7 +675,7 @@ BULK_CSS = """
 """
 
 
-SITE_PAGES = ("/", "/r", "/bulk", "/api", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap (check_site.py)
+SITE_PAGES = ("/", "/r", "/names", "/bulk", "/api", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
@@ -738,8 +762,7 @@ Read the whole record, not only its first line. `counts_against_claim` says whet
 
 Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record {ex}, {site}/r/{ex}". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 
-There is no search for programs yet: to find records on a topic, read the library or the file of every record.
-
+{search_section_md(site)}
 ## A record
 
 - [A record as data]({site}/r/{ex}.json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it
@@ -817,7 +840,7 @@ There is no search for programs yet: to find records on a topic, read the librar
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
             '<div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt>'
             "<dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl>"
-            "<p>There is no search for programs yet: to find records on a topic, read the library or the file of every record.</p>"
+            + search_section_html() +
             "<h2>Using the records</h2>"
             f"<p>{esc(COVERAGE)} {code(verdicts(records))}</p>"
             "<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts "
@@ -835,6 +858,148 @@ There is no search for programs yet: to find records on a topic, read the librar
     (out / "api.html").write_text(shell("For programs and AI models | DeepFind",
                                         "Every address a program uses to read DeepFind's records, and every answer its ID lookup gives.",
                                         body, "/api", canonical=site + "/api"), encoding="utf-8")
+
+
+# What the search reads of a record (api/search.py, rules() "names"): the claim's tested part, as the mapper writes it, cut
+# at DeepFind's three connectors; the registry's own intervention names that part holds; the registry's listed conditions.
+# DeepFind's own notes are never read as the source's words (L-search-37, L-search-62).
+CLAIM_PARTS = re.compile(r'^In the trial "((?:[^"]|"(?!, ))*)", (.*?),? (?:meets this trial\'s primary outcome|can be used '
+                         r'safely as tested|shows a benefit)\b')
+OUR_NOTES = re.compile(r"\s*\((?:and \d+ more (?:interventions?|treatments?)|each in arms of its own)\)")
+CONNECTED = re.compile(r",? (" + "|".join(SEARCH.CONNECTORS) + r") ")
+ENROL_NOTE = re.compile(r"\s*\(planned enrolment [^)]*\)")
+LISTED = "Conditions listed in the registry: "
+
+
+def search_parts(r: dict) -> dict:
+    """what the search reads of one record: tested names, (connector, name) pairs, conditions, and the claim's phrase"""
+    m = CLAIM_PARTS.match(r["claim"])
+    if not m:
+        raise SystemExit(f"{r['id']}: a claim in a form the search does not know: {r['claim'][:90]!r}")
+    phrase = OUR_NOTES.sub("", m.group(2)).strip(" ,")
+    bits = CONNECTED.split(phrase)
+    tested_part = bits[0].strip(" ,")
+    along = [(bits[i], bits[i + 1].strip(" ,")) for i in range(1, len(bits) - 1, 2)]
+    ents = [e["name"] for e in r.get("entities") or [] if e.get("type") != "condition" and e.get("name")]
+    tested = [e for e in dict.fromkeys(ents) if e.casefold() in tested_part.casefold()] or [tested_part]
+    on = r["tested_on"]["description"]
+    if not on.startswith(LISTED):
+        raise SystemExit(f"{r['id']}: tested_on does not list the registry's conditions: {on[:80]!r}")
+    conditions = [c.strip() for c in ENROL_NOTE.sub("", on[len(LISTED):]).split("; ") if c.strip()]
+    return {"phrase": phrase, "tested": tested, "along": along, "conditions": conditions}
+
+
+def search_index(records: list) -> tuple[list, dict]:
+    """NAMES and ATTEMPTS for api/search.py: every name the search reads, merged where only capitals or signs the search
+    ignores differ, shown as most records write it; and every attempt's row as the library shows it, with what it tested
+    and studied as written"""
+    groups = collections.defaultdict(lambda: collections.defaultdict(set))
+    attempts = {}
+    for r in records:
+        if r.get("status", "active") != "active":
+            continue
+        p = search_parts(r)
+        for kind, nm in ([("tested", t) for t in p["tested"]] + p["along"] + [("condition", c) for c in p["conditions"]]):
+            groups[(kind, SEARCH.key(nm))][nm].add(r["id"])
+        meta = (f'<p class="meta"><span>Tested: {esc(p["phrase"])}</span>'
+                f'<span>Studied: {esc("; ".join(p["conditions"]))}</span></p>')
+        attempts[r["id"]] = {"summary": r["summary"], "tested": p["phrase"], "conditions": p["conditions"],
+                             "counts": r["counts_against_claim"], "row": row(r).replace("</li>", meta + "</li>")}
+    names = []
+    for (kind, k), written in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1])):
+        show = sorted(written, key=lambda w: (-len(written[w]), w))[0]
+        forms = list(dict.fromkeys(f for w in sorted(written) for f in SEARCH.forms(w)))
+        ids = sorted({i for v in written.values() for i in v})
+        names.append({"name": show, "kind": kind, "written": sorted(written), "forms": [list(f) for f in forms], "ids": ids})
+    names.sort(key=lambda n: (n["name"].casefold(), n["kind"]))
+    return names, attempts
+
+
+SEARCH_START = "# --- look and index: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---"
+SEARCH_END = "# --- end of look and index ---"
+
+
+def search_block(store: Path) -> str:
+    render.KNOWN = known_by_record(store)
+    names, attempts = search_index([r for _, r in load_records(store)])
+    return "\n".join([SEARCH_START,
+                      f"CSS = {json.dumps(render.CSS + chr(10) + EXTRA_CSS)}",
+                      f"BAR = {json.dumps(sitenav.bar(render.LOGO, sitenav.HOME_BACK, box=False))}",
+                      f"BAR_ANSWER = {json.dumps(sitenav.bar(render.LOGO, sitenav.SEARCH_BACK, box=False))}",
+                      f"MENU = {json.dumps(sitenav.menu('/search'))}",
+                      f"FNAV = {json.dumps(sitenav.footer_nav())}",
+                      f"FOOTER = {json.dumps(FOOTER)}",
+                      f"CRAWLERS_OPEN = {crawlers_open()!r}",
+                      f"ATTEMPTS = {json.dumps(attempts, ensure_ascii=False, sort_keys=True)}",
+                      f"NAMES = {json.dumps(names, ensure_ascii=False)}",
+                      SEARCH_END])
+
+
+KIND_HEAD = {"tested": "What an attempt tested", "compared with": "What the tested treatment was compared with",
+             "added to": "What the tested treatment was added to", "given with": "What the tested treatment was given with",
+             "condition": "Conditions studied"}
+
+
+def names_files(out: Path, names: list) -> None:
+    """/names, /names.json and /names.txt: every name the search reads, by kind, each a link to its answer (rules(), "index")"""
+    data = [{"name": n["name"], "kind": SEARCH.KIND_WORDS[n["kind"]], "written": n["written"], "attempts": n["ids"],
+             "search": f"{render.SITE}/search?q={quote(n['name'])}"} for n in names]
+    (out / "names.json").write_text(json.dumps({"names": data, "rules": [x for _, x in SEARCH.rules()]},
+                                               ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    lines = [f"{SEARCH.KIND_WORDS[n['kind']]}\t{n['name']}\t{' '.join(n['ids'])}" for n in names]
+    (out / "names.txt").write_text("kind\tname\tattempts\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    secs = []
+    for kind, head in KIND_HEAD.items():
+        items = [n for n in names if n["kind"] == kind]
+        if not items:
+            continue
+        secs.append(f"<h2>{esc(head)} ({len(items):,})</h2><ul class=\"plain\">" + "".join(
+            f'<li><a href="/search?q={esc(quote(n["name"]))}">{esc(n["name"])}</a> '
+            f'<span class="meta">{len(n["ids"]):,} attempt{"" if len(n["ids"]) == 1 else "s"}</span></li>' for n in items)
+                    + "</ul>")
+    body = ('<h1 class="big">Every name the search reads</h1>'
+            f'<p class="lede">{len(names):,} names, as DeepFind\'s records write them. Each opens its attempts. '
+            'As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.</p>' + "".join(secs))
+    (out / "names.html").write_text(shell("Every name the search reads | DeepFind",
+                                          f"Every name DeepFind's search reads: {len(names):,} names of what attempts tested "
+                                          "and the conditions they studied.", body, "/names",
+                                          canonical=render.SITE + "/names"), encoding="utf-8")
+
+
+SEARCH_EXAMPLES = ("has sorafenib been tried", "sorafenib in patients with hepatocellular carcinoma", "viral pneumonia",
+                   "HCC after sorafenib")
+
+
+def search_examples() -> list[tuple[str, str]]:
+    """(question, the search's own answer to it): run, never written by hand (Web, 7 Dec 2026, 21:18)"""
+    out = []
+    for q in SEARCH_EXAMPLES:
+        d = SEARCH.answer_data(q)
+        out.append((q, " ".join(d["headlines"]) if d["listed"] else "No attempt is listed. " + d["why_none"]))
+    return out
+
+
+def search_section_md(site: str) -> str:
+    """llms.txt's part on the search: the rules and examples before the sections (under a section only links)"""
+    rules = "\n".join(f"- {x}" for _, x in SEARCH.rules())
+    ex = "\n".join(f"- `{q}`: {a}" for q, a in search_examples())
+    return (f"How DeepFind's search reads a question:\n\n{rules}\n\nWhat it answers, run on this build:\n\n{ex}\n\n"
+            f"## Search\n\n- [Search as data]({site}/search.json?q=Sorafenib): `/search.json?q=<question>`, the same answer "
+            "as the page `/search?q=<question>`\n"
+            f"- [Every name the search reads]({site}/names.json): `/names.json` (and `/names.txt`); send a name exactly as "
+            "written there\n")
+
+
+def search_section_html() -> str:
+    return ("<h2>Search</h2><dl class=\"rows\">"
+            '<div><dt><code>/search.json?q=&lt;question&gt;</code></dt><dd>The search\'s answer as data: what it read, what it '
+            'did not, the attempts listed with what each tested and studied, the names with the words typed, and the rules. '
+            '<code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a></dd></div>'
+            '<div><dt><code>/names.json</code></dt><dd>Every name the search reads, with its kind and the IDs of its attempts '
+            '(also <code>/names.txt</code>, and <a href="/names">/names</a> for people). Send a name exactly as written there.'
+            "</dd></div></dl><p>How DeepFind's search reads a question:</p><ul class=\"plain\">"
+            + "".join(f"<li>{esc(x)}</li>" for _, x in SEARCH.rules()) + "</ul><p>What it answers, run on this build:</p>"
+            '<ul class="plain">' + "".join(f"<li><code>{esc(q)}</code>: {esc(a)}</li>" for q, a in search_examples()) + "</ul>")
 
 
 FUNCTION_START = "# --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---"
@@ -910,6 +1075,10 @@ def write_function(store: Path) -> None:
     s = p.read_text(encoding="utf-8")
     a, b = s.index(FUNCTION_START.split(":")[0]), s.index(FUNCTION_END) + len(FUNCTION_END)
     p.write_text(s[:a] + function_block(store) + s[b:], encoding="utf-8")
+    p = HERE / "api" / "search.py"
+    s = p.read_text(encoding="utf-8")
+    a, b = s.index(SEARCH_START.split(":")[0]), s.index(SEARCH_END) + len(SEARCH_END)
+    p.write_text(s[:a] + search_block(store) + s[b:], encoding="utf-8")
 
 
 def main() -> int:
