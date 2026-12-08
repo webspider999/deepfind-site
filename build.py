@@ -41,6 +41,10 @@ sys.path.insert(0, str(HERE))
 import render  # noqa: E402
 import sitenav  # noqa: E402
 import publish  # noqa: E402
+import guide  # noqa: E402
+import aipage  # noqa: E402
+import apilayout  # noqa: E402
+import frontdoor  # noqa: E402
 import importlib.util  # noqa: E402
 
 
@@ -134,6 +138,8 @@ main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
 @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 """.strip()
+HOME_LEDE = ("DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. "
+             "Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.")
 FOOTER = (f"<p>{render.SITE_LINE}</p>\n"
           '<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for '
           "training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p>\n"
@@ -163,6 +169,7 @@ def shell(title: str, desc: str, body: str, current: str | None = None, robots: 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{render.ICONS}
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="{robots}">{canon}
@@ -444,9 +451,7 @@ def build(store: Path, out: Path) -> dict:
 
     # /: what DeepFind is, the lookup, the way in
     body = ('<h1 class="big">The library of failed attempts</h1>'
-            '<p class="lede">DeepFind is a library of attempts that failed: what was tried, what happened, and where the source '
-            "records it. Each is a record with a permanent ID, a page a person can read, and the same record as data a model can "
-            f"read.</p><p class=\"lede\">So far it holds {esc(held)}. {code(verdicts(records))}</p>"
+            f'<p class="lede">{esc(HOME_LEDE)}</p><p class="lede">So far it holds {esc(held)}. {code(verdicts(records))}</p>'
             + SEARCH_FORM
             + '<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>'
             + '<ul class="doors">'
@@ -455,9 +460,26 @@ def build(store: Path, out: Path) -> dict:
             f'<li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li>'
             f'<li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li>'
             "</ul>")
-    (out / "index.html").write_text(shell("DeepFind, the library of failed attempts",
-                                          f"DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds {held}.",
-                                          body, "/", canonical=render.SITE + "/", back=None), encoding="utf-8")
+    plain_home = shell("DeepFind, the library of failed attempts",
+                       f"DeepFind is a library of failed attempts, each a record with a permanent ID. So far it holds {held}.",
+                       body, "/", canonical=render.SITE + "/", back=None)
+
+    # /guide: how DeepFind works, every sentence one the site already says (guide.py, D3); the same parts are Kelp's
+    # answers and the guide on his sheet
+    gparts = guide.parts(guide_sources(records, held))
+    (out / "guide.html").write_text(shell("How DeepFind works | DeepFind, the library of failed attempts",
+                                          "What DeepFind holds, how its search reads a question, and how to read, cite and reuse a record.",
+                                          guide.page_body(gparts), "/guide", canonical=render.SITE + "/guide", css=guide.CSS),
+                                    encoding="utf-8")
+
+    # /: the front door (Kelp, the ocean, the sheet) drawn over the plain home page, whose words stay in its HTML (D4)
+    (out / "index.html").write_text(frontdoor.page(plain_home, guide.sheet(gparts),
+                                                   guide.kelp_items(gparts, [k for k, _ in SEARCH.rules()]),
+                                                   SEARCH_EXAMPLES), encoding="utf-8")
+    for d in ("s", "clips"):                                  # Kelp's frames and their timings (the prototype's files)
+        shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
+    for f in (HERE / "static" / "root").iterdir():            # the icons, the share card and the manifest
+        shutil.copyfile(f, out / f.name)
 
     # /404.html
     (out / "404.html").write_text(shell("Nothing at this address | DeepFind", "Nothing at this address.",
@@ -494,9 +516,36 @@ def build(store: Path, out: Path) -> dict:
     return {"records": n, "bulk_sha256": digest}
 
 
+def guide_sources(records: list, held: str) -> dict:
+    """the site's own sentences, from where build.py writes them, for guide.parts() (check_site holds each to a page)"""
+    site_line = re.split(r"(?<=\.)\s+(?=[A-Z])", render.SITE_LINE, maxsplit=1)[1]
+    return {
+        "home_lede": HOME_LEDE, "holds": f"So far it holds {held}.", "site_line": site_line, "coverage": COVERAGE,
+        "rules": dict(SEARCH.rules()), "id_line": id_line(EXAMPLE["id"]),
+        "read_whole": "Read the whole record, not only its first line.",
+        "library": f"Every record DeepFind has issued: {held}.", "library_line": LIBRARY_LINE, "stars": LIBRARY_STARS,
+        "counts_line": COUNTS_LINE,
+        "known": guide.sentence_with(verdicts(records), "known-problems.json").replace("`", ""),
+        "licence": FOOTER_LICENCE, "cite_exactly": CITE_EXACTLY, "api_lede": API_LEDE, "programs": FOOTER_PROGRAMS,
+    }
+
+
 # What DeepFind's records are and are not (A-83: a model read the library as every attempt there is).
 COVERAGE = ("These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was "
             "issued, not every failed attempt there is: no record of something does not mean it was never tried.")
+# Sentences the guide takes (guide.py): each is said on another page too, where check_site.py finds it word for word.
+LIBRARY_LINE = "Each line is the record's first sentence; open it for the whole record, its source and how to cite it."
+LIBRARY_STARS = ("The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; "
+                 "nobody else has checked) to 5 (an independent team found the same failure again): how far the record is "
+                 "backed, not how well anything tested worked.")
+COUNTS_LINE = ("Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one "
+               "failed attempt does not settle a question.")
+FOOTER_LICENCE = ("Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and "
+                  "link. Content taken from a source stays under that source's terms.")
+CITE_EXACTLY = "Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued."
+API_LEDE = "Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text."
+FOOTER_PROGRAMS = ("For programs: every record as data at /r/<ID>.json and as plain text at /r/<ID>.txt; every record at once "
+                   "at /bulk; every address a program uses at /api and, for language models, at /llms.txt.")
 FAILURE_ORDER = ("source", "curated", "model", "rules")
 JUDGE_NAME = {"source": "the source itself", "curated": "a person at DeepFind",
               "model": "a model, named with its version, which can misread a stop reason",
@@ -675,7 +724,7 @@ BULK_CSS = """
 """
 
 
-SITE_PAGES = ("/", "/r", "/names", "/bulk", "/api", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap (check_site.py)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
@@ -783,6 +832,11 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 - [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
 - [The sitemap]({site}/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 
+## For people and for AI assistants
+
+- [How DeepFind works]({site}/guide): the guide, for people: what DeepFind holds, how its search reads a question, and how to read, cite and reuse a record
+- [Add DeepFind to your AI]({site}/ai): what an AI assistant or agent can read on DeepFind, and how to use what it finds
+
 ## The format and the record store
 
 - [The Negative Result Record format]({render.FORMAT_URL}): the spec, the JSON Schema and the validator (CC0)
@@ -838,6 +892,10 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
             '<div><dt><code>/sitemap.xml</code></dt><dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site\'s pages and each record\'s current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div>'
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
+            '<div><dt><a href="/ai"><code>/ai</code></a></dt><dd>What an AI assistant or agent can read on DeepFind, and how '
+            'to use what it finds.</dd></div>'
+            '<div><dt><a href="/guide"><code>/guide</code></a></dt><dd>How DeepFind works, for people: what it holds, how its '
+            'search reads a question, and how to read, cite and reuse a record.</dd></div>'
             '<div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt>'
             "<dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl>"
             + search_section_html() +
@@ -857,7 +915,17 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             "words.</p>")
     (out / "api.html").write_text(shell("For programs and AI models | DeepFind",
                                         "Every address a program uses to read DeepFind's records, and every answer its ID lookup gives.",
-                                        body, "/api", canonical=site + "/api"), encoding="utf-8")
+                                        apilayout.layout(body), "/api", canonical=site + "/api", css=apilayout.CSS),
+                                  encoding="utf-8")
+
+    # /ai: what an AI assistant or agent can read today, and how to use it (D6): no server, no blanks
+    llms_cc = next(s for s in re.split(r"(?<=\.)\s+(?=[A-Z])", llms) if s.startswith("Records are CC BY 4.0: reuse them,"))
+    (out / "ai.html").write_text(shell("Add DeepFind to your AI | DeepFind",
+                                       "What an AI assistant or agent that can open web addresses can read on DeepFind, and how to use what it finds.",
+                                       aipage.body(ex, n, size / 1e6, llms_cc,
+                                                   guide.sentence_with(verdicts(records), "known-problems.json").replace("`", ""),
+                                                   COVERAGE),
+                                       "/ai", canonical=site + "/ai", css=aipage.CSS), encoding="utf-8")
 
 
 # What the search reads of a record (api/search.py, rules() "names"): the claim's tested part, as the mapper writes it, cut
@@ -927,6 +995,7 @@ def search_block(store: Path) -> str:
     names, attempts = search_index([r for _, r in load_records(store)])
     return "\n".join([SEARCH_START,
                       f"CSS = {json.dumps(render.CSS + chr(10) + EXTRA_CSS)}",
+                      f"ICONS = {json.dumps(render.ICONS)}",
                       f"BAR = {json.dumps(sitenav.bar(render.LOGO, sitenav.HOME_BACK, box=False))}",
                       f"BAR_ANSWER = {json.dumps(sitenav.bar(render.LOGO, sitenav.SEARCH_BACK, box=False))}",
                       f"MENU = {json.dumps(sitenav.menu('/search'))}",
@@ -1030,6 +1099,7 @@ def function_block(store: Path) -> str:
     return "\n".join([FUNCTION_START,
                       f"CSS = {json.dumps(render.CSS + chr(10) + EXTRA_CSS)}",
                       f"LOGO = {json.dumps(render.LOGO)}",
+                      f"ICONS = {json.dumps(render.ICONS)}",
                       f"BAR = {json.dumps(sitenav.bar(render.LOGO))}",
                       f"MENU = {json.dumps(sitenav.menu('/lookup'))}",
                       f"FNAV = {json.dumps(sitenav.footer_nav())}",

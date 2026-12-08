@@ -66,7 +66,7 @@ def shown_date(d: str) -> str:
 
 def text_of(h: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<wbr>", "", re.sub(r"<(?!wbr)[^>]+>", " ", h)))).strip()
-SHOWN_SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what "
+SHOWN_SITE_LINE = ("DeepFind\u2122 is the library of failed attempts. Each record reports one attempt: what was tried and what "
                    "happened. Whether it counts against the claim is about that attempt alone, not a verdict on the claim; "
                    "one failed attempt does not settle a question.")
 SHOWN_SAFETY_CLAIM = re.compile(r"\b(safe|safely|safety|tolerab\w*|harm\w*|adverse|side[- ]effects?|toxicit\w*)\b", re.I)
@@ -401,6 +401,8 @@ def check(store: Path, out: Path) -> list[str]:
     errs += check_search(store, out)
     errs += check_bar(out, mod, load_search())
     errs += check_pasted(out)
+    errs += check_taken(out, load_search())
+    errs += check_frontdoor(out)
     kp_src, kp_out = store / "known-problems.json", out / "known-problems.json"
     if kp_src.is_file() and (not kp_out.is_file() or kp_out.read_bytes() != kp_src.read_bytes()):
         errs.append("/known-problems.json: not the store's file byte for byte (A-91: programs could not find it on the site)")
@@ -427,7 +429,7 @@ def check(store: Path, out: Path) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ the machine files (Day 10)
-SITE_PAGES = ("/", "/r", "/names", "/bulk", "/api", "/lookup", "/where-to-publish")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
 
 
 def shown_meaning(r: dict, render) -> str:
@@ -572,6 +574,94 @@ PROTOTYPE_ONLY = [(r'class="proto"', "the prototype's strip"), (r">\s*Prototype\
                   (r"Claim a record|Co-sign a record|\bhref=\"/claim\b", "claim or co-sign")]
 
 
+def _main_text(f: Path, drop_sections: tuple = ()) -> list[str]:
+    """the paragraphs and list items of a page's <main>, as text, leaving out the sections named"""
+    s = f.read_text(encoding="utf-8")
+    m = re.search(r"<main>(.*?)</main>", s, re.S)
+    body = m.group(1) if m else ""
+    for sid in drop_sections:
+        body = re.sub(rf'<section id="{sid}">.*?</section>', " ", body, flags=re.S)
+    leaves = re.findall(r"<p\b[^>]*>(.*?)</p>", body, re.S) + [x for x in re.findall(r"<li\b[^>]*>(.*?)</li>", body, re.S)
+                                                            if "<p" not in x]
+    return [_tight(text_of(x)) for x in leaves if text_of(x)]
+
+
+def _tight(t: str) -> str:
+    """text_of() leaves a space where an inline tag ended before a mark ("CC BY 4.0 : reuse"): close it up"""
+    return re.sub(r"([(\[“‘])\s+", r"\1", re.sub(r"\s+([,.;:!?)\]”’])", r"\1", t))
+
+
+def check_taken(out: Path, smod) -> list[str]:
+    """/guide and /ai take their sentences from the site (release of 8 Dec, D3 and D6): every paragraph and list item under
+    their headings is said word for word on another page the build writes, in llms.txt or in the search's rules(), but for
+    the guide's Kelp part (guide.KELP, approved as new text) and /ai's own line (aipage.OWN). A sentence that drifts from
+    its page, or one written for the guide alone, fails here."""
+    import guide as _guide
+    import aipage as _ai
+    errs = []
+    corpus = " ".join(text_of(re.sub(r"<(script|style)\b.*?</\1>", " ", f.read_text(encoding="utf-8"), flags=re.S))
+                      for f in out.rglob("*.html") if f.name not in ("guide.html", "ai.html"))
+    corpus += " " + (out / "llms.txt").read_text(encoding="utf-8").replace("`", "") + " " + " ".join(s for _, s in smod.rules())
+    corpus = _tight(re.sub(r"\s+", " ", corpus))
+    nav = {"Every name the search reads · Search"}
+    for name, drop, own in (("guide.html", ("kelp",), nav), ("ai.html", (), set(_ai.OWN))):
+        f = out / name
+        if not f.is_file():
+            errs.append(f"{name}: missing")
+            continue
+        for x in _main_text(f, drop)[1:]:                # the first is the page's own lede
+            x = re.sub(r"\s+", " ", x)
+            if x not in own and x not in corpus:
+                errs.append(f"{name}: says {x[:90]!r}, which no other page of the site says")
+    kelp = re.search(r'<section id="kelp">(.*?)</section>', (out / "guide.html").read_text(encoding="utf-8"), re.S)
+    if not kelp or text_of(kelp.group(1)) != "Kelp " + " ".join(_guide.KELP):
+        errs.append("guide.html: its Kelp part is not guide.KELP")
+    return errs
+
+
+def check_frontdoor(out: Path) -> list[str]:
+    """/ is the plain home page with the front door over it (D4, design rule 4): its words are in its HTML outside any
+    script; Kelp's answers are the guide's sentences; nothing of the prototype's records, apps or notes is left; Kelp's
+    frames, the icons and the share card are the files the manifest names, byte for byte."""
+    errs = []
+    f = out / "index.html"
+    s = f.read_text(encoding="utf-8")
+    bare = re.sub(r"<(script|style)\b.*?</\1>", " ", s, flags=re.S)
+    if "<noscript" in s or not re.search(r'<div class="plainhome">\s*<header class="site">', s):
+        errs.append("index.html: the plain home page is not whole in its HTML (design rule 4)")
+    home = text_of(re.search(r"<main>(.*?)</main>", bare, re.S).group(1)) if "<main>" in bare else ""
+    import build as _b
+    if _b.HOME_LEDE not in home or "So far it holds" not in home:
+        errs.append("index.html: its <main> does not say what the home page says")
+    if "document.documentElement.classList.add('js')" not in s.split("</head>")[0]:
+        errs.append("index.html: nothing marks the page html.js, so the front door's layers never show")
+    guide_text = text_of((out / "guide.html").read_text(encoding="utf-8"))
+    m = re.search(r'const E = (\[.*?\]);\n', s, re.S)
+    if not m:
+        errs.append("index.html: Kelp's answers are not where the front door's script reads them")
+    else:
+        items = json.loads(m.group(1).replace("<\\/", "</"))
+        for it in items:
+            for a in it["a"]:
+                if a not in guide_text:
+                    errs.append(f"index.html: Kelp answers {it['q']!r} with {a[:60]!r}, which the guide does not say")
+            if not it["from"].startswith("From DeepFind's guide: "):
+                errs.append(f"index.html: Kelp's answer to {it['q']!r} does not say it is from the guide")
+    for rx, what in ((r"records\.json", "the prototype's records file"), (r"(?i)\bprototype\b(?!\.)", "the word prototype"),
+                     (r"\bDF9\d", "a draft ID"), (r"Yes\. We found", "the old Yes answer"), (r"claude\.ai", "a claude.ai link"),
+                     (r"\bp/r/", "the prototype's static pages"), (r"#add\b|#claim\b|#cosign\b", "a Stage 1 screen")):
+        if re.search(rx, s):
+            errs.append(f"index.html: carries {what}")
+    for line in (HERE / "static" / "frontdoor" / "assets.sha256").read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        h, rel, _ = line.split("  ")
+        p = out / rel
+        if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
+            errs.append(f"{rel}: not the front door's file its manifest names")
+    return errs
+
+
 def check_bar(out: Path, mod=None, smod=None) -> list[str]:
     """Every page has the bar (the logo to /, the search box but on the pages with their own, its way back, the Menu), the
     Menu's panel and the footer's list, and the Menu and the footer list exactly sitenav.GROUPS, every one an address this
@@ -623,7 +713,7 @@ def check_bar(out: Path, mod=None, smod=None) -> list[str]:
             errs.append(f"{name}: has {len(panel)} Menu panels and {len(foot)} footer lists, not one of each")
             continue
         for where, part in (("Menu", panel[0]), ("footer", foot[0])):
-            links = [(html.unescape(t), h) for h, t in re.findall(r'<a href="([^"]*)"(?: aria-current="page")?>([^<]*)</a>', part)]
+            links = [(html.unescape(t), h) for h, t in re.findall(r'<a href="([^"]*)"(?: aria-current="page")?(?: data-open="[a-z]+")?>([^<]*)</a>', part)]
             if links != want:
                 errs.append(f"{name}: its {where} lists {links}, not sitenav.GROUPS {want}")
             heads = [html.unescape(x) for x in re.findall(r"<(?:p|h2)>([^<]*)</(?:p|h2)>", part)]
@@ -1407,7 +1497,8 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
     if not api.is_file():
         errs.append("api.html: missing (the page for programs, /api)")
     else:
-        shown = set(re.findall(r"<dt><code>([a-z_]+)</code></dt>", api.read_text(encoding="utf-8")))
+        # every reason is a row of the table (the design's layout, D7)
+        shown = set(re.findall(r'<th scope="row"><code>([a-z_]+)</code></th>', api.read_text(encoding="utf-8")))
         real = lookup_reasons()
         if shown != real:
             errs.append(f"api.html: lists the lookup's reasons {sorted(shown)}; the function gives {sorted(real)}")
@@ -1737,7 +1828,10 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     for name, want in (("llms.txt", build.statuses_md()), ("api.html", build.code(build.statuses_md())),
                        ("llms.txt", build.ID_FIELD), ("api.html", build.code(build.ID_FIELD))):
         f = out / name
-        if f.is_file() and want not in f.read_text(encoding="utf-8"):
+        have = f.read_text(encoding="utf-8") if f.is_file() else ""
+        if name.endswith(".html"):                     # /api lays a long answer out one sentence to a paragraph (D7)
+            have, want = text_of(have), text_of(want)
+        if f.is_file() and want not in have:
             errs.append(f"{name}: does not give the lookup's statuses and fields as build.REASONS has them")
     # what the issued records say about their claims (A-84), on every page that says what the library holds
     build.set_ledger(store)
@@ -1985,11 +2079,17 @@ def site_text(store: Path, out: Path) -> str:
         rel = str(f.relative_to(out))
         return bool(re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name) or re.fullmatch(r"r/DF\d{12}/.+", rel)
                     or rel in ("names.json", "names.txt"))
-    built = sorted(f for f in out.rglob("*") if f.is_file() and not own(f) and f.suffix not in (".woff2", ".jsonl"))
+    # Kelp's frames and their timings, the icons and the share card are the front door's files (static/frontdoor, static/
+    # root), held by check_frontdoor to their hashes; they hold no words
+    built = sorted(f for f in out.rglob("*") if f.is_file() and not own(f)
+                   and f.suffix not in (".woff2", ".jsonl", ".avif", ".webp", ".png", ".ico")
+                   and not str(f.relative_to(out)).startswith(("clips/", "s/")))
     parts.append("## files\n" + "\n".join(sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file()
                                                     and not own(f))))
     for f in built:
         t = f.read_text(encoding="utf-8")
+        if str(f.relative_to(out)) == "index.html":    # the front door: its styles and script are approved by their hashes
+            t = front_marked(t)                        # (the words they show are guide.py's, approved below as build's)
         if f.name == "names.html":                     # its lists are the store's names (check_search holds them)
             t = re.sub(r'<ul class="plain">.*?</ul>', '<ul class="plain"><NAMES></ul>', t, flags=re.S)
         parts.append(f"## /{f.relative_to(out)}\n" + norm(t))
@@ -2024,6 +2124,42 @@ def site_text(store: Path, out: Path) -> str:
     return "\n\n".join(parts) + "\n"
 
 
+def front_marked(t: str) -> str:
+    """/ with the front door's style block and script replaced by the SHA-256 of the committed files they are made from
+    (static/frontdoor/front.css and front.js; tools/frontdoor_make.py makes them): a change to either changes the
+    approved text. The data the script is filled with (Kelp's answers, the guide's parts, the example searches) is shown
+    in full, since it is words the site says."""
+    fd = HERE / "static" / "frontdoor"
+    css = (fd / "front.css").read_text(encoding="utf-8")
+    js = (fd / "front.js").read_text(encoding="utf-8")
+    h = lambda s: "SHA-256 " + hashlib.sha256(s.encode("utf-8")).hexdigest().upper()     # capitals: norm() keeps them
+    if css not in t:
+        return t + "\n<FRONT CSS MISSING>"
+    t = t.replace(css, f"<front.css {h(css)}>")
+    m = re.search(r"<script>((?:(?!<script>).)*)</script>\s*</body>", t, re.S)      # the last script, the front door's
+    if not m:
+        return t + "\n<FRONT SCRIPT MISSING>"
+    filled = m.group(1)
+    # the filled script is front.js with its three placeholders filled: take the fillings back out, in order
+    rest, pos, fills = js, 0, []
+    for name in sorted(("GUIDE", "KELP", "CHIPS"), key=lambda n: js.index(f'["@@{n}@@"]')):
+        k = rest.index(f'["@@{name}@@"]')
+        head = rest[:k]
+        if not filled.startswith(head, pos):
+            return t.replace(m.group(1), "<FRONT SCRIPT CHANGED>")
+        pos += len(head)
+        rest = rest[k + len(f'["@@{name}@@"]'):]
+        nxt = rest[:80]
+        end = filled.index(nxt, pos)
+        fills.append((name, filled[pos:end]))
+        pos = end
+    if filled[pos:] != rest:
+        return t.replace(m.group(1), "<FRONT SCRIPT CHANGED>")
+    shown = "".join(f"\n<{n}>\n" + "\n".join(json.dumps(x, ensure_ascii=False) for x in json.loads(v.replace("<\\/", "</")))
+                    for n, v in fills)
+    return t.replace(m.group(1), f"<front.js {h(js)}>{shown}\n")
+
+
 def check_text(store: Path, out: Path) -> list[str]:
     now = site_text(store, out)
     if not APPROVED.is_file():
@@ -2053,8 +2189,11 @@ def check_text(store: Path, out: Path) -> list[str]:
 
 # Addresses this site has planned for its own pages (design requests 47 and 48, the plan's Days 10 and 11): no redirect may
 # take them, even before the page exists.
-RESERVED = {"/library", "/guide", "/add", "/where-to-publish", "/search", "/privacy", "/about", "/terms", "/contact", "/support",
+RESERVED = {"/guide", "/add", "/where-to-publish", "/search", "/privacy", "/about", "/terms", "/contact", "/support",
             "/api", "/llms.txt", "/sitemap.xml", "/changes.json", "/favicon.svg", "/favicon.ico", "/claim", "/report", "/schema"}
+
+
+LIBRARY_REDIRECT = {"source": "/library", "destination": "/r", "permanent": True}
 
 
 # A version asked for as a parameter of a record's static file (/r/<ID>.json?v=2) never reached the lookup: Vercel serves
@@ -2159,6 +2298,9 @@ def check_redirects(out: Path) -> list[str]:
                 served.add(rel[:-5])
                 if rel.endswith("/index.html"):
                     served.add(rel[: -len("/index.html")] or "/")
+    plain = [r for r in v.get("redirects", []) if not r.get("has")]
+    if plain != [LIBRARY_REDIRECT]:                   # D2 of 8 Dec: /library is the library DeepFind has, /r
+        errs.append(f"vercel.json: the redirects without a condition are {plain}, not the one approved: {LIBRARY_REDIRECT}")
     for r in v.get("redirects", []):
         if r.get("has"):
             if r not in VERSION_REDIRECTS:

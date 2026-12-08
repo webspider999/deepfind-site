@@ -38,10 +38,13 @@ SITE = "https://deepfind.com"
 # lookup (Day 9). The site sets this list; a link is (address, words).
 # The site's line, first in every footer (design request 25, as revised 3 Dec). Audit of 3 Dec: "not a verdict on the claim"
 # beside "Does it count against the claim? Yes" read as a contradiction to a model; the line now says what the Yes is about.
-SITE_LINE = ("DeepFind is the library of failed attempts. Each record reports one attempt: what was tried and what happened. "
+SITE_LINE = ("DeepFind\u2122 is the library of failed attempts. Each record reports one attempt: what was tried and what happened. "
              "Whether it counts against the claim is about that attempt alone, not a verdict on the claim; one failed attempt "
              "does not settle a question.")
 FORMAT_URL = "https://github.com/webspider999/negative-result-record"
+# the site's icons, in every page's head (launch dressing, request 21; the files are the front door's, at the site's root)
+ICONS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">')
 BULK_URL = SITE + "/bulk"
 LICENCES = {"CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")}
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
@@ -875,6 +878,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     title = (f"Version {r['version']}, since corrected: " if earlier else "") + title_of(r)
     head = f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{ICONS}
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description(r, earlier))}">
 <meta name="robots" content="{robots}">

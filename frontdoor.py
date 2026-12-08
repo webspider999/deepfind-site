@@ -1,0 +1,74 @@
+"""The front door at / (release of 8 Dec 2026, D4): Kelp, the ocean and the sheet, drawn over the plain home page.
+
+Design rule 4 (claude/plain-pages/README.md): the front door may only sit on top of a plain page, and a reader with no
+script (a crawler, an AI model, anyone with scripts off) gets the same page whole. So / is the plain home page build.py
+makes, word for word, with the front door's layers and script added: an inline line marks the page html.js when script
+runs; front.css hides the plain page only then, and shows the front door's layers only then.
+
+The pieces are made once from the design track's prototype v170 by tools/frontdoor_make.py and committed
+(static/frontdoor/front.css, body.html, front.js); this module only assembles them, filling the script's three
+placeholders with the site's own data: Kelp's answers and the guide on his sheet (guide.py, the same parts as /guide) and
+the example searches (build.SEARCH_EXAMPLES). Kelp's frames, the icons, og.png and site.webmanifest are the prototype's
+files, byte for byte (static/frontdoor/assets/, static/root/); the WebP frames, for browsers without AVIF, are made from
+its half-size AVIF frames (the AVIF ones are its own).
+"""
+import re
+from pathlib import Path
+
+from guide import as_js
+
+HERE = Path(__file__).resolve().parent / "static" / "frontdoor"
+LAYERS = ("#water", "#brand", "#sitenav", "#view", "#chat", "#page", "#sheet", "#load")
+
+LIVE_CSS = """
+html.js .plainhome{display:none}
+html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display:none!important}
+#list li.ghead{list-style:none;margin:16px 0 4px;padding:0 2px;font-size:12px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;font-weight:650;color:#5d6781}
+#list li.ghead:first-child{margin-top:4px}
+#list li.gnote{list-style:none;margin:0 0 6px;padding:0 2px;font-size:13.5px;line-height:1.45;color:#5d6781}
+#foot a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+#ah{text-transform:none;letter-spacing:0}
+"""
+
+OG = """<meta property="og:type" content="website">
+<meta property="og:site_name" content="DeepFind">
+<meta property="og:title" content="DeepFind, the library of failed attempts">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="https://deepfind.com/">
+<meta property="og:image" content="https://deepfind.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DeepFind, the library of failed attempts, with Kelp the octopus holding a magnifying glass">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#f4fafc">
+<link rel="preload" href="/fonts/DeepFindSans.woff2" as="font" type="font/woff2" crossorigin>"""
+
+
+def _one(s: str, old: str, new: str) -> str:
+    if s.count(old) != 1:
+        raise SystemExit(f"frontdoor: {s.count(old)} of {old[:60]!r}")
+    return s.replace(old, new)
+
+
+def page(plain: str, guide_sheet: list, kelp_items: list, chips: list) -> str:
+    head = plain[plain.index("<head>") + 6:plain.index("</head>")]
+    body = plain[plain.index("<body>") + 6:plain.index("</body>")]
+    desc = re.search(r'<meta name="description" content="([^"]*)">', head).group(1)
+    head = _one(head, '<meta name="viewport" content="width=device-width, initial-scale=1">',
+                '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+                "<script>document.documentElement.classList.add('js')</script>")
+    head = _one(head, "</style>", "</style>\n" + OG.format(desc=desc) + "\n<style>\n"
+                + (HERE / "front.css").read_text(encoding="utf-8") + LIVE_CSS + "</style>")
+    i = body.index('<div id="dmenu"')
+    plainpart, menu = body[:i], body[i:]
+    menu = _one(menu, '<a href="/search">Search</a>', '<a href="/search" data-open="search">Search</a>')
+    menu = _one(menu, '<a href="/guide">Guide</a>', '<a href="/guide" data-open="guide">Guide</a>')
+    js = (HERE / "front.js").read_text(encoding="utf-8")
+    js = _one(js, '["@@GUIDE@@"]', as_js(guide_sheet))
+    js = _one(js, '["@@KELP@@"]', as_js(kelp_items))
+    js = _one(js, '["@@CHIPS@@"]', as_js(list(chips)))
+    return (f'<!doctype html>\n<html lang="en" class="clean">\n<head>{head}</head>\n<body>\n'
+            f'<div class="plainhome">{plainpart.strip()}\n</div>\n'
+            + (HERE / "body.html").read_text(encoding="utf-8")
+            + menu.strip() + "\n<script>" + js + "</script>\n</body>\n</html>\n")

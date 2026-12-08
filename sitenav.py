@@ -23,9 +23,9 @@ import html
 # (heading, [(label, address)]): what the Menu and the footer list. Since Day 11 the search box takes IDs, so "Look up an
 # ID" is in no Menu (request 49); /lookup stays for programs (/api, llms.txt).
 GROUPS = [
-    ("Find", [("Search", "/search"), ("Library", "/r"), ("Every name the search reads", "/names")]),
+    ("Find", [("Search", "/search"), ("Library", "/r"), ("Every name the search reads", "/names"), ("Guide", "/guide")]),
     ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
-    ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api")]),
+    ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api"), ("Add DeepFind to your AI", "/ai")]),
     ("About", [("What DeepFind is", "/")]),
 ]
 HOME_BACK = ("/", "Back to DeepFind")          # a top page: the search, the library, /names, /bulk, /api ...

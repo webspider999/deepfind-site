@@ -8,6 +8,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/library",
+      "destination": "/r",
+      "permanent": true
+    },
+    {
       "source": "/r/:path+",
       "has": [
         {
