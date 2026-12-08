@@ -193,12 +193,12 @@ def test_a_question_no_record_holds_whole_says_so_and_what_each_word_finds():
     odd = word_in_no_record()
     data = json.loads(get("/search.json?q=" + quote(f"{name} {odd}"))[2])
     alone = json.loads(get("/search.json?q=" + quote(name))[2])
-    assert data["answer"] == "some_words" and data["headline"] == "No attempt names all of this."
+    assert data["answer"] == "some_words" and data["headline"] == "The search found no attempt for all of this."
     assert data["not_on_record"] == [odd] and data["ids"] == [] and data["note"] == build.SOME_WORDS_NOTE
     assert {"words": name, "count": alone["count"], "searched": True} in data["each_word"]
     assert {"words": odd, "count": 0, "searched": True} in data["each_word"]
     _, _, page = get("/search?q=" + quote(f"{name} {odd}"))
-    assert html.escape(f"In no attempt's treatment or conditions: {odd}.", quote=True) in page
+    assert html.escape(f"The search finds no attempt for: {odd}.", quote=True) in page
     assert "Yes." not in page.split("<h1>", 1)[1].split("</h1>", 1)[0]
     # a word that says who took part is never left out to list the rest, nor found in a title (round 5, round 7)
     data = json.loads(get("/search.json?q=" + quote(f"{name} in women"))[2])
@@ -260,7 +260,7 @@ def test_a_record_naming_the_words_only_outside_what_it_tested_and_studied_is_ne
     fields it read; "Yes" counts only attempts that tested the name"""
     drape = json.loads(get("/search.json?q=" + quote("Steri-Drape"))[2])
     assert drape["answer"] == "none" and drape["ids"] == [] and drape["note"] == build.NO_RECORD_NOTE
-    assert "what it tested or the conditions it studied" in build.NO_RECORD_NOTE
+    assert "what each attempt tested and the conditions it studied" in build.NO_RECORD_NOTE
     surgery = json.loads(get("/search.json?q=" + quote("Has surgery been tried?"))[2])
     assert surgery["answer"] == "found" and "patients' condition" in surgery["headline"]
     assert all(x["matched_in"] in ("tested", "tested_in_condition", "condition") for x in surgery["records"])
@@ -271,3 +271,27 @@ def test_the_cut_never_ends_inside_a_word_and_says_how_many_it_left():
     q = "is it " * 49 + "specifically sunitinib"
     data = json.loads(get("/search.json?q=" + quote(q))[2])
     assert data["words_past_cut"] == 2 and "specif" not in " ".join(data["searched"] + data["set_aside"])
+
+
+def test_a_question_about_prior_treatment_lists_nothing_and_says_so():
+    """A-105-5: "previously treated with carboplatin and paclitaxel" listed 3 paclitaxel trials (02814, 06791, 15715); a
+    question naming what the patients had before is not searched around, in any phrasing (made-up shape, real records)"""
+    for q in ("previously treated with carboplatin and paclitaxel", "HCC after sorafenib", "patients who failed imatinib",
+              "sorafenib-experienced HCC", "refractory to lenalidomide and bortezomib"):
+        data = json.loads(get("/search.json?q=" + quote(q))[2])
+        assert data["answer"] == "not_searched" and data["ids"] == [], q
+        assert data["headline"] == "The search does not read part of this question, so it lists no attempt.", q
+    assert json.loads(get("/search.json?q=" + quote("noscapine Refractory Multiple Myeloma"))[2])["ids"] == ["DF000000008537"]   # tested noscapine (A-101-1)
+
+
+def test_a_word_the_search_does_not_read_stops_the_listing_unless_the_attempt_holds_it():
+    """A-106-F1: "HCC following sorafenib" listed 08246 and 10671, which tested sorafenib, with "following" set aside; a
+    set-aside word outside the reviewed list stops the listing, unless the attempts hold it in what they tested or the
+    condition they studied ("Ascites Due to Cirrhosis of the Liver", 03008)"""
+    for q in ("HCC following sorafenib", "newly diagnosed glioma", "HCC who stopped sorafenib", "HCC beyond sorafenib"):
+        data = json.loads(get("/search.json?q=" + quote(q))[2])
+        assert data["answer"] == "not_searched" and data["ids"] == [] and any(
+            x.startswith("Not read:") for x in data["not_read"]), q
+    assert "DF000000003008" in json.loads(get("/search.json?q=" + quote("Ascites Due to Cirrhosis of the Liver"))[2])["ids"]
+    for q in ("Why was the TAK-875 trial stopped?", "bevacizumab trials stopped early", "colchicine 0.5mg", "TAK-875 vs placebo"):
+        assert json.loads(get("/search.json?q=" + quote(q))[2])["ids"], q

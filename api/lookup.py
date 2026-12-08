@@ -52,9 +52,10 @@ ASK = "<form class=\"ask\" action=\"/search\" method=\"get\" role=\"search\"><la
 SEARCH_HOME = "<h1 class=\"big\">The library of failed attempts</h1><p class=\"lede\">Name what you want to try: a drug, a treatment, a condition, or one of each. DeepFind lists the attempts on record that tested that treatment or studied that condition, and whether each one counts against its own claim. So far it holds 240 clinical trials stopped early, all from ClinicalTrials.gov.</p><label class=\"asklabel\" for=\"q\">Has this been tried?</label><form class=\"ask\" action=\"/search\" method=\"get\" role=\"search\"><input id=\"q\" name=\"q\" type=\"search\" placeholder=\"What do you want to try?\" value=\"\" autocomplete=\"off\"><button type=\"submit\">Search</button></form><p class=\"try\">For example: <a href=\"/search?q=breast+cancer\">breast cancer</a> \u00b7 <a href=\"/search?q=bevacizumab\">bevacizumab</a> \u00b7 <a href=\"/search?q=COVID-19\">COVID-19</a> \u00b7 <a href=\"/search?q=is+bevacizumab+safe\">is bevacizumab safe</a> \u00b7 <a href=\"/search?q=whether+acupuncture+works\">whether acupuncture works</a></p><ul class=\"doors\"><li><a href=\"/library\"><b>Browse the library</b><span>Every field, kind of failure, confidence tier and source, with how many records each holds.</span></a></li><li><a href=\"/guide\"><b>How DeepFind works</b><span>What a record says, how to search, confidence from 1 to 5, and citing and reuse.</span></a></li></ul>"
 NO_RECORD_DOORS = "<ul class=\"doors\"><li><a href=\"/library\"><b>Browse the library</b><span>See every field, kind of failure and source DeepFind holds, and the records in each.</span></a></li><li><a href=\"/guide#g3\"><b>How to search</b><span>Name a drug or treatment, a condition, or one of each: every word that names it has to be in what a trial tested or the condition it studied.</span></a></li><li><a href=\"/where-to-publish\"><b>Where to publish a failed attempt</b><span>Journals and other places, by field, that take this work.</span></a></li></ul>"
 NOT_A_VERDICT = "Each reports what happened in one attempt, not a verdict: none of them answers that question by itself."
-NO_RECORD_NOTE = "No record found does not mean it has never been tried: DeepFind holds only the records it has issued so far, and none of them names this in what it tested or the conditions it studied. A record that names it only in its title, its listed terms, what it was compared with, its summary or why it stopped is not found."
+NO_RECORD_NOTE = "That the search found no attempt says nothing about whether it was tried, nor whether a record names it: DeepFind holds only the records it has issued so far. The search matches names only to what each attempt tested and the conditions it studied, and only in some of the ways they can be written; it misses others, for example a name joined to another word (insulin-treated), a drug given alongside what was tested, a disease named only by its organ (breast for breast cancer), and a record's title, listed terms, comparators, summary or stop reason."
 NO_WORDS_NOTE = "DeepFind finds attempts by what a trial tested or the condition it studied, for example a drug or a disease, and every word of this question describes or asks rather than names."
-SOME_WORDS_NOTE = "No attempt names every word of this question in what it tested or the conditions it studied, so none is listed. The words that find no attempt on their own are named, and each name below links to what it finds on its own; none of those answers the question by itself."
+SOME_WORDS_NOTE = "The search matched no attempt to all of this question, so none is listed. That says nothing about whether it was tried, nor whether a record holds every word. The search matches names only to what each attempt tested and the conditions it studied, and only in some of the ways they can be written; it misses others, for example a name joined to another word (insulin-treated), a drug given alongside what was tested, a disease named only by its organ (breast for breast cancer), and a record's title, listed terms, comparators, summary or stop reason. Each name below links to what it finds on its own; none of those answers the question by itself."
+NOT_SEARCHED_NOTE = "A word the search does not read can change what a question asks (after sorafenib, previously treated, newly diagnosed, who had been treated with), so no attempt is listed rather than attempts that may not be what you asked. The search reads only names and a short list of words that only ask (does, has, been, tried, trial, safe, placebo, a dose). Search a name on its own to see what it finds; none of those answers the question by itself."
 HELD = "240 clinical trials stopped early, all from ClinicalTrials.gov"
 EXAMPLE_QS = ['breast cancer', 'bevacizumab', 'COVID-19', 'is bevacizumab safe', 'whether acupuncture works']
 KINDS = {'stopped_early': 'Stopped early'}
@@ -1187,7 +1188,9 @@ for _i, _r in enumerate(INDEX):                    # read once when the function
         _alt = re.match(r"(?i)(.+?)\s+of\s+(?:the\s+)?(.+)", _x)            # Cancer of the Breast: breast cancer too
         _cs.append([(_tokens(_x, data=True), "," in _x)] + ([(_tokens(f"{_alt.group(2)} {_alt.group(1)}", data=True),
                                                              "," in _x)] if _alt else []))
-    _r["_Cseq"] = _cs + [cs for cs, o in zip(_cs, _own) if o for q in _q]
+    _qs = [cs[0][0] for cs, c in zip(_cs, _c) if c and c <= QUALIFIERS]   # a qualifier's own words, before the condition
+    _r["_Cseq"] = _cs + [[(qs + seq, inv) for seq, inv in cs]          # it qualifies: its status beside its word
+                         for cs, o in zip(_cs, _own) if o for qs in _qs]   # (Estrogen Receptor Positive, A-107)
     _r["_H"] = [_heads(x) for x in _r["C"]] + [_heads(x) for x, o in zip(_r["C"], _own) if o for q in _q]
     _r["_all"] = frozenset(_tokens(_r["all"], data=True))
     # the trial's own words, by where they are (A-102-2: never DeepFind's own sentences); what the answer says of a record
@@ -1405,11 +1408,15 @@ def _cond_piece(r: dict, k: int, phrase: str) -> bool:
     other words may sit anywhere in the condition (Transitional Cell Carcinoma of the Bladder is a bladder cancer)"""
     ws = [w for w in phrase.split() if w not in LOOSE]
     need = [(a, b) for a, b in zip(ws, ws[1:]) if b in BOUND and not re.fullmatch(r"[a-z]", a)]
-    if not need:
+    raw = [w for w in phrase.split() if w != "neu"]    # a status with its word in that condition too: never androgen
+    stance = [(a, b) for a, b in zip(raw, raw[1:])     # receptor negative from "Receptor Positive Triple-Negative"
+              if b in ("positive", "negative") and not re.fullmatch(r"[a-z]", a)]   # (A-107)
+    if not need and not stance:
         return True
     for seq, _inv in r["_Cseq"][k]:
         held = " " + " ".join(w for w in seq if w not in LOOSE and not re.fullmatch(r"[a-z]", w)) + " "
-        if all(f" {a} {b} " in held for a, b in need):
+        full = " " + " ".join(w for w in seq if w != "neu") + " "
+        if all(f" {a} {b} " in held for a, b in need) and all(f" {a} {b} " in full for a, b in stance):
             return True
     return False
 
@@ -1431,9 +1438,10 @@ def _score(r: dict, want: frozenset, brand: bool, phrase: str = "") -> tuple:
     tested = want & tested_all
     if tested and _specific(tested):
         side = want - tested
-        for c, h in zip(r["_C"], r["_H"]):
-            if side <= c and (side & h or len(side) > 1 or any(_names_disease(w) for w in side)):
-                return 1, "tested_in"
+        cond = " ".join(w for w in phrase.split() if w in side)   # the condition's side of the question
+        for k, (c, h) in enumerate(zip(r["_C"], r["_H"])):
+            if side <= c and _cond_piece(r, k, cond) and (side & h or len(side) > 1 or any(_names_disease(w) for w in side)):
+                return 1, "tested_in"   # the cell bound here too: vorinostat renal cell carcinoma (A-105-4)
     return 0, ""
 
 
@@ -1491,6 +1499,72 @@ def _cond_word(w: str) -> bool:
 
 
 DRUG_WORDS = frozenset(w for v in BRANDS.values() for x in ([v] if isinstance(v, str) else v) for w in _tokens(x))
+
+
+PRIOR_NAMES = frozenset("chemotherapy chemo platinum steroid steroids radiotherapy".split())   # treatments, not drugs
+
+
+SAFE_ASIDE = frozenset("""
+has have been be is are was were did does do done can could should would will may might must what which why how when
+there anyone anybody someone somebody ever any i me my we you tell show find look up list give know want please about it
+they them this these those tried try trying tested use used using take taking treat treating given work works worked
+working where combination combined otherwise specified
+safe safety efficacy effective effectiveness efficiency tolerability tolerable effect effects outcome outcomes response
+result results evidence data fail fails failed failing failure trial
+trials study studies attempt attempts research phase a an the of for in on to and or not without but vs versus plus
+compared comparing compare e.g eg patients patient people subjects participants drugs drug treatment treatments therapy
+therapies medicine medicines medication medications agent agents mg mcg µg g kg ml dose doses dosing daily twice weekly
+once all i.e toxicity toxicities toxic side adverse event events placebo sham standard care whether happened happen
+happens your our library deepfind
+""".split())   # question words only, never who, with, had, treated, positive, negative, controlled, reduce,
+# against or new (A-107-B1, B2, M1): a set-aside word not on this list may change what is asked (A-106-F1)
+UNIT = re.compile(r"[0-9.,/]*(?:mg|mcg|µg|g|kg|ml|iu|%)(?:/[a-z0-9²]+)*")
+
+
+def _listed(found: dict, text: str) -> tuple:
+    """(kind, hits, the words not read): what an answer lists. A match whose question holds a set-aside word off the
+    reviewed list, or a set-aside part of a word with a name in it (ALK-positive, sorafenib-failure: A-107-B5), lists
+    nothing, unless every attempt found holds those words in what it tested or a condition it studied (Ascites Due to
+    Cirrhosis of the Liver; never some of them: bevacizumab risk, A-107-B3); so does a phrase naming what the patients
+    were treated with before (A-105-5, A-106-F1)."""
+    hits, kind = found["hits"], found["kind"]
+    unread_words = (_unread_aside(found["aside"], text) + found["aside_parts"]) if kind == "match" else []
+    if unread_words and "prior" not in found["unread"]:
+        hits = hits if all(_holds(h[1], unread_words) for h in hits) else []
+        unread_words = [] if hits else unread_words
+        if hits:
+            kind = "found"
+    if "prior" in found["unread"] or unread_words:
+        kind, hits = "not_searched", []
+    return kind, hits, unread_words
+
+
+def _holds(r: dict, words: list) -> bool:
+    """whether what a record tested or a condition it studied holds every one of these typed words, as whole words"""
+    held = set(re.findall(r"[a-z0-9]+", (r["_rawcase_tested"] + " " + r["_rawcase_condition"]).lower()))
+    return all(set(re.findall(r"[a-z0-9]+", w.lower())) <= held for w in words)
+
+
+def _unread_aside(aside: list, text: str = "") -> list:
+    """the words set aside that may change what a question asks (after, following, newly diagnosed, children, stage 4
+    unpaired): any word not on the reviewed list of words that only ask or describe; a number only with its unit (a dose),
+    and stopped only in "stopped early" (the cut after A-106)"""
+    low = [w.lower().strip(".,;:!?") for w in aside]
+    units = any(UNIT.fullmatch(w) for w in low)
+    stop = any(w in ("stopped", "terminated", "ended", "halted") for w in low) and "early" in low
+    phase = "phase" in low                                     # phase 2, phase II: the number goes with it
+    return [a for a, w in zip(aside, low) if w and not (
+        w in SAFE_ASIDE or UNIT.fullmatch(w) or (units and re.fullmatch(r"[0-9.,]+", w))
+        or (stop and w in ("stopped", "terminated", "ended", "halted", "early"))
+        or (w in ("stopped", "terminated", "ended", "halted") and not any(   # why was the trial stopped; never "who
+            _drug_word(x) or x in PRIOR_NAMES for x in re.findall(r"(?i)\b" + w + r"\s+(?:taking\s+|using\s+)?([a-z0-9-]+)",
+                                                                   text.lower())))   # stopped sorafenib" (A-106-F1)
+        or (w in ("already", "yet") and re.search(r"(?i)\b(?:already|yet)\s+(?:try|tried|tested|been|done|looked)\b", text))
+        or (phase and re.fullmatch(r"[0-9]+[ab]?|[iv]+[ab]?", w))
+        or (w == "with" and re.search(r"(?i)\b(?:compared|combination|combined|together|along)\s+with\b", text))
+        or (w == "that" and re.search(r"(?i)\b(?:evidence|data|proof|shows?|showing)\s+that\b", text))
+        or (w in ("positive", "negative", "+") and re.search(r"(?i)(?:\b|(?<=\+))(?:positive|negative|\+)\s+(?:trials?|stud(?:y|ies)"
+                                                            r"|results?|outcomes?|findings?)\b", text)))]
 
 
 def _drug_word(w: str) -> bool:
@@ -1711,6 +1785,10 @@ def understand(q: str) -> dict:
         w = words[i]
         if w in HISTORY and words[i - 1].endswith(w) and len(words[i - 1]) > len(w) and words[i - 1] not in TEXT_VOCAB:
             words[i - 1] = words[i - 1][:-len(w)]
+            if (_drug_word(words[i - 1]) or words[i - 1] in PRIOR_NAMES) and "prior" not in unread and (
+                    items[i][0] == items[i - 1][0] or w in ("experienced", "naive", "pretreated", "exposed")):
+                unread.append("prior")                         # sorafenib-experienced: what the patients had before,
+                # never noscapine refractory multiple myeloma, which tested noscapine (A-101-1)
     for i, (k, sh, w) in enumerate(items):                     # an extra item joined (Imatinib Refractory or Intolerant)
         if i and k < items[i - 1][0] and w not in TEXT_VOCAB:
             words[i] = ""
@@ -1718,9 +1796,13 @@ def understand(q: str) -> dict:
         nxt = words[i + 1:i + 3]                               # never sorafenib tested (A-104-12)
         j = (i + 3 if words[i] == "previously" and nxt == ["treated", "with"] else
              i + 2 if words[i] == "pretreated" and nxt[:1] == ["with"] else
-             i + 2 if words[i] in ("refractory", "resistant", "intolerant") and nxt[:1] in (["to"], ["of"]) else
+             i + 2 if words[i] in ("refractory", "resistant", "intolerant") and nxt[:1] in (["to"], ["of"]) and any(
+                 _drug_word(x) or x in PRIOR_NAMES for x in words[i + 2:i + 5]) else   # never "Refractory to Conventional
+                                                                # Medical and Surgical Treatment", a condition (12805)
              i + 2 if words[i] in ("progressed", "progressing", "failed", "failing") and nxt[:1] in (["on"], ["after"]) else
              i + 3 if words[i] == "after" and nxt[:1] in (["failure"], ["progression"]) and nxt[1:] in (["of"], ["on"])
+             else i + 1 if words[i] == "after" and nxt[:1] and (
+                 _drug_word(nxt[0]) or nxt[0] in PRIOR_NAMES)   # after sorafenib, who failed imatinib (A-105-5)
              else None)
         if j is not None and j < len(words):
             for x in range(i, len(words)):
@@ -1836,6 +1918,7 @@ def understand(q: str) -> dict:
             "searched": [s for s, rl in by_k.values() if "name" in rl],
             "aside": [s for s, rl in by_k.values() if "name" not in rl] + signs,
             "aside_read": [w for w, rl in zip(words, role) if rl == "aside" and w],
+            "aside_parts": [w for (k, _s, w), rl in zip(items, role) if rl == "aside" and w and "name" in by_k[k][1]],
             "asks": asks or bool(unread), "tried": tried, "aux": aux, "unread": unread,
             "measure": any((w in MEASURE_WORDS or w in OUTCOME_WORDS) and rl == "aside" for w, rl in zip(words, role)),
             "measure_named": any(w in MEASURE_WORDS or w in OUTCOME_WORDS for w in words), "past": past}
@@ -2278,24 +2361,30 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
         return 200, HTML_HEAD, page_.encode("utf-8")
     found = search(text)
     found["past"] = past
-    hits, kind, how = found["hits"], found["kind"], found["how"]
+    how = found["how"]
+    kind, hits, unread_words = _listed(found, text)
+    if kind in ("some_words", "not_searched"):               # each name's count is what its own question lists
+        found = dict(found, each=[(w, len(_listed(search(w), w)[1]) if st_ == "searched" else n, st_)
+                                  for w, n, st_ in found["each"]])
     n_m = len(hits)                                           # only attempts matched as tested or studied (round 7)
     as_cond = sum(1 for h in hits if how.get(h[1]["_n"]) == "condition")
     if kind == "match":
         kind = "yes" if says_yes(found) else "found"
     if kind == "found" and n_m and as_cond == n_m:
-        found_head = (f"We found {_n(n_m, 'attempt', 'attempts')} where this is the patients' condition, not what was "
-                      "tested.")
+        found_head = f"We found {_n(n_m, 'attempt', 'attempts')} where this is the patients' condition."
+
     elif kind == "found" and as_cond:
         found_head = (f"We found {_n(n_m, 'attempt', 'attempts')}: {n_m - as_cond:,} tested it; in {as_cond:,} it is the "
-                      "patients' condition, not what was tested.")
+                      "patients' condition.")
     else:
         found_head = "We found " + _n(n_m, "attempt", "attempts") + "."
     headline = {"yes": "Yes. We found " + _n(n_m, "attempt", "attempts") + ".",
                 "found": found_head,
                 "not": "We found " + _n(len(hits), "attempt", "attempts") + " naming every word, the one after “not” too.",
-                "some_words": "No attempt names all of this.",                    # in what it tested or its
-                "none": "No attempt of this as written." if found["suggest"] else "No attempt of this yet.",   # conditions
+                "some_words": "The search found no attempt for all of this.",     # what the search found, never
+                "none": ("The search found no attempt of this as written." if found["suggest"]   # what the records hold
+                         else "The search found no attempt of this."),   # (A-105-1, A-105-2)
+                "not_searched": "The search does not read part of this question, so it lists no attempt.",
                 "no_words": "Your question names nothing to search for."}[
         "not" if "not" in found["unread"] and kind == "found" else kind]   # "but not metastatic" (A-103-13)
     shown_of, shown_at, items = {}, {}, found["items"]
@@ -2328,13 +2417,15 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
             + (" Set aside: " + ", ".join(aside) + "." if aside else "")
             + (f" Not read: {_n(past, 'more word', 'more words')} past the first {Q_LIMIT} characters." if past else "")
             ).strip()
-    missing = ("In no attempt's treatment or conditions: " + ", ".join(off) + "." if off else "") \
+    missing = ("The search finds no attempt for: " + ", ".join(off) + "." if off else "") \
         + "".join(f" Did you mean {v}?" for w, v in found["suggest"].items())
     unread = [(NOT_READ_LINES if kind in ("yes", "found") else NOT_READ_NONE)[x] for x in found["unread"]]
+    if unread_words:
+        unread.append("Not read: " + ", ".join(dict.fromkeys(unread_words)) + ".")
     if found["measure"] and kind != "yes" or found["measure_named"] and kind not in ("yes", "found"):
         unread.append(MEASURE_LINE)
     note = {"found": NOT_A_VERDICT, "some_words": SOME_WORDS_NOTE, "none": NO_RECORD_NOTE,
-            "no_words": NO_WORDS_NOTE}.get(kind)
+            "no_words": NO_WORDS_NOTE, "not_searched": NOT_SEARCHED_NOTE}.get(kind)
     names_read = [found["words"][i] for i in found["names"]]
     names_shown = [shown_at.get(i, found["words"][i]) for i in found["names"]]   # each typed word, once each (II, 2)
     places = {h[1]["_n"]: where_in(h[1], names_read, names_shown, how.get(h[1]["_n"], "")) for h in hits}
@@ -2384,14 +2475,14 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
                     + f'</p>{lines}<p class="said">{e(NO_RECORD_NOTE)}</p></header>')
         head.append(NO_RECORD_DOORS)
         body = "\n".join(head)
-    elif kind == "some_words":
-        head.append(f'<p class="sub">{e(SOME_WORDS_NOTE)}</p><p class="said">{e(said)}</p>'
+    elif kind in ("some_words", "not_searched"):
+        head.append(f'<p class="sub">{e(note)}</p><p class="said">{e(said)}</p>'
                     + (f'<p class="said">{e(missing.strip())}'
                        + "".join(f" Search for {link(v)}." for v in found["suggest"].values()) + "</p>" if missing else "")
-                    + lines + '<p class="said">Each on its own:</p><ul class="each">'
-                    + "".join(f"<li>{e(w)}: set aside</li>" if st_ == "aside" else
-                              f"<li>{link(w) if n else e(w)}: {e(_n(n, 'attempt', 'attempts') if n else 'no record')}</li>"
-                              for w, n, st_ in found["each"]) + "</ul></header>")
+                    + lines + ('<p class="said">Each on its own:</p><ul class="each">'
+                               + "".join(f"<li>{e(w)}: set aside</li>" if st_ == "aside" else
+                                         f"<li>{link(w) if n else e(w)}: {e(_n(n, 'attempt', 'attempts') if n else 'none found')}</li>"
+                                         for w, n, st_ in found["each"]) + "</ul>" if found["each"] else "") + "</header>")
         body = "\n".join(head)
     else:
         if kind != "yes":
@@ -2404,8 +2495,9 @@ def search_answer(u, q: dict, as_json: bool) -> tuple[int, dict, bytes]:
                                                     labels)
     title = f"{_shown(text)}: has this been tried? | DeepFind"
     desc = (f"{_n(n_m, 'attempt', 'attempts')} on record in DeepFind for “{_shown(text)}”." if kind in ("yes", "found")
-            else f"No record in DeepFind holds all of “{_shown(text)}”." if kind == "some_words"
-            else f"No record yet in DeepFind for “{_shown(text)}”.")
+            else f"DeepFind's search found no attempt for all of “{_shown(text)}”." if kind == "some_words"
+            else f"DeepFind's search does not read part of “{_shown(text)}”, so it lists no attempt."
+            if kind == "not_searched" else f"DeepFind's search found no attempt for “{_shown(text)}”.")
     return 200, HTML_HEAD, spage(title, desc, body, BAR_ANSWER, MENU_SEARCH, "noindex, follow").encode("utf-8")
 
 

@@ -684,12 +684,20 @@ SEARCH_EXAMPLES = ("breast cancer", "bevacizumab", "COVID-19", "is bevacizumab s
 CLAIM_VERB = re.compile(r" (?:meets this trial's primary outcome|can be used safely as tested|shows a benefit)\b")
 CONDITIONS = "Conditions listed in the registry: "
 NOT_A_VERDICT = "Each reports what happened in one attempt, not a verdict: none of them answers that question by itself."
-NO_RECORD_NOTE = ("No record found does not mean it has never been tried: DeepFind holds only the records it has issued so far, "
-                  "and none of them names this in what it tested or the conditions it studied. A record that names it only "
-                  "in its title, its listed terms, what it was compared with, its summary or why it stopped is not found.")
-SOME_WORDS_NOTE = ("No attempt names every word of this question in what it tested or the conditions it studied, so none is "
-                   "listed. The words that find no attempt on their own are named, and each name below links to what it "
-                   "finds on its own; none of those answers the question by itself.")
+SEARCH_READS = ("The search matches names only to what each attempt tested and the conditions it studied, and only in some "
+                "of the ways they can be written; it misses others, for example a name joined to another word "
+                "(insulin-treated), a drug given alongside what was tested, a disease named only by its organ (breast for "
+                "breast cancer), and a record's title, listed terms, comparators, summary or stop reason.")
+NO_RECORD_NOTE = ("That the search found no attempt says nothing about whether it was tried, nor whether a record names it: "
+                  "DeepFind holds only the records it has issued so far. " + SEARCH_READS)
+SOME_WORDS_NOTE = ("The search matched no attempt to all of this question, so none is listed. That says nothing about "
+                   "whether it was tried, nor whether a record holds every word. " + SEARCH_READS + " Each name below links "
+                   "to what it finds on its own; none of those answers the question by itself.")
+NOT_SEARCHED_NOTE = ("A word the search does not read can change what a question asks (after sorafenib, previously treated, "
+                     "newly diagnosed, who had been treated with), so no attempt is listed rather than attempts that may not "
+                     "be what you asked. The search reads only names and a short list of words that only ask (does, has, "
+                     "been, tried, trial, safe, placebo, a dose). Search a name on its own to see what it finds; none of those answers the question by "
+                     "itself.")
 NO_WORDS_NOTE = ("DeepFind finds attempts by what a trial tested or the condition it studied, for example a drug or a disease, "
                  "and every word of this question describes or asks rather than names.")
 CUT_TESTED = re.compile(r",? (?:compared with|added to|given with) .*$")
@@ -1051,8 +1059,7 @@ def guide_body(records: list, held: str) -> str:
                   "Estrogen Receptor Positive, is read with it."),
             ("p", "“Yes” answers only a name, or “Has this been tried?”, found as what attempts tested. A name found only as "
                   "the patients' condition (surgery, chemotherapy, a disease) is answered as such: those attempts studied "
-                  "patients with it, and none tested it. A body part on its own is never answered “Yes”: the attempts naming it in "
-                  "what they tested are listed, so what they tested shows (a leg tourniquet, cord blood). A condition's "
+                  "patients with it. A body part on its own is never answered “Yes”. A condition's "
                   "name inside the name of what was tested (a TB vaccine) is read as the condition the trial studied. Asked anything else, such as whether something is safe or works, or "
                   "who tried it, the answer lists the attempts found, since none of them answers that by itself."),
             ("p", "Only attempts matched so are listed. A record that names your words only in its title, the terms it is "
@@ -1061,9 +1068,14 @@ def guide_body(records: list, held: str) -> str:
                   "attempts it lists. When the attempts found are partly matched as tested and partly as the patients' "
                   "condition, each of those says where your words are in it, and under which other name."),
             ("p", "Words that only ask or describe are set aside, such as does, safe, works, trial, dose, take or negative, "
-                  "and so are a dose (0.5 mg), what a trial was compared with (placebo, sham), what the patients were treated "
-                  "with before (previously treated with sorafenib) and a phase (phase 3), which the answer says it did not "
-                  "search; “long term” is set aside before a drug, never before a disease (long term covid is not "
+                  "and so are a dose (0.5 mg), what a trial was compared with (placebo, sham) and a phase (phase 3), which "
+                  "the answer says it did not search. The search reads names and only this short list of words that ask "
+                  "or describe; a question with any other word it does not read (after, following, who, with, previously "
+                  "treated, newly diagnosed, positive or negative beside a name) lists no attempt and says which words it "
+                  "did not read, since such a word can change what is asked, unless every attempt found holds that word in "
+                  "what it tested or a condition it studied (Ascites Due to Cirrhosis of the Liver). Phrases such as "
+                  "previously treated with sorafenib, after sorafenib or sorafenib-experienced list no attempt either. "
+                  "“Long term” is set aside before a drug, never before a disease (long term covid is not "
                   "COVID-19); and a word like toxicity or failure "
                   "after anything but a condition's word (bevacizumab toxicity); after one it is searched with it (heart "
                   "failure, breast cancer toxicity). The answer says what it searched for and every word it set aside. A question is read up to 300 characters, never ending inside a word; the answer "
@@ -1073,8 +1085,10 @@ def guide_body(records: list, held: str) -> str:
                   "the patients had before is read as part of their condition when it is joined to its word "
                   "(lamivudine-resistant) or comes just before the condition (imatinib refractory GIST) as a record writes "
                   "it: lamivudine-resistant hepatitis B finds a trial in those patients, and lamivudine alone does not find "
-                  "it. A letter, a number or a sign goes with the word it is written with, as the "
-                  "records write them (vitamin A, T cell, stage 4): vitamin A is never vitamin B12, hepatitis A never "
+                  "it. A letter, a number or a sign is read with the word typed just before it, as the "
+                  "records write them (vitamin A, T cell, stage 4), so a number that begins a name after another word "
+                  "(cisplatin 5-fluorouracil) is read with that word and finds nothing: type such a name first or on its "
+                  "own. Vitamin A is never vitamin B12, hepatitis A never "
                   "hepatitis B; stage 3 finds Stage II and III and Stage IIIB. Virus or infection after a germ's name is "
                   "read with it or without it (hepatitis C virus, HIV infection); after any other word it must be in the "
                   "record (breast infection is not breast cancer). Other names are searched too, "
@@ -1086,7 +1100,8 @@ def guide_body(records: list, held: str) -> str:
                   "as leukemia, lymphoma, melanoma and the rest, blood cancer, skin cancer as melanoma or basal cell "
                   "carcinoma, NHL. The answer says which other names it used, and each record under which name it holds "
                   "your words."),
-            ("p", "When no record names every word, the answer says so, and names the words that find no record on their "
+            ("p", "When the search matches no attempt to every word, the answer says so, says that this tells nothing about "
+                  "whether it was tried (the search misses some ways of naming things), and names the words that find no attempt on their "
                   "own (a word typed with a hyphen or a letter, as one: vitamin A, BCR-ABL), with the closest name on record "
                   "(one letter off or two side by side swapped, leukemai for leukemia; never one of the same drug or disease "
                   "family a consonant apart: afatinib is not apatinib). It lists no attempt for part of the question: it "
@@ -1178,11 +1193,15 @@ def guide_body(records: list, held: str) -> str:
 SEARCH_JSON = ("`/search.json?q=<what you want to try>`, the answer as data: `answer` is `yes` when a bare name, or “has … been "
                "tried”, is found as what attempts tested; `found` when it is found otherwise (as the patients' condition, or "
                "the question asks something more: whether it is safe or works, who tried it, a phase, “or”, “not” or a "
-               "comparison); `some_words` when no attempt names every word in what it tested or the conditions it studied, "
-               "with no attempt listed; `none` when no word finds an attempt; `no_words` when the question names nothing; or `id_and_words` for an issued ID with "
+               "comparison); `some_words` when the search matches no attempt to every word, with no attempt listed (that says nothing "
+               "about whether it was tried: the search misses some ways of naming things); `none` when the search finds no "
+               "attempt for any typed name as it reads them (a number typed after a word is read with it: cisplatin "
+               "5-fluorouracil); `not_searched` when the question holds a word the search does not read (it reads names and a "
+               "short list of words that only ask: does, has, been, tried, trial, safe, placebo, a dose) or a phrase such as "
+               "previously treated with, with no attempt listed and `not_read` saying what it did not read; `no_words` when the search reads no name in the question; or `id_and_words` for an issued ID with "
                "other words (with `record` and `search`). With the others: `headline`, `count` (every attempt listed), "
                "`count_against_own_claim`, `count_not_or_unclear`, `searched` and "
-               "`set_aside` (the question's words as typed), `not_on_record` (words that find no record on their own) and "
+               "`set_aside` (the question's words as typed), `not_on_record` (typed names the search finds no attempt for on their own) and "
                "`did_you_mean` (the closest name on record), `each_word` (with `some_words`, what each typed name finds on "
                "its own, as its "
                "own search would; `searched` false for a word set aside), `other_names` (other names searched: brands, "
@@ -1452,6 +1471,7 @@ def function_block(store: Path) -> str:
                       f"NO_RECORD_NOTE = {json.dumps(NO_RECORD_NOTE)}",
                       f"NO_WORDS_NOTE = {json.dumps(NO_WORDS_NOTE)}",
                       f"SOME_WORDS_NOTE = {json.dumps(SOME_WORDS_NOTE)}",
+                      f"NOT_SEARCHED_NOTE = {json.dumps(NOT_SEARCHED_NOTE)}",
                       f"HELD = {json.dumps(held)}",
                       f"EXAMPLE_QS = {list(SEARCH_EXAMPLES)!r}",
                       f"KINDS = {kinds!r}",

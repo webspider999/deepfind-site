@@ -844,6 +844,8 @@ EACH = [("class III obesity", ["class III", "obesity"]),
 WITHIN = [("diabetes", "type I", ""), ("breast cancer", "HER2+", "14551 19304"),     # A-100-15: phrases, not words
           ("breast cancer", "Avastin", "04172 04463 06209 06791"),          # 04172 names it as what sunitinib was added to
           ("breast cancer", "bevacizumab", "04172 04463 06209 06791")]
+OFF_SAID = [("nivolumab-refractory lymphoma", ["nivolumab-refractory"]), ("hepatitis A vaccine", ["hepatitis A"]),
+            ("vitamin A deficiency", ["vitamin A", "deficiency"])]   # one typed name no attempt holds is said whole
 NOT_READ_NOT_ASKED = ["Graft-vs-Host Disease", "graft-vs-host disease tacrolimus", "Non-Small-Cell Lung Cancer"]   # one
 # typed word holds a vs or a not that is part of a name: no not-read line (round 7)
 NOT_READ_ASKED = ["bevacizumab or sorafenib", "not bevacizumab", "bevacizumab vs sorafenib", "phase 1 bevacizumab",
@@ -865,17 +867,18 @@ def gold_file() -> list:
             rows.append((q, kind, must, never, {"1": 1, "2": 2}.get(exact, 0), src))
     return rows
 HEADLINES = {"yes": "Yes. We found {n}.", "found": "We found {n}.",
-             "found_condition": "We found {n} where this is the patients' condition, not what was tested.",
-             "found_mixed": "We found {n}: {t} tested it; in {c} it is the patients' condition, not what was tested.",
+             "found_condition": "We found {n} where this is the patients' condition.",   # no negative (A-105-7)
+             "found_mixed": "We found {n}: {t} tested it; in {c} it is the patients' condition.",
              "not": "We found {n} naming every word, the one after “not” too.",
-             "some_words": "No attempt names all of this.",
-             "none": "No attempt of this yet.", "none_near": "No attempt of this as written.",   # round 7: about what
-             # attempts tested and studied, never about every word a record holds
+             "some_words": "The search found no attempt for all of this.",   # what the search found, never what the
+             "none": "The search found no attempt of this.",                   # records hold (the cut after A-105)
+             "none_near": "The search found no attempt of this as written.",
+             "not_searched": "The search does not read part of this question, so it lists no attempt.",
              "no_words": "Your question names nothing to search for."}
 BODY_PARTS = frozenset("knee hip shoulder ankle wrist elbow spine back neck head eye ear nose mouth tooth teeth skin hair "
                        "heart lung liver kidney brain bone breast blood bladder colon stomach pancreas prostate ovary "
                        "uterus cervix thyroid muscle joint foot hand leg arm".split())   # the check's own list, not the search's
-KINDS_ANSWERED = ("yes", "found", "some_words", "none", "no_words")   # round 7: no in-text listing (the ship gate)
+KINDS_ANSWERED = ("yes", "found", "some_words", "none", "not_searched", "no_words")   # round 7: no in-text listing
 # the places an answer may say a word is in a record, in the order the search takes them, as a reader is told (round 5)
 PLACE_SAID = {"tested": "what it tested", "condition": "a condition it studied"}   # round 7: what an attempt is matched by
 # the germs whose name may be followed by "virus" or "infection" and name the same condition, the check's own list: after
@@ -1137,9 +1140,9 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
                 any(h not in ("tested", "tested_in_condition", "condition") for h in how):   # round 7: matched only
             errs.append(f"/search.json?q={q}: says {d['headline']!r} with {d['count']} and {len(d['ids'])} IDs, "
                         f"matched in {how[:6]}")
-        if (kind in ("yes", "found") and not n_m) or (kind in ("some_words", "none", "no_words") and d["ids"]) or \
-                (kind == "no_words") != (not d["searched"]) or (kind == "some_words" and not d["each_word"]) or \
-                (kind != "some_words" and d["each_word"]) or (kind in ("yes", "found") and d["not_on_record"]):
+        if (kind in ("yes", "found") and not n_m) or (kind in ("some_words", "none", "not_searched", "no_words") and d["ids"]) or \
+                (kind != "not_searched" and (kind == "no_words") != (not d["searched"])) or \
+                (kind == "some_words" and not d["each_word"]) or (kind not in ("some_words", "not_searched") and d["each_word"]) or (kind in ("yes", "found") and d["not_on_record"]):
             errs.append(f"/search.json?q={q}: answers {kind} with {len(d['ids'])} found, searched {d['searched']}, "
                         f"not on record {d['not_on_record']}, each word {d['each_word']}")
         if kind != "yes" and not d.get("note"):
@@ -1251,6 +1254,10 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
         d = ask(q)
         if d and d["answer"] == "yes":
             errs.append(f"/search?q={q}: a body part on its own is answered Yes")
+    for q, off in OFF_SAID:
+        d = ask(q)
+        if d and d["not_on_record"] != off:
+            errs.append(f"/search?q={q}: says no attempt holds {d['not_on_record']}, not {off}")
     for q in NOT_READ_NOT_ASKED:
         d = ask(q)
         if d and d["not_read"]:
@@ -1272,11 +1279,12 @@ def check_search(stored: dict, out: Path, mod) -> list[str]:
     for q in ["sunitnib", "brest cancer", "Avastin", "lamivudine hepatitis B", "whether aspirin works", "metformin",
               "liver failure", "insulin dependent diabetes", "Steri-Drape", "Sutent kidney cancer",
               "not bevacizumab for children", "sunitinib vegetables", "bevacizumab", "melonoma", "placebo", "dasatinib or imatinib",
-              "Has surgery been tried?", "sunitinib breast cancer failure"]:
+              "Has surgery been tried?", "sunitinib breast cancer failure", "transplantation", "NK cell"]:   # the last two mix
+              # tested and condition rows, so their rows carry labels (round 7)
         d, raw = ask(q), mod.answer("/search?q=" + quote(q))[2].decode("utf-8")
         page = html.unescape(raw)
         if d and ((d["did_you_mean"] and "Did you mean" not in page) or (d["other_names"] and "Also searched as:" not in page)
-                  or (d["not_on_record"] and "In no attempt's treatment or conditions:" not in page)
+                  or (d["not_on_record"] and "The search finds no attempt for:" not in page)
                   or (d["searched"] and "Searched for:" not in page)
                   or (d["set_aside"] and f"Set aside: {', '.join(dict.fromkeys(d['set_aside']))}." not in page)
                   or any(x not in page for x in d["not_read"])):

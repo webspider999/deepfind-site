@@ -238,7 +238,7 @@ cardiac surgery	found	17461		1	A-101
 anesthesia	found	08634		1	A-101
 colonoscopy	found	24251		1	A-101
 negative trials of bevacizumab	found	03687 04463 05239 06209 06791 07858		1	A-101
-bevacizumab negative	found	03687 04463 05239 06209 06791 07858		1	A-101
+bevacizumab negative	not_searched			1	A-101; the cut after A-107: a sign or 'with' beside a name is not read, so nothing is listed
 negative studies breast cancer	found	03202 04172 04463 06209 06791 07955 09313 10962 14551 15230 18431 19304		1	A-101
 Afinitor	yes	00680 03590 06597		1	A-101
 Lynparza	yes	22990		1	A-101
@@ -266,7 +266,7 @@ stem cell transplantation	yes	02038 06306		1	A-101
 lamivudine	none			1	A-101; round 7: no in-text or partial listing (the ship gate): none
 interferon beta-1a	yes	21729		1	A-101
 Interferon-ß-1a	yes	21729		1	A-101
-bevacizumab+	found	03687 04463 05239 06209 06791 07858		1	A-101
+bevacizumab+	not_searched			1	A-101; the cut after A-107: a sign or 'with' beside a name is not read, so nothing is listed
 ER-negative breast cancer	found	15230		1	A-101
 ado-trastuzumab	yes	19304		1	A-101
 temozolomide cancer	yes	09798 18140		1	A-101
@@ -274,7 +274,7 @@ bortezomib cancer	yes	00389 00583 06597		1	A-101
 rituximab cancer	yes	01068 08343		1	A-101
 healthy volunteers	some_words			1	A-101; round 5: in the trial's own words; round 7: no in-text listing, some_words
 low dose colchicine	some_words			1	A-101; round 7: no in-text or partial listing (the ship gate): some_words
-can I take colchicine after heart surgery	found	17461		1	A-101
+can I take colchicine after heart surgery	not_searched			1	A-101; the cut after A-106: a word the search does not read (after) lists nothing
 Tell me about sunitinib breast cancer trials	found	04172		1	A-101
 pediatric cancer	some_words			1	A-101
 melonoma	none			1	A-101
@@ -353,9 +353,9 @@ keytruda resistant germ cell cancer	yes	15327		1	A-102 (round 5: the answer read
 neither sorafenib nor sunitinib	some_words			1	A-102 (round 5: the answer read against the records)
 HbA1c reduction	none			1	A-102 (round 5: the answer read against the records); round 7: no in-text or partial listing (the ship gate)
 PD	none			1	A-102 (round 5: the answer read against the records)
-x x x x sunitinib	found	03784 04075 04172 08149 08731		1	A-102 (round 5: the answer read against the records)
+x x x x sunitinib	not_searched			1	A-102 (round 5: the answer read against the records); the cut after A-106: a word the search does not read (not on the reviewed list) lists nothing
 bevacizumab	yes	03687 04463 05239 06209 06791 07858		1	A-102 (round 5: the answer read against the records)
-sorafenib pretreated liver cancer	some_words			1	A-102 (round 5: the answer read against the records)
+sorafenib pretreated liver cancer	not_searched			1	A-102 (round 5: the answer read against the records); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 VELCADE Carcinoma	yes	00583		1	A-102 D7: a drug with the head of a condition its registry writes last; round 6: names only
 VELCADE Adenocarcinoma	yes	00583		1	A-102 D7: a drug with the head of a condition its registry writes last
 Carboplatin Carcinoma	yes	02814 03687 04560 08440		1	A-102 D7: a drug with the head of a condition its registry writes last
@@ -434,7 +434,7 @@ is dasatinib safe	found	05336 05433 07955 11447		2	A-103 battery: the round 6 an
 does ketamine work for depression	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 ketamine depression	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 colchicine atrial fibrillation	yes	17461		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
-colchicine after heart surgery	found	17461		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
+colchicine after heart surgery	not_searched			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); the cut after A-106: a word the search does not read (after) lists nothing
 Is colchicine effective for atrial fibrillation?	found	17461		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 Avastin	yes	03687 04463 05239 06209 06791 07858		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 Avastin breast cancer	yes	04463 06209 06791		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
@@ -590,7 +590,7 @@ pancreatic cancer	found	05433 10186 13484 13969 17073 21147 22990		2	A-103 batte
 colon cancer	found	01650 07858 13484 13872 16297 23669		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 rectal cancer	found	22505		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 ovarian cancer	found	01553 08440 15327		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
-platinum-resistant ovarian cancer	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); round 7: no in-text listing, some_words
+platinum-resistant ovarian cancer	not_searched			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); round 7: no in-text listing, some_words; the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 platinum sensitive ovarian cancer	found	08440		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 endometrial cancer	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 sarcoma	found	18237		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
@@ -711,20 +711,20 @@ schizophrenia	found	04269 12029 12126		2	A-103 battery: the round 6 answer (unch
 healthy	found	09022 14357 14648 17558 22893		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 veterans	none			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 ICU patients	none			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
-imatinib-resistant GIST	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); round 7: no in-text listing, some_words
+imatinib-resistant GIST	not_searched			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); round 7: no in-text listing, some_words; the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 imatinib refractory GIST	found	11156		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 imatinib resistant gastrointestinal stromal tumor	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); round 7: no in-text listing, some_words
 steroid-refractory ulcerative colitis	found	01941		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 steroid refractory GVHD	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 lamivudine-resistant hepatitis B	found	00486		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 lamivudine resistant HBV	found	00486		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
-sorafenib-experienced HCC	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
-previously treated ovarian cancer	found	01553 08440 15327		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
+sorafenib-experienced HCC	not_searched			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+previously treated ovarian cancer	not_searched			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
 treatment-naive	none			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); round 7: no in-text listing, none
 BCG-unresponsive bladder cancer	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 EGFR TKI resistant NSCLC	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 anti-PD-1 refractory melanoma	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
-ibrutinib-refractory CLL	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
+ibrutinib-refractory CLL	not_searched			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 relapsed refractory multiple myeloma	found	01456 02232 03881 05045 08537		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 relapsed or refractory AML	found	14939 16006 16976 17655 19983		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 refractory AML	found	14939 16006 16976 17655 19983		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
@@ -772,7 +772,7 @@ What happened when ketamine was given for sedation?	found	17752		2	A-103 battery
 Did sorafenib fail in breast cancer?	found	06209		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 Why was the TAK-875 trial stopped?	found	11835 12223 12320		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 Show me trials stopped because of liver toxicity	some_words			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
-I want to test colchicine after cardiac surgery - has it been done?	found	17461		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
+I want to test colchicine after cardiac surgery - has it been done?	not_searched			2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff); the cut after A-106: a word the search does not read (after) lists nothing
 Has dasatinib been tried in polycythemia vera?	yes	05336		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 Are there failed trials of nivolumab?	found	15909 17946 21147		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
 list all failed trials of pembrolizumab	found	15327 18431		2	A-103 battery: the round 6 answer (unchanged ones passed A-103; changed ones read in the round 6 diff)
@@ -1075,42 +1075,42 @@ stage 4 pancreatic cancer	found	05433		2	A-104 battery: the round 7 answer (A-10
 stage III melanoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 stage 3 colorectal cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 stage IIIC breast cancer	found	06791		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-bortezomib-refractory multiple myeloma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-bortezomib-resistant myeloma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+bortezomib-refractory multiple myeloma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+bortezomib-resistant myeloma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 bortezomib refractory myeloma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-lenalidomide-refractory multiple myeloma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-lenalidomide-refractory myeloma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-rituximab-refractory lymphoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-rituximab-resistant lymphoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-imatinib-resistant CML	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-imatinib-resistant chronic myeloid leukemia	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-dasatinib-resistant CML	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-nilotinib-resistant CML	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-temozolomide-refractory glioblastoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-temozolomide-resistant glioma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-trastuzumab-refractory breast cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-trastuzumab-resistant HER2-positive breast cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-sorafenib-refractory HCC	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-sorafenib-refractory liver cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-bevacizumab-refractory colorectal cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-bevacizumab-resistant glioblastoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-cisplatin-resistant lung cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+lenalidomide-refractory multiple myeloma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+lenalidomide-refractory myeloma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+rituximab-refractory lymphoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+rituximab-resistant lymphoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+imatinib-resistant CML	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+imatinib-resistant chronic myeloid leukemia	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+dasatinib-resistant CML	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+nilotinib-resistant CML	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+temozolomide-refractory glioblastoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+temozolomide-resistant glioma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+trastuzumab-refractory breast cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+trastuzumab-resistant HER2-positive breast cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+sorafenib-refractory HCC	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+sorafenib-refractory liver cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+bevacizumab-refractory colorectal cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+bevacizumab-resistant glioblastoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+cisplatin-resistant lung cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 platinum-refractory ovarian cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-docetaxel-refractory prostate cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+docetaxel-refractory prostate cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 steroid-refractory GVHD	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 steroid refractory ulcerative colitis	found	01941		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-ibrutinib-resistant mantle cell lymphoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-venetoclax-refractory AML	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-azacitidine-refractory MDS	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+ibrutinib-resistant mantle cell lymphoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+venetoclax-refractory AML	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+azacitidine-refractory MDS	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 hypomethylating agent refractory MDS	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-everolimus-resistant lymphoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-pembrolizumab-refractory melanoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-nivolumab-refractory lymphoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+everolimus-resistant lymphoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+pembrolizumab-refractory melanoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+nivolumab-refractory lymphoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 insulin-resistant diabetes	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 lamivudine-resistant HBV	found	00486		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 tenofovir-resistant hepatitis B	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-methotrexate-refractory rheumatoid arthritis	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-methotrexate-resistant rheumatoid arthritis	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+methotrexate-refractory rheumatoid arthritis	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+methotrexate-resistant rheumatoid arthritis	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 rheumatoid arthritis despite methotrexate	found	08828		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 temsirolimus	none			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 sirolimus	none			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
@@ -1330,7 +1330,7 @@ interleukin 2	yes	03202		2	A-104 battery: the round 7 answer (A-104 read the rou
 CIN 2	none			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 cervical intraepithelial neoplasia 2	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 long term covid	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-long-term colchicine	found	17461		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+long-term colchicine	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (not on the reviewed list) lists nothing
 colchicine 0.5 mg	found	17461		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 bevacizumab 15 mg/kg	found	03687 04463 05239 06209 06791 07858		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 ALL TRIALS FOR ALL	no_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
@@ -1392,7 +1392,7 @@ bevacizumab+paclitaxel	yes	06791		2	A-104 battery: the round 7 answer (A-104 rea
 sorafenib + bevacizumab	yes	06209 07858		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 carboplatin+paclitaxel	yes	02814		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 gemcitabine/cisplatin	yes	08149		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-first-line sorafenib	found	04560 06209 07276 07858 08246 10671		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+first-line sorafenib	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (not on the reviewed list) lists nothing
 second-line HCC	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 2nd line hepatocellular carcinoma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 third line myeloma	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
@@ -1401,14 +1401,14 @@ oestrogen receptor positive breast cancer	found	15230		2	A-104 battery: the roun
 coeliac disease	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 lymphomas	found	04948 05045 06597 08052 08343 13678 17946 18916 19498		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 transplantation	found	02038 06306 08052 09216		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated with sorafenib	no_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-after failure of imatinib	no_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-second-line after sorafenib	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+previously treated with sorafenib	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+after failure of imatinib	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
+second-line after sorafenib	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 post-sorafenib HCC	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-sorafenib-naive HCC	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+sorafenib-naive HCC	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-105: a question about prior treatment lists nothing (A-105-5)
 sorafenib compared with placebo	found	04560 06209 07276 07858 08246 10671		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 dasatinib versus imatinib	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-with or without bevacizumab	found	03687 04463 05239 06209 06791 07858		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+with or without bevacizumab	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-107: a sign or 'with' beside a name is not read, so nothing is listed
 bevacizumab 15mg/kg	found	03687 04463 05239 06209 06791 07858		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 simvastatin 40 mg	found	12805		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 colchicine 0.5mg twice daily	found	17461		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
@@ -1800,60 +1800,60 @@ primary colon cancer	some_words			2	A-104 battery: the round 7 answer (A-104 rea
 primary heart attack	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 primary high blood pressure	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 primary hair loss	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed kidney cancer	found	01747 02911 11059		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed skin cancer	found	01359 03590 09410 09798 10865 13096 17946 18916		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed brain cancer	found	06694 08731 09895 18140		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed brain tumor	found	06694 08731 09895 18140		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed blood cancer	found	00389 01068 01456 02232 02426 03881 04948 05045 06597 08052 08343 08537 13678 14939 16006 16976 17655 17946 18916 19110 19498 19983 23087 23184		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed lung disease	found	10380 20759 21341 21438 21632		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed liver disease	found	00486 03008 03493 05918 20856 21244 21535 22117 22214		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed heart disease	found	06985 12223 15036 15133 17461 18043		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed liver cancer	found	02717 06888 08246 10671		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed NHL	found	04948 05045 06597 08052 08343 13678 17946 18916 19498		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed inflammatory bowel disease	found	01941 02038 09507 16491		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed glioma	found	06694 08731 09895 18140		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed cancer	found	00389 00583 01068 01359 01456 01553 01650 01747 01844 02232 02426 02717 02814 02911 03202 03396 03590 03687 03784 03881 04075 04172 04463 04560 04657 04851 04948 05045 05239 05336 05433 05627 05724 06209 06597 06694 06791 06888 07276 07858 07955 08052 08149 08246 08343 08440 08537 08731 08925 09119 09313 09410 09798 09895 10186 10477 10671 10865 10962 11059 11156 11253 11447 11641 12514 12611 13096 13290 13484 13678 13872 13969 14551 14939 15230 15327 15715 15909 16006 16297 16879 16976 17073 17267 17364 17655 17946 18140 18237 18431 18625 18916 19110 19207 19304 19498 19789 19886 19983 20468 21147 22311 22505 22796 22990 23087 23184 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed tumor	found	01553 01650 01844 02814 02911 03202 03396 03687 04075 04172 04463 04560 04657 04851 05239 05433 05627 05724 06209 06791 07276 07858 07955 08052 08246 08440 08731 08925 09119 09313 09410 09895 10186 10477 10865 10962 11156 11253 11447 11641 12514 12611 13484 13872 13969 14551 15230 15327 15715 15909 16297 16879 17073 17267 17364 17946 18431 19207 19304 19789 19886 20468 21147 22311 22505 22796 23184 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed carcinoma	found	00583 01553 01650 01747 01844 02717 02814 02911 03202 03396 03687 03784 04075 04172 04463 04560 04657 04851 05239 05433 05724 06209 06791 06888 07276 07858 07955 08052 08149 08246 08440 08731 09119 09313 09410 10186 10477 10671 10865 10962 11059 11253 11447 11641 12514 12611 13096 13290 13484 13872 13969 14551 15230 15909 16297 17073 17364 18431 18625 19304 19789 19886 20468 21147 22311 22505 22796 22990 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed malignancy	found	01553 01650 01844 02814 02911 03202 03396 03687 04075 04172 04463 04560 04657 04851 05239 05433 05724 06209 06791 07276 07858 07955 08052 08246 08440 08731 09119 09313 09410 10186 10477 10865 10962 11253 11447 11641 12514 12611 13484 13872 13969 14551 14939 15230 15909 16297 17073 17267 17364 18431 19110 19304 19789 19886 20468 21147 22311 22505 22796 23184 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed CTCL	found	17946 18916		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed SLE	found	05821 11544		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed non-Hodgkin lymphoma	found	04948 05045 06597 08052 08343 13678 17946 18916 19498		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+newly diagnosed kidney cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed skin cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed brain cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed brain tumor	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed blood cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed lung disease	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed liver disease	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed heart disease	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed liver cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed NHL	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed inflammatory bowel disease	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed glioma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed tumor	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed carcinoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed malignancy	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed CTCL	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed SLE	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed non-Hodgkin lymphoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
 newly diagnosed liver damage	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed kidney failure	found	10768 11738		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed renal failure	found	10768 11738		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed bowel cancer	found	01650 07858 13484 13872 16297 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed colon cancer	found	01650 07858 13484 13872 16297 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+newly diagnosed kidney failure	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed renal failure	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed bowel cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed colon cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
 newly diagnosed heart attack	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed high blood pressure	found	06985 10380		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-newly diagnosed hair loss	found	16103 18819		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated kidney cancer	found	01747 02911 11059		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated skin cancer	found	01359 03590 09410 09798 10865 13096 17946 18916		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated brain cancer	found	06694 08731 09895 18140		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated brain tumor	found	06694 08731 09895 18140		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated blood cancer	found	00389 01068 01456 02232 02426 03881 04948 05045 06597 08052 08343 08537 13678 14939 16006 16976 17655 17946 18916 19110 19498 19983 23087 23184		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated lung disease	found	10380 20759 21341 21438 21632		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated liver disease	found	00486 03008 03493 05918 20856 21244 21535 22117 22214		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated heart disease	found	06985 12223 15036 15133 17461 18043		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated liver cancer	found	02717 06888 08246 10671		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated NHL	found	04948 05045 06597 08052 08343 13678 17946 18916 19498		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated inflammatory bowel disease	found	01941 02038 09507 16491		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated glioma	found	06694 08731 09895 18140		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated cancer	found	00389 00583 01068 01359 01456 01553 01650 01747 01844 02232 02426 02717 02814 02911 03202 03396 03590 03687 03784 03881 04075 04172 04463 04560 04657 04851 04948 05045 05239 05336 05433 05627 05724 06209 06597 06694 06791 06888 07276 07858 07955 08052 08149 08246 08343 08440 08537 08731 08925 09119 09313 09410 09798 09895 10186 10477 10671 10865 10962 11059 11156 11253 11447 11641 12514 12611 13096 13290 13484 13678 13872 13969 14551 14939 15230 15327 15715 15909 16006 16297 16879 16976 17073 17267 17364 17655 17946 18140 18237 18431 18625 18916 19110 19207 19304 19498 19789 19886 19983 20468 21147 22311 22505 22796 22990 23087 23184 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated tumor	found	01553 01650 01844 02814 02911 03202 03396 03687 04075 04172 04463 04560 04657 04851 05239 05433 05627 05724 06209 06791 07276 07858 07955 08052 08246 08440 08731 08925 09119 09313 09410 09895 10186 10477 10865 10962 11156 11253 11447 11641 12514 12611 13484 13872 13969 14551 15230 15327 15715 15909 16297 16879 17073 17267 17364 17946 18431 19207 19304 19789 19886 20468 21147 22311 22505 22796 23184 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated carcinoma	found	00583 01553 01650 01747 01844 02717 02814 02911 03202 03396 03687 03784 04075 04172 04463 04560 04657 04851 05239 05433 05724 06209 06791 06888 07276 07858 07955 08052 08149 08246 08440 08731 09119 09313 09410 10186 10477 10671 10865 10962 11059 11253 11447 11641 12514 12611 13096 13290 13484 13872 13969 14551 15230 15909 16297 17073 17364 18431 18625 19304 19789 19886 20468 21147 22311 22505 22796 22990 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated malignancy	found	01553 01650 01844 02814 02911 03202 03396 03687 04075 04172 04463 04560 04657 04851 05239 05433 05724 06209 06791 07276 07858 07955 08052 08246 08440 08731 09119 09313 09410 10186 10477 10865 10962 11253 11447 11641 12514 12611 13484 13872 13969 14551 14939 15230 15909 16297 17073 17267 17364 18431 19110 19304 19789 19886 20468 21147 22311 22505 22796 23184 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated CTCL	found	17946 18916		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated SLE	found	05821 11544		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated non-Hodgkin lymphoma	found	04948 05045 06597 08052 08343 13678 17946 18916 19498		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+newly diagnosed high blood pressure	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+newly diagnosed hair loss	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (newly diagnosed) lists nothing
+previously treated kidney cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated skin cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated brain cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated brain tumor	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated blood cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated lung disease	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated liver disease	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated heart disease	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated liver cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated NHL	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated inflammatory bowel disease	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated glioma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated tumor	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated carcinoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated malignancy	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated CTCL	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated SLE	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated non-Hodgkin lymphoma	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
 previously treated liver damage	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated kidney failure	found	10768 11738		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated renal failure	found	10768 11738		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated bowel cancer	found	01650 07858 13484 13872 16297 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated colon cancer	found	01650 07858 13484 13872 16297 23669		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+previously treated kidney failure	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated renal failure	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated bowel cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated colon cancer	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
 previously treated heart attack	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated high blood pressure	found	06985 10380		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
-previously treated hair loss	found	16103 18819		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+previously treated high blood pressure	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
+previously treated hair loss	not_searched			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff); the cut after A-106: a word the search does not read (previously treated) lists nothing
 progressive kidney cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 progressive skin cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 progressive brain cancer	found	09895		2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
@@ -1908,3 +1908,40 @@ early colon cancer	some_words			2	A-104 battery: the round 7 answer (A-104 read 
 early heart attack	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 early high blood pressure	some_words			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
 early hair loss	none			2	A-104 battery: the round 7 answer (A-104 read the round 6 answers; what changed in what is matched read in the round 7 diff)
+has house been tried	none			2	round 7 own check (X121): 14745's "made in-house" is one word, never "house"
+Has house failed?	none			2	round 7 own check (X121): 14745's "made in-house" is one word, never "house"
+house Venous Occlusion	some_words			2	round 7 own check (X121): 14745's "made in-house" is one word, never "house"
+previously treated with carboplatin and paclitaxel	not_searched			2	the cut after A-105 (read off the records)
+HCC after sorafenib	not_searched			2	the cut after A-105 (read off the records)
+after sorafenib	not_searched			2	the cut after A-105 (read off the records)
+patients who failed imatinib	not_searched			2	the cut after A-105 (read off the records)
+refractory to lenalidomide and bortezomib	not_searched			2	the cut after A-105 (read off the records)
+previously treated with imatinib and dasatinib	not_searched			2	the cut after A-105 (read off the records)
+noscapine Refractory Multiple Myeloma	yes	08537		2	the cut after A-105 (read off the records)
+vorinostat renal cell carcinoma	some_words			2	the cut after A-105 (read off the records)
+has vorinostat been tried in renal cell carcinoma	some_words			2	the cut after A-105 (read off the records)
+cscc	none			2	the cut after A-105 (read off the records)
+occlusion	found	14745		2	the cut after A-105 (read off the records)
+HCC following sorafenib	not_searched			2	the cut after A-106 (A-106's own questions, read off the records)
+HCC who stopped sorafenib	not_searched			2	the cut after A-106 (A-106's own questions, read off the records)
+breast cancer previously given bevacizumab	not_searched			2	the cut after A-106 (A-106's own questions, read off the records)
+HCC beyond sorafenib	not_searched			2	the cut after A-106 (A-106's own questions, read off the records)
+bevacizumab trials stopped early	found				the cut after A-106 (A-106's own questions, read off the records)
+Ascites Due to Cirrhosis of the Liver	found	03008		1	the cut after A-106 (A-106's own questions, read off the records)
+bevacizumab breast	some_words			2	the cut after A-106 (A-106's own questions, read off the records)
+HCC patients who had been treated with sorafenib	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+HCC with sorafenib failure	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+patients who failed with sorafenib	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+patients that failed sorafenib	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+bevacizumab for breast cancer patients who had been treated with paclitaxel	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+ALK positive anaplastic large cell lymphoma	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+ALK-positive anaplastic large cell lymphoma nivolumab	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+androgen receptor negative breast cancer	some_words			2	the cut after A-107 (A-107's own questions, read off the records)
+BCL-2 negative peripheral T cell lymphoma venetoclax	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+bevacizumab risk	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+breast cancer risk	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+sorafenib-failure HCC	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+controlled type 2 diabetes	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+drugs that reduce sorafenib toxicity	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+bevacizumab against sorafenib in breast cancer	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
+successful trials of sorafenib in HCC	not_searched			2	the cut after A-107 (A-107's own questions, read off the records)
