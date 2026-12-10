@@ -336,5 +336,19 @@ def test_a_misspelling_offers_what_was_meant(typo, want):
     # L-10dec-6: one wrong letter and the search found nothing; it lists nothing as typed and offers the question
     d = build.SEARCH.answer_data(typo)
     assert not d["listed"] and want in [s["question"] for s in d["did_you_mean"]]
+    assert d["did_you_mean_note"] == build.SEARCH.SPELL_NOTE        # A119-2: said where it is shown that these are other names
     for s in d["did_you_mean"]:
         assert build.SEARCH.answer_data(s["question"])["headlines"] == s["headlines"]
+
+
+@pytest.mark.parametrize("q", ["cisplatin dose", "metformin in dogs", "sorafenib every day"])
+def test_a_content_word_is_never_offered_as_a_question_word(q):
+    # A119-3: "dose" offered as "does" dropped what was typed
+    for s in build.SEARCH.answer_data(q)["did_you_mean"]:
+        assert not set(build.SEARCH.key(s["question"])) & {"does", "ever"}, s["question"]
+
+
+def test_leaving_any_page_in_the_card_gives_the_front_door_its_address_back():
+    # A119-1: the address stayed on /names, /api, /bulk after their card was closed; a reload landed on the plain page
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    assert "location.pathname !== '/')) history.replaceState(null, '', '/')" in js

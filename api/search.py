@@ -80,12 +80,15 @@ def rules() -> list[tuple[str, str]]:
                 "and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in "
                 "full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not "
                 "sent, and the answer says which words were not read."),
-        ("spelling", "When it lists nothing, it tries each word it did not read against the words of the names and the "
-                     "list above: a word one letter away (two, for a word of seven letters or more), a letter left out, "
-                     "added, changed, or two neighbouring letters swapped; or, for three letters or more, the start of a "
-                     "longer word. Each question that then lists attempts is offered under \u201cDid you mean\u201d, "
-                     "with what it would list, at most five. It lists nothing for the question as typed, and never reads "
-                     "one word as another without saying so."),
+        ("spelling", "When it lists nothing and at most " + str(MAX_UNREAD) + " words were not read, it tries each of "
+                     "them against the words of the names: for a word of four to six letters, a word one letter away; "
+                     "for seven or more, two (a letter left out, added or changed, or two neighbouring letters "
+                     "swapped); and for three letters or more, the start of a longer word. A word of five letters or "
+                     "more may also be one of the words in the list above with a letter changed or two neighbours "
+                     "swapped. It tries the " + str(MAX_SPELLINGS) + " nearest of each word's spellings, and offers "
+                     "each question that then lists attempts under \u201cDid you mean\u201d, at most "
+                     + str(MAX_SUGGESTIONS) + ", with what each would list and this note: \u201c" + SPELL_NOTE
+                     + "\u201d It lists nothing for the question as typed."),
         ("cut", f"Only the first {MAX_CHARS} characters of a question are read."),
         ("index", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."),
     ]
@@ -262,6 +265,10 @@ def near(words: list, exclude: set = frozenset()) -> list[int]:
 
 
 MAX_SUGGESTIONS = 5
+MAX_UNREAD = 3
+MAX_SPELLINGS = 4
+SPELL_NOTE = ("DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, "
+              "which may not be what was meant.")
 
 
 def _osa(a: str, b: str, limit: int) -> int:
@@ -291,15 +298,19 @@ def spellings(word: str) -> list[str]:
         return []
     limit = 0 if len(word) < 4 else 1 if len(word) < 7 else 2
     found = []
-    for v in list(WORD_NAMES) + list(QUESTION_WORDS):
+    for v in list(WORD_NAMES) + [q for q in QUESTION_WORDS if q not in WORD_NAMES]:
         if v == word or len(v) < 2:
             continue
+        if v not in WORD_NAMES and (len(word) < 5 or len(v) != len(word)):
+            continue        # a question word only for a slip of the same length ("tride"), never "dose" as "does" (A119-3)
         d = _osa(word, v, limit) if limit else limit + 1
+        if v not in WORD_NAMES and d > 1:
+            continue
         if d <= limit:
             found.append((d, -_weight(v), v))
         elif v.startswith(word) and len(v) > len(word):
             found.append((limit + 1, -_weight(v), v))
-    return [v for _, _, v in sorted(set(found))][:4]
+    return [v for _, _, v in sorted(set(found))][:MAX_SPELLINGS]
 
 
 def did_you_mean(question: str, toks: list) -> list[dict]:
@@ -312,7 +323,7 @@ def did_you_mean(question: str, toks: list) -> list[dict]:
         alts = spellings(w)
         if alts:
             slots.append((raw, alts))
-    if not slots or len(slots) > 3:
+    if not slots or len(slots) > MAX_UNREAD:
         return []
     out, seen = [], set()
     for combo in itertools.product(*(alts for _, alts in slots)):
@@ -373,6 +384,7 @@ def answer_data(question: str, r: dict | None = None) -> dict:
         "why_none": None,
         "attempts": attempts,
         "did_you_mean": r["did_you_mean"],
+        "did_you_mean_note": SPELL_NOTE if r["did_you_mean"] else None,
         "names_with_these_words": [{"name": NAMES[n]["name"], "kind": KIND_WORDS[NAMES[n]["kind"]],
                                     "attempts": len(NAMES[n]["ids"]),
                                     "search": "https://deepfind.com/search?q=" + quote(NAMES[n]["name"]),
@@ -417,7 +429,7 @@ def body(d: dict) -> str:
     elif d["question"].strip():
         out.append('<div class="answer" role="status"><b>No attempt is listed.</b><p>' + _e(d["why_none"]) + "</p></div>")
     if d["did_you_mean"]:
-        out.append('<h2>Did you mean</h2><ul class="plain">'
+        out.append(f'<h2>Did you mean</h2><p class="hint">{_e(SPELL_NOTE)}</p><ul class="plain">'
                    + "".join(f'<li><a href="{_e(s["search"][len("https://deepfind.com"):])}">{_e(s["question"])}</a> '
                              f'<span class="meta">{_e(" ".join(s["headlines"]))}</span></li>' for s in d["did_you_mean"])
                    + "</ul>")

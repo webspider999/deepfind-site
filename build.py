@@ -561,7 +561,8 @@ def build(store: Path, out: Path) -> dict:
     # /: the front door (Kelp, the ocean, the sheet) drawn over the plain home page, whose words stay in its HTML (D4)
     (out / "index.html").write_text(frontdoor.page(plain_home, guide.sheet(gparts),
                                                    guide.kelp_items(gparts, [k for k, _ in SEARCH.rules()]),
-                                                   SEARCH_EXAMPLES, [i for i, _, _ in gparts]), encoding="utf-8")
+                                                   [q for q in SEARCH_EXAMPLES if SEARCH.answer_data(q)["listed"]],
+                                                   [i for i, _, _ in gparts]), encoding="utf-8")
     if os.environ.get("DEEPFIND_LIGHT") != "1":               # Kelp's frames and their timings (the prototype's files),
         for d in ("s", "clips"):                              # 15 MB: the tests build hundreds of sites without them
             shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
@@ -621,7 +622,8 @@ def guide_sources(records: list, held: str) -> dict:
         "read_whole": "Read the whole record, not only its first line.",
         "library": f"Every record DeepFind has issued: {held}.", "library_line": LIBRARY_LINE, "stars": LIBRARY_STARS,
         "counts_line": COUNTS_LINE,
-        "known": guide.sentence_with(verdicts(records), "known-problems.json").replace("`", ""),
+        "known": next((x for k, x in holdings_blocks(records) if k == "p" and x.startswith("Reviews since")),
+                      guide.sentence_with(verdicts(records), "known-problems.json").replace("`", "")),
         "licence": FOOTER_LICENCE, "cite_exactly": CITE_EXACTLY, "api_lede": API_LEDE, "programs": FOOTER_PROGRAMS,
     }
 

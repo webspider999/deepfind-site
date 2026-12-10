@@ -62,7 +62,7 @@ const KelpHelp = typeof document !== "undefined" && document.getElementById("kh"
     if (others.length) box.append(all);
   }
   function rest(){ return page.filter(id => !asked.has(id) && here(BY[id])).concat(E.filter(here).map(e => e.id).filter(id => !page.includes(id) && !asked.has(id))).slice(0, 6); }
-  function answer(e){ asked.add(e.id); say(answerHTML(e), "k"); chips(rest()); }
+  function answer(e){ asked.add(e.id); say(answerHTML(e), "k"); chips(rest()); const l = log(); toAsked(l, l.lastElementChild); }
   function ask(text){
     const t = text.trim(); if (!t) return;
     say(esc(t), "u");
@@ -253,6 +253,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     var dym = (lastData && lastData.did_you_mean) || [];
     if (dym.length) {
       list.appendChild(el('li', 'ghead', 'Did you mean'));
+      if (lastData.did_you_mean_note) list.appendChild(el('li', 'gnote', lastData.did_you_mean_note));
       dym.forEach(function (s) {
         var li = el('li', 'near'), b = el('button'), l = el('span'); b.type = 'button';
         l.appendChild(el('span', 'c', s.question)); l.appendChild(el('span', 'o', s.headlines.join(' '))); b.appendChild(l);
@@ -333,7 +334,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
 
     var pg = $('page'); if (still) { pg.hidden = true; flowOff(); } else { pg.classList.add('out'); setTimeout(function () { if (here) return; pg.hidden = true; pg.classList.remove('out'); if (!here || !here.flow) flowOff(); }, 190); }
     try { if (fl && /^#\/(add|claim|cosign)\//.test(location.hash)) history.replaceState({ app: fl }, '', '#/' + fl); } catch (e) {}
-    try { if (location.hash.indexOf('#/r/') === 0 || /^\/r\//.test(location.pathname)) history.replaceState(null, '', '/'); } catch (e) {}
+    try { if (!fl && (location.hash.indexOf('#/r/') === 0 || location.pathname !== '/')) history.replaceState(null, '', '/'); } catch (e) {}   // any page closed: the address is the front door's again (L-10dec-8)
     var back = how === 'back' && state === 'hold', done = false, t0 = performance.now(), wait = still ? 0 : 200;
     function reveal() {
       if (done) return; var left = wait - (performance.now() - t0); if (left > 4) { setTimeout(reveal, left); return; }
@@ -810,7 +811,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (!all && ids.length > 5) { var m = el('button', '', 'Every question I can answer'); m.type = 'button'; m.addEventListener('click', function () { fchips(c, true); }); box.appendChild(m); }
     if (c.kind === 'home') { var g = el('button', '', 'Read the guide'); g.type = 'button'; g.addEventListener('click', function () { route('guide'); }); box.appendChild(g); }
   }
-  function fanswer(e) { asked[e.id] = 1; pmsgHTML('k', KA.answerHTML(e)); var c = chatCtx(); if (c) fchips(c); }
+  function fanswer(e) { asked[e.id] = 1; var m = pmsgHTML('k', KA.answerHTML(e)); var c = chatCtx(); if (c) fchips(c); toAsked($('plog'), m); }   // again once the chips are drawn (A119-5)
   function fask(q) {
     var c = chatCtx(); if (!c) return; var t = q.trim(); if (!t) return;
     pmsg('u', t);
