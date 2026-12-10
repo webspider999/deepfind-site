@@ -21,11 +21,13 @@ HERE = Path(__file__).resolve().parent / "static" / "frontdoor"
 LAYERS = ("#water", "#brand", "#sitenav", "#view", "#chat", "#page", "#sheet", "#load")
 
 LIVE_CSS = """
+html.js body{font-size:16px;line-height:normal}
+#foot:empty{display:none}
 html.js .plainhome{display:none}
 html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display:none!important}
-#list li.ghead{list-style:none;margin:16px 0 4px;padding:0 2px;font-size:12px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;font-weight:650;color:#5d6781}
+#list li.ghead{list-style:none;margin:16px 0 4px;padding:0 26px;font-size:12px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;font-weight:650;color:#5d6781}
 #list li.ghead:first-child{margin-top:4px}
-#list li.gnote{list-style:none;margin:0 0 6px;padding:0 2px;font-size:13.5px;line-height:1.45;color:#5d6781}
+#list li.gnote{list-style:none;margin:0 0 6px;padding:0 26px;font-size:13.5px;line-height:1.45;color:#5d6781}
 #foot a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
 #ah{text-transform:none;letter-spacing:0}
 #list button > span:first-child .flag{display:inline-block;margin-top:8px;font-size:12.5px;line-height:1.3;font-weight:600;color:#2441a8;background:#e9eefc;padding:4px 10px;border-radius:12px}

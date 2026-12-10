@@ -2147,8 +2147,9 @@ def site_text(store: Path, out: Path) -> str:
             t = re.sub(r"(?:<url><loc>https://deepfind\.com/r/DF\d{12}</loc><lastmod>[0-9-]+</lastmod></url>\n?)+",
                        "<RECORD-URLS>\n", t)
             # a count only where it counts something (check() holds those numbers to the store's)
+            # and the holdings' parts laid out for people ("How the 240 were chosen", "66 have been corrected"; L-10dec-4)
             t = re.sub(r"(?<![\w.,])[\d,]+(?= (?:so far|issued records|issued DeepFind records|records|clinical trials|"
-                       r"stopped trials|trials|attempts|replications)\b)", "<N>", t)
+                       r"stopped trials|trials|attempts|replications|were|have been|of the records)\b)", "<N>", t)
             t = re.sub(r"\b\d+\.\d MB\b", "<SIZE> MB", t)
         t = re.sub(r"\bDF\d{12}\b", "<ID>", t)
         t = re.sub(r"\b[0-9a-f]{40,64}\b", "<HEX>", t)

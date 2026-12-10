@@ -32,7 +32,7 @@ WITHDRAWN = [
     "A record that should not have been a record is withdrawn: a duplicate, a claim that misstated what was tested, "
     "something that is not a failed attempt, or a source that was itself withdrawn.",
     "Its page stays, marked withdrawn, and says why and what to use instead, so a citation to it still leads somewhere. "
-    "A withdrawn record is never counted or listed in an answer or the library.",
+    "A withdrawn record is never counted or listed in an answer, nor in the library but for its list of withdrawn records.",
 ]
 NONE_YET = "None has been withdrawn so far."
 

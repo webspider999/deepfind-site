@@ -149,8 +149,8 @@ CODE = [
      "'NCT00023881' answers 200"),
     # the port of the design's bar, Menu, footer, /bulk and /where-to-publish (6 Dec 2026): a page listed that does not
     # exist, a page that loses its Menu, and a list of journals left past its recheck
-    ("D44", "L-page-46", lambda d: edit(d / "sitenav.py", '("Every name the search reads", "/names"), ("Guide", "/guide")]),',
-        '("Every name the search reads", "/names"), ("Guide", "/guide"), ("Privacy", "/privacy")]),'),
+    ("D44", "L-page-46", lambda d: edit(d / "sitenav.py", '("Guide", "/guide")]),',
+        '("Guide", "/guide"), ("Privacy", "/privacy")]),'),
      "which this site does not serve"),
     ("D45", "L-page-46", lambda d: edit(d / "render.py", "{sitenav.menu()}\n</body>", "</body>"), "Menu panels"),
     ("D46", "L-page-46", lambda d: edit(d / "publish.py", "CHECKED = datetime.date(2026, 12, 3)", "CHECKED = datetime.date(2026, 5, 1)"),

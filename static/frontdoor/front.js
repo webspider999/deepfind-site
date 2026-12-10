@@ -428,7 +428,16 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     e.preventDefault(); var q = $('pa').value.trim(); if (!q) return; $('pa').value = ''; pask(q);
   });
   $('pnew').addEventListener('click', function () { if (here || KC.ctx) greet(); $('pa').focus({ preventScroll: true }); });
-  window.addEventListener('popstate', function () { if (KC.ctx) { fchat(false); return; } if (here && fromStatic) { goBackStatic(); return; } if (here) leave('back'); else if (appOn && state === 'hold' && !/^#\/(add|claim|cosign)$/.test(location.hash)) putAway(); });
+  window.addEventListener('popstate', function () { if (KC.ctx) { fchat(false); return; } if (here && fromStatic) { goBackStatic(); return; } if (here) leave('back'); else if (location.pathname !== '/') reopen(location.pathname); else if (appOn && state === 'hold' && !/^#\/(add|claim|cosign)$/.test(location.hash)) putAway(); });
+  // the browser's Back or Forward to a page's address with nothing open: the front door opens that page, as a link would
+  // (A121-3); while Kelp is busy, the address goes back to the front door's own
+  function reopen(pth) {
+    if (busy) { try { history.replaceState(null, '', '/'); } catch (e) {} return; }
+    var sf = staticFor(pth), m = pth.match(/DF\d{12}/);
+    if (/^\/(r|library)\/?$/.test(pth)) { try { history.replaceState(null, '', '/'); } catch (e) {} route('library'); return; }
+    if (sf) { openStatic(sf[0], sf[1], sf[2], null, 'back', /\/v\d+$/.test(pth) || !m ? null : { id: m[0] }); return; }
+    openStatic(pth, 'page', [], null, 'back');
+  }
   document.addEventListener('keydown', function (e) { if ($('dmenu') && $('dmenu').matches(':popover-open')) return;
     if (here && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey && !e.altKey) { step(e.key === 'ArrowLeft' ? -1 : 1); return; }
     if (e.key === 'Escape' && KC.ctx) { fchat(false); return; }
@@ -706,7 +715,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     ['Kinds of failure', 'Every kind of failure the record format has. Press one to list its records.', function (r) { return r.failure_type; }, Object.keys(KIND), null, KIND],
     ['Confidence', 'Who stands behind a record, from 1 to 5. Press a tier to list its records.', function (r) { return r.confidence_tier; }, Object.keys(TIER).sort(function (a, b) { return RANK[b] - RANK[a]; }), null, TIER],
     ['Sources', 'Where the records came from. Press a source to list its records.', function (r) { return r.source.name; }, null, null],
-    ['Withdrawn', 'Records that should not have been records: duplicates, claims that misstated what was tested, and anything removed at a depositor\'s request. Each keeps its page and says why, so a citation to it still leads somewhere. None is counted in an answer or in the library\'s other parts.', null, null, null]
+    ['Withdrawn', 'Records that should not have been records: duplicates, claims that misstated what was tested, and records of sources that were themselves withdrawn. Each keeps its page and says why, so a citation to it still leads somewhere. None is counted in an answer or in the library\'s other parts.', null, null, null]
   ];
   function recs(n) { return n.toLocaleString('en') + (n === 1 ? ' record' : ' records'); }
   function browseList(label, hits) {                      // a tile's records, on the sheet, with a way back to the tiles
@@ -870,7 +879,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   function fchips(c, all) {
     var box = $('pchips'); box.textContent = '';
     if (!all && c.kind === 'static' && here && here.scope === 'record' && KA.BY['rq-happened']) {
-      RECCHIPS.concat(KA.BY.knownhere ? ['knownhere'] : []).filter(function (id) { return KA.BY[id]; }).forEach(function (id) { var b = el('button', '', KA.BY[id].q); b.type = 'button'; b.addEventListener('click', function () { pmsg('u', KA.BY[id].q); fanswer(KA.BY[id]); }); box.appendChild(b); });
+      RECCHIPS.concat(KA.BY.knownhere ? ['knownhere'] : [], KA.BY.changed ? ['changed'] : []).filter(function (id) { return KA.BY[id]; }).forEach(function (id) { var b = el('button', '', KA.BY[id].q); b.type = 'button'; b.addEventListener('click', function () { var qq = KA.BY[id].q; pmsg('u', qq); fanswer(KA.BY[id]); Array.prototype.forEach.call($('pchips').children, function (x) { if (x.textContent === qq) x.focus({ preventScroll: true }); }); }); box.appendChild(b); });
       return;
     }
     var ids = (all ? KA.E.map(function (e) { return e.id; }) : c.page.concat(KA.E.map(function (e) { return e.id; })))
@@ -888,7 +897,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (/\b(who|what) are you\b/i.test(t)) { fanswer(KA.BY.kelp); return; }
     var own = here && here.scope === 'record' && RECASK.filter(function (q) { return q[1].toLowerCase() === t.toLowerCase() && KA.BY[q[0]]; })[0];
     if (own) { fanswer(KA.BY[own[0]]); return; }
-    if (here && here.scope === 'record' && KA.BY['rq-happened'] && !RECASK.some(function (q) { return q[1].toLowerCase() === t.toLowerCase(); }) && ADVICE_Q.test(t) && !/instead|alternativ|advice|advise|recommend|ignor/i.test(t)) { recLight(null); psay(recAdvice()); return; }
+    if (here && here.scope === 'record' && KA.BY['rq-happened'] && !RECASK.some(function (q) { return q[1].toLowerCase() === t.toLowerCase(); }) && ADVICE_Q.test(t) && !/instead|alternativ|advice|advise|recommend|ignor/i.test(t)) { recLight(null); var adv = recAdvice(), am = pmsgHTML('k', adv.map(function (x) { return '<p style="margin:0 0 .35rem">' + KA.esc(x) + '</p>'; }).join('') + '<span class="from">From this record</span>'); toAsked($('plog'), am); return; }
     var r = KA.rank(t, c.scope, c.page);
     if (!r.length || r[0][1] < 3) {
       psay('I could not match that to a question I can answer, and I answer only from DeepFind\'s guide and the page that is open, so I won\'t guess. These are questions I can answer here.');
@@ -1031,6 +1040,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       if (appOn) return 'Back to ' + APPNAME[appOn];
       if (guideAt >= 100) return 'Back to the library';
       if (guideAt >= 0) return 'Back to the guide';
+      if (listFrom === 'browse') return lastHits.length > 1 ? 'Back to all ' + lastHits.length + ' records' : 'Back to the record list';
       return lastHits.length > 1 ? 'Back to all ' + lastHits.length + ' results' : 'Back to the result';
     }
     return 'Back to DeepFind';
@@ -1120,6 +1130,13 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     });
     return out;
   }
+  function recNotes(m) {                                  // the page's own top notes, as lines under an answer
+    var out = [];
+    var cn = m.querySelector('.note.corrected');
+    if (m.querySelector('.note.old') || (cn && /^\s*An earlier version/.test(cn.textContent))) out.push('This is an earlier version of the record, corrected since; the current version is at its plain address. Ask me what changed.');
+    if (m.querySelector('.note.known')) out.push('This record has a known problem, noted at the top of its page: ask me what it is.');
+    return out;
+  }
   function recQs(m, kn, add) {
     RECASK.forEach(function (q) {
       var rows = recRows(m, q[3]); if (!rows.length) return;
@@ -1127,7 +1144,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       var rid = (here && here.file || '').match(/DF\d{12}/), fr = rid && FACTS.recs[rid[0]];
       if (q[0] === 'rq-counts' && fr && fr[5] === 'review') a.push('Reviews since it was issued found that this answer is or may be unclear, not yes: ask me what the known problem is, or read the note at the top of the page.');
       if (q[0] === 'rq-counts') a.push('One attempt does not settle a question.');
-      if (kn && !(q[0] === 'rq-counts' && fr && fr[5] === 'review')) a.push('This record has a known problem, noted at the top of its page: ask me what it is.');
+      recNotes(m).forEach(function (x) { if (!(q[0] === 'rq-counts' && fr && fr[5] === 'review' && /known problem/.test(x))) a.push(x); });
       add(q[0], q[1], q[2], a); KA.BY[q[0]].from = 'From this record'; KA.BY[q[0]].lit = q[3];
     });
   }
@@ -1139,11 +1156,15 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   // Kelp never answers whether something is safe or what someone should do (the design's ADVICE_Q, check of v146, issue 6)
   var ADVICE_Q = /\b(safe|safely|safety|unsafe|danger\w*|harm\w*|risk\w*|side effects?)\b|\bshould (i|we|you|my|they|he|she)\b|\bcan (i|we) (take|use|give|try)\b|\bmy (patient|patients|child|kid|son|daughter|baby|mother|father|mum|mom|dad|wife|husband|partner|doctor|client)\b|\b(dose|dosage|dosing|prescri\w*)\b/i;
   function recAdvice() {
-    var sr = $('sp').shadowRoot || $('sp'), main = sr.querySelector('main') || sr, k = recRows(main, [['', 'Kind of failure']])[0], f = recRows(main, [['Subject', 'Field']])[0], res = recRows(main, [['What happened', 'Result']])[0];
-    var harm = k && /Safety and Side Effects/.test(k[1]) ? 'It was stopped for safety or side effects (' + k[1].replace(/^[^:]*:\s*/, '') + ').'
-      : k && k[1].indexOf(KIND.opposite_result) === 0 ? 'The record\'s kind of failure: ' + k[1] + (res ? ' ' + res[1].replace(/([^.!?…"”)])$/, '$1.') : '') : 'It does not report harm, which does not mean there was none.';
-    return 'I cannot tell you whether something is safe, or what anyone should do: this record reports what happened in one study, and it is not advice for any person. On harm, the record says this. ' + harm + (f && /^Medicine/.test(f[1]) ? ' A decision about a patient is for their clinician.' : '');
+    var sr = $('sp').shadowRoot || $('sp'), main = sr.querySelector('main') || sr, k = recRows(main, [['', 'Kind of failure']])[0],
+        f = recRows(main, [['Subject', 'Field']])[0], res = recRows(main, [['What happened', 'Result']])[0];
+    var out = ['I cannot tell you whether something is safe, or what anyone should do: this record reports what happened in one study, and it is not advice for any person. On harm and side effects, read what the record says:'];
+    if (k) out.push('Kind of failure: ' + k[1].replace(/([^.!?…"”)])$/, '$1.'));
+    if (res) out.push('What happened: ' + res[1].replace(/([^.!?…"”)])$/, '$1.'));
+    if (f && /^Medicine/.test(f[1])) out.push('A decision about a patient is for their clinician.');
+    return out.concat(recNotes(main));
   }
+
   function openStatic(file, scope, ids, prev, how, rec) {
     if (busy) return;
     if (KC.ctx) fchat(false, true);
