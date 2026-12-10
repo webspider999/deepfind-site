@@ -387,3 +387,34 @@ def test_the_corrections_page_counts_and_shows_real_corrections(site):
         assert gone not in t, gone
     w = (site / "withdrawn.html").read_text(encoding="utf-8")
     assert corrections.NONE_YET in w and corrections.NONE_YET in t
+
+
+# The ride-along items of A-121 (10 Dec, after `ffd6231`)
+
+def _fact_q():
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    body = js[js.index("function FACT_Q(t) {"):]
+    body = body[:body.index("\n")]
+    stop, person = re.findall(r"/(\\b.*?)/i\.test\(t\)", body)
+    return lambda q: bool(re.search(stop, q, re.I)) and not re.search(person, q, re.I)
+
+
+def test_a_question_about_the_stop_gets_the_records_stop_not_the_advice_reply():
+    # A-121 (wording): "Was it stopped because of side effects?" on DF000000022020 got "I cannot tell you whether
+    # something is safe"; it asks what the record says, so the page's stop answer (rq-stopped) gives it
+    fact = _fact_q()
+    for q in ("Was it stopped because of side effects?", "Did it stop for safety reasons?", "Why did it end?"):
+        assert fact(q), q
+    for q in ("Is it safe?", "Should I take it?", "Is it safe? Why was it stopped?",
+              "My patient is on this, why was it stopped?", "What dose was used and why did it stop?"):
+        assert not fact(q), q
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    route = "if (here && here.scope === 'record' && KA.BY['rq-stopped'] && FACT_Q(t)) { fanswer(KA.BY['rq-stopped']); return; }"
+    assert route in js and js.index(route) < js.index("ADVICE_Q.test(t) && !/instead")
+
+
+def test_kelps_log_fades_and_keeps_room_above_the_chips():
+    # A121-8: an answer taller than the log ran to the chips' edge with no gap or fade (home chat on desktop,
+    # record answers on the phone); the design has the same fix since v172
+    import frontdoor
+    assert "#plog{padding-bottom:16px;" in frontdoor.LIVE_CSS and "mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)" in frontdoor.LIVE_CSS

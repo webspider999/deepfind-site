@@ -20,7 +20,11 @@ from guide import as_js
 HERE = Path(__file__).resolve().parent / "static" / "frontdoor"
 LAYERS = ("#water", "#brand", "#sitenav", "#view", "#chat", "#page", "#sheet", "#load")
 
+# A121-8 (first rule): an answer taller than Kelp's log ran to the chips' edge with no gap; the log's foot now fades
+# and keeps room. Fixed in the design too.
 LIVE_CSS = """
+#plog{padding-bottom:16px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+
 html.js body{font-size:16px;line-height:normal}
 #foot:empty{display:none}
 html.js .plainhome{display:none}

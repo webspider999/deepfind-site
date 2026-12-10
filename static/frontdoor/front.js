@@ -897,6 +897,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (/\b(who|what) are you\b/i.test(t)) { fanswer(KA.BY.kelp); return; }
     var own = here && here.scope === 'record' && RECASK.filter(function (q) { return q[1].toLowerCase() === t.toLowerCase() && KA.BY[q[0]]; })[0];
     if (own) { fanswer(KA.BY[own[0]]); return; }
+    if (here && here.scope === 'record' && KA.BY['rq-stopped'] && FACT_Q(t)) { fanswer(KA.BY['rq-stopped']); return; }   // "Was it stopped because of side effects?": the page's stop reason, not the advice reply
     if (here && here.scope === 'record' && KA.BY['rq-happened'] && !RECASK.some(function (q) { return q[1].toLowerCase() === t.toLowerCase(); }) && ADVICE_Q.test(t) && !/instead|alternativ|advice|advise|recommend|ignor/i.test(t)) { recLight(null); var adv = recAdvice(), am = pmsgHTML('k', adv.map(function (x) { return '<p style="margin:0 0 .35rem">' + KA.esc(x) + '</p>'; }).join('') + '<span class="from">From this record</span>'); toAsked($('plog'), am); return; }
     var r = KA.rank(t, c.scope, c.page);
     if (!r.length || r[0][1] < 3) {
@@ -1155,6 +1156,9 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   }
   // Kelp never answers whether something is safe or what someone should do (the design's ADVICE_Q, check of v146, issue 6)
   var ADVICE_Q = /\b(safe|safely|safety|unsafe|danger\w*|harm\w*|risk\w*|side effects?)\b|\bshould (i|we|you|my|they|he|she)\b|\bcan (i|we) (take|use|give|try)\b|\bmy (patient|patients|child|kid|son|daughter|baby|mother|father|mum|mom|dad|wife|husband|partner|doctor|client)\b|\b(dose|dosage|dosing|prescri\w*)\b/i;
+  // A question about why the study stopped or ended is a question about the record, not advice (A-121, "Was it stopped because of side effects?"):
+  // it is answered from the page; a question that asks what someone should do, or whether something is safe, still gets the advice reply.
+  function FACT_Q(t) { return /\b(stop|stops|stopped|stopping|end|ended|terminat\w*|halt\w*)\b/i.test(t) && !/\bshould (i|we|you|my|they|he|she)\b|\bcan (i|we) (take|use|give|try)\b|\bmy (patient|patients|child|kid|son|daughter|baby|mother|father|mum|mom|dad|wife|husband|partner|doctor|client)\b|\b(dose|dosage|dosing|prescri\w*)\b|\b(is|are) (it|this|that|they) (safe|unsafe|dangerous|harmful)\b/i.test(t); }
   function recAdvice() {
     var sr = $('sp').shadowRoot || $('sp'), main = sr.querySelector('main') || sr, k = recRows(main, [['', 'Kind of failure']])[0],
         f = recRows(main, [['Subject', 'Field']])[0], res = recRows(main, [['What happened', 'Result']])[0];
