@@ -479,12 +479,13 @@ def test_the_menu_and_the_footer_list_only_live_pages_and_nothing_from_the_proto
     # Day 11 (7 Dec 2026): Search and every name the search reads are live, and the search box takes IDs, so "Look up an
     # ID" is in no Menu (request 49)
     # the release of 8 Dec 2026: the guide and Add DeepFind to your AI are live (D3, D6)
-    assert sitenav.GROUPS == [("Find", [("Search", "/search"), ("Library", "/r"), ("Every name the search reads", "/names"),
-                                        ("Guide", "/guide")]),
+    # 10 Dec 2026 (A-120, 1.3 and 1.4): the design's Withdrawn records and How records are corrected, live with versions
+    assert sitenav.GROUPS == [("Find", [("Search", "/search"), ("Library", "/r"), ("Withdrawn records", "/withdrawn"),
+                                        ("Every name the search reads", "/names"), ("Guide", "/guide")]),
                               ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
                               ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api"),
                                                        ("Add DeepFind to your AI", "/ai")]),
-                              ("About", [("What DeepFind is", "/guide#what")])]
+                              ("About", [("What DeepFind is", "/guide#what"), ("How records are corrected", "/corrections")])]
     assert sitenav.BOX in sitenav.bar(render.LOGO) and "<form" not in sitenav.bar(render.LOGO, sitenav.HOME_BACK, False)
     assert [sitenav.has_box(p) for p in ("/", "/search", "/search?q=x", "/404", "/r/DF000000000389", "/names")] == \
         [False, False, False, False, True, True]

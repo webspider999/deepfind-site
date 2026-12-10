@@ -8,7 +8,7 @@ popover and needs no script. It slides in from the right and back out, and with 
 
 - GROUPS is the one list of pages, for the Menu and the footer both: only pages this site serves. check_site.py holds every
   page to it and every link in it to an address the site serves. A page joins when it is live, never before: Search and
-  the Guide with Day 11, Withdrawn records and How records are corrected with version serving, Add a failed attempt,
+  the Guide with Day 11, Withdrawn records and How records are corrected with version serving (in since 10 Dec 2026), Add a failed attempt,
   Claim and Co-sign with their services, Privacy with the privacy policy.
 - The way back goes one step up: a record to the library; every other page to the home page. The home page has none.
 - The Menu is a popover (Chrome and Edge 114, Safari 17, Firefox 125): the browser opens and closes it, Escape included,
@@ -23,10 +23,11 @@ import html
 # (heading, [(label, address)]): what the Menu and the footer list. Since Day 11 the search box takes IDs, so "Look up an
 # ID" is in no Menu (request 49); /lookup stays for programs (/api, llms.txt).
 GROUPS = [
-    ("Find", [("Search", "/search"), ("Library", "/r"), ("Every name the search reads", "/names"), ("Guide", "/guide")]),
+    ("Find", [("Search", "/search"), ("Library", "/r"), ("Withdrawn records", "/withdrawn"), ("Every name the search reads", "/names"),
+              ("Guide", "/guide")]),
     ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
     ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api"), ("Add DeepFind to your AI", "/ai")]),
-    ("About", [("What DeepFind is", "/guide#what")]),      # the guide's first part, which a reader with script reaches too (A112-4)
+    ("About", [("What DeepFind is", "/guide#what"), ("How records are corrected", "/corrections")]),      # the guide's first part, which a reader with script reaches too (A112-4)
 ]
 HOME_BACK = ("/", "Back to DeepFind")          # a top page: the search, the library, /names, /bulk, /api ...
 RECORD_BACK = ("/r", "Back to the library")    # a record's page

@@ -730,7 +730,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       if (stars) { var st = el('span', 'gstars'); st.setAttribute('aria-hidden', 'true'); for (var q = 1; q <= 5; q++) st.appendChild(el('i', q <= stars ? 'on' : '')); b.appendChild(st); }
       b.appendChild(el('b', '', name)); b.appendChild(el('span', '', n ? recs(n) : 'None yet')); if (n) b.addEventListener('click', fn); grid.appendChild(b);
     }
-    if (!key) { tile('Withdrawn records', FACTS.withdrawn, function () { openPage('/r'); }, 'all'); body.appendChild(grid); return; }
+    if (!key) { tile('Withdrawn records', FACTS.withdrawn, function () { openPage('/withdrawn'); }, 'all'); body.appendChild(grid); return; }
     R.forEach(function (r) { var v = key(r); count[v] = (count[v] || 0) + 1; });
     ord = B[3] ? B[3].slice() : Object.keys(count).sort(function (a, b) { return (a === '') - (b === '') || count[b] - count[a] || a.localeCompare(b); });
     tile('Every record', R.length, function () { browseList('Every record', R.slice()); }, 'all');

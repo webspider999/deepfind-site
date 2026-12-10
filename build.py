@@ -42,6 +42,7 @@ sys.path.insert(0, str(HERE))
 import render  # noqa: E402
 import sitenav  # noqa: E402
 import publish  # noqa: E402
+import corrections  # noqa: E402
 import guide  # noqa: E402
 import aipage  # noqa: E402
 import apilayout  # noqa: E402
@@ -587,6 +588,15 @@ def build(store: Path, out: Path) -> dict:
                                                    download_page(records, held, len(lines), digest), "/bulk",
                                                    canonical=render.SITE + "/bulk", css=BULK_CSS), encoding="utf-8")
 
+    # /corrections and /withdrawn: how a record is corrected, and the withdrawn records (the design's, 10 Dec 2026)
+    corrected = sorted(i for i, h in render.HISTORY.items() if len(h) > 1)
+    gone = [(r["id"], r["summary"]) for r in records if r.get("status", "active") == "withdrawn"]
+    (out / "corrections.html").write_text(shell(corrections.TITLE, corrections.DESC, corrections.body(corrected, len(corrected), gone),
+                                                "/corrections", canonical=render.SITE + "/corrections", css=corrections.CSS),
+                                          encoding="utf-8")
+    (out / "withdrawn.html").write_text(shell(corrections.WD_TITLE, corrections.WD_DESC, corrections.withdrawn_body(gone),
+                                              "/withdrawn", canonical=render.SITE + "/withdrawn", css=corrections.CSS),
+                                        encoding="utf-8")
     # /where-to-publish: journals and other places that publish failed attempts, by field (request 47; publish.py)
     (out / "where-to-publish.html").write_text(shell(publish.TITLE, publish.DESC, publish.body(), "/where-to-publish",
                                                      canonical=render.SITE + "/where-to-publish", css=publish.CSS),
@@ -833,7 +843,7 @@ BULK_CSS = """
 """
 
 
-SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish")   # the site's own pages, first in the sitemap (check_site.py)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn")   # the site's own pages, first in the sitemap (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status

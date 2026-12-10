@@ -372,3 +372,18 @@ def test_leaving_any_page_in_the_card_gives_the_front_door_its_address_back():
     # A119-1: the address stayed on /names, /api, /bulk after their card was closed; a reload landed on the plain page
     js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
     assert "location.pathname !== '/')) history.replaceState(null, '', '/')" in js
+
+
+def test_the_corrections_page_counts_and_shows_real_corrections(site):
+    # the design's "How records are corrected" (A-120, 1.4), said of the live site only: its count is the records with more
+    # than one version, its example is one of them and its first version's address is served; nothing of the report form,
+    # ORCID, a correction being checked or a removed record, which are not built (Web, 10 Dec 2026, 11:06)
+    import corrections
+    t = (site / "corrections.html").read_text(encoding="utf-8")
+    multi = sorted(p.parent.name for p in (site / "r").glob("DF*/v1.html"))
+    assert f"So far, DeepFind has corrected {len(multi):,} of the records it has issued." in t
+    assert f'href="/r/{multi[0]}/v1"' in t and (site / "r" / multi[0] / "v1.html").is_file()
+    for gone in ("ORCID", "being checked", "Removed", "Tell DeepFind", "report.html"):
+        assert gone not in t, gone
+    w = (site / "withdrawn.html").read_text(encoding="utf-8")
+    assert corrections.NONE_YET in w and corrections.NONE_YET in t
