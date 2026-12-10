@@ -236,7 +236,7 @@ def check(store: Path, out: Path) -> list[str]:
         allowed |= {r["trials_read"], r["records"]}
     # the library's list is the records' own first lines (the record checks govern those), so it is left out here
     # and the guide's account of Hanchun Wang's study (guide.WHY), which speaks of the study's bank, not of DeepFind's records
-    texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>|<section id="why">.*?</section>', " ",
+    texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>|<section id="(?:why|kinds|record|tiers)">.*?</section>', " ",
                                                       f.read_text(encoding="utf-8"), flags=re.S))
              for f in out.rglob("*.html") if not re.fullmatch(r"r/DF\d{12}(?:/v\d+)?\.html", str(f.relative_to(out)))}
     # /where-to-publish is about other places: the kinds of result and the sources it names are what journals and preprint
@@ -281,6 +281,9 @@ def check(store: Path, out: Path) -> list[str]:
     # the format has, each with its count and "None yet" where the store holds none (Web, 10 Dec 2026: port the design)
     if "/index.html" in texts:
         texts["/index.html"] = re.sub(r'"(kinds|tiers)":\s*\{[^{}]*\}', " ", texts["/index.html"])      # and its tiers' names
+        import guide as _g                            # and the guide's parts about the format, as Kelp's sheet carries them
+        for t in _g.own_text():
+            texts["/index.html"] = texts["/index.html"].replace(t, " ").replace(json.dumps(t)[1:-1], " ")
     for where, text in texts.items():
         for kind, words in KIND_WORDS.items():
             m = re.search(words, text, re.I)
@@ -620,7 +623,9 @@ def check_taken(out: Path, smod) -> list[str]:
     nav = {"Every name the search reads · Search"}
     # the guide's own words (L-10dec-4): what DeepFind is and the search's lead, approved as new text; why failures matter
     # is the prototype's account of Hanchun Wang's study, said of no record
-    own_guide = nav | set(_guide.WHAT) | {src_lead(smod)}
+    own_guide = nav | set(_guide.WHAT) | {src_lead(smod)} | set(_guide.own_text())      # and the design's parts (A-120)
+    kinds_line = re.compile(r"So far (every record DeepFind has issued is of one kind: [a-z ,]+|DeepFind has issued records of "
+                            r"\d of the seven kinds: [a-z ,()0-9]+)\.")      # build.kinds_held: the kinds it names are held
     for name, drop, own in (("guide.html", ("kelp", "why"), own_guide), ("ai.html", (), set(_ai.OWN))):
         f = out / name
         if not f.is_file():
@@ -628,7 +633,7 @@ def check_taken(out: Path, smod) -> list[str]:
             continue
         for x in _main_text(f, drop)[1:]:                # the first is the page's own lede
             x = re.sub(r"\s+", " ", x)
-            if x not in own and x not in corpus:
+            if x not in own and x not in corpus and not kinds_line.fullmatch(x):
                 errs.append(f"{name}: says {x[:90]!r}, which no other page of the site says")
     kelp = re.search(r'<section id="kelp">(.*?)</section>', (out / "guide.html").read_text(encoding="utf-8"), re.S)
     if not kelp or text_of(kelp.group(1)) != "Kelp " + " ".join(_guide.KELP):
@@ -652,7 +657,8 @@ def check_frontdoor(out: Path) -> list[str]:
         errs.append("index.html: its <main> does not say what the home page says")
     if "document.documentElement.classList.add('js')" not in s.split("</head>")[0]:
         errs.append("index.html: nothing marks the page html.js, so the front door's layers never show")
-    guide_text = text_of((out / "guide.html").read_text(encoding="utf-8"))
+    # a term and its meaning read as "term: meaning", as Kelp says them (the design's dl parts, A-120)
+    guide_text = text_of(re.sub(r"</dt>\s*<dd>", ": ", (out / "guide.html").read_text(encoding="utf-8")))
     m = re.search(r'const E = (\[.*?\]);\n', s, re.S)
     if not m:
         errs.append("index.html: Kelp's answers are not where the front door's script reads them")

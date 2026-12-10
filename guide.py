@@ -83,21 +83,96 @@ WHY = [
 ]
 
 
+# The design's (v170 GUIDE) parts the port had left out (A-120, 6.2 to 6.5; Web, 10 Dec 2026: the design is the spec),
+# in its words, but where the live site works otherwise: the search reads names as the records write them, so the sheet
+# is "every attempt on record for what was read"; a summary does not say how sure; a record a known problem may change is
+# listed with the unclear ones.
+SEARCH_SHEET = [
+    "Kelp brings up one sheet with every attempt on record for what the search read. Its top line says how many were found.",
+    ("dl", [
+        ["Show", "Pick which kinds of failure are listed, among the attempts that count against the claim."],
+        ["Do not count, or unclear", "Attempts that ended for a reason that does not bear on the claim, such as money or "
+                                     "recruitment, and attempts where the source does not say enough to tell. They are kept "
+                                     "apart, not hidden: a trial stopped for money may still have posted results. A record "
+                                     "that reviews since found may not count against its claim is listed here too, and says "
+                                     "why."],
+        ["Search within", "Narrow the attempts already on the sheet by typing more words."],
+        ["Sorted by", "Best match first. Press it for highest confidence first, then lowest."],
+        ["The home key", "The small house at the left of the search box. It lays the library out on the sheet: every field, "
+                         "kind of failure, confidence tier and source, with how many records each holds. Press one to list "
+                         "its records."]]),
+    "Press any attempt to open its full record. The round key at the top right of the sheet puts the sheet away.",
+]
+READING = [
+    "Each attempt on the sheet is one sentence saying what was tested, on what and what happened. Under it are its source "
+    "and its DeepFind ID. With it are three tags.",
+    ("dl", [["Kind of failure", "How it failed. The seven kinds are explained in the next part."],
+            ["Confidence", "Who stands behind the record, from 1 to 5."],
+            ["Field", "The area of research."]]),
+    "A record's own page answers three questions first.",
+    ("dl", [["Does it count against the claim?", "Yes: the claim was tested and did not hold, or what was tested did harm. "
+                                                 "No: it ended for a reason that does not bear on the claim, such as money "
+                                                 "or recruitment. Or unclear: the source does not say enough to tell. Under "
+                                                 "the answer it says how that was worked out."],
+            ["Kind of failure", "The same tag as on the sheet. For a stopped study, the reason it stopped and who assigned "
+                                "that reason: the source, a person at DeepFind, or a named classifier."],
+            ["Would it fail elsewhere too?", "Whether the failure is likely to carry over, or is tied to the setup or the "
+                                             "sample it was run on, as the source or the depositor judges it. It is a "
+                                             "judgment, not a check: confidence says how far a record has been checked."]]),
+    "Below those come the claim, what it was tested on, the method, what happened, and where the record came from.",
+]
+KINDS = {
+    "null_result": "Looked for an effect and found none.",
+    "opposite_result": "The effect went the other way from the claim, or what was tested did harm.",
+    "failed_replication": "An earlier finding did not hold when the study was repeated with new data.",
+    "failed_reproduction": "Running the original data or code again gave a different answer.",
+    "stopped_early": "The study ended before it could finish. Most stopped studies did not stop because the idea failed, so "
+                     "each one says whether it counts against the claim.",
+    "method_dead_end": "The technique or approach did not work.",
+    "abandoned": "A line of work was dropped before any real test.",
+}
+KINDS_END = ("One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the "
+             "idea.")
+TIERS_LEAD = "Confidence says who stands behind a record. It is shown as a word and as stars out of five."
+TIERS_END = "Confidence is not the strength of the evidence. For that, look at what it was tested on and how many."
+
+
+def own_text() -> list:
+    """every sentence of the design's parts above, as /guide shows them (for check_site.check_taken)"""
+    import render
+    out = [x for x in SEARCH_SHEET + READING if isinstance(x, str)]
+    for x in SEARCH_SHEET + READING:
+        if isinstance(x, tuple):
+            out += [f"{a}: {b}" for a, b in x[1]] + [a for a, _ in x[1]] + [b for _, b in x[1]]
+    out += [f"{render.FAILURE_TYPE[k]}: {m}" for k, m in KINDS.items()]
+    out += list(KINDS.values()) + [render.FAILURE_TYPE[k] for k in KINDS] + [KINDS_END, TIERS_LEAD, TIERS_END]
+    out += [f"{i} of 5: {n}: {d[0].upper() + d[1:]}." for i, (_, n, d) in enumerate(render.TIERS, 1)]
+    return out
+
+
 def parts(src: dict) -> list:
     """src: the site's own words and facts, passed by build.py (see build.guide_sources)."""
     r = src["rules"]                                   # {rule id: sentence}, api/search.py rules()
     hb = [x if k == "p" else (k, x) for k, x in src["holdings"]]
+    import render
+    kinds = [(render.FAILURE_TYPE[k], m) for k, m in KINDS.items()]
+    tiers = [(n, d[0].upper() + d[1:] + ".") for _, n, d in render.TIERS]
+    # the design's order (v170 GUIDE): what, why, how to search, reading, kinds, confidence, Kelp, citing; then the
+    # live site's own parts (the ID lookup, the library, known problems, programs)
     return [
         ("what", "What DeepFind is", WHAT + hb),
         ("why", "Why failures matter", WHY),
-        ("search", "How to search", [src["search_lead"], [r[k] for k in r]]),
+        ("search", "How to search", [src["search_lead"]] + SEARCH_SHEET + [("h", "How the search reads a question"),
+                                                                           [r[k] for k in r]]),
+        ("record", "Reading an attempt", READING + [src["read_whole"], src["counts_line"]]),
+        ("kinds", "Kinds of failure", [("dl", kinds), src["kinds_held"], KINDS_END]),
+        ("tiers", "Confidence, 1 to 5", [TIERS_LEAD, ("tiers", tiers), TIERS_END]),
+        ("kelp", "Kelp", [" ".join(KELP)]),
+        ("cite", "Citing and reuse", [src["licence"], src["cite_exactly"]]),
         ("id", "Opening a record by its ID", [r["ids"], src["id_line"]]),
         ("library", "The library", [src["library"], src["library_line"], src["stars"]]),
-        ("record", "Reading a record", [src["read_whole"], src["counts_line"]]),
         ("known", "Known problems", [src["known"]]),
-        ("cite", "Citing and reuse", [src["licence"], src["cite_exactly"]]),
         ("programs", "For programs and AI models", [src["api_lede"], src["programs"]]),
-        ("kelp", "Kelp", [" ".join(KELP)]),
     ]
 
 
@@ -117,6 +192,10 @@ def _p(x) -> str:
             return '<dl class="points">' + "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in x[1]) + "</dl>"
         if k == "src":
             return f'<p class="src"><a href="{e(x[2])}">{e(x[1])}</a> ({e(x[3])})</p>'
+        if k == "tiers":                               # the design's star rows, 1 of 5 to 5 of 5
+            return '<ol class="tiers">' + "".join(
+                f'<li><span class="stars" aria-hidden="true">{"".join("<i class=on></i>" if j <= i else "<i></i>" for j in range(1, 6))}</span>'
+                f"<b>{i} of 5: {e(n)}:</b> <span>{e(d)}</span></li>" for i, (n, d) in enumerate(x[1], 1)) + "</ol>"
     return f"<p>{e(x)}</p>"
 
 
@@ -147,6 +226,10 @@ CSS = """
 .guide dl.points dt{font-size:1rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650}
 .guide dl.points dd{margin:.15rem 0 0}
 @media (max-width:640px){.guide .stats{grid-template-columns:minmax(0,1fr)}}
+.guide ol.tiers{list-style:none;margin:.6rem 0;padding:0}
+.guide ol.tiers li{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.2rem .9rem;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.guide ol.tiers .stars{grid-row:span 2;align-self:center}
+.guide ol.tiers li > span:last-child{color:var(--muted)}
 .guide nav.parts{margin:1.1rem 0 0;display:flex;flex-wrap:wrap;gap:.45rem}
 .guide nav.parts a{display:inline-block;font-size:.88rem;text-decoration:none;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.28rem .8rem}
 .guide nav.parts a:hover{border-color:var(--brand);color:var(--brand)}
@@ -165,6 +248,8 @@ def _flat(body: list) -> list:
                 out += [f"{n:,}: {s}." for n, s in x[1]]
             elif x[0] in ("stats", "dl"):
                 out += [f"{a}: {b}" for a, b in x[1]]
+            elif x[0] == "tiers":
+                out += [f"{i} of 5: {a}: {b}" for i, (a, b) in enumerate(x[1], 1)]
         else:
             out.append(x)
     return out
@@ -208,9 +293,20 @@ QUESTIONS = [
                                                  "record", "check"], "id", None),
     ("library", "Where is every record?", ["library", "every", "list", "browse", "all", "records", "record", "stars", "star",
                                            "tier", "confidence", "see"], "library", None),
-    ("record", "How do I read a record?", ["record", "page", "read", "first", "whole", "line", "understand"], "record", None),
+    ("record", "How do I read a record?", ["record", "page", "read", "first", "whole", "line", "understand"], "record",
+     ["Each attempt on the sheet", "A record's own page", "Read the whole record"]),
     ("counts", "What does counting against the claim mean?", ["counts", "count", "against", "claim", "settle", "verdict",
-                                                              "mean", "means", "yes"], "record", [1]),
+                                                              "mean", "means", "yes"], "record",
+     ["Does it count against the claim?:", "Whether a record counts"]),
+    # the design's questions about the sheet, its kinds and its tiers (v170 E: lists, narrow, kinds, tiers; A-120 7.2)
+    ("lists", "What are the two lists in an answer?", ["lists", "list", "show", "two", "hidden", "apart", "second", "unclear",
+                                                       "dont", "not"], "search", ["Show:", "Do not count, or unclear:"]),
+    ("narrow", "How do I narrow or sort an answer?", ["sort", "sorted", "order", "within", "narrow", "filter", "best", "match",
+                                                      "lowest", "highest"], "search", ["Search within:", "Sorted by:"]),
+    ("kinds", "What kinds of failure are there?", ["kinds", "kind", "failure", "failures", "types", "type", "failed",
+                                                   "stopped", "early"], "kinds", None),
+    ("tiers", "What does confidence 1 to 5 mean?", ["confidence", "tier", "tiers", "stars", "star", "trust", "five",
+                                                    "deposited", "registry", "published"], "tiers", None),
     ("known", "What is a known problem?", ["known", "problem", "problems", "wrong", "error", "errors", "mistake", "flag",
                                            "flagged", "review", "reviews", "issue", "issues"], "known", None),
     ("cite", "How do I cite a record?", ["cite", "citation", "credit", "reference", "citing", "record", "records", "id"], "cite", None),
@@ -229,7 +325,7 @@ def kelp_items(ps: list, rule_ids: list) -> list:
     out = []
     for qid, q, keys, part, pick in QUESTIONS:
         title, body = by[part]
-        if part == "search":
+        if part == "search" and (pick is None or all(k in rule_ids for k in pick)):
             rules = next(x for x in body if isinstance(x, list))     # the rules, after the part's lead
             a = rules if pick is None else [rules[rule_ids.index(k)] for k in pick]
         else:

@@ -610,6 +610,17 @@ def guide_search_lead() -> str:
             "say, and never answers yes or no. If a word is misspelled or cut short, it offers what you may have meant.")
 
 
+def kinds_held(records: list) -> str:
+    """which of the format's kinds the issued records are, for the guide's Kinds of failure (the design's part lists all
+    seven; this says which the library holds so far, so that the list is not read as what it holds)"""
+    have = collections.Counter(r["failure_type"] for r in records if r.get("status", "active") == "active")
+    names = [render.FAILURE_TYPE[k].lower() for k in render.FAILURE_TYPE if have[k]]
+    if len(names) == 1:
+        return f"So far every record DeepFind has issued is of one kind: {names[0]}."
+    return f"So far DeepFind has issued records of {len(names)} of the seven kinds: " + ", ".join(
+        f"{render.FAILURE_TYPE[k].lower()} ({have[k]:,})" for k in render.FAILURE_TYPE if have[k]) + "."
+
+
 def guide_sources(records: list, held: str) -> dict:
     """the site's own sentences, from where build.py writes them, for guide.parts() (check_site holds each to a page)"""
     site_line = re.split(r"(?<=\.)\s+(?=[A-Z])", render.SITE_LINE, maxsplit=1)[1]
@@ -621,7 +632,7 @@ def guide_sources(records: list, held: str) -> dict:
         "rules": dict(SEARCH.rules()), "id_line": id_line(EXAMPLE["id"]),
         "read_whole": "Read the whole record, not only its first line.",
         "library": f"Every record DeepFind has issued: {held}.", "library_line": LIBRARY_LINE, "stars": LIBRARY_STARS,
-        "counts_line": COUNTS_LINE,
+        "counts_line": COUNTS_LINE, "kinds_held": kinds_held(records),
         "known": next((x for k, x in holdings_blocks(records) if k == "p" and x.startswith("Reviews since")),
                       guide.sentence_with(verdicts(records), "known-problems.json").replace("`", "")),
         "licence": FOOTER_LICENCE, "cite_exactly": CITE_EXACTLY, "api_lede": API_LEDE, "programs": FOOTER_PROGRAMS,

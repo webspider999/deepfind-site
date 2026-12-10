@@ -2461,6 +2461,10 @@ main{overflow-wrap:anywhere}
 .guide dl.points dt{font-size:1rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650}
 .guide dl.points dd{margin:.15rem 0 0}
 @media (max-width:640px){.guide .stats{grid-template-columns:minmax(0,1fr)}}
+.guide ol.tiers{list-style:none;margin:.6rem 0;padding:0}
+.guide ol.tiers li{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.2rem .9rem;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.guide ol.tiers .stars{grid-row:span 2;align-self:center}
+.guide ol.tiers li > span:last-child{color:var(--muted)}
 .guide nav.parts{margin:1.1rem 0 0;display:flex;flex-wrap:wrap;gap:.45rem}
 .guide nav.parts a{display:inline-block;font-size:.88rem;text-decoration:none;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:.28rem .8rem}
 .guide nav.parts a:hover{border-color:var(--brand);color:var(--brand)}
@@ -2541,7 +2545,7 @@ main{overflow-wrap:anywhere}
 </h1>
 <p class="lede">What DeepFind holds, how its search reads a question, and how to read, cite and reuse a record, in the words the rest of the site uses.
 </p>
-<nav class="parts" aria-label="Parts of the guide"><a href="#what">What DeepFind is</a><a href="#why">Why failures matter</a><a href="#search">How to search</a><a href="#id">Opening a record by its ID</a><a href="#library">The library</a><a href="#record">Reading a record</a><a href="#known">Known problems</a><a href="#cite">Citing and reuse</a><a href="#programs">For programs and AI models</a><a href="#kelp">Kelp</a>
+<nav class="parts" aria-label="Parts of the guide"><a href="#what">What DeepFind is</a><a href="#why">Why failures matter</a><a href="#search">How to search</a><a href="#record">Reading an attempt</a><a href="#kinds">Kinds of failure</a><a href="#tiers">Confidence, 1 to 5</a><a href="#kelp">Kelp</a><a href="#cite">Citing and reuse</a><a href="#id">Opening a record by its ID</a><a href="#library">The library</a><a href="#known">Known problems</a><a href="#programs">For programs and AI models</a>
 </nav>
 <section id="what">
 <h2>What DeepFind is
@@ -2649,6 +2653,44 @@ main{overflow-wrap:anywhere}
 </h2>
 <p>Type what was tried, a condition, or both: for example “has ancrod been tried” or “ancrod in patients with stroke”. The search lists every attempt whose record names it, as the rules below say, and never answers yes or no. If a word is misspelled or cut short, it offers what you may have meant.
 </p>
+<p>Kelp brings up one sheet with every attempt on record for what the search read. Its top line says how many were found.
+</p>
+<dl class="points">
+<div>
+<dt>Show
+</dt>
+<dd>Pick which kinds of failure are listed, among the attempts that count against the claim.
+</dd>
+</div>
+<div>
+<dt>Do not count, or unclear
+</dt>
+<dd>Attempts that ended for a reason that does not bear on the claim, such as money or recruitment, and attempts where the source does not say enough to tell. They are kept apart, not hidden: a trial stopped for money may still have posted results. A record that reviews since found may not count against its claim is listed here too, and says why.
+</dd>
+</div>
+<div>
+<dt>Search within
+</dt>
+<dd>Narrow the attempts already on the sheet by typing more words.
+</dd>
+</div>
+<div>
+<dt>Sorted by
+</dt>
+<dd>Best match first. Press it for highest confidence first, then lowest.
+</dd>
+</div>
+<div>
+<dt>The home key
+</dt>
+<dd>The small house at the left of the search box. It lays the library out on the sheet: every field, kind of failure, confidence tier and source, with how many records each holds. Press one to list its records.
+</dd>
+</div>
+</dl>
+<p>Press any attempt to open its full record. The round key at the top right of the sheet puts the sheet away.
+</p>
+<h3>How the search reads a question
+</h3>
 <ul class="plain">
 <li>The search reads names only as DeepFind&#x27;s records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial&#x27;s registry entry lists, which the answers call what it studied.
 </li>
@@ -2682,6 +2724,146 @@ main{overflow-wrap:anywhere}
 <p class="hint"><a href="/names">Every name the search reads</a> · <a href="/search">Search</a>
 </p>
 </section>
+<section id="record">
+<h2>Reading an attempt
+</h2>
+<p>Each attempt on the sheet is one sentence saying what was tested, on what and what happened. Under it are its source and its DeepFind ID. With it are three tags.
+</p>
+<dl class="points">
+<div>
+<dt>Kind of failure
+</dt>
+<dd>How it failed. The seven kinds are explained in the next part.
+</dd>
+</div>
+<div>
+<dt>Confidence
+</dt>
+<dd>Who stands behind the record, from 1 to 5.
+</dd>
+</div>
+<div>
+<dt>Field
+</dt>
+<dd>The area of research.
+</dd>
+</div>
+</dl>
+<p>A record&#x27;s own page answers three questions first.
+</p>
+<dl class="points">
+<div>
+<dt>Does it count against the claim?
+</dt>
+<dd>Yes: the claim was tested and did not hold, or what was tested did harm. No: it ended for a reason that does not bear on the claim, such as money or recruitment. Or unclear: the source does not say enough to tell. Under the answer it says how that was worked out.
+</dd>
+</div>
+<div>
+<dt>Kind of failure
+</dt>
+<dd>The same tag as on the sheet. For a stopped study, the reason it stopped and who assigned that reason: the source, a person at DeepFind, or a named classifier.
+</dd>
+</div>
+<div>
+<dt>Would it fail elsewhere too?
+</dt>
+<dd>Whether the failure is likely to carry over, or is tied to the setup or the sample it was run on, as the source or the depositor judges it. It is a judgment, not a check: confidence says how far a record has been checked.
+</dd>
+</div>
+</dl>
+<p>Below those come the claim, what it was tested on, the method, what happened, and where the record came from.
+</p>
+<p>Read the whole record, not only its first line.
+</p>
+<p>Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+</p>
+</section>
+<section id="kinds">
+<h2>Kinds of failure
+</h2>
+<dl class="points">
+<div>
+<dt>No effect found
+</dt>
+<dd>Looked for an effect and found none.
+</dd>
+</div>
+<div>
+<dt>Had the opposite effect or did harm
+</dt>
+<dd>The effect went the other way from the claim, or what was tested did harm.
+</dd>
+</div>
+<div>
+<dt>Did not replicate
+</dt>
+<dd>An earlier finding did not hold when the study was repeated with new data.
+</dd>
+</div>
+<div>
+<dt>Did not reproduce
+</dt>
+<dd>Running the original data or code again gave a different answer.
+</dd>
+</div>
+<div>
+<dt>Stopped early
+</dt>
+<dd>The study ended before it could finish. Most stopped studies did not stop because the idea failed, so each one says whether it counts against the claim.
+</dd>
+</div>
+<div>
+<dt>Method dead end
+</dt>
+<dd>The technique or approach did not work.
+</dd>
+</div>
+<div>
+<dt>Dropped before a real test
+</dt>
+<dd>A line of work was dropped before any real test.
+</dd>
+</div>
+</dl>
+<p>So far every record DeepFind has issued is of one kind: stopped early.
+</p>
+<p>One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea.
+</p>
+</section>
+<section id="tiers">
+<h2>Confidence, 1 to 5
+</h2>
+<p>Confidence says who stands behind a record. It is shown as a word and as stars out of five.
+</p>
+<ol class="tiers">
+<li><span class="stars" aria-hidden="true"><i class=on></i><i></i><i></i><i></i><i></i></span><b>1 of 5: Deposited:</b> <span>One identified person or agent reports it; nobody else has checked.</span>
+</li>
+<li><span class="stars" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i><i></i></span><b>2 of 5: Co-signed:</b> <span>A second identified researcher puts their name to it.</span>
+</li>
+<li><span class="stars" aria-hidden="true"><i class=on></i><i class=on></i><i class=on></i><i></i><i></i></span><b>3 of 5: Registry:</b> <span>On file in an official registry or a curated database.</span>
+</li>
+<li><span class="stars" aria-hidden="true"><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i></i></span><b>4 of 5: Published:</b> <span>Written up in a peer-reviewed paper.</span>
+</li>
+<li><span class="stars" aria-hidden="true"><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i></span><b>5 of 5: Reproduced:</b> <span>The same failure was found again by an independent team.</span>
+</li>
+</ol>
+<p>Confidence is not the strength of the evidence. For that, look at what it was tested on and how many.
+</p>
+</section>
+<section id="kelp">
+<h2>Kelp
+</h2>
+<p>Kelp is the octopus on DeepFind&#x27;s front page. Type into the box under him and he brings the search&#x27;s answer on his sheet; open a line of it and the record opens as its own page beside him. He answers questions about DeepFind from this guide and, on a record&#x27;s page, from that page&#x27;s own notes, and says so when they do not answer. He does not search on his own, judge a record or give advice.
+</p>
+</section>
+<section id="cite">
+<h2>Citing and reuse
+</h2>
+<p>Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source&#x27;s terms.
+</p>
+<p>Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
+</p>
+</section>
 <section id="id">
 <h2>Opening a record by its ID
 </h2>
@@ -2702,26 +2884,10 @@ main{overflow-wrap:anywhere}
 <p>The stars are the record&#x27;s confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
 </p>
 </section>
-<section id="record">
-<h2>Reading a record
-</h2>
-<p>Read the whole record, not only its first line.
-</p>
-<p>Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
-</p>
-</section>
 <section id="known">
 <h2>Known problems
 </h2>
 <p>Reviews since have found a problem in 117 of the 240. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5.
-</p>
-</section>
-<section id="cite">
-<h2>Citing and reuse
-</h2>
-<p>Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source&#x27;s terms.
-</p>
-<p>Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
 </p>
 </section>
 <section id="programs">
@@ -2730,12 +2896,6 @@ main{overflow-wrap:anywhere}
 <p>Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text.
 </p>
 <p>For programs: every record as data at /r/&lt;ID&gt;.json and as plain text at /r/&lt;ID&gt;.txt; every record at once at /bulk; every address a program uses at /api and, for language models, at /llms.txt.
-</p>
-</section>
-<section id="kelp">
-<h2>Kelp
-</h2>
-<p>Kelp is the octopus on DeepFind&#x27;s front page. Type into the box under him and he brings the search&#x27;s answer on his sheet; open a line of it and the record opens as its own page beside him. He answers questions about DeepFind from this guide and, on a record&#x27;s page, from that page&#x27;s own notes, and says so when they do not answer. He does not search on his own, judge a record or give advice.
 </p>
 </section>
 </div>
@@ -3718,7 +3878,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </nav>
 </div>
 <script>
-<front.js SHA-256 568FC34BE7FB63024A7EF62E8B3EEF3410F41D85A8280204056FB6990F87998D>
+<front.js SHA-256 E959882FFDAF700215DC1891ECD7EB534F32AD14106DCD202EE4910B9EB0CAB3>
 <KELP>
 {"id": "what", "q": "What is DeepFind?", "keys": ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts", "about", "me", "is", "what"], "from": "From DeepFind's guide: What DeepFind is", "a": ["DeepFind is a library of failed attempts: what was tried, what happened, and where the source records it. It starts with clinical trials that were stopped early, and is built to hold every kind of failed attempt, in every field.", "DeepFind keeps each failure as one record on one shared form: what was claimed, what it was tested on, what happened, how it failed and who stands behind it. Every record has a permanent ID you can cite, a plain page a person can read, and the same record as data a model can read.", "It is for researchers deciding what to try next, and for AI models and agents that need to know what has already failed. You search it before you start: has this been tried, and what happened?"]}
 {"id": "why", "q": "Why do failures matter?", "keys": ["why", "failures", "failure", "matter", "matters", "point", "study", "wang", "evidence", "important", "useful"], "from": "From DeepFind's guide: Why failures matter", "a": ["The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of failed attempts, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new.", "The study's bank belonged to one project at a time. DeepFind is the same idea made public: every field, failures from people as well as from agents, permanent and citable. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named.", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned."]}
@@ -3733,8 +3893,12 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it."]}
 {"id": "library", "q": "Where is every record?", "keys": ["library", "every", "list", "browse", "all", "records", "record", "stars", "star", "tier", "confidence", "see"], "from": "From DeepFind's guide: The library", "a": ["Every record DeepFind has issued:
 <HOLDINGS>.", "Each line is the record's first sentence; open it for the whole record, its source and how to cite it.", "The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked."]}
-{"id": "record", "q": "How do I read a record?", "keys": ["record", "page", "read", "first", "whole", "line", "understand"], "from": "From DeepFind's guide: Reading a record", "a": ["Read the whole record, not only its first line.", "Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]}
-{"id": "counts", "q": "What does counting against the claim mean?", "keys": ["counts", "count", "against", "claim", "settle", "verdict", "mean", "means", "yes"], "from": "From DeepFind's guide: Reading a record", "a": ["Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]}
+{"id": "record", "q": "How do I read a record?", "keys": ["record", "page", "read", "first", "whole", "line", "understand"], "from": "From DeepFind's guide: Reading an attempt", "a": ["Each attempt on the sheet is one sentence saying what was tested, on what and what happened. Under it are its source and its DeepFind ID. With it are three tags.", "A record's own page answers three questions first.", "Read the whole record, not only its first line."]}
+{"id": "counts", "q": "What does counting against the claim mean?", "keys": ["counts", "count", "against", "claim", "settle", "verdict", "mean", "means", "yes"], "from": "From DeepFind's guide: Reading an attempt", "a": ["Does it count against the claim?: Yes: the claim was tested and did not hold, or what was tested did harm. No: it ended for a reason that does not bear on the claim, such as money or recruitment. Or unclear: the source does not say enough to tell. Under the answer it says how that was worked out.", "Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]}
+{"id": "lists", "q": "What are the two lists in an answer?", "keys": ["lists", "list", "show", "two", "hidden", "apart", "second", "unclear", "dont", "not"], "from": "From DeepFind's guide: How to search", "a": ["Show: Pick which kinds of failure are listed, among the attempts that count against the claim.", "Do not count, or unclear: Attempts that ended for a reason that does not bear on the claim, such as money or recruitment, and attempts where the source does not say enough to tell. They are kept apart, not hidden: a trial stopped for money may still have posted results. A record that reviews since found may not count against its claim is listed here too, and says why."]}
+{"id": "narrow", "q": "How do I narrow or sort an answer?", "keys": ["sort", "sorted", "order", "within", "narrow", "filter", "best", "match", "lowest", "highest"], "from": "From DeepFind's guide: How to search", "a": ["Search within: Narrow the attempts already on the sheet by typing more words.", "Sorted by: Best match first. Press it for highest confidence first, then lowest."]}
+{"id": "kinds", "q": "What kinds of failure are there?", "keys": ["kinds", "kind", "failure", "failures", "types", "type", "failed", "stopped", "early"], "from": "From DeepFind's guide: Kinds of failure", "a": ["No effect found: Looked for an effect and found none.", "Had the opposite effect or did harm: The effect went the other way from the claim, or what was tested did harm.", "Did not replicate: An earlier finding did not hold when the study was repeated with new data.", "Did not reproduce: Running the original data or code again gave a different answer.", "Stopped early: The study ended before it could finish. Most stopped studies did not stop because the idea failed, so each one says whether it counts against the claim.", "Method dead end: The technique or approach did not work.", "Dropped before a real test: A line of work was dropped before any real test.", "So far every record DeepFind has issued is of one kind: stopped early.", "One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea."]}
+{"id": "tiers", "q": "What does confidence 1 to 5 mean?", "keys": ["confidence", "tier", "tiers", "stars", "star", "trust", "five", "deposited", "registry", "published"], "from": "From DeepFind's guide: Confidence, 1 to 5", "a": ["Confidence says who stands behind a record. It is shown as a word and as stars out of five.", "1 of 5: Deposited: One identified person or agent reports it; nobody else has checked.", "2 of 5: Co-signed: A second identified researcher puts their name to it.", "3 of 5: Registry: On file in an official registry or a curated database.", "4 of 5: Published: Written up in a peer-reviewed paper.", "5 of 5: Reproduced: The same failure was found again by an independent team.", "Confidence is not the strength of the evidence. For that, look at what it was tested on and how many."]}
 {"id": "known", "q": "What is a known problem?", "keys": ["known", "problem", "problems", "wrong", "error", "errors", "mistake", "flag", "flagged", "review", "reviews", "issue", "issues"], "from": "From DeepFind's guide: Known problems", "a": ["Reviews since have found a problem in 117 of the 240. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5."]}
 {"id": "cite", "q": "How do I cite a record?", "keys": ["cite", "citation", "credit", "reference", "citing", "record", "records", "id"], "from": "From DeepFind's guide: Citing and reuse", "a": ["Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.", "Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued."]}
 {"id": "licence", "q": "Can I reuse the records?", "keys": ["reuse", "licence", "license", "copy", "train", "training", "ccby", "free", "commercial", "use", "records", "allowed"], "from": "From DeepFind's guide: Citing and reuse", "a": ["Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms."]}
@@ -4230,29 +4394,33 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 ["What DeepFind is", [["p", "DeepFind is a library of failed attempts: what was tried, what happened, and where the source records it. It starts with clinical trials that were stopped early, and is built to hold every kind of failed attempt, in every field."], ["p", "Science keeps what worked and throws away what did not. A failed attempt is rarely written up, so the next person, and now the next AI agent, tries the same thing and pays for it again."], ["p", "DeepFind keeps each failure as one record on one shared form: what was claimed, what it was tested on, what happened, how it failed and who stands behind it. Every record has a permanent ID you can cite, a plain page a person can read, and the same record as data a model can read."], ["p", "It is for researchers deciding what to try next, and for AI models and agents that need to know what has already failed. You search it before you start: has this been tried, and what happened?"], ["p", "So far it holds
 <HOLDINGS>. Each was issued counting against the claim it tested."], ["h", "How the 240 were chosen"], ["stats", [["51,970", "Trials read by one run of DeepFind's ClinicalTrials.gov mapper (0.12)"], ["30,321", "Records it made from them"], ["1,764", "Counted against their claim, of the records the run made"], ["752", "Passed a language model's check (Claude Opus 5.5) of each record against its registry entry"], ["322", "No automatic scan found a problem in them and no open finding named their trial"], ["240", "Each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more"]]], ["p", "Those 240 were issued, each with a permanent ID."], ["h", "Since they were issued"], ["p", "66 have been corrected. Each correction is a new version, made by DeepFind's ClinicalTrials.gov mapper 0.13.1 in a later run, which passed the same checks; each earlier version stays at its own address."], ["p", "Reviews since have found a problem in 117 of the 240. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5."], ["h", "Why they were stopped"], ["p", "122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason. These counts are not a rate for stopped trials in general: they are the records that passed every check."], ["p", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]]]
 ["Why failures matter", [["p", "The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of failed attempts, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new."], ["stats", [["31.6% to 47.4%", "Tasks passed on a science coding benchmark of 38 tasks: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%."], ["0 of 3 to 3 of 3", "Maths-physics test tasks solved, three tests of one nonlinear equation. With no bank, none. With a bank of what had worked, one. With the bank of what had failed, all three."], ["28% less", "Memory handed to the next attempt after three failed rounds: one record distilled from them took 795 tokens, the raw notes 1,109. A record from a single round took 296. That is the memory handed over, not the whole cost of a run."], ["0 of 4 to 2 of 4", "A bank built on one problem helped on a different one, though on one of the four tasks it misled."]]], ["p", "What DeepFind takes from it:"], ["dl", [["A dead end is paid for once", "Once it is on record, a failed route is a known limit. The next attempt is steered to ground nobody has covered."], ["Worth little to one, a lot to all", "A failed route is of small use to whoever hit it and of great use to everyone who would have hit it next. That is why it has to be shared to matter."], ["Failures say what successes cannot", "In the study a bank holding only what had worked solved one test in three. The failures were what made the difference: as the study puts it, negative records “warn where the transfer breaks”."], ["Small to keep, cheap to reuse", "A bounded record on a fixed form carries the lesson in less space than the raw logs."], ["Written by someone other than whoever failed", "A separate curator wrote each record, which keeps an attempt from marking its own work. DeepFind says on every record who judged what."]]], ["p", "The study's bank belonged to one project at a time. DeepFind is the same idea made public: every field, failures from people as well as from agents, permanent and citable. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named."], ["p", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned."], ["src", "Read the study", "https://arxiv.org/abs/2606.21024", "arXiv:2606.21024, ICML 2026 AI4Research Workshop"]]]
-["How to search", [["p", "Type what was tried, a condition, or both: for example “has ancrod been tried” or “ancrod in patients with stroke”. The search lists every attempt whose record names it, as the rules below say, and never answers yes or no. If a word is misspelled or cut short, it offers what you may have meant."], ["p", "The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied."], ["p", "A condition is not read for an attempt whose registry entry also lists its opposite (the same words with Positive for Negative), nor when it names a harm or the safety of what was tested: Colchicine Adverse Reaction, Ketamine Adverse Reaction, Safety Issues, Toxicity."], ["p", "It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order."], ["p", "Around the names it reads only these words: a, an, any, anybody, anyone, anything, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, something, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition."], ["p", "If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not read as one name, nor as one pair of names of the same attempt."], ["p", "Capital letters, accents, invisible formatting characters (Unicode's Cf) and the marks ™, ® and © are ignored. Spaces, brackets and the marks , . ; : ' \" ‘ ’ “ ” ? ! end a word. So does any of - ‐ ‑ ‒ – — / between two letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too."], ["p", "A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”)."], ["p", "An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.”"], ["p", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names."], ["p", "Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above and any single character on its own (a letter, a digit or a sign): from the left, for each stretch of those words, the other names holding the longest run of them, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed."], ["p", "A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read."], ["p", "When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed."], ["p", "Only the first 300 characters of a question are read."], ["p", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."]]]
+["How to search", [["p", "Type what was tried, a condition, or both: for example “has ancrod been tried” or “ancrod in patients with stroke”. The search lists every attempt whose record names it, as the rules below say, and never answers yes or no. If a word is misspelled or cut short, it offers what you may have meant."], ["p", "Kelp brings up one sheet with every attempt on record for what the search read. Its top line says how many were found."], ["dl", [["Show", "Pick which kinds of failure are listed, among the attempts that count against the claim."], ["Do not count, or unclear", "Attempts that ended for a reason that does not bear on the claim, such as money or recruitment, and attempts where the source does not say enough to tell. They are kept apart, not hidden: a trial stopped for money may still have posted results. A record that reviews since found may not count against its claim is listed here too, and says why."], ["Search within", "Narrow the attempts already on the sheet by typing more words."], ["Sorted by", "Best match first. Press it for highest confidence first, then lowest."], ["The home key", "The small house at the left of the search box. It lays the library out on the sheet: every field, kind of failure, confidence tier and source, with how many records each holds. Press one to list its records."]]], ["p", "Press any attempt to open its full record. The round key at the top right of the sheet puts the sheet away."], ["h", "How the search reads a question"], ["p", "The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied."], ["p", "A condition is not read for an attempt whose registry entry also lists its opposite (the same words with Positive for Negative), nor when it names a harm or the safety of what was tested: Colchicine Adverse Reaction, Ketamine Adverse Reaction, Safety Issues, Toxicity."], ["p", "It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order."], ["p", "Around the names it reads only these words: a, an, any, anybody, anyone, anything, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, something, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition."], ["p", "If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not read as one name, nor as one pair of names of the same attempt."], ["p", "Capital letters, accents, invisible formatting characters (Unicode's Cf) and the marks ™, ® and © are ignored. Spaces, brackets and the marks , . ; : ' \" ‘ ’ “ ” ? ! end a word. So does any of - ‐ ‑ ‒ – — / between two letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too."], ["p", "A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”)."], ["p", "An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.”"], ["p", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names."], ["p", "Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above and any single character on its own (a letter, a digit or a sign): from the left, for each stretch of those words, the other names holding the longest run of them, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed."], ["p", "A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read."], ["p", "When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed."], ["p", "Only the first 300 characters of a question are read."], ["p", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."]]]
+["Reading an attempt", [["p", "Each attempt on the sheet is one sentence saying what was tested, on what and what happened. Under it are its source and its DeepFind ID. With it are three tags."], ["dl", [["Kind of failure", "How it failed. The seven kinds are explained in the next part."], ["Confidence", "Who stands behind the record, from 1 to 5."], ["Field", "The area of research."]]], ["p", "A record's own page answers three questions first."], ["dl", [["Does it count against the claim?", "Yes: the claim was tested and did not hold, or what was tested did harm. No: it ended for a reason that does not bear on the claim, such as money or recruitment. Or unclear: the source does not say enough to tell. Under the answer it says how that was worked out."], ["Kind of failure", "The same tag as on the sheet. For a stopped study, the reason it stopped and who assigned that reason: the source, a person at DeepFind, or a named classifier."], ["Would it fail elsewhere too?", "Whether the failure is likely to carry over, or is tied to the setup or the sample it was run on, as the source or the depositor judges it. It is a judgment, not a check: confidence says how far a record has been checked."]]], ["p", "Below those come the claim, what it was tested on, the method, what happened, and where the record came from."], ["p", "Read the whole record, not only its first line."], ["p", "Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]]]
+["Kinds of failure", [["dl", [["No effect found", "Looked for an effect and found none."], ["Had the opposite effect or did harm", "The effect went the other way from the claim, or what was tested did harm."], ["Did not replicate", "An earlier finding did not hold when the study was repeated with new data."], ["Did not reproduce", "Running the original data or code again gave a different answer."], ["Stopped early", "The study ended before it could finish. Most stopped studies did not stop because the idea failed, so each one says whether it counts against the claim."], ["Method dead end", "The technique or approach did not work."], ["Dropped before a real test", "A line of work was dropped before any real test."]]], ["p", "So far every record DeepFind has issued is of one kind: stopped early."], ["p", "One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea."]]]
+["Confidence, 1 to 5", [["p", "Confidence says who stands behind a record. It is shown as a word and as stars out of five."], ["tiers", [["Deposited", "One identified person or agent reports it; nobody else has checked."], ["Co-signed", "A second identified researcher puts their name to it."], ["Registry", "On file in an official registry or a curated database."], ["Published", "Written up in a peer-reviewed paper."], ["Reproduced", "The same failure was found again by an independent team."]]], ["p", "Confidence is not the strength of the evidence. For that, look at what it was tested on and how many."]]]
+["Kelp", [["p", "Kelp is the octopus on DeepFind's front page. Type into the box under him and he brings the search's answer on his sheet; open a line of it and the record opens as its own page beside him. He answers questions about DeepFind from this guide and, on a record's page, from that page's own notes, and says so when they do not answer. He does not search on his own, judge a record or give advice."]]]
+["Citing and reuse", [["p", "Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms."], ["p", "Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued."]]]
 ["Opening a record by its ID", [["p", "A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read."], ["p", "A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 <ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it."]]]
 ["The library", [["p", "Every record DeepFind has issued:
 <HOLDINGS>."], ["p", "Each line is the record's first sentence; open it for the whole record, its source and how to cite it."], ["p", "The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked."]]]
-["Reading a record", [["p", "Read the whole record, not only its first line."], ["p", "Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]]]
 ["Known problems", [["p", "Reviews since have found a problem in 117 of the 240. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5."]]]
-["Citing and reuse", [["p", "Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms."], ["p", "Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued."]]]
 ["For programs and AI models", [["p", "Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text."], ["p", "For programs: every record as data at /r/
 <ID>.json and as plain text at /r/
 <ID>.txt; every record at once at /bulk; every address a program uses at /api and, for language models, at /llms.txt."]]]
-["Kelp", [["p", "Kelp is the octopus on DeepFind's front page. Type into the box under him and he brings the search's answer on his sheet; open a line of it and the record opens as its own page beside him. He answers questions about DeepFind from this guide and, on a record's page, from that page's own notes, and says so when they do not answer. He does not search on his own, judge a record or give advice."]]]
 <GUIDEIDS>
 "what"
 "why"
 "search"
+"record"
+"kinds"
+"tiers"
+"kelp"
+"cite"
 "id"
 "library"
-"record"
 "known"
-"cite"
 "programs"
-"kelp"
 <CHIPS>
 "has ancrod been tried"
 "ancrod in patients with stroke"
@@ -10837,6 +11005,7 @@ names of what attempts tested, of the other treatments their claims name beside 
 names, as DeepFind's records write them. Each opens its attempts. As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.</p>
 of 5:
 of the
+of the seven kinds:
 of them counting against their claim) and passed the same checks; each earlier version stays at its own address
 of them counting against their claim. How these were chosen from those, with the number left after each step:
 of them counting against their claim; these are the ones of those that have passed every check so far
@@ -11135,6 +11304,8 @@ Running number 0, which is never issued.
 SOURCE_IDS =
 Safety and Side Effects
 Since they were issued
+So far DeepFind has issued records of
+So far every record DeepFind has issued is of one kind:
 So far it holds
 The ID is issued (found is true), but its record did not load: DeepFind's fault, not the ID's.
 The ID is issued (found is true), but the record has no such version.
@@ -11266,6 +11437,7 @@ json
 kind
 kind name attempts
 kinds
+kinds_held
 known
 known-problems.json
 lack of efficacy or futility
@@ -11384,6 +11556,7 @@ were
 what the library holds, laid out for people (L-10dec-4: the same facts as verdicts(), from the same data, which grew into one 250-word sentence on every page): blocks ("p", text), ("h", title) and ("steps", [(number, text)]). verdicts() stays the one long sentence for programs (/api, llms.txt), which read every qualification at once.
 what the search reads of one record: tested names, (connector, name) pairs, conditions, and the claim's phrase
 where-to-publish.html
+which of the format's kinds the issued records are, for the guide's Kinds of failure (the design's part lists all seven; this says which the library holds so far, so that the list is not read as what it holds)
 whoever each record names
 whoever each record's `stop_reasons_by` names
 why
