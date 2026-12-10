@@ -344,8 +344,9 @@ OUT = [
     ("S01", "L-page-17", lambda d: edit(d / "public" / "index.html", "</main>",
         "<p>It also holds null results from psychology.</p></main>"), "differs from site-text.txt"),
     ("S02", "L-page-20", lambda d: edit(d / "public" / "api.html", "CC BY 4.0", "CC BY 2.0"), "differs from site-text.txt"),
-    ("S03", "L-page-29", lambda d: edit(d / "public" / "r" / "index.html", r"Every record so far was issued counting against its claim[^<]*",
-        "", regex=True), "build.verdicts"),
+    # the holdings are laid out in parts now (L-10dec-4): the line that every record counts against its claim is gone
+    ("S03", "L-page-29", lambda d: edit(d / "public" / "index.html", " Each was issued counting against the claim it tested.",
+        ""), "build.verdicts"),
     ("S04", "L-check-20", lambda d: edit(d / "public" / "bulk" / "index.html", r'class="hash">[0-9a-f]',
         'class="hash">0', regex=True), "which is not the bulk file's SHA-256"),
     ("S05", "L-check-20", lambda d: (d / "public" / "robots.txt").write_text(
