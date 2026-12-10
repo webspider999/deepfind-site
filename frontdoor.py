@@ -28,6 +28,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 #list li.gnote{list-style:none;margin:0 0 6px;padding:0 2px;font-size:13.5px;line-height:1.45;color:#5d6781}
 #foot a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
 #ah{text-transform:none;letter-spacing:0}
+#list button > span:first-child .flag{display:inline-block;margin-top:8px;font-size:12.5px;line-height:1.3;font-weight:600;color:#2441a8;background:#e9eefc;padding:4px 10px;border-radius:12px}
 #gbody h3{margin:22px 0 8px;font-size:18px;line-height:1.3;font-weight:600;color:var(--ink)}
 """
 

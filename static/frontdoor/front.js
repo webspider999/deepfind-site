@@ -237,9 +237,17 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     hits.forEach(function (r) {
       var li = el('li'), b = el('button'); b.type = 'button'; shown.push(r); shownBtn.push(b);
       var l = el('span'); l.appendChild(el('span', 'c', r.summary));
-      l.appendChild(el('span', 'o', r.kind ? [r.kind, r.tier, r.field, r.source, r.id].filter(Boolean).join(' · ')
-        : 'Tested: ' + r.tested + (r.conditions.length ? ' · Conditions in its registry entry: ' + r.conditions.join('; ') : '') + ' · ' + r.id)); b.appendChild(l);
-      var m = el('span', 'r'); if (r.known) m.appendChild(el('span', 'k', 'Known problem')); b.appendChild(m);
+      if (r.kind) {                    // a library row: source and ID under it, its tags beside it (v170's row)
+        l.appendChild(el('span', 'o', [r.source, r.id].filter(Boolean).join(' · ')));
+        if (r.known) l.appendChild(el('span', 'flag', 'Known problem: open the record for what a reader may get wrong'));
+        b.appendChild(l);
+        var m = el('span', 'r'); m.appendChild(el('span', 'k', r.kind));
+        if (r.tier) m.appendChild(el('span', '', r.tier.replace(/^Tier \d of \d: */, '').replace(/^./, function (c) { return c.toUpperCase(); })));
+        if (r.field) m.appendChild(el('span', '', r.field)); b.appendChild(m);
+      } else {
+        l.appendChild(el('span', 'o', 'Tested: ' + r.tested + (r.conditions.length ? ' · Conditions in its registry entry: ' + r.conditions.join('; ') : '') + ' · ' + r.id)); b.appendChild(l);
+        var m = el('span', 'r'); if (r.known) m.appendChild(el('span', 'k', 'Known problem')); b.appendChild(m);
+      }
       b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
     });
     var dym = (lastData && lastData.did_you_mean) || [];
