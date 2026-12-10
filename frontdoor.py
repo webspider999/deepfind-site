@@ -73,7 +73,7 @@ def plain_scoped(css: str) -> str:
     return "".join(out)
 
 
-def page(plain: str, guide_sheet: list, kelp_items: list, chips: list, guide_ids: list = ()) -> str:
+def page(plain: str, guide_sheet: list, kelp_items: list, chips: list, guide_ids: list = (), facts: dict | None = None) -> str:
     head = plain[plain.index("<head>") + 6:plain.index("</head>")]
     head = re.sub(r"<style>(.*?)</style>", lambda m: "<style>" + plain_scoped(m.group(1)) + "</style>", head, count=1,
                   flags=re.S)
@@ -97,6 +97,7 @@ def page(plain: str, guide_sheet: list, kelp_items: list, chips: list, guide_ids
     js = _one(js, '["@@KELP@@"]', as_js(kelp_items))
     js = _one(js, '["@@CHIPS@@"]', as_js(list(chips)))
     js = _one(js, '["@@GUIDEIDS@@"]', as_js(list(guide_ids)))
+    js = _one(js, '["@@FACTS@@"]', as_js(facts))
     return (f'<!doctype html>\n<html lang="en" class="clean">\n<head>{head}</head>\n<body>\n'
             f'<div class="plainhome">{plainpart.strip()}\n</div>\n'
             + (HERE / "body.html").read_text(encoding="utf-8")

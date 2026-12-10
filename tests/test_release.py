@@ -176,8 +176,28 @@ def test_no_answer_heads_its_rows_with_the_claim(q):
     page = build.SEARCH.body(d)
     assert "against the claim" not in page.lower()
     assert page.count('<ul class="hits">') == 1
+
+
+
+def test_the_sheets_show_lists_a_record_a_known_problem_may_change_with_the_unclear_ones():
+    # A113-1 (DF000000001747, DF000000014842 under "Counts against the claim" while their pages say unclear), and the
+    # design's two Show lists ported back (Web, 10 Dec 2026: "there should be a show sort and search"): the split is the
+    # record's own answer, except that a record a known problem may change is with the unclear ones and says why
+    import json as _json
+    store = ROOT / "_records"
+    recs = [r for _, r in build.load_records(store)]
+    build.render.KNOWN = build.known_by_record(store)
+    facts = build.front_facts(recs)["recs"]
+    kp = _json.loads((store / "known-problems.json").read_text(encoding="utf-8"))
+    may = {i for c in kp["classes"].values() if c.get("answer_if_confirmed") for i in c["ids"]}
+    assert {"DF000000001747", "DF000000014842"} <= may
+    for i in may:
+        assert facts[i][4] == "unclear" and facts[i][5] == "review", i
+    for r in recs:
+        if r["id"] not in may:
+            assert facts[r["id"]][4] == r["counts_against_claim"], r["id"]
     js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
-    assert "against the claim" not in js.lower()
+    assert "Reviews since it was issued found that whether it counts against the claim is or may be unclear" in js
 
 
 def test_the_search_data_carries_no_copy_of_the_claim_field():

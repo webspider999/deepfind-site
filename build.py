@@ -562,7 +562,7 @@ def build(store: Path, out: Path) -> dict:
     (out / "index.html").write_text(frontdoor.page(plain_home, guide.sheet(gparts),
                                                    guide.kelp_items(gparts, [k for k, _ in SEARCH.rules()]),
                                                    [q for q in SEARCH_EXAMPLES if SEARCH.answer_data(q)["listed"]],
-                                                   [i for i, _, _ in gparts]), encoding="utf-8")
+                                                   [i for i, _, _ in gparts], front_facts(records)), encoding="utf-8")
     if os.environ.get("DEEPFIND_LIGHT") != "1":               # Kelp's frames and their timings (the prototype's files),
         for d in ("s", "clips"):                              # 15 MB: the tests build hundreds of sites without them
             shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
@@ -1055,6 +1055,25 @@ def search_parts(r: dict) -> dict:
     conditions = [c.strip() for c in ENROL_NOTE.sub("", on[len(LISTED):]).split("; ") if c.strip()]
     return {"phrase": shown, "tested": tested, "along": along, "conditions": conditions,
             "read": SEARCH.conditions_read(conditions)}
+
+
+def front_facts(records: list) -> dict:
+    """What the front door's lists sort and narrow by, as the prototype's sheet does (Show, Sorted by, the library's
+    tiles; Web, 10 Dec 2026: "the prototype is the spec"): each issued record's kind of failure, tier, field, source and
+    side, with the format's labels. The side is the record's own answer to "Does it count against the claim?", except
+    where a known problem says a reading may change it (answer_if_confirmed): such a record is listed with the unclear
+    ones and says why, as its page and the guide do ("is or may be unclear, not yes")."""
+    recs = {}
+    for r in records:
+        if r.get("status", "active") != "active":
+            continue
+        side = r["counts_against_claim"] if r["counts_against_claim"] in ("yes", "no") else "unclear"
+        flag = ""
+        if any(k.get("answer_if_confirmed") for k in render.KNOWN.get(r["id"]) or []):
+            side, flag = "unclear", "review"
+        recs[r["id"]] = [r["failure_type"], r["confidence_tier"], r.get("field") or "", r["source"]["name"], side, flag]
+    return {"kinds": dict(render.FAILURE_TYPE), "tiers": {c: [name, i] for c, (name, i) in TIER.items()},
+            "withdrawn": sum(1 for r in records if r.get("status", "active") == "withdrawn"), "recs": recs}
 
 
 def search_index(records: list) -> tuple[list, dict]:

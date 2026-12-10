@@ -196,9 +196,16 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   function refitMini() { var z = fitMini(); if (MF[z.w]) { mf = MF[z.w]; mfw = z.w; } else if (meta && bins.float) buildMini(); mdirty = true; }
   var says = $('says'), meta = null, bins = {}, state = 'loading', busy = true, lastRow = null, here = null, lastQ = '', lastHits = [];
 
-  var KIND = {};
-  var RANK = {};
-  var TIER = {};
+  // each issued record's kind of failure, tier, field, source and side (build.front_facts), for Show, Sorted by and the
+  // library's tiles, as the design has them (Web, 10 Dec 2026: the design is the spec)
+  var FACTS = ["@@FACTS@@"];
+  var KIND = FACTS.kinds, RANK = {}, TIER = {};
+  Object.keys(FACTS.tiers).forEach(function (k) { TIER[k] = FACTS.tiers[k][0]; RANK[k] = FACTS.tiers[k][1]; });
+  function withFacts(r) {
+    var f = FACTS.recs[r.id] || ['', '', '', '', 'unclear', ''];
+    r.failure_type = f[0]; r.confidence_tier = f[1]; r.field = f[2]; r.source = { name: f[3] }; r.counts_against_claim = f[4]; r.review = f[5] === 'review';
+    return r;
+  }
   var R = [];
   function addRecords() {}
   function listTopics() { return TOPICS.length < 2 ? TOPICS.join('') : TOPICS.slice(0, -1).join(', ') + ' and ' + TOPICS[TOPICS.length - 1]; }
@@ -212,45 +219,78 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   function fillSheet(q, d) {
     appOff(); lastQ = q; listFrom = 'search'; guideOff(); $('sh').textContent = 'Has this been tried?';
     var sh = $('sheet'); sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap');
-    $('sq').textContent = q; var list = $('list'), wb = $('within'); list.textContent = ''; $('kinds').textContent = ''; list.scrollTop = 0;
+    $('sq').textContent = q; var list = $('list'); list.textContent = ''; $('kinds').textContent = ''; list.scrollTop = 0;
     lastData = d;
-    lastHits = (d.attempts || []).map(function (a, i) { return { n: i + 1, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], known: !!a.known_problem }; });
-    within = wb.value = ''; wb.hidden = true;
-    $('sort').hidden = true; $('sort').textContent = '';
+    var na = (d.attempts || []).length;      // best match first is the search's own order
+    lastHits = (d.attempts || []).map(function (a, i) { return withFacts({ n: i + 1, score: na - i, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], known: !!a.known_problem }); });
+    fillWithin(lastHits.length, 'attempts');
     var cut = d.read_first_characters ? 'Only the first ' + d.read_first_characters + ' characters were read. ' : '';
     if (d.listed) { $('ah').textContent = d.headlines.join(' '); $('ap').textContent = cut + (d.partial || ''); }
     else { $('ah').textContent = d.question.trim() ? 'No attempt is listed.' : ''; $('ap').textContent = cut + (d.why_none || ''); }
-    drawRows();
+    pick = {}; other = {}; noFail = false; noOther = false; open = ''; drawList();
+  }
+  // the box beside the headline searches inside the list already on the sheet (the design's; Web, 30 Nov 2026)
+  function fillWithin(n, what) {
+    var wb = $('within'), w = what === 'records' ? recs(n) : n + ' attempts'; within = wb.value = ''; wb.hidden = n < 2;
+    wb.placeholder = (phone() ? 'Search these ' : 'Search within these ') + w; wb.setAttribute('aria-label', 'Search within these ' + w);
   }
 
-  var SIDE = {};
-  var FLAG = {};
+  // Two Show buttons and the order, as the design's sheet (Web, 30 Nov 2026). The split is the record's own answer to
+  // "Does it count against the claim?"; a record a known problem may change (build.front_facts) is with the unclear ones.
+  var SIDE = { yes: ['counts against the claim', 'Counts against the claim'], no: ['do not count', 'Does not count against the claim'], unclear: ['unclear', 'Unclear whether it counts'] };
+  var FLAG = { no: 'Does not count against the claim: it ended for a reason that does not bear on it', unclear: 'Unclear whether it counts against the claim: the source does not say enough',
+               review: 'Reviews since it was issued found that whether it counts against the claim is or may be unclear: open the record' };
   function sideOf(r) { return r.counts_against_claim === 'yes' ? 'yes' : r.counts_against_claim === 'no' ? 'no' : 'unclear'; }
   var pick = {}, other = {}, noFail = false, noOther = false, open = '', within = '', order = 'match';
-  function drawList() { drawRows(); }
+  function drawList() {
+    var bar = $('sort'), count = {}, oc = { no: 0, unclear: 0 }, nf = 0, no = 0; bar.textContent = '';
+    lastHits.forEach(function (r) { var sd = sideOf(r); if (sd === 'yes') { nf++; count[r.failure_type] = (count[r.failure_type] || 0) + 1; } else { no++; oc[sd]++; } });
+    var kinds = Object.keys(KIND).sort(function (a, b) { return (count[b] || 0) - (count[a] || 0); });
+    var anyK = Object.keys(pick).length > 0, anyO = Object.keys(other).length > 0;
+    bar.hidden = lastHits.length < 2;
+    function opt(to, text, on, fn, off) { var b = el('button', '', text); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.disabled = !!off; b.addEventListener('click', fn); to.appendChild(b); }
+    function menu(id, text) { var b = el('button', 'show', text); b.type = 'button'; b.dataset.m = id; b.setAttribute('aria-expanded', open === id ? 'true' : 'false'); b.addEventListener('click', function () { open = open === id ? '' : id; drawList(); $('sort').querySelector('[data-m="' + id + '"]').focus({ preventScroll: true }); }); return b; }
+    var top = el('div', 'top');
+    top.appendChild(menu('k', 'Show: ' + (noFail ? 'none that count against the claim' : anyK ? kinds.filter(function (k) { return pick[k]; }).map(function (k) { return KIND[k].toLowerCase(); }).join(', ') : nf === 1 ? 'the 1 that counts against the claim' : 'all ' + nf + ' that count against the claim')));
+    if (no) top.appendChild(menu('o', 'Do not count, or unclear: ' + (noOther ? 'none' : anyO ? ['no', 'unclear'].filter(function (k) { return other[k]; }).map(function (k) { return SIDE[k][0]; }).join(', ') : no === 1 ? 'the 1' : 'all ' + no)));
+    var OL = { match: 'best match first', high: 'highest confidence first', low: 'lowest confidence first' }, NEXT = { match: 'high', high: 'low', low: 'match' };
+    var ob = el('button', 'order', 'Sorted by: ' + OL[order]); ob.type = 'button'; ob.setAttribute('aria-label', 'Sorted by ' + OL[order] + '. Press for ' + OL[NEXT[order]] + '.');
+    ob.addEventListener('click', function () { order = NEXT[order]; drawList(); $('sort').querySelector('.order').focus({ preventScroll: true }); });
+    top.appendChild(ob); bar.appendChild(top);
+    if (open === 'k') {
+      var box = el('div', 'opts'); box.appendChild(el('span', 'lab', 'Kinds of failure, among those that count against the claim'));
+      opt(box, 'All ' + nf, !noFail && !anyK, function () { pick = {}; noFail = false; drawList(); }, !nf);
+      kinds.forEach(function (k) { opt(box, KIND[k] + ' ' + (count[k] || 0), !noFail && !!pick[k], function () { noFail = false; if (pick[k]) delete pick[k]; else pick[k] = 1; drawList(); }, !count[k]); });
+      opt(box, 'None', noFail, function () { noFail = !noFail; pick = {}; drawList(); }, !nf);
+      bar.appendChild(box);
+    }
+    if (open === 'o' && no) {
+      var bx = el('div', 'opts'); bx.appendChild(el('span', 'lab', 'Attempts that do not count against the claim, or where it is unclear'));
+      opt(bx, 'All ' + no, !noOther && !anyO, function () { other = {}; noOther = false; drawList(); });
+      ['no', 'unclear'].forEach(function (k) { opt(bx, SIDE[k][1] + ' ' + oc[k], !noOther && !!other[k], function () { noOther = false; if (other[k]) delete other[k]; else other[k] = 1; drawList(); }, !oc[k]); });
+      opt(bx, 'None', noOther, function () { noOther = !noOther; other = {}; drawList(); });
+      bar.appendChild(bx);
+    }
+    drawRows();
+  }
   var shown = [], shownBtn = [];
   function drawRows() {
-    var list = $('list'); list.textContent = ''; list.scrollTop = 0;
+    var list = $('list'), anyK = Object.keys(pick).length > 0, anyO = Object.keys(other).length > 0, narrowed = anyK || anyO || noFail || noOther; list.textContent = ''; list.scrollTop = 0;
+    var hits = lastHits.filter(function (r) { var sd = sideOf(r); return sd === 'yes' ? !noFail && (!anyK || pick[r.failure_type]) : !noOther && (!anyO || other[sd]); });
     var words = within.toLowerCase().split(/\s+/).filter(Boolean);
-    var hits = lastHits.filter(function (r) { if (!words.length) return true; var hay = [r.summary, r.tested, r.conditions.join(' '), r.id].join(' ').toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
-    shown = []; shownBtn = [];
+    if (words.length) hits = hits.filter(function (r) { var hay = [r.summary, r.tested, (r.conditions || []).join(' '), r.field, KIND[r.failure_type], TIER[r.confidence_tier], src(r), r.id].join(' ').toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
+    hits.sort(function (a, b) { var t = (RANK[b.confidence_tier] || 0) - (RANK[a.confidence_tier] || 0); return order === 'match' ? (b.score - a.score) || t || a.n - b.n : (order === 'low' ? -t : t) || (b.score - a.score) || a.n - b.n; });
+    shown = hits.slice(); shownBtn = [];
     hits.forEach(function (r) {
-      var li = el('li'), b = el('button'); b.type = 'button'; shown.push(r); shownBtn.push(b);
-      var l = el('span'); l.appendChild(el('span', 'c', r.summary));
-      if (r.kind) {                    // a library row: source and ID under it, its tags beside it (v170's row)
-        l.appendChild(el('span', 'o', [r.source, r.id].filter(Boolean).join(' · ')));
-        if (r.known) l.appendChild(el('span', 'flag', 'Known problem: open the record for what a reader may get wrong'));
-        b.appendChild(l);
-        var m = el('span', 'r'); m.appendChild(el('span', 'k', r.kind));
-        if (r.tier) m.appendChild(el('span', '', r.tier.replace(/^Tier \d of \d: */, '').replace(/^./, function (c) { return c.toUpperCase(); })));
-        if (r.field) m.appendChild(el('span', '', r.field)); b.appendChild(m);
-      } else {
-        l.appendChild(el('span', 'o', 'Tested: ' + r.tested + (r.conditions.length ? ' · Conditions in its registry entry: ' + r.conditions.join('; ') : '') + ' · ' + r.id)); b.appendChild(l);
-        var m = el('span', 'r'); if (r.known) m.appendChild(el('span', 'k', 'Known problem')); b.appendChild(m);
-      }
-      b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
+      var li = el('li'), b = el('button'); b.type = 'button'; shownBtn.push(b);
+      var l = el('span'); l.appendChild(el('span', 'c', r.summary)); l.appendChild(el('span', 'o', [src(r), r.id].filter(Boolean).join(' · '))); b.appendChild(l);
+      var m = el('span', 'r'); if (r.failure_type) m.appendChild(el('span', 'k', KIND[r.failure_type])); if (r.confidence_tier) m.appendChild(el('span', '', TIER[r.confidence_tier])); if (r.field) m.appendChild(el('span', '', r.field));
+      if (sideOf(r) !== 'yes') l.appendChild(el('span', 'flag', FLAG[r.review ? 'review' : sideOf(r)]));
+      if (r.known && !r.review) l.appendChild(el('span', 'flag', 'Known problem: open the record for what a reader may get wrong'));
+      b.appendChild(m); b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
     });
-    var dym = (lastData && lastData.did_you_mean) || [];
+    if (!hits.length && lastHits.length) list.appendChild(el('li', 'none', words.length && narrowed ? 'Nothing matches "' + within.trim() + '" with what is chosen above.' : words.length ? 'None of these ' + lastHits.length + (listFrom === 'browse' ? ' records ' : ' attempts ') + (lastHits.length === 1 ? 'mentions' : 'mention') + ' "' + within.trim() + '".' : 'Nothing is chosen to show. Pick something in either list.'));
+    var dym = (listFrom === 'search' && lastData && lastData.did_you_mean) || [];
     if (dym.length) {
       list.appendChild(el('li', 'ghead', 'Did you mean'));
       if (lastData.did_you_mean_note) list.appendChild(el('li', 'gnote', lastData.did_you_mean_note));
@@ -260,7 +300,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
         b.addEventListener('click', function () { $('q').value = s.question; fetchFor(s.question); }); li.appendChild(b); list.appendChild(li);
       });
     }
-    var near = (lastData && lastData.names_with_these_words) || [];
+    var near = (listFrom === 'search' && lastData && lastData.names_with_these_words) || [];
     if (near.length) {
       list.appendChild(el('li', 'ghead', 'Names with these words'));
       list.appendChild(el('li', 'gnote', 'Other names in DeepFind\'s records that hold the words typed. They are not what was typed: open one to see its attempts.'));
@@ -270,13 +310,17 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
         b.addEventListener('click', function () { $('q').value = n.name; fetchFor(n.name); }); li.appendChild(b); list.appendChild(li);
       });
     }
-    var f = $('foot'); f.textContent = words.length ? 'Showing ' + hits.length + ' of ' + lastHits.length + '. ' : '';
-    if (lastData) {
-      var q = lastData.question;
-      var hr = el('a', '', 'How the search reads'); hr.href = '/guide#search'; hr.addEventListener('click', function (e) { e.preventDefault(); showGuide(guideIndex('search')); }); f.appendChild(hr);
-      f.appendChild(document.createTextNode(' · '));
-      var da = el('a', '', 'This answer as data'); da.href = '/search.json?q=' + encodeURIComponent(q); da.target = '_blank'; da.rel = 'noopener'; f.appendChild(da);
-    }
+    if (!lastHits.length && listFrom === 'search') doors(list);
+    $('foot').textContent = (narrowed || words.length) && lastHits.length ? 'Showing ' + hits.length + ' of ' + lastHits.length + '.' : '';
+  }
+  // an answer that lists nothing: the design's ways on (request 47); the way to add one waits for /add
+  var DOORS = [['Browse the library', 'See every field, kind of failure and source DeepFind holds, and the records in each.', function () { route('library'); }],
+    ['How to search', 'Name the drug, material, method or claim itself; every word that names it has to be on record.', function () { showGuide(guideIndex('search')); $('gbody').focus({ preventScroll: true }); }],
+    ['Where to publish a failed attempt', 'Journals and other places, by field, that take this work.', function () { openPage('/where-to-publish'); }]];
+  function doors(list) {
+    DOORS.forEach(function (d) {
+      var li = el('li', 'door'), b = el('button'), l = el('span'); b.type = 'button'; l.appendChild(el('span', 'c', d[0])); l.appendChild(el('span', 'o', d[1])); b.appendChild(l); b.addEventListener('click', d[2]); li.appendChild(b); list.appendChild(li);
+    });
   }
   function footNote() { return ''; }
   var lastData = null, asking = 0, RECQ = ['record', 'counts', 'known', 'cite', 'licence'];
@@ -655,12 +699,48 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     body.appendChild(foot);
   }
 
-  var BROWSE = [];
+  // the library on Kelp's sheet, as the design's browse: every field, kind of failure, confidence tier and source as a
+  // tile with how many records it holds, and one tile for every record (Web, 30 Nov 2026; 10 Dec 2026)
+  var BROWSE = [
+    ['Fields', 'Every field in DeepFind, with how many records it holds. Press one to list its records.', function (r) { return r.field || ''; }, null, 'No field given'],
+    ['Kinds of failure', 'Every kind of failure the record format has. Press one to list its records.', function (r) { return r.failure_type; }, Object.keys(KIND), null, KIND],
+    ['Confidence', 'Who stands behind a record, from 1 to 5. Press a tier to list its records.', function (r) { return r.confidence_tier; }, Object.keys(TIER).sort(function (a, b) { return RANK[b] - RANK[a]; }), null, TIER],
+    ['Sources', 'Where the records came from. Press a source to list its records.', function (r) { return r.source.name; }, null, null],
+    ['Withdrawn', 'Records that should not have been records: duplicates, claims that misstated what was tested, and anything removed at a depositor\'s request. Each keeps its page and says why, so a citation to it still leads somewhere. None is counted in an answer or in the library\'s other parts.', null, null, null]
+  ];
   function recs(n) { return n.toLocaleString('en') + (n === 1 ? ' record' : ' records'); }
-  function browseList() { return ''; }
+  function browseList(label, hits) {                      // a tile's records, on the sheet, with a way back to the tiles
+    hits.forEach(function (r) { r.score = 0; });
+    appOff(); guideOff(); lastQ = label; lastData = null; listFrom = 'browse';
+    var sh = $('sheet'); sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap');
+    $('sq').textContent = label; $('kinds').textContent = ''; $('list').textContent = '';
+    lastHits = hits; fillWithin(hits.length, 'records'); $('ah').textContent = recs(hits.length) + '.'; $('ap').textContent = '';
+    var s = $('sh'), back = el('button', 'backb', 'Back to browse'); back.type = 'button'; back.addEventListener('click', function () { showBrowse(browseAt); }); s.textContent = ''; s.appendChild(back);
+    pick = {}; other = {}; noFail = false; noOther = false; open = ''; drawList();
+  }
   var browseAt = 0, listFrom = 'search';
-  function showBrowse() { return ''; }
-  // L-10dec-3: the library opens on Kelp's sheet; its rows are the live /r page's own lines
+  function showBrowse(i) {
+    appOff(); browseAt = i; guideAt = 100 + i; var sh = $('sheet'); sh.classList.add('guide'); sh.setAttribute('aria-label', 'Browse DeepFind'); $('guide').hidden = false; $('sh').textContent = 'Browse'; $('sq').textContent = 'The library';
+    var nav = $('gnav'), body = $('gbody'); nav.textContent = ''; body.textContent = ''; body.scrollTop = 0;
+    BROWSE.forEach(function (g, k) { var b = el('button', '', g[0]); b.type = 'button'; if (k === i) b.setAttribute('aria-current', 'true'); b.addEventListener('click', function () { showBrowse(k); $('gbody').focus({ preventScroll: true }); }); nav.appendChild(b); });
+    var B = BROWSE[i], key = B[2], count = {}, ord, grid = el('div', 'bgrid');
+    body.appendChild(el('p', 'gstep', 'Browse')); body.appendChild(el('h2', '', B[0] === 'Withdrawn' ? 'Withdrawn records' : B[0])); body.appendChild(el('p', '', B[1]));
+    function tile(name, n, fn, cls, stars) {
+      var b = el('button', 'bt' + (cls ? ' ' + cls : '')); b.type = 'button'; b.disabled = !n;
+      if (stars) { var st = el('span', 'gstars'); st.setAttribute('aria-hidden', 'true'); for (var q = 1; q <= 5; q++) st.appendChild(el('i', q <= stars ? 'on' : '')); b.appendChild(st); }
+      b.appendChild(el('b', '', name)); b.appendChild(el('span', '', n ? recs(n) : 'None yet')); if (n) b.addEventListener('click', fn); grid.appendChild(b);
+    }
+    if (!key) { tile('Withdrawn records', FACTS.withdrawn, function () { openPage('/r'); }, 'all'); body.appendChild(grid); return; }
+    R.forEach(function (r) { var v = key(r); count[v] = (count[v] || 0) + 1; });
+    ord = B[3] ? B[3].slice() : Object.keys(count).sort(function (a, b) { return (a === '') - (b === '') || count[b] - count[a] || a.localeCompare(b); });
+    tile('Every record', R.length, function () { browseList('Every record', R.slice()); }, 'all');
+    ord.forEach(function (v) {
+      var name = v === '' ? B[4] : B[5] ? B[5][v] : v;
+      tile(name, count[v] || 0, function () { browseList(B[0] === 'Fields' || B[0] === 'Sources' ? name : B[0] === 'Confidence' ? 'Confidence: ' + name : 'Kind of failure: ' + name, R.filter(function (r) { return key(r) === v; })); }, '', B[0] === 'Confidence' ? RANK[v] : 0);
+    });
+    body.appendChild(grid);
+  }
+  // the records themselves: the live /r page's own lines, with each record's facts (L-10dec-3)
   var LIB = null;
   function libRows() {
     if (LIB) return Promise.resolve(LIB);
@@ -668,33 +748,11 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       var doc = new DOMParser().parseFromString(t, 'text/html');
       var rows = Array.prototype.map.call(doc.querySelectorAll('main ol.hits > li'), function (li, i) {
         var a = li.querySelector('a.s'), m = li.querySelector('p.meta'), id = (a.getAttribute('href').match(/DF\d{12}/) || [''])[0];
-        var sp = m ? Array.prototype.filter.call(m.children, function (s) { return s.tagName === 'SPAN' && !s.classList.contains('kp'); }) : [];
-        var tx = function (s) { return s.textContent.replace(/\s+/g, ' ').trim(); };
-        return { n: i + 1, id: id, summary: tx(a), tested: '', conditions: [], known: !!(m && m.querySelector('.kp')),
-                 kind: sp[0] ? tx(sp[0]) : '', tier: sp[1] ? tx(sp[1]) : '', field: sp[2] ? tx(sp[2]) : '',
-                 source: sp[3] ? tx(sp[3]).split(' · ')[0] : '' };
+        return withFacts({ n: i + 1, score: 0, id: id, summary: a.textContent.replace(/\s+/g, ' ').trim(), tested: '', conditions: [], known: !!(m && m.querySelector('.kp')) });
       });
       if (!rows.length) throw new Error('no rows');
-      LIB = rows; return rows;
+      LIB = R = rows; return rows;
     });
-  }
-  function facet(rows, key, one) {
-    var c = {}; rows.forEach(function (r) { if (r[key]) c[r[key]] = (c[r[key]] || 0) + 1; });
-    var ks = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
-    if (ks.length === 1) return one(ks[0]);
-    return ks.map(function (k) { return c[k].toLocaleString('en') + ' ' + k; }).join(', ');
-  }
-  function fillLibrary(rows) {
-    appOff(); guideOff(); lastQ = ''; listFrom = 'library'; $('sh').textContent = 'Browse';
-    var sh = $('sheet'); sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap');
-    $('sq').textContent = 'The library'; $('kinds').textContent = ''; $('within').hidden = true; $('sort').hidden = true;
-    lastData = null; lastHits = rows.slice(); within = $('within').value = '';
-    $('ah').textContent = 'Every record DeepFind has issued: ' + recs(rows.length) + '.';
-    $('ap').textContent = [facet(rows, 'kind', function (k) { return 'All ' + k.toLowerCase(); }),
-      facet(rows, 'field', function (k) { return 'all in ' + k; }),
-      facet(rows, 'source', function (k) { return 'all from ' + k; }),
-      facet(rows, 'tier', function (k) { return 'all ' + k.replace(/^Tier/, 'tier'); })].join(' · ') + '. Open a line for the whole record.';
-    drawRows();
   }
   function openBrowse() {
     if (busy) return;
@@ -702,8 +760,8 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (KC.ctx) fchat(false, true);
     say('Bringing the library.', true);
     libRows().then(function (rows) {
-      if (state === 'hold') { fillLibrary(rows); say(''); return; }
-      pullSheet(function () { fillLibrary(rows); say(''); }, function () {});
+      if (state === 'hold') { showBrowse(0); say(''); $('gbody').focus({ preventScroll: true }); return; }
+      pullSheet(function () { showBrowse(0); say(''); }, function () { $('gbody').focus({ preventScroll: true }); });
     }).catch(function () { say('The library did not load. Try again in a moment.', true); });
   }
   $('plus').addEventListener('click', openBrowse);
@@ -960,7 +1018,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       if (appOn) return 'Back to ' + APPNAME[appOn];
       if (guideAt >= 100) return 'Back to the library';
       if (guideAt >= 0) return 'Back to the guide';
-      if (listFrom === 'library') return 'Back to the library';
+      if (listFrom === 'browse') return 'Back to the list';
       return lastHits.length > 1 ? 'Back to all ' + lastHits.length + ' results' : 'Back to the result';
     }
     return 'Back to DeepFind';
@@ -972,8 +1030,6 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   var wdLast = [], wdSkip = false;
   function wdLine() {}
 
-  var DOORS = [];
-  function doors() {}
 
   var ZEROS = [48, 1632, 1776, 1984, 2406, 2534, 2662, 2790, 2918, 3046, 3174, 3302, 3430, 3558, 3664, 3792, 3872, 4160, 4240, 6112, 6160, 6470, 6608, 6784, 6800, 6992, 7088, 7232, 7248, 42528, 43216, 43264, 43472, 43504, 43600, 44016, 65296, 66720, 68912, 69734, 69872, 69942, 70096, 70384, 70736, 70864, 71248, 71360, 71472, 71904, 72016, 72784, 73040, 73120, 73552, 92768, 92864, 93008, 120782, 120792, 120802, 120812, 120822, 123200, 123632, 124144, 125264, 130032];
   var EXAMPLES = {};

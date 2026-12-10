@@ -277,6 +277,10 @@ def check(store: Path, out: Path) -> list[str]:
     for k in list(texts):
         for a in answers:
             texts[k] = texts[k].replace(a, " ").replace(html.escape(a), " ")
+    # the front door's facts carry the format's whole list of kinds, as the design's Show and library tiles list every kind
+    # the format has, each with its count and "None yet" where the store holds none (Web, 10 Dec 2026: port the design)
+    if "/index.html" in texts:
+        texts["/index.html"] = re.sub(r'"(kinds|tiers)":\s*\{[^{}]*\}', " ", texts["/index.html"])      # and its tiers' names
     for where, text in texts.items():
         for kind, words in KIND_WORDS.items():
             m = re.search(words, text, re.I)
@@ -2219,9 +2223,9 @@ def front_marked(t: str) -> str:
     if not m:
         return t + "\n<FRONT SCRIPT MISSING>"
     filled = m.group(1)
-    # the filled script is front.js with its four placeholders filled: take the fillings back out, in order
+    # the filled script is front.js with its five placeholders filled: take the fillings back out, in order
     rest, pos, fills = js, 0, []
-    for name in sorted(("GUIDE", "GUIDEIDS", "KELP", "CHIPS"), key=lambda n: js.index(f'["@@{n}@@"]')):
+    for name in sorted(("FACTS", "GUIDE", "GUIDEIDS", "KELP", "CHIPS"), key=lambda n: js.index(f'["@@{n}@@"]')):
         k = rest.index(f'["@@{name}@@"]')
         head = rest[:k]
         if not filled.startswith(head, pos):
@@ -2234,8 +2238,13 @@ def front_marked(t: str) -> str:
         pos = end
     if filled[pos:] != rest:
         return t.replace(m.group(1), "<FRONT SCRIPT CHANGED>")
-    shown = "".join(f"\n<{n}>\n" + "\n".join(json.dumps(x, ensure_ascii=False) for x in json.loads(v.replace("<\\/", "</")))
-                    for n, v in fills)
+    def lines(v):                                 # a list a line an item; the facts (a dict) a line a key, recs a line a record
+        v = json.loads(v.replace("<\\/", "</"))
+        if isinstance(v, dict):
+            return [json.dumps([k, x], ensure_ascii=False) for k, x in v.items() if k != "recs"] + \
+                   [json.dumps(["recs", i, x], ensure_ascii=False) for i, x in v.get("recs", {}).items()]
+        return [json.dumps(x, ensure_ascii=False) for x in v]
+    shown = "".join(f"\n<{n}>\n" + "\n".join(lines(v)) for n, v in fills)
     return t.replace(m.group(1), f"<front.js {h(js)}>{shown}\n")
 
 

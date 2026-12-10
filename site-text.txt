@@ -3718,7 +3718,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </nav>
 </div>
 <script>
-<front.js SHA-256 DD13226AE5B35A9558BC6F570E1290B4DA0DB6FD22CD90D4A9723BBB425C7045>
+<front.js SHA-256 568FC34BE7FB63024A7EF62E8B3EEF3410F41D85A8280204056FB6990F87998D>
 <KELP>
 {"id": "what", "q": "What is DeepFind?", "keys": ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts", "about", "me", "is", "what"], "from": "From DeepFind's guide: What DeepFind is", "a": ["DeepFind is a library of failed attempts: what was tried, what happened, and where the source records it. It starts with clinical trials that were stopped early, and is built to hold every kind of failed attempt, in every field.", "DeepFind keeps each failure as one record on one shared form: what was claimed, what it was tested on, what happened, how it failed and who stands behind it. Every record has a permanent ID you can cite, a plain page a person can read, and the same record as data a model can read.", "It is for researchers deciding what to try next, and for AI models and agents that need to know what has already failed. You search it before you start: has this been tried, and what happened?"]}
 {"id": "why", "q": "Why do failures matter?", "keys": ["why", "failures", "failure", "matter", "matters", "point", "study", "wang", "evidence", "important", "useful"], "from": "From DeepFind's guide: Why failures matter", "a": ["The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of failed attempts, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new.", "The study's bank belonged to one project at a time. DeepFind is the same idea made public: every field, failures from people as well as from agents, permanent and citable. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named.", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned."]}
@@ -3742,6 +3742,490 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <ID>.json and as plain text at /r/
 <ID>.txt; every record at once at /bulk; every address a program uses at /api and, for language models, at /llms.txt."]}
 {"id": "kelp", "q": "Who is Kelp?", "keys": ["kelp", "octopus", "who", "you", "helper"], "from": "From DeepFind's guide: Kelp", "a": ["Kelp is the octopus on DeepFind's front page. Type into the box under him and he brings the search's answer on his sheet; open a line of it and the record opens as its own page beside him. He answers questions about DeepFind from this guide and, on a record's page, from that page's own notes, and says so when they do not answer. He does not search on his own, judge a record or give advice."]}
+<FACTS>
+["kinds", {"null_result": "No effect found", "opposite_result": "Had the opposite effect or did harm", "failed_replication": "Did not replicate", "failed_reproduction": "Did not reproduce", "stopped_early": "Stopped early", "method_dead_end": "Method dead end", "abandoned": "Dropped before a real test"}]
+["tiers", {"deposited": ["Deposited", 1], "co_signed": ["Co-signed", 2], "registry": ["Registry", 3], "published": ["Published", 4], "reproduced": ["Reproduced", 5]}]
+["withdrawn", 0]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
 <GUIDE>
 ["What DeepFind is", [["p", "DeepFind is a library of failed attempts: what was tried, what happened, and where the source records it. It starts with clinical trials that were stopped early, and is built to hold every kind of failed attempt, in every field."], ["p", "Science keeps what worked and throws away what did not. A failed attempt is rarely written up, so the next person, and now the next AI agent, tries the same thing and pays for it again."], ["p", "DeepFind keeps each failure as one record on one shared form: what was claimed, what it was tested on, what happened, how it failed and who stands behind it. Every record has a permanent ID you can cite, a plain page a person can read, and the same record as data a model can read."], ["p", "It is for researchers deciding what to try next, and for AI models and agents that need to know what has already failed. You search it before you start: has this been tried, and what happened?"], ["p", "So far it holds
 <HOLDINGS>. Each was issued counting against the claim it tested."], ["h", "How the 240 were chosen"], ["stats", [["51,970", "Trials read by one run of DeepFind's ClinicalTrials.gov mapper (0.12)"], ["30,321", "Records it made from them"], ["1,764", "Counted against their claim, of the records the run made"], ["752", "Passed a language model's check (Claude Opus 5.5) of each record against its registry entry"], ["322", "No automatic scan found a problem in them and no open finding named their trial"], ["240", "Each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more"]]], ["p", "Those 240 were issued, each with a permanent ID."], ["h", "Since they were issued"], ["p", "66 have been corrected. Each correction is a new version, made by DeepFind's ClinicalTrials.gov mapper 0.13.1 in a later run, which passed the same checks; each earlier version stays at its own address."], ["p", "Reviews since have found a problem in 117 of the 240. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5."], ["h", "Why they were stopped"], ["p", "122 were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason. These counts are not a rate for stopped trials in general: they are the records that passed every check."], ["p", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]]]
@@ -10673,6 +11157,7 @@ What DeepFind holds, how its search reads a question, and how to read, cite and 
 What an AI assistant or agent that can open web addresses can read on DeepFind, and how to use what it finds.
 What an ID is, said on the example: its running number and its check digits (A-83: "running number" was never defined). The example is the store's first issued record.
 What an attempt tested
+What the front door's lists sort and narrow by, as the prototype's sheet does (Show, Sorted by, the library's tiles; Web, 10 Dec 2026: "the prototype is the spec"): each issued record's kind of failure, tier, field, source and side, with the format's labels. The side is the record's own answer to "Does it count against the claim?", except where a known problem says a reading may change it (answer_if_confirmed): such a record is listed with the unclear ones and says why, as its page and the guide do ("is or may be unclear, not yes").
 What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said all 240 count against their claim, so a model could take the file for a cross-section of stopped trials).
 What the tested treatment was added to
 What the tested treatment was compared with
@@ -10780,6 +11265,7 @@ issued.jsonl
 json
 kind
 kind name attempts
+kinds
 known
 known-problems.json
 lack of efficacy or futility
@@ -10828,7 +11314,9 @@ read_whole
 record_id
 records
 records_with_a_known_problem
+recs
 reserved_not_issued
+review
 robots.txt
 robots.txt, sitemap.xml, llms.txt and the page for programs (/api): what crawlers, models and programs read first. Each says only what the build itself serves; check_site.py holds them to the built files and to the store.
 root
@@ -10874,6 +11362,7 @@ the registry itself
 the site's own sentences, from where build.py writes them, for guide.parts() (check_site holds each to a page)
 the source itself
 the source's own ID (a ClinicalTrials.gov number) -> the issued record of it (A-91: an NCT number got not_an_id though the site holds the mapping); one attempt, one record
+tiers
 trials
 trials_read
 two_ids
@@ -10900,6 +11389,7 @@ whoever each record's `stop_reasons_by` names
 why
 why_none
 with or without
+withdrawn
 written
 yes
 {ID: [{says, answer_if_confirmed}]} from the store's known-problems.json, in its class order.
