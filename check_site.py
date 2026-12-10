@@ -92,7 +92,9 @@ SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b
                 "FDA": r"\bFDA\b", "EMA": r"\bEMA\b", "NIH": r"\bNIH\b"}
 # A name that is also a source, used in a role that is not one: Zenodo as the archive of the store's snapshots (request 56).
 # Only these exact phrases are set aside; any other mention still needs a record from it.
-NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo will keep the record store as it stood|Zenodo also gives all the snapshots"}
+NOT_AS_SOURCE = {"Zenodo": r"linked to Zenodo|Zenodo will keep the record store as it stood|Zenodo also gives all the snapshots",
+                 # the guide's citation of Hanchun Wang's study (guide.WHY), a paper read, not a source of records
+                 "arXiv": r"arXiv:2606\.21024|arxiv\.org/abs/2606\.21024"}
 ORIGIN_WORDS = {"deposit": r"deposited by|depositors? |researchers deposit|(?:sent|submitted|contributed) (?:in )?by",
                 "agent_log": r"logged by (?:an )?AI agents?", "mined": r"pulled out of (?:a )?papers?|mined from"}
 COUNT_WORDS = (r"(\d[\d,]*) (?:so far|issued (?:DeepFind )?records|DeepFind records|records|clinical trials|stopped trials|trials|attempts|replications|"
@@ -233,7 +235,9 @@ def check(store: Path, out: Path) -> list[str]:
     for r in runs:
         allowed |= {r["trials_read"], r["records"]}
     # the library's list is the records' own first lines (the record checks govern those), so it is left out here
-    texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>', " ", f.read_text(encoding="utf-8"), flags=re.S))
+    # and the guide's account of Hanchun Wang's study (guide.WHY), which speaks of the study's bank, not of DeepFind's records
+    texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>|<section id="why">.*?</section>', " ",
+                                                      f.read_text(encoding="utf-8"), flags=re.S))
              for f in out.rglob("*.html") if not re.fullmatch(r"r/DF\d{12}(?:/v\d+)?\.html", str(f.relative_to(out)))}
     # /where-to-publish is about other places: the kinds of result and the sources it names are what journals and preprint
     # servers take, not what DeepFind holds. Its sentences that speak of DeepFind are held like any page's (6 Dec 2026).
@@ -592,6 +596,11 @@ def _tight(t: str) -> str:
     return re.sub(r"([(\[“‘])\s+", r"\1", re.sub(r"\s+([,.;:!?)\]”’])", r"\1", t))
 
 
+def src_lead(smod) -> str:
+    import build as _b
+    return _b.guide_search_lead()
+
+
 def check_taken(out: Path, smod) -> list[str]:
     """/guide and /ai take their sentences from the site (release of 8 Dec, D3 and D6): every paragraph and list item under
     their headings is said word for word on another page the build writes, in llms.txt or in the search's rules(), but for
@@ -605,7 +614,10 @@ def check_taken(out: Path, smod) -> list[str]:
     corpus += " " + (out / "llms.txt").read_text(encoding="utf-8").replace("`", "") + " " + " ".join(s for _, s in smod.rules())
     corpus = _tight(re.sub(r"\s+", " ", corpus))
     nav = {"Every name the search reads · Search"}
-    for name, drop, own in (("guide.html", ("kelp",), nav), ("ai.html", (), set(_ai.OWN))):
+    # the guide's own words (L-10dec-4): what DeepFind is and the search's lead, approved as new text; why failures matter
+    # is the prototype's account of Hanchun Wang's study, said of no record
+    own_guide = nav | set(_guide.WHAT) | {src_lead(smod)}
+    for name, drop, own in (("guide.html", ("kelp", "why"), own_guide), ("ai.html", (), set(_ai.OWN))):
         f = out / name
         if not f.is_file():
             errs.append(f"{name}: missing")
@@ -644,6 +656,8 @@ def check_frontdoor(out: Path) -> list[str]:
         items = json.loads(m.group(1).replace("<\\/", "</"))
         for it in items:
             for a in it["a"]:
+                if len(a) < 20 or not a.rstrip().endswith((".", ":", "?", "\u201d")):   # a whole sentence, not a piece of one
+                    errs.append(f"index.html: Kelp answers {it['q']!r} with {a[:60]!r}, not a whole sentence of the guide")
                 if a not in guide_text:
                     errs.append(f"index.html: Kelp answers {it['q']!r} with {a[:60]!r}, which the guide does not say")
             if not it["from"].startswith("From DeepFind's guide: "):
@@ -716,7 +730,7 @@ def check_bar(out: Path, mod=None, smod=None) -> list[str]:
             errs.append(f"{name}: has {len(panel)} Menu panels and {len(foot)} footer lists, not one of each")
             continue
         for where, part in (("Menu", panel[0]), ("footer", foot[0])):
-            links = [(html.unescape(t), h) for h, t in re.findall(r'<a href="([^"]*)"(?: aria-current="page")?(?: data-open="[a-z]+")?>([^<]*)</a>', part)]
+            links = [(html.unescape(t), h) for h, t in re.findall(r'<a href="([^"]*)"(?: aria-current="page")?(?: data-open="[a-z:/-]+")?>([^<]*)</a>', part)]
             if links != want:
                 errs.append(f"{name}: its {where} lists {links}, not sitenav.GROUPS {want}")
             heads = [html.unescape(x) for x in re.findall(r"<(?:p|h2)>([^<]*)</(?:p|h2)>", part)]
@@ -979,9 +993,38 @@ def rule_tests(smod, records: list) -> dict:
                         errs.append(f"search: {rid} is read as studying {w!r}, though its registry also lists {opp!r}")
         return errs
 
+    def t_spelling():
+        """every tested name of one word of seven letters or more, misspelled by one letter changed or two neighbours
+        swapped, lists nothing as typed and offers the name among at most five questions, each listing what it says;
+        the start of a name offers it too (L-10dec-6)"""
+        errs = []
+        for n in names:
+            w = n["name"].casefold()
+            if n["kind"] != "tested" or not w.isalpha() or len(w) < 7:
+                continue
+            for typo in (w[:3] + ("x" if w[3] != "x" else "y") + w[4:], w[:2] + w[3] + w[2] + w[4:], w[:4]):
+                if smod.key(typo) in smod.INDEX:
+                    continue
+                d = smod.answer_data(typo)
+                if d["listed"]:
+                    errs.append(f"search: {typo!r} lists attempts as typed")
+                    continue
+                dym = d["did_you_mean"]
+                if len(dym) > smod.MAX_SUGGESTIONS:
+                    errs.append(f"search: {typo!r} offers {len(dym)} questions")
+                for s in dym:
+                    got = smod.answer_data(s["question"])
+                    if not got["listed"] or got["headlines"] != s["headlines"]:
+                        errs.append(f"search: {typo!r} offers {s['question']!r}, which does not list what it says")
+                if len(typo) == 4:
+                    continue                                   # a start is offered when it is among the nearest four
+                if not any(smod.key(s["question"]) == smod.key(n["name"]) for s in dym):
+                    errs.append(f"search: {typo!r} does not offer {n['name']!r}")
+        return errs
+
     return {"names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
             "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
-            "conditions": t_conditions}
+            "conditions": t_conditions, "spelling": t_spelling}
 
 
 def check_search(store: Path, out: Path, smod=None) -> list[str]:
@@ -1866,8 +1909,10 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     # what the issued records say about their claims (A-84), on every page that says what the library holds
     build.set_ledger(store)
     line = build.verdicts(recs)
+    # people's pages lay the same facts out in parts (L-10dec-4): build.holdings_blocks(), from the same ledger
+    blocks = build.holdings_blocks(recs)
     for name, want in (("llms.txt", line), ("api.html", build.code(line)), ("bulk/index.html", build.code(line)),
-                       ("index.html", build.code(line)), ("r/index.html", build.code(line))):
+                       ("index.html", build.blocks_html(blocks, "h3")), ("r/index.html", build.blocks_html(blocks[1:], "h3"))):
         f = out / name
         if f.is_file() and want not in f.read_text(encoding="utf-8"):
             errs.append(f"{name}: does not say what the records say about their claims (build.verdicts)")
@@ -2174,16 +2219,16 @@ def front_marked(t: str) -> str:
     if not m:
         return t + "\n<FRONT SCRIPT MISSING>"
     filled = m.group(1)
-    # the filled script is front.js with its three placeholders filled: take the fillings back out, in order
+    # the filled script is front.js with its four placeholders filled: take the fillings back out, in order
     rest, pos, fills = js, 0, []
-    for name in sorted(("GUIDE", "KELP", "CHIPS"), key=lambda n: js.index(f'["@@{n}@@"]')):
+    for name in sorted(("GUIDE", "GUIDEIDS", "KELP", "CHIPS"), key=lambda n: js.index(f'["@@{n}@@"]')):
         k = rest.index(f'["@@{name}@@"]')
         head = rest[:k]
         if not filled.startswith(head, pos):
             return t.replace(m.group(1), "<FRONT SCRIPT CHANGED>")
         pos += len(head)
         rest = rest[k + len(f'["@@{name}@@"]'):]
-        nxt = rest[:80]
+        nxt = rest[:80].split('["@@')[0]          # up to the next placeholder, which is filled too
         end = filled.index(nxt, pos)
         fills.append((name, filled[pos:end]))
         pos = end

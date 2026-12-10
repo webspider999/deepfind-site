@@ -285,3 +285,56 @@ def test_the_card_keeps_room_for_kelps_bar_on_narrow_screens():
     css = (ROOT / "static" / "frontdoor" / "front.css").read_text(encoding="utf-8")
     narrow = css[css.index("@media (max-width: 999px){"):]
     assert "#page #sp{ padding-bottom: 82px; }" in narrow[:400]
+
+
+# Web's read of 10 Dec against the prototype (L-10dec-1 to -6)
+
+def test_the_plain_pages_rules_reach_the_front_door_only_without_script(site):
+    # L-10dec-1: the home page's `.go` row pushed the front door's search buttons 8 px down, and its `h2` put the guide's
+    # titles in capitals; the plain page's rules now apply only without script, but for the Menu's and the base ones
+    t = (site / "index.html").read_text(encoding="utf-8")
+    plain_css = re.search(r"<style>(.*?)</style>", t[t.index("<head>"):], re.S).group(1)
+    assert "html:not(.js) .go{" in plain_css and "html:not(.js) h2{" in plain_css
+    assert ".dmenu{" in plain_css.replace("html:not(.js) .dmenu", "X")
+
+
+def test_kelps_answer_starts_at_its_question():
+    # L-10dec-2: a pill's question scrolled out of sight under its own long answer
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    assert js.count("toAsked(log") == 4 and "log.scrollTop = log.scrollHeight; return m;" not in js
+
+
+def test_every_menu_place_opens_in_the_front_door(site):
+    # L-10dec-3: the Menu's Library and its other places sent people to the plain pages
+    t = (site / "index.html").read_text(encoding="utf-8")
+    menu = t[t.index('<div id="dmenu"'):]
+    menu = menu[:menu.index("</nav></div>")]
+    links = re.findall(r'<a href="([^"]+)"([^>]*)>', menu)
+    assert links and all("data-open=" in attrs for _, attrs in links), links
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    assert "location.href = '/r'" not in js and "location.href = h; return true;" not in js
+
+
+def test_the_holdings_are_laid_out_for_people(site):
+    # L-10dec-4: one 250-word sentence on /, /r and the guide; the long sentence stays for programs
+    for name in ("index.html", "r/index.html", "guide.html"):
+        t = (site / name).read_text(encoding="utf-8")
+        assert '<ol class="steps">' in t, name
+        assert "How these were chosen from those, with the number left after each step" not in t.split("<script>")[0], name
+    assert "How these were chosen from those" in (site / "llms.txt").read_text(encoding="utf-8")
+
+
+def test_the_plain_search_box_has_no_half_ring():
+    # L-10dec-5
+    import sitenav
+    assert ".site form.ps input:focus,.site form.ps input:focus-visible{outline:none}" in sitenav.CSS
+
+
+@pytest.mark.parametrize("typo,want", [("sorafinib", "sorafenib"), ("has bortezomb been tried", "has bortezomib been tried"),
+                                       ("sora", "sorafenib"), ("hepatocelular carcinoma", "hepatocellular carcinoma")])
+def test_a_misspelling_offers_what_was_meant(typo, want):
+    # L-10dec-6: one wrong letter and the search found nothing; it lists nothing as typed and offers the question
+    d = build.SEARCH.answer_data(typo)
+    assert not d["listed"] and want in [s["question"] for s in d["did_you_mean"]]
+    for s in d["did_you_mean"]:
+        assert build.SEARCH.answer_data(s["question"])["headlines"] == s["headlines"]

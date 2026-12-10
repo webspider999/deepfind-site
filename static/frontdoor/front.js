@@ -1,3 +1,8 @@
+// L-10dec-2: an answer puts the question that asked it at the top of the log, with the answer's start under it;
+// the reader scrolls on. Anything else (a question on its own, a greeting) shows the log's end.
+function toAsked(log, m) { var q = m.previousElementSibling;
+  if (/(^| )k( |$)/.test(m.className) && q && /(^| )u( |$)/.test(q.className)) log.scrollTop += q.getBoundingClientRect().top - log.getBoundingClientRect().top - 8;
+  else if (!(/(^| )k( |$)/.test(m.className) && q && /(^| )k( |$)/.test(q.className))) log.scrollTop = log.scrollHeight; }
 
 
 const KelpAnswers = (() => {
@@ -43,7 +48,7 @@ const KelpHelp = typeof document !== "undefined" && document.getElementById("kh"
   let page = [], asked = new Set(), opened = false, scope = "deposit";
   const here = e => inScope(e, scope);
   const log = () => $("#khLog");
-  function say(html, cls){ const d = document.createElement("div"); d.className = "m " + cls; d.innerHTML = html; log().append(d); log().scrollTop = log().scrollHeight; }
+  function say(html, cls){ const d = document.createElement("div"); d.className = "m " + cls; d.innerHTML = html; log().append(d); toAsked(log(), d); }
   function chips(list){
     const box = $("#khChips"); box.innerHTML = "";
     for (const id of list) {
@@ -232,10 +237,20 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     hits.forEach(function (r) {
       var li = el('li'), b = el('button'); b.type = 'button'; shown.push(r); shownBtn.push(b);
       var l = el('span'); l.appendChild(el('span', 'c', r.summary));
-      l.appendChild(el('span', 'o', 'Tested: ' + r.tested + (r.conditions.length ? ' · Conditions in its registry entry: ' + r.conditions.join('; ') : '') + ' · ' + r.id)); b.appendChild(l);
+      l.appendChild(el('span', 'o', r.kind ? [r.kind, r.tier, r.field, r.source, r.id].filter(Boolean).join(' · ')
+        : 'Tested: ' + r.tested + (r.conditions.length ? ' · Conditions in its registry entry: ' + r.conditions.join('; ') : '') + ' · ' + r.id)); b.appendChild(l);
       var m = el('span', 'r'); if (r.known) m.appendChild(el('span', 'k', 'Known problem')); b.appendChild(m);
       b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
     });
+    var dym = (lastData && lastData.did_you_mean) || [];
+    if (dym.length) {
+      list.appendChild(el('li', 'ghead', 'Did you mean'));
+      dym.forEach(function (s) {
+        var li = el('li', 'near'), b = el('button'), l = el('span'); b.type = 'button';
+        l.appendChild(el('span', 'c', s.question)); l.appendChild(el('span', 'o', s.headlines.join(' '))); b.appendChild(l);
+        b.addEventListener('click', function () { $('q').value = s.question; fetchFor(s.question); }); li.appendChild(b); list.appendChild(li);
+      });
+    }
     var near = (lastData && lastData.names_with_these_words) || [];
     if (near.length) {
       list.appendChild(el('li', 'ghead', 'Names with these words'));
@@ -249,9 +264,9 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     var f = $('foot'); f.textContent = words.length ? 'Showing ' + hits.length + ' of ' + lastHits.length + '. ' : '';
     if (lastData) {
       var q = lastData.question;
-      [['How the search reads', '/guide#search'], ['This answer as a page', '/search?q=' + encodeURIComponent(q)], ['as data', '/search.json?q=' + encodeURIComponent(q)]].forEach(function (x, i) {
-        if (i) f.appendChild(document.createTextNode(' · ')); var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; f.appendChild(a);
-      });
+      var hr = el('a', '', 'How the search reads'); hr.href = '/guide#search'; hr.addEventListener('click', function (e) { e.preventDefault(); showGuide(guideIndex('search')); }); f.appendChild(hr);
+      f.appendChild(document.createTextNode(' · '));
+      var da = el('a', '', 'This answer as data'); da.href = '/search.json?q=' + encodeURIComponent(q); da.target = '_blank'; da.rel = 'noopener'; f.appendChild(da);
     }
   }
   function footNote() { return ''; }
@@ -338,7 +353,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     setTimeout(function () { if (tok !== ptok) return; p.hidden = true; p.classList.remove('out'); mi.classList.remove('gone'); }, 420);
   }
 
-  function pmsg(cls, t) { var log = $('plog'), m = el('div', 'm ' + cls, t); log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
+  function pmsg(cls, t) { var log = $('plog'), m = el('div', 'm ' + cls, t); log.appendChild(m); toAsked(log, m); return m; }
   function psay(t) { pmsg('k', t); }
   function greet() { var gc = chatCtx(); if (gc) fgreet(gc); }
   function draftCite() { return ''; }
@@ -608,6 +623,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   }
 
   var GUIDE = ["@@GUIDE@@"];
+  var GUIDE_IDS = ["@@GUIDEIDS@@"];
   var guideAt = -1;
   function guideOff() { if (guideAt < 0) return; guideAt = -1; $('sheet').classList.remove('guide'); $('guide').hidden = true; $('sh').textContent = 'Has this been tried?'; $('sheet').setAttribute('aria-label', 'Search results'); }
   function showGuide(i) {
@@ -617,6 +633,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     body.appendChild(el('p', 'gstep', 'Part ' + (i + 1) + ' of ' + GUIDE.length)); body.appendChild(el('h2', '', GUIDE[i][0]));
     GUIDE[i][1].forEach(function (blk) {
       if (blk[0] === 'p') body.appendChild(el('p', '', blk[1].replace('{topics}', listTopics())));
+      else if (blk[0] === 'h') body.appendChild(el('h3', '', blk[1]));
       else if (blk[0] === 'dl') { var dl = el('dl'); blk[1].forEach(function (r) { var d = el('div'); d.appendChild(el('dt', '', r[0])); d.appendChild(el('dd', '', r[1])); dl.appendChild(d); }); body.appendChild(dl); }
       else if (blk[0] === 'stats') { var sg = el('div', 'gstats'); blk[1].forEach(function (r) { var d = el('div'); d.appendChild(el('b', '', r[0])); d.appendChild(el('span', '', r[1])); sg.appendChild(d); }); body.appendChild(sg); }
       else if (blk[0] === 'src') { var sp = el('p', 'gsrc'), sa = el('a', '', blk[1]); sa.href = blk[2]; sa.target = '_blank'; sa.rel = 'noopener noreferrer'; sp.appendChild(sa); sp.appendChild(document.createTextNode(' (' + blk[3] + ')')); body.appendChild(sp); }
@@ -634,7 +651,52 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   function browseList() { return ''; }
   var browseAt = 0, listFrom = 'search';
   function showBrowse() { return ''; }
-  function openBrowse() { location.href = '/r'; }
+  // L-10dec-3: the library opens on Kelp's sheet; its rows are the live /r page's own lines
+  var LIB = null;
+  function libRows() {
+    if (LIB) return Promise.resolve(LIB);
+    return fetch('/r').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      var rows = Array.prototype.map.call(doc.querySelectorAll('main ol.hits > li'), function (li, i) {
+        var a = li.querySelector('a.s'), m = li.querySelector('p.meta'), id = (a.getAttribute('href').match(/DF\d{12}/) || [''])[0];
+        var sp = m ? Array.prototype.filter.call(m.children, function (s) { return s.tagName === 'SPAN' && !s.classList.contains('kp'); }) : [];
+        var tx = function (s) { return s.textContent.replace(/\s+/g, ' ').trim(); };
+        return { n: i + 1, id: id, summary: tx(a), tested: '', conditions: [], known: !!(m && m.querySelector('.kp')),
+                 kind: sp[0] ? tx(sp[0]) : '', tier: sp[1] ? tx(sp[1]) : '', field: sp[2] ? tx(sp[2]) : '',
+                 source: sp[3] ? tx(sp[3]).split(' · ')[0] : '' };
+      });
+      if (!rows.length) throw new Error('no rows');
+      LIB = rows; return rows;
+    });
+  }
+  function facet(rows, key, one) {
+    var c = {}; rows.forEach(function (r) { if (r[key]) c[r[key]] = (c[r[key]] || 0) + 1; });
+    var ks = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
+    if (ks.length === 1) return one(ks[0]);
+    return ks.map(function (k) { return c[k].toLocaleString('en') + ' ' + k; }).join(', ');
+  }
+  function fillLibrary(rows) {
+    appOff(); guideOff(); lastQ = ''; listFrom = 'library'; $('sh').textContent = 'Browse';
+    var sh = $('sheet'); sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap');
+    $('sq').textContent = 'The library'; $('kinds').textContent = ''; $('within').hidden = true; $('sort').hidden = true;
+    lastData = null; lastHits = rows.slice(); within = $('within').value = '';
+    $('ah').textContent = 'Every record DeepFind has issued: ' + recs(rows.length) + '.';
+    $('ap').textContent = [facet(rows, 'kind', function (k) { return 'All ' + k.toLowerCase(); }),
+      facet(rows, 'field', function (k) { return 'all in ' + k; }),
+      facet(rows, 'source', function (k) { return 'all from ' + k; }),
+      facet(rows, 'tier', function (k) { return 'all ' + k.replace(/^Tier/, 'tier'); })].join(' · ') + '. Open a line for the whole record.';
+    drawRows();
+  }
+  function openBrowse() {
+    if (busy) return;
+    if (here) { whenFront(openBrowse); return; }
+    if (KC.ctx) fchat(false, true);
+    say('Bringing the library.', true);
+    libRows().then(function (rows) {
+      if (state === 'hold') { fillLibrary(rows); say(''); return; }
+      pullSheet(function () { fillLibrary(rows); say(''); }, function () {});
+    }).catch(function () { say('The library did not load. Try again in a moment.', true); });
+  }
   $('plus').addEventListener('click', openBrowse);
   function openGuide() {
     if (busy || here) return;
@@ -730,7 +792,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   (function () { var m = document.getElementById('dmenu'); if (m) m.addEventListener('beforetoggle', function (e) { if (e.newState === 'open') markHere(); }); })();
   function chatCtx() { return KC.ctx || (here && (here.static || here.flow) ? ctxNow() : null); }
   var asked = {};
-  function pmsgHTML(cls, h) { var log = $('plog'), m = el('div', 'm ' + cls); m.innerHTML = h; log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
+  function pmsgHTML(cls, h) { var log = $('plog'), m = el('div', 'm ' + cls); m.innerHTML = h; log.appendChild(m); toAsked(log, m); return m; }
   function fgreet(c) { $('plog').textContent = ''; asked = {}; if (c.kind === 'static' && here && here.wd) { psay('This record is withdrawn: do not use it as evidence. Ask me why it was withdrawn, or anything else about this page.'); return; } psay(c.kind === 'home' ? 'Ask me anything about DeepFind. I answer only from DeepFind\'s own guide, so if it does not say, I\'ll tell you.' : 'Ask me anything about this page or DeepFind. I answer only from DeepFind\'s own guide and this page, so if they do not say, I\'ll tell you.'); }
   function fchips(c, all) {
     var box = $('pchips'); box.textContent = '';
@@ -857,8 +919,13 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (h.charAt(0) === '#') { var t = $('sp').shadowRoot && $('sp').shadowRoot.getElementById(h.slice(1)); if (t) t.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); return true; }
     var m = h.match(/^\/r\/(DF\d{12})(\/v\d+)?$/);
     if (m) { openStatic('/r/' + m[1] + (m[2] || ''), 'record', RECQ, curStatic(), 'link', m[2] ? null : { id: m[1] }); return true; }
-    if (/\.(json|jsonl|txt|sha256|xml)(\?|$)/.test(h)) return false;
-    location.href = h; return true;
+    if (/\.(json|jsonl|txt|sha256|xml)(\?|$)/.test(h) || /^\/(bulk\/|lookup)/.test(h)) return false;
+    var path = h.split('#')[0].split('?')[0], frag = h.indexOf('#') >= 0 ? h.slice(h.indexOf('#') + 1) : '';
+    if (path === '/' || path === '') { leave('home'); return true; }
+    if (path === '/r' || path === '/r/' || path === '/library') { route('library'); return true; }
+    if (path === '/guide') { route('guide:' + frag); return true; }
+    if (path === '/search') { var sq = new URLSearchParams(h.split('?')[1] || '').get('q') || ''; leave('back'); if (sq.trim()) { $('q').value = sq; setTimeout(function () { fetchFor(sq); }, 450); } return true; }
+    openPage(path, frag); return true;
   }
   function staticInto(host, doc, file) {
     var sr = host.shadowRoot || host.attachShadow({ mode: 'open' });
@@ -884,6 +951,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       if (appOn) return 'Back to ' + APPNAME[appOn];
       if (guideAt >= 100) return 'Back to the library';
       if (guideAt >= 0) return 'Back to the guide';
+      if (listFrom === 'library') return 'Back to the library';
       return lastHits.length > 1 ? 'Back to all ' + lastHits.length + ' results' : 'Back to the result';
     }
     return 'Back to DeepFind';
@@ -962,6 +1030,11 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     }).catch(function () { say('That page did not load. Try again.', true); });
   }
 
+  function openPage(path, frag) {
+    openStatic(path, 'page', [], curStatic(), here ? 'link' : 'open');
+    if (frag) setTimeout(function () { var s = $('sp').shadowRoot, t = s && s.getElementById(frag); if (t) t.scrollIntoView({ block: 'start' }); }, 700);
+  }
+  function guideIndex(id) { var ids = GUIDE_IDS; var k = ids.indexOf(id); return k < 0 ? 0 : k; }
   function whenFront(fn) {
     if (KC.ctx) fchat(false, true);
     if (!here) { fn(); return; }
@@ -971,7 +1044,9 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   function route(to) {
     if (to === 'guide') { whenFront(openGuide); return; }
     if (to === 'kelp') { whenFront(function () { fchat(true); }); return; }
-    if (to === 'library') { location.href = '/r'; return; }
+    if (to === 'library') { openBrowse(); return; }
+    if (to.indexOf('page:') === 0) { openPage(to.slice(5)); return; }
+    if (to.indexOf('guide:') === 0) { var gi = guideIndex(to.slice(6)); whenFront(function () { if (state === 'hold') showGuide(gi); else if (!busy) pullSheet(function () { showGuide(gi); say(''); }, function () { $('gbody').focus({ preventScroll: true }); }); }); return; }
     if (KC.ctx) fchat(false, true);
     if (here) { leave(to === 'search' ? 'search' : 'home'); return; }
     if (to === 'search') $('q').focus();

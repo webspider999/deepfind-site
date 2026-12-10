@@ -118,7 +118,8 @@ CSS = """
 .site form.ps input{flex:1;min-width:0;height:40px;border:0;background:none;outline:none;box-shadow:none;padding:0 4px 0 16px;border-radius:999px;font:inherit;font-size:15px;color:var(--fg)}
 .site form.ps button{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
 .site form.ps button svg{width:18px;height:18px;display:block}
-.site form.ps button:focus-visible,.site form.ps input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.site form.ps button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.site form.ps input:focus,.site form.ps input:focus-visible{outline:none}
 @media (max-width:699px){
   .site{flex-wrap:wrap;gap:8px 10px;padding:8px 14px 10px}
   .site a.home{order:1}.site .logo{height:38px}.site .sp{position:absolute}

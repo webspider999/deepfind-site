@@ -50,8 +50,8 @@ def test_damage_conditions_not_read():                       # rules() "names"
     m = fresh()
     keep = m.read
 
-    def read(q, with_near=True):
-        r = keep(q, with_near)
+    def read(q, with_near=True, spell=True):
+        r = keep(q, with_near, spell)
         r["groups"] = {g: v for g, v in r["groups"].items() if all(m.NAMES[n]["kind"] != "condition" for n in g)}
         return r
     m.read = read
@@ -64,8 +64,8 @@ def test_damage_pairs_across_two_attempts():                  # rules() "lists":
     m = fresh()
     keep = m.read
 
-    def read(q, with_near=True):
-        r = keep(q, with_near)
+    def read(q, with_near=True, spell=True):
+        r = keep(q, with_near, spell)
         for g in list(r["groups"]):
             if len(g) == 2:
                 r["groups"][g] = set(m.NAMES[g[0]]["ids"]) | set(m.NAMES[g[1]]["ids"])
@@ -267,8 +267,8 @@ def test_damage_the_population_words_said_unread():            # rules() "other"
     m = fresh()
     keep = m.read
 
-    def read(q, with_near=True):
-        r = keep(q, with_near)
+    def read(q, with_near=True, spell=True):
+        r = keep(q, with_near, spell)
         if not r["groups"]:
             r["unread"] = r["unread"] + [w for w in r["words"] if w in m.POPULATION_WORDS]
         return r

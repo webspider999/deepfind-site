@@ -28,6 +28,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 #list li.gnote{list-style:none;margin:0 0 6px;padding:0 2px;font-size:13.5px;line-height:1.45;color:#5d6781}
 #foot a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
 #ah{text-transform:none;letter-spacing:0}
+#gbody h3{margin:22px 0 8px;font-size:18px;line-height:1.3;font-weight:600;color:var(--ink)}
 """
 
 OG = """<meta property="og:type" content="website">
@@ -51,8 +52,30 @@ def _one(s: str, old: str, new: str) -> str:
     return s.replace(old, new)
 
 
-def page(plain: str, guide_sheet: list, kelp_items: list, chips: list) -> str:
+KEEP = re.compile(r"^(\*|:root|html|body|\.dmenu|\.dbtn|from|to|\d+%)")
+
+
+def plain_scoped(css: str) -> str:
+    """the plain home page's rules apply only without script (L-10dec-1: its `.go` row and its `h2` reached the front
+    door's search buttons and the guide's headings); the Menu's rules and the base ones stay, both pages need them"""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out, i = [], 0
+    for m in re.finditer(r"([^{}@;]+)\{", css):
+        sel = m.group(1)
+        if not sel.strip() or "font-face" in sel or "keyframes" in sel or sel.strip().startswith("media"):
+            continue
+        out.append(css[i:m.start(1)])
+        lead = sel[:len(sel) - len(sel.lstrip())]
+        out.append(lead + ",".join(x if KEEP.match(x.strip()) else "html:not(.js) " + x.strip() for x in sel.split(",")))
+        i = m.end(1)
+    out.append(css[i:])
+    return "".join(out)
+
+
+def page(plain: str, guide_sheet: list, kelp_items: list, chips: list, guide_ids: list = ()) -> str:
     head = plain[plain.index("<head>") + 6:plain.index("</head>")]
+    head = re.sub(r"<style>(.*?)</style>", lambda m: "<style>" + plain_scoped(m.group(1)) + "</style>", head, count=1,
+                  flags=re.S)
     body = plain[plain.index("<body>") + 6:plain.index("</body>")]
     desc = re.search(r'<meta name="description" content="([^"]*)">', head).group(1)
     head = _one(head, '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -65,10 +88,14 @@ def page(plain: str, guide_sheet: list, kelp_items: list, chips: list) -> str:
     menu = _one(menu, '<a href="/search">Search</a>', '<a href="/search" data-open="search">Search</a>')
     menu = _one(menu, '<a href="/guide">Guide</a>', '<a href="/guide" data-open="guide">Guide</a>')
     menu = _one(menu, '<a href="/guide#what">What DeepFind is</a>', '<a href="/guide#what" data-open="guide">What DeepFind is</a>')
+    # every other place opens in the front door too: the library on Kelp's sheet, each page in the white card (L-10dec-3)
+    menu = _one(menu, '<a href="/r">Library</a>', '<a href="/r" data-open="library">Library</a>')
+    menu = re.sub(r'<a href="(/[a-z][a-z-]*)">', lambda m: f'<a href="{m.group(1)}" data-open="page:{m.group(1)}">', menu)
     js = (HERE / "front.js").read_text(encoding="utf-8")
     js = _one(js, '["@@GUIDE@@"]', as_js(guide_sheet))
     js = _one(js, '["@@KELP@@"]', as_js(kelp_items))
     js = _one(js, '["@@CHIPS@@"]', as_js(list(chips)))
+    js = _one(js, '["@@GUIDEIDS@@"]', as_js(list(guide_ids)))
     return (f'<!doctype html>\n<html lang="en" class="clean">\n<head>{head}</head>\n<body>\n'
             f'<div class="plainhome">{plainpart.strip()}\n</div>\n'
             + (HERE / "body.html").read_text(encoding="utf-8")

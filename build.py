@@ -122,6 +122,13 @@ EXTRA_CSS = """
 .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center}
 .meta .k{color:var(--fg);font-weight:600}
 .go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.facts{margin:2rem 0 0}.facts h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .5rem}
+.facts h3{font-size:1rem;font-weight:650;margin:1.5rem 0 .35rem}.facts p{margin:.5rem 0 0}
+details.facts{margin:1rem 0 1.4rem;border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem}
+details.facts summary{cursor:pointer;font-weight:600;color:var(--accent)}details.facts[open] summary{margin-bottom:.3rem}
+ol.steps{list-style:none;margin:.6rem 0 .4rem;padding:0;border-left:2px solid var(--line)}
+ol.steps li{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.9rem;align-items:baseline;padding:.4rem 0 .4rem .9rem}
+ol.steps b{font-variant-numeric:tabular-nums;text-align:right;font-weight:650;font-size:1.05rem}
 .go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap}
 .go a.btn:hover{background:#2a47b3}
 .go span{color:var(--muted);font-size:.93rem}
@@ -308,6 +315,75 @@ STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a pe
 STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
 
 
+def holdings_blocks(records: list) -> list:
+    """what the library holds, laid out for people (L-10dec-4: the same facts as verdicts(), from the same data, which
+    grew into one 250-word sentence on every page): blocks ("p", text), ("h", title) and ("steps", [(number, text)]).
+    verdicts() stays the one long sentence for programs (/api, llms.txt), which read every qualification at once."""
+    held, n = holdings(records), len(records)
+    c = collections.Counter(r["counts_against_claim"] for r in records)
+    out = [("p", f"So far it holds {held}." + (" Each was issued counting against the claim it tested."
+                                                if set(c) == {"yes"} else ""))]
+    runs = LEDGER["runs"]
+    about = LEDGER["about"].get(next(iter(runs))) if len(runs) == 1 else None
+    if about and about.get("selection") and set(c) == {"yes"}:
+        src = about.get("source") or records[0]["source"]["name"]
+        unit = "trials" if src == "ClinicalTrials.gov" else "entries"
+        mapper = about["mapper"].rsplit(" ", 1)[-1]
+        steps = [(about["trials_read"], f"{unit.capitalize()} read by one run of DeepFind's {src} mapper ({mapper})"),
+                 (about["records"], "Records it made from them")]
+        for s in about["selection"]:
+            text = re.sub(r"^then ", "", s["step"])
+            if text == "issued":
+                continue
+            text = text[0].upper() + text[1:]
+            steps.append((s["records"], text))
+        out += [("h", f"How the {n:,} were chosen"), ("steps", steps),
+                ("p", f"Those {n:,} were issued, each with a permanent ID.")]
+    since = []
+    for run, k in sorted(LEDGER["corrected"].items()):
+        fix = LEDGER["about"].get(run) or {}
+        if fix:
+            since.append(f"{k:,} have been corrected. Each correction is a new version, made by DeepFind's "
+                         f"{fix.get('source') or records[0]['source']['name']} mapper {fix['mapper'].rsplit(' ', 1)[-1]} "
+                         "in a later run, which passed the same checks; each earlier version stays at its own address.")
+    if LEDGER["known"]:
+        s = (f"Reviews since have found a problem in {LEDGER['known']:,} of the {n:,}. Each one's page says so, and every "
+             "one is listed, with what a reader may get wrong, in known-problems.json.")
+        if LEDGER["unclear"]:
+            u, st = LEDGER["unclear"], LEDGER.get("settled", 0)
+            s += (f" For {u:,} of them the answer to \u201cDoes it count against the claim?\u201d "
+                  + ("is" if st == u else "may be" if not st else "is or may be") + " unclear, not yes"
+                  + (f": it is for {st:,} and may be for {u - st:,}." if 0 < st < u else "."))
+        since.append(s)
+    if since:
+        out += [("h", "Since they were issued")] + [("p", x) for x in since]
+    stops = collections.Counter(tuple(r["stop_reasons"]) for r in records if r.get("stop_reasons"))
+    if stops and sum(stops.values()) == n:
+        readers = {r["stop_reasons_by"].split(":")[0] for r in records}
+        who = STOP_READER[next(iter(readers))] if len(readers) == 1 else "whoever each record names"
+        parts = [f"{k:,} {'were ' if i == 0 else ''}stopped for {' and '.join(STOP_NAME.get(x, x) for x in key)}"
+                 for i, (key, k) in enumerate(sorted(stops.items(), key=lambda x: (-x[1], x[0])))]
+        out += [("h", "Why they were stopped"),
+                ("p", (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0])
+                 + f", as {who} read each registry's stop reason. These counts are not a rate for stopped trials in "
+                   "general: they are the records that passed every check.")]
+    out.append(("p", COVERAGE))
+    return out
+
+
+def blocks_html(blocks: list, h: str = "h2") -> str:
+    out = []
+    for kind, x in blocks:
+        if kind == "p":
+            out.append(f"<p>{esc(x)}</p>")
+        elif kind == "h":
+            out.append(f"<{h}>{esc(x)}</{h}>")
+        elif kind == "steps":
+            out.append('<ol class="steps">' + "".join(f"<li><b>{k:,}</b><span>{esc(s)}</span></li>" for k, s in x)
+                       + "</ol>")
+    return "".join(out)
+
+
 def verdicts(records: list) -> str:
     """What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said
     all 240 count against their claim, so a model could take the file for a cross-section of stopped trials)."""
@@ -449,10 +525,10 @@ def build(store: Path, out: Path) -> dict:
 
     # /r: the library of issued records
     body = ('<h1 class="big">The library</h1>'
-            f'<p class="lede">Every record DeepFind has issued: {esc(held)}. {code(verdicts(records))} Each line is the record\'s first '
-            "sentence; open it for the whole record, its source and how to cite it. The stars are the record's confidence tier, "
-            "from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): "
-            "how far the record is backed, not how well anything tested worked.</p>"
+            f'<p class="lede">Every record DeepFind has issued: {esc(held)}. {esc(LIBRARY_LINE)}</p>'
+            f'<p class="hint">{esc(LIBRARY_STARS)}</p>'
+            '<details class="facts"><summary>How these were chosen, and what has changed since</summary>'
+            f'{blocks_html(holdings_blocks(records)[1:], "h3")}</details>'
             f'<ol class="hits">{"".join(row(r) for r in records)}</ol>')
     (out / "r" / "index.html").write_text(shell(f"The library: {n:,} records | DeepFind, the library of failed attempts",
                                                 f"Every record DeepFind has issued: {n:,} so far.", body, "/r",
@@ -460,9 +536,10 @@ def build(store: Path, out: Path) -> dict:
 
     # /: what DeepFind is, the lookup, the way in
     body = ('<h1 class="big">The library of failed attempts</h1>'
-            f'<p class="lede">{esc(HOME_LEDE)}</p><p class="lede">So far it holds {esc(held)}. {code(verdicts(records))}</p>'
+            f'<p class="lede">{esc(HOME_LEDE)}</p>'
             + SEARCH_FORM
             + '<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>'
+            + f'<section class="facts"><h2>What it holds</h2>{blocks_html(holdings_blocks(records), "h3")}</section>'
             + '<ul class="doors">'
             f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
             f'<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, the other treatments their claims name beside it, and the conditions they studied, as the records write them.</span></a></li>'
@@ -484,7 +561,7 @@ def build(store: Path, out: Path) -> dict:
     # /: the front door (Kelp, the ocean, the sheet) drawn over the plain home page, whose words stay in its HTML (D4)
     (out / "index.html").write_text(frontdoor.page(plain_home, guide.sheet(gparts),
                                                    guide.kelp_items(gparts, [k for k, _ in SEARCH.rules()]),
-                                                   SEARCH_EXAMPLES), encoding="utf-8")
+                                                   SEARCH_EXAMPLES, [i for i, _, _ in gparts]), encoding="utf-8")
     if os.environ.get("DEEPFIND_LIGHT") != "1":               # Kelp's frames and their timings (the prototype's files),
         for d in ("s", "clips"):                              # 15 MB: the tests build hundreds of sites without them
             shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
@@ -526,11 +603,19 @@ def build(store: Path, out: Path) -> dict:
     return {"records": n, "bulk_sha256": digest}
 
 
+def guide_search_lead() -> str:
+    return (f"Type what was tried, a condition, or both: for example \u201c{SEARCH_EXAMPLES[0]}\u201d or "
+            f"\u201c{SEARCH_EXAMPLES[1]}\u201d. The search lists every attempt whose record names it, as the rules below "
+            "say, and never answers yes or no. If a word is misspelled or cut short, it offers what you may have meant.")
+
+
 def guide_sources(records: list, held: str) -> dict:
     """the site's own sentences, from where build.py writes them, for guide.parts() (check_site holds each to a page)"""
     site_line = re.split(r"(?<=\.)\s+(?=[A-Z])", render.SITE_LINE, maxsplit=1)[1]
     return {
         "home_lede": HOME_LEDE, "holds": f"So far it holds {held}.", "site_line": site_line, "coverage": COVERAGE,
+        "holdings": holdings_blocks(records),
+        "search_lead": guide_search_lead(),
         "verdicts": verdicts(records).replace("`", ""),
         "rules": dict(SEARCH.rules()), "id_line": id_line(EXAMPLE["id"]),
         "read_whole": "Read the whole record, not only its first line.",
