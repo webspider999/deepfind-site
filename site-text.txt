@@ -712,7 +712,7 @@ main{overflow-wrap:anywhere}
 <div class="what">
 <p>The search&#x27;s answer as data: the names it read, the words it did not read, the attempts listed with what each tested, the conditions in its registry entry and whether it has a known problem, the attempts under other names that hold every word typed, the pairs of names it offers when it lists nothing, the other names that hold the words typed, and the rules.
 </p>
-<p>A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read.
+<p>A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data.
 </p>
 </div>
 </li>
@@ -767,7 +767,7 @@ main{overflow-wrap:anywhere}
 </li>
 <li>These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
 </li>
-<li>Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in known-problems.json (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 7 of them the answer is or may be unclear, not the yes they carry, for the reason their class gives: it is for 2 and may be for 5.
+<li>Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in known-problems.json (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 7 of them the answer is or may be unclear, not the yes they carry, for the reason their class gives: it is for 2 and may be for 5.
 </li>
 <li>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example &quot;DeepFind record
 <ID>, https://deepfind.com/r/
@@ -1297,7 +1297,7 @@ table.reasons td.sts{padding-top:.2rem}
 </p>
 <p>The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes.
 </p>
-<p>The lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters below; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record.
+<p>The lookup takes the parameter <code>id</code>; <code>as=json</code> or <code>as=txt</code>, to be sent to the record's data or text when the ID carries no ending; and, to ask for a version, any of the version parameters below; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record.
 </p>
 <p>The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
 </p>
@@ -1540,13 +1540,13 @@ table.reasons td.sts{padding-top:.2rem}
 </li>
 <li>Below each answer it shows other names in DeepFind&#x27;s records that hold the words typed, apart from the words in the list above and any single character on its own (a letter, a digit or a sign): from the left, for each stretch of those words, the other names holding the longest run of them, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
 </li>
-<li>A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read.
+<li>A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data.
 </li>
 <li>When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word&#x27;s spellings, and offers each question that then lists attempts under “Did you mean”, at most 5, with what each would list and this note: “DeepFind&#x27;s records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed.
 </li>
-<li>When other names in the list below hold every word typed, apart from the words in the list above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name. They are not what was typed.
+<li>When other names in the list below hold every word typed, apart from the words in the list above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed.
 </li>
-<li>When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed.
+<li>When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list, how many different attempts they list in all, and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed.
 </li>
 <li>Only the first 300 characters of a question are read.
 </li>
@@ -1576,7 +1576,7 @@ table.reasons td.sts{padding-top:.2rem}
 <N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Since then
 <N> have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
-<N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 7 of them the answer is or may be <code>unclear</code>, not the <code>yes</code> they carry, for the reason their class gives: it is for 2 and may be for 5. Of the issued ones,
+<N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 7 of them the answer is or may be <code>unclear</code>, not the <code>yes</code> they carry, for the reason their class gives: it is for 2 and may be for 5. Of the issued ones,
 <N> were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </p>
 <p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). In every record so far, each a trial stopped early, the answer is worked out from the record&#x27;s <code>stop_reasons</code>. Who assigned those from the registry&#x27;s stop reason is named in <code>stop_reasons_by</code>, the field just before <code>counts_against_claim</code>: in every record so far, a model, named with its version, which can misread a stop reason. For a <code>yes</code>, DeepFind&#x27;s fixed rules on the registry&#x27;s own words also had to agree with that reading, and before its ID was issued each record passed a model&#x27;s check against the registry and a blind read; the record itself names only the classifier. The registry&#x27;s own words are kept in <code>source.original_labels.whyStopped</code>. The categories in <code>stop_reasons</code> are the classifier&#x27;s: <code>Negative</code> means the trial was stopped for lack of efficacy or futility, nothing more. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question. A record&#x27;s <code>claim</code> is the statement its attempt tested, not something DeepFind asserts: <code>yes</code> in <code>counts_against_claim</code> means the attempt counts against that statement. <code>confidence_tier</code> says who stands behind a record and how far others have checked it, not how strong its evidence is or whether it is true: <code>deposited</code> (1 of 5: one identified person or agent reports it; nobody else has checked), <code>co_signed</code> (2 of 5: a second identified researcher puts their name to it), <code>registry</code> (3 of 5: on file in an official registry or a curated database), <code>published</code> (4 of 5: written up in a peer-reviewed paper), <code>reproduced</code> (5 of 5: the same failure was found again by an independent team). So far every record is <code>registry</code>.
@@ -2019,7 +2019,7 @@ main{overflow-wrap:anywhere}
 <N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model&#x27;s check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Since then
 <N> have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
-<N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 7 of them the answer is or may be <code>unclear</code>, not the <code>yes</code> they carry, for the reason their class gives: it is for 2 and may be for 5. Of the issued ones,
+<N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 7 of them the answer is or may be <code>unclear</code>, not the <code>yes</code> they carry, for the reason their class gives: it is for 2 and may be for 5. Of the issued ones,
 <N> were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry&#x27;s stop reason. These counts are not a rate for stopped trials in general.
 </dd>
 </div>
@@ -3217,13 +3217,13 @@ main{overflow-wrap:anywhere}
 </li>
 <li>Below each answer it shows other names in DeepFind&#x27;s records that hold the words typed, apart from the words in the list above and any single character on its own (a letter, a digit or a sign): from the left, for each stretch of those words, the other names holding the longest run of them, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
 </li>
-<li>A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read.
+<li>A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data.
 </li>
 <li>When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word&#x27;s spellings, and offers each question that then lists attempts under “Did you mean”, at most 5, with what each would list and this note: “DeepFind&#x27;s records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed.
 </li>
-<li>When other names in the list below hold every word typed, apart from the words in the list above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name. They are not what was typed.
+<li>When other names in the list below hold every word typed, apart from the words in the list above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed.
 </li>
-<li>When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed.
+<li>When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list, how many different attempts they list in all, and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed.
 </li>
 <li>Only the first 300 characters of a question are read.
 </li>
@@ -3376,7 +3376,7 @@ main{overflow-wrap:anywhere}
 <section id="id">
 <h2>Opening a record by its ID
 </h2>
-<p>A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read.
+<p>A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data.
 </p>
 <p>A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 <ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it.
@@ -3928,6 +3928,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </p>
 </footer>
 </div>
+<template id="fdt">
 <div id="water" class="surface" aria-hidden="true"><i class="sea"></i><b class="capw w1">
 <svg class="cap" viewBox="0 0 2880 60" preserveAspectRatio="none" aria-hidden="true">
 <defs>
@@ -4350,6 +4351,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </canvas><span>Need help? Ask Kelp.</span>
 </button>
 </div>
+</template>
 <div id="dmenu" class="dmenu" popover>
 <button type="button" class="scrim" popovertarget="dmenu" popovertargetaction="hide" tabindex="-1" aria-hidden="true">
 </button>
@@ -4410,557 +4412,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </nav>
 </div>
 <script>
-<front.js SHA-256 B58C68939E8DAA6C63F1C2F3B441A7D6A6D8B69A58D1327DF853A3AEE59D6252>
-<KELP>
-{"id": "what", "q": "What is DeepFind?", "keys": ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts", "about", "me", "is", "what"], "from": "From DeepFind's guide: What DeepFind is", "a": ["DeepFind is a library of failed attempts: what was tried, what happened, and where the source records it. It starts with clinical trials that were stopped early, and is built to hold every kind of failed attempt, in every field.", "DeepFind keeps each failure as one record on one shared form: what was claimed, what it was tested on, what happened, how it failed and who stands behind it. Every record has a permanent ID you can cite, a plain page a person can read, and the same record as data a model can read.", "It is for researchers deciding what to try next, and for AI models and agents that need to know what has already failed. You search it before you start: has this been tried, and what happened?"]}
-{"id": "why", "q": "Why do failures matter?", "keys": ["why", "failures", "failure", "matter", "matters", "point", "study", "wang", "evidence", "important", "useful"], "from": "From DeepFind's guide: Why failures matter", "a": ["The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of failed attempts, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new.", "The study's bank belonged to one project at a time. DeepFind is the same idea made public: every field, failures from people as well as from agents, permanent and citable. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named.", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned."]}
-{"id": "holds", "q": "What does DeepFind hold?", "keys": ["deepfind", "hold", "holds", "many", "trials", "records", "much", "contain", "contains", "number", "size", "have", "has", "chosen", "choose"], "from": "From DeepFind's guide: What DeepFind is", "a": ["So far it holds
-<HOLDINGS>. Each was issued counting against the claim it tested.", "Reviews since have found a problem in 117 of the 240. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5.", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]}
-{"id": "notall", "q": "Is this every failed attempt?", "keys": ["every", "all", "complete", "everything", "missing", "never", "exhaustive", "failed", "attempt", "attempts", "tried", "nothing", "listed", "mean", "does", "that", "was", "it", "if", "is"], "from": "From DeepFind's guide: What DeepFind is", "a": ["These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]}
-{"id": "search", "q": "How does the search read a question?", "keys": ["search", "read", "reads", "question", "questions", "type", "words", "find", "searching"], "from": "From DeepFind's guide: How to search", "a": ["The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied.", "It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.", "When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed."]}
-{"id": "none", "q": "Why is nothing listed?", "keys": ["nothing", "none", "listed", "empty", "results", "result", "zero", "missing", "found", "find", "no", "list", "why"], "from": "From DeepFind's guide: How to search", "a": ["If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not read as one name, nor as one pair of names of the same attempt.", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names."]}
-{"id": "yesno", "q": "Does the search answer yes or no?", "keys": ["yes", "answer", "answers", "verdict", "search"], "from": "From DeepFind's guide: How to search", "a": ["It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names."]}
-{"id": "names", "q": "Where is every name the search reads?", "keys": ["names", "name", "index", "spell", "spelling", "written", "spelt", "every", "list", "search", "reads"], "from": "From DeepFind's guide: How to search", "a": ["Every name the search reads is listed at /names, and as data at /names.json and /names.txt.", "An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.”", "A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”)."]}
-{"id": "id", "q": "How do I open a record by its ID?", "keys": ["id", "ids", "df", "nct", "digits", "lookup", "number", "open", "type", "record", "check"], "from": "From DeepFind's guide: Opening a record by its ID", "a": ["A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read.", "A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
-<ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it."]}
-{"id": "library", "q": "Where is every record?", "keys": ["library", "every", "list", "browse", "all", "records", "record", "stars", "star", "tier", "confidence", "see"], "from": "From DeepFind's guide: The library", "a": ["Every record DeepFind has issued:
-<HOLDINGS>.", "Each line is the record's first sentence; open it for the whole record, its source and how to cite it.", "The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked."]}
-{"id": "record", "q": "How do I read a record?", "keys": ["record", "page", "read", "first", "whole", "line", "understand"], "from": "From DeepFind's guide: Reading an attempt", "a": ["Each attempt on the sheet is one sentence saying what was tested, on what and what happened. Under it are its source and its DeepFind ID. With it are three tags.", "A record's own page answers three questions first.", "Does it count against the claim?: Yes: the claim was tested and did not hold, or what was tested did harm. No: it ended for a reason that does not bear on the claim, such as money or recruitment. Or unclear: the source does not say enough to tell. Under the answer it says how that was worked out.", "Kind of failure: The same tag as on the sheet. For a stopped study, the reason it stopped and who assigned that reason: the source, a person at DeepFind, or a named classifier.", "Would it fail elsewhere too?: Whether the failure is likely to carry over, or is tied to the setup or the sample it was run on, as the source or the depositor judges it. It is a judgment, not a check: confidence says how far a record has been checked.", "Read the whole record, not only its first line."]}
-{"id": "counts", "q": "What does counting against the claim mean?", "keys": ["counts", "count", "against", "claim", "settle", "verdict", "mean", "means", "yes"], "from": "From DeepFind's guide: Reading an attempt", "a": ["Does it count against the claim?: Yes: the claim was tested and did not hold, or what was tested did harm. No: it ended for a reason that does not bear on the claim, such as money or recruitment. Or unclear: the source does not say enough to tell. Under the answer it says how that was worked out.", "Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]}
-{"id": "lists", "q": "What are the two lists in an answer?", "keys": ["lists", "list", "show", "two", "hidden", "apart", "second", "unclear", "dont", "not"], "from": "From DeepFind's guide: How to search", "a": ["Show: Pick which kinds of failure are listed, among the attempts that count against the claim.", "Do not count, or unclear: Attempts that ended for a reason that does not bear on the claim, such as money or recruitment, and attempts where the source does not say enough to tell. They are kept apart, not hidden: a trial stopped for money may still have posted results. A record that reviews since found may not count against its claim is listed here too, and says why."]}
-{"id": "narrow", "q": "How do I narrow or sort an answer?", "keys": ["sort", "sorted", "order", "within", "narrow", "filter", "best", "match", "lowest", "highest"], "from": "From DeepFind's guide: How to search", "a": ["Search within: Narrow the attempts already on the sheet by typing more words.", "Sorted by: Best match first. Press it for highest confidence first, then lowest."]}
-{"id": "kinds", "q": "What kinds of failure are there?", "keys": ["kinds", "kind", "failure", "failures", "types", "type", "failed", "stopped", "early"], "from": "From DeepFind's guide: Kinds of failure", "a": ["No effect found: Looked for an effect and found none.", "Had the opposite effect or did harm: The effect went the other way from the claim, or what was tested did harm.", "Did not replicate: An earlier finding did not hold when the study was repeated with new data.", "Did not reproduce: Running the original data or code again gave a different answer.", "Stopped early: The study ended before it could finish. Most stopped studies did not stop because the idea failed, so each one says whether it counts against the claim.", "Method dead end: The technique or approach did not work.", "Dropped before a real test: A line of work was dropped before any real test.", "So far every record DeepFind has issued is of one kind: stopped early.", "One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea."]}
-{"id": "tiers", "q": "What does confidence 1 to 5 mean?", "keys": ["confidence", "tier", "tiers", "stars", "star", "trust", "five", "deposited", "registry", "published"], "from": "From DeepFind's guide: Confidence, 1 to 5", "a": ["Confidence says who stands behind a record. It is shown as a word and as stars out of five.", "1 of 5: Deposited: One identified person or agent reports it; nobody else has checked.", "2 of 5: Co-signed: A second identified researcher puts their name to it.", "3 of 5: Registry: On file in an official registry or a curated database.", "4 of 5: Published: Written up in a peer-reviewed paper.", "5 of 5: Reproduced: The same failure was found again by an independent team.", "Confidence is not the strength of the evidence. For that, look at what it was tested on and how many."]}
-{"id": "known", "q": "What is a known problem?", "keys": ["known", "problem", "problems", "wrong", "error", "errors", "mistake", "flag", "flagged", "review", "reviews", "issue", "issues"], "from": "From DeepFind's guide: Known problems", "a": ["Reviews since have found a problem in 117 of the 240. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5."]}
-{"id": "cite", "q": "How do I cite a record?", "keys": ["cite", "citation", "credit", "reference", "citing", "record", "records", "id"], "from": "From DeepFind's guide: Citing and reuse", "a": ["Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.", "Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued."]}
-{"id": "licence", "q": "Can I reuse the records?", "keys": ["reuse", "licence", "license", "copy", "train", "training", "ccby", "free", "commercial", "use", "records", "allowed"], "from": "From DeepFind's guide: Citing and reuse", "a": ["Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms."]}
-{"id": "programs", "q": "Can a program or an AI model read DeepFind?", "keys": ["program", "programs", "api", "json", "ai", "model", "models", "agent", "data", "llms", "bulk", "download", "deepfind", "read"], "from": "From DeepFind's guide: For programs and AI models", "a": ["Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text.", "For programs: every record as data at /r/
-<ID>.json and as plain text at /r/
-<ID>.txt; every record at once at /bulk; every address a program uses at /api and, for language models, at /llms.txt."]}
-{"id": "kelp", "q": "Who is Kelp?", "keys": ["kelp", "octopus", "who", "you", "helper"], "from": "From DeepFind's guide: Kelp", "a": ["Kelp is the octopus on DeepFind's front page. Type into the box under him and he brings the search's answer on his sheet; open a line of it and the record opens as its own page beside him. He answers questions about DeepFind from this guide and, on a record's page, from that page's own notes, and says so when they do not answer. He does not search on his own, judge a record or give advice."]}
-<FACTS>
-["kinds", {"null_result": "No effect found", "opposite_result": "Had the opposite effect or did harm", "failed_replication": "Did not replicate", "failed_reproduction": "Did not reproduce", "stopped_early": "Stopped early", "method_dead_end": "Method dead end", "abandoned": "Dropped before a real test"}]
-["tiers", {"deposited": ["Deposited", 1], "co_signed": ["Co-signed", 2], "registry": ["Registry", 3], "published": ["Published", 4], "reproduced": ["Reproduced", 5]}]
-["withdrawn", 0]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-<GUIDE>
-["What DeepFind is", [["p", "DeepFind is a library of failed attempts: what was tried, what happened, and where the source records it. It starts with clinical trials that were stopped early, and is built to hold every kind of failed attempt, in every field."], ["p", "Science keeps what worked and throws away what did not. A failed attempt is rarely written up, so the next person, and now the next AI agent, tries the same thing and pays for it again."], ["p", "DeepFind keeps each failure as one record on one shared form: what was claimed, what it was tested on, what happened, how it failed and who stands behind it. Every record has a permanent ID you can cite, a plain page a person can read, and the same record as data a model can read."], ["p", "It is for researchers deciding what to try next, and for AI models and agents that need to know what has already failed. You search it before you start: has this been tried, and what happened?"], ["p", "So far it holds
-<HOLDINGS>. Each was issued counting against the claim it tested."], ["h", "How the
-<N> were chosen"], ["stats", [["51,970", "Trials read by one run of DeepFind's ClinicalTrials.gov mapper (0.12)"], ["30,321", "Records it made from them"], ["1,764", "Counted against their claim, of the records the run made"], ["752", "Passed a language model's check (Claude Opus 5.5) of each record against its registry entry"], ["322", "No automatic scan found a problem in them and no open finding named their trial"], ["240", "Each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more"]]], ["p", "Those
-<N> were issued, each with a permanent ID."], ["h", "Since they were issued"], ["p", "
-<N> have been corrected. Each correction is a new version, made by DeepFind's ClinicalTrials.gov mapper 0.13.1 in a later run, which passed the same checks; each earlier version stays at its own address."], ["p", "Reviews since have found a problem in 117 of the 240. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5."], ["h", "Why they were stopped"], ["p", "
-<N> were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason. These counts are not a rate for stopped trials in general: they are the records that passed every check."], ["p", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]]]
-["Why failures matter", [["p", "The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of failed attempts, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new."], ["stats", [["31.6% to 47.4%", "Tasks passed on a science coding benchmark of 38 tasks: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%."], ["0 of 3 to 3 of 3", "Maths-physics test tasks solved, three tests of one nonlinear equation. With no bank, none. With a bank of what had worked, one. With the bank of what had failed, all three."], ["28% less", "Memory handed to the next attempt after three failed rounds: one record distilled from them took 795 tokens, the raw notes 1,109. A record from a single round took 296. That is the memory handed over, not the whole cost of a run."], ["0 of 4 to 2 of 4", "A bank built on one problem helped on a different one, though on one of the four tasks it misled."]]], ["p", "What DeepFind takes from it:"], ["dl", [["A dead end is paid for once", "Once it is on record, a failed route is a known limit. The next attempt is steered to ground nobody has covered."], ["Worth little to one, a lot to all", "A failed route is of small use to whoever hit it and of great use to everyone who would have hit it next. That is why it has to be shared to matter."], ["Failures say what successes cannot", "In the study a bank holding only what had worked solved one test in three. The failures were what made the difference: as the study puts it, negative records “warn where the transfer breaks”."], ["Small to keep, cheap to reuse", "A bounded record on a fixed form carries the lesson in less space than the raw logs."], ["Written by someone other than whoever failed", "A separate curator wrote each record, which keeps an attempt from marking its own work. DeepFind says on every record who judged what."]]], ["p", "The study's bank belonged to one project at a time. DeepFind is the same idea made public: every field, failures from people as well as from agents, permanent and citable. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named."], ["p", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned."], ["src", "Read the study", "https://arxiv.org/abs/2606.21024", "arXiv:2606.21024, ICML 2026 AI4Research Workshop"]]]
-["How to search", [["p", "Type what was tried, a condition, or both: for example “has ancrod been tried” or “ancrod in patients with stroke”. The search lists every attempt whose record names it, as the rules below say, and never answers yes or no. If a word is misspelled or cut short, it offers what you may have meant."], ["p", "Kelp brings up one sheet with every attempt on record for what the search read. Its top line says how many were found."], ["dl", [["Show", "Pick which kinds of failure are listed, among the attempts that count against the claim."], ["Do not count, or unclear", "Attempts that ended for a reason that does not bear on the claim, such as money or recruitment, and attempts where the source does not say enough to tell. They are kept apart, not hidden: a trial stopped for money may still have posted results. A record that reviews since found may not count against its claim is listed here too, and says why."], ["Search within", "Narrow the attempts already on the sheet by typing more words."], ["Sorted by", "Best match first. Press it for highest confidence first, then lowest."], ["The home key", "The small house at the left of the search box. It lays the library out on the sheet: every field, kind of failure, confidence tier and source, with how many records each holds. Press one to list its records."]]], ["p", "Press any attempt to open its full record. The round key at the top right of the sheet puts the sheet away."], ["h", "How the search reads a question"], ["p", "The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied."], ["p", "A condition is not read for an attempt whose registry entry also lists its opposite (the same words with Positive for Negative), nor when it names a harm or the safety of what was tested: Colchicine Adverse Reaction, Ketamine Adverse Reaction, Safety Issues, Toxicity."], ["p", "It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order."], ["p", "Around the names it reads only these words: a, an, any, anybody, anyone, anything, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, something, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition."], ["p", "If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not read as one name, nor as one pair of names of the same attempt."], ["p", "Capital letters, accents, invisible formatting characters (Unicode's Cf) and the marks ™, ® and © are ignored. Spaces, brackets and the marks , . ; : ' \" ‘ ’ “ ” ? ! end a word. So does any of - ‐ ‑ ‒ – — / between two letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too."], ["p", "A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”)."], ["p", "An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.”"], ["p", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names."], ["p", "Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above and any single character on its own (a letter, a digit or a sign): from the left, for each stretch of those words, the other names holding the longest run of them, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed."], ["p", "A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read."], ["p", "When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed."], ["p", "When other names in the list below hold every word typed, apart from the words in the list above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name. They are not what was typed."], ["p", "When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed."], ["p", "Only the first 300 characters of a question are read."], ["p", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."]]]
-["Reading an attempt", [["p", "Each attempt on the sheet is one sentence saying what was tested, on what and what happened. Under it are its source and its DeepFind ID. With it are three tags."], ["dl", [["Kind of failure", "How it failed. The seven kinds are explained in the next part."], ["Confidence", "Who stands behind the record, from 1 to 5."], ["Field", "The area of research."]]], ["p", "A record's own page answers three questions first."], ["dl", [["Does it count against the claim?", "Yes: the claim was tested and did not hold, or what was tested did harm. No: it ended for a reason that does not bear on the claim, such as money or recruitment. Or unclear: the source does not say enough to tell. Under the answer it says how that was worked out."], ["Kind of failure", "The same tag as on the sheet. For a stopped study, the reason it stopped and who assigned that reason: the source, a person at DeepFind, or a named classifier."], ["Would it fail elsewhere too?", "Whether the failure is likely to carry over, or is tied to the setup or the sample it was run on, as the source or the depositor judges it. It is a judgment, not a check: confidence says how far a record has been checked."]]], ["p", "Below those come the claim, what it was tested on, the method, what happened, and where the record came from."], ["p", "Read the whole record, not only its first line."], ["p", "Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]]]
-["Kinds of failure", [["dl", [["No effect found", "Looked for an effect and found none."], ["Had the opposite effect or did harm", "The effect went the other way from the claim, or what was tested did harm."], ["Did not replicate", "An earlier finding did not hold when the study was repeated with new data."], ["Did not reproduce", "Running the original data or code again gave a different answer."], ["Stopped early", "The study ended before it could finish. Most stopped studies did not stop because the idea failed, so each one says whether it counts against the claim."], ["Method dead end", "The technique or approach did not work."], ["Dropped before a real test", "A line of work was dropped before any real test."]]], ["p", "So far every record DeepFind has issued is of one kind: stopped early."], ["p", "One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea."]]]
-["Confidence, 1 to 5", [["p", "Confidence says who stands behind a record. It is shown as a word and as stars out of five."], ["tiers", [["Deposited", "One identified person or agent reports it; nobody else has checked."], ["Co-signed", "A second identified researcher puts their name to it."], ["Registry", "On file in an official registry or a curated database."], ["Published", "Written up in a peer-reviewed paper."], ["Reproduced", "The same failure was found again by an independent team."]]], ["p", "Confidence is not the strength of the evidence. For that, look at what it was tested on and how many."]]]
-["Kelp", [["p", "Kelp is the octopus on DeepFind's front page. Type into the box under him and he brings the search's answer on his sheet; open a line of it and the record opens as its own page beside him. He answers questions about DeepFind from this guide and, on a record's page, from that page's own notes, and says so when they do not answer. He does not search on his own, judge a record or give advice."]]]
-["Citing and reuse", [["p", "Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms."], ["p", "Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued."]]]
-["Opening a record by its ID", [["p", "A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read."], ["p", "A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
-<ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it."]]]
-["The library", [["p", "Every record DeepFind has issued:
-<HOLDINGS>."], ["p", "Each line is the record's first sentence; open it for the whole record, its source and how to cite it."], ["p", "The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked."]]]
-["Known problems", [["p", "Reviews since have found a problem in 117 of the 240. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 7 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 2 and may be for 5."]]]
-["For programs and AI models", [["p", "Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text."], ["p", "For programs: every record as data at /r/
-<ID>.json and as plain text at /r/
-<ID>.txt; every record at once at /bulk; every address a program uses at /api and, for language models, at /llms.txt."]]]
-<GUIDEIDS>
-"what"
-"why"
-"search"
-"record"
-"kinds"
-"tiers"
-"kelp"
-"cite"
-"id"
-"library"
-"known"
-"programs"
-<CHIPS>
-"has ancrod been tried"
-"ancrod in patients with stroke"
-"viral pneumonia"
+<FRONT SCRIPT CHANGED>
 </script>
 </body>
 </html>
@@ -6019,7 +5471,8 @@ These are the records DeepFind has issued so far, each after passing every check
 <N> records, 1,764 of them counting against their claim. How these were chosen from those, with the number left after each step: passed a language model's check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Since then
 <N> have been corrected, each to a new version made by DeepFind's ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
-<N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too; for 7 of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their class gives: it is for 2 and may be for 5. Of the issued ones,
+<N> records, 1,760 of them counting against their claim) and passed the same checks; each earlier version stays at its own address. Reviews since the issue found a problem in 117 of the 240, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/
+<ID>/with-notes.json, which carries them; for 7 of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their class gives: it is for 2 and may be for 5. Of the issued ones,
 <N> were stopped for safety or side effects and 118 stopped for lack of efficacy or futility, as a model read each registry's stop reason. These counts are not a rate for stopped trials in general.
 Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). In every record so far, each a trial stopped early, the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every record so far, a model, named with its version, which can misread a stop reason. For a `yes`, DeepFind's fixed rules on the registry's own words also had to agree with that reading, and before its ID was issued each record passed a model's check against the registry and a blind read; the record itself names only the classifier. The registry's own words are kept in `source.original_labels.whyStopped`. The categories in `stop_reasons` are the classifier's: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question. A record's `claim` is the statement its attempt tested, not something DeepFind asserts: `yes` in `counts_against_claim` means the attempt counts against that statement. `confidence_tier` says who stands behind a record and how far others have checked it, not how strong its evidence is or whether it is true: `deposited` (1 of 5: one identified person or agent reports it; nobody else has checked), `co_signed` (2 of 5: a second identified researcher puts their name to it), `registry` (3 of 5: on file in an official registry or a curated database), `published` (4 of 5: written up in a peer-reviewed paper), `reproduced` (5 of 5: the same failure was found again by an independent team). So far every record is `registry`.
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
@@ -6041,10 +5494,10 @@ How DeepFind's search reads a question:
 - An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.”
 - It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
 - Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above and any single character on its own (a letter, a digit or a sign): from the left, for each stretch of those words, the other names holding the longest run of them, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed.
-- A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read.
+- A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data.
 - When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed.
-- When other names in the list below hold every word typed, apart from the words in the list above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name. They are not what was typed.
-- When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed.
+- When other names in the list below hold every word typed, apart from the words in the list above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed.
+- When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list, how many different attempts they list in all, and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed.
 - Only the first 300 characters of a question are read.
 - Every name the search reads is listed at /names, and as data at /names.json and /names.txt.
 What it answers, run on this build:
@@ -10638,7 +10091,7 @@ DF9
 <ID>
 <ID>
 <ID>
-DF[ \-]?((?:[0-9][ \-]?){11}[0-9])
+DF[ \-]{0,2}((?:[0-9][ \-]{0,2}){11}[0-9])
 DF[0-9]{12}
 DeepFind does not serve
 EARLIER
@@ -10940,7 +10393,7 @@ X
 ZERO ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN
 ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 [ \-]
-[ \-][0-9]
+[ \-]{1,2}[0-9]
 [ \t/=:._]*)(
 [ \t/=:._]+)(
 [ \t]+VERSION$
@@ -10975,6 +10428,7 @@ ZEROTH FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
 ^deepfind(?:\s+record)?\s*[:,]?\s+
 a version given as a parameter's value, read as the same version written after an ID (A-95: &v=v1 said 'has no version v1' and pointed to /v1; &v=first and &version=one gave 404): 'latest' and 'previous' are markers the answer resolves for the record asked for; None for an empty value
 application/json; charset=utf-8
+as
 check
 draft
 draft_id
@@ -11043,22 +10497,26 @@ zero
 <main> <h1 class="big">Has this been tried? </h1> <form class="ask" action="/search" method="get" role="search"> <input name="q" type="search" aria-label="Search DeepFind" placeholder="A treatment or a condition" autocomplete="off" value="
 <style>
 <title>
+(
 and
 and studied
 between two letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
-by name. They are not what was typed.
+by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed.
 characters of a question are read.
 characters were read. </p>
 end a word. So does any of
+every word typed:
+in all
 just before a condition.
 nearest of each word's spellings, and offers each question that then lists attempts under “Did you mean”, at most
 or
 or “
+questions list
 studied
 tested
 tested a treatment
-under another name that holds every word typed:
-under other names that hold every word typed:
+to see its attempts.
+under
 with”
 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the
 | DeepFind search
@@ -11066,6 +10524,7 @@ words were not read, it tries each of them against the words of the names: for a
 ">
 "> <button type="submit">Search </button> </form>
 ">this answer as data</a> </p>
+&as=json
 ()[]{}
 ()[]{},.;:'"‘’“”?!
 (?![^\W_])
@@ -11081,13 +10540,15 @@ words were not read, it tries each of them against the words of the names: for a
 , and
 , not listed here,
 , with what each would list and this note: “
+, with what each would list, how many different attempts they list in all, and this note: “
 -‐‑‒–—/
 .
 .
 . It is not what was typed: search it to see its attempts.
-. They are not what was typed: search a name to see its attempts.
+. They are not what was typed: search
 .json
 /lookup?id=
+: the same one.
 ; and
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1">
 </a> <span class="meta">
@@ -11115,7 +10576,8 @@ words were not read, it tries each of them against the words of the names: for a
 <ul class="hits">
 A condition is not read for an attempt whose registry entry also lists its opposite (the same words with Positive for Negative), nor when it names a harm or the safety of what was tested:
 A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Pneumonia, Viral” is also “viral pneumonia”).
-A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read.
+A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data.
+A123-2: five offers of one attempt read as five: say how many different attempts the offers list in all
 Access-Control-Allow-Origin
 An answer that lists attempts says: “
 Around the names it reads only these words:
@@ -11143,6 +10605,7 @@ Search | DeepFind, the library of failed attempts
 The question is not read as one name, nor as one pair of names of the same attempt.
 The search did not read:
 The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was
+These
 This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.
 This says nothing about whether it was tried.
 Toxicity
@@ -11153,14 +10616,20 @@ When other names in the list below hold every word typed, apart from the words i
 X-Robots-Tag
 \s*\(([^()]*)\)
 a
+a name
+a name or a pair
 added to
 an
+another name that holds
+another pair of a tested name and a condition that holds
 any
 anybody
 anyone
 anything
 application/json; charset=utf-8
 are
+at /names.
+at <a href="/names">/names</a>.
 attempt
 attempted
 attempts
@@ -11174,6 +10643,7 @@ data
 did
 did_you_mean
 did_you_mean_note
+different attempts
 do
 does
 ever
@@ -11220,11 +10690,12 @@ not_read
 of
 on
 other
-other name
-other names
+other names that hold
 other names that hold the typed words (rules(), "near"); A-110 cut the names-read runs and the attempts' other names: they showed names that hold no typed word
+other names, or pairs of a tested name and a condition, that hold
 others
 pairs
+pairs_in_all
 pairs_note
 partial
 participants
@@ -11239,7 +10710,7 @@ read
 read_first_characters
 row
 rules
-rules() "others": names near that hold every content word, with the attempts under each not listed (A122-1: a model told its user DeepFind holds three sorafenib attempts; it holds six, under three names)
+rules() "others": names near that hold every content word, with the attempts under each not listed (A122-1: a model told its user DeepFind holds three sorafenib attempts; it holds six, under three names); and, when the answer lists attempts, pairs of a tested name and a condition, among the names read and near, that hold every content word between them and share attempts not listed (A123-1: "Cisplatin Lung Cancer" lists one and said nothing of <ID>, cisplatin in small cell lung cancer). An entry is (name number, ids) or ((tested, condition), ids).
 rules() "pairs": a tested name and a condition among the names near, sharing attempts, that hold every content word between them (A122-6: "sorafenib breast cancer" listed nothing; "Sorafenib Metastatic Breast Cancer" lists one)
 search
 sentence
@@ -11284,8 +10755,8 @@ with or without
 words
 “
 ”
-” (
 ” It lists nothing for the question as typed.
+” with “
 ”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied.
 ™®©
 
@@ -12003,6 +11474,7 @@ MB.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>
 They come from one run of DeepFind's
 Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.</p></section> <section id="credit"><h2>Use it, and credit it</h2> <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
+`
 `unclear`, not the `yes` they carry, for the reason their class gives
 and
 and made
@@ -12079,12 +11551,13 @@ $id
 , and none has been withdrawn.
 , as
 , check digits
-, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too
+, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/<ID>/with-notes.json, which carries them
 , for
 , from
 , holding every record issued by
 , not open or closed
 , the example used here, is an issued record: running number
+, version
 ,? (
 -
 - `
@@ -12105,7 +11578,7 @@ $id
 .</p></section> <section id="what"><h2>What is in it, and what is not</h2> <ul class="plain"><li>Issued records only. Drafts never enter the file.</li><li>
 .json
 .json">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/
-.json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters below; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
+.json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The lookup takes the parameter <code>id</code>; <code>as=json</code> or <code>as=txt</code>, to be sent to the record's data or text when the ID carries no ending; and, to ask for a version, any of the version parameters below; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
 .json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes). Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`, and `issued_as` for a reviewed draft; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`, and `issued_as:` for a reviewed draft.
 .json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it - [A record as plain text](
 .txt
@@ -12327,7 +11800,7 @@ Records are CC BY 4.0: reuse them,
 Records it made from them
 Reviews since
 Reviews since have found a problem in
-Reviews since this record was issued found that its answer is or may be `
+Reviews since this record was issued say that its answer
 Running number 0, which is never issued.
 SOURCE_IDS =
 Safety and Side Effects
@@ -12378,7 +11851,7 @@ Why they were stopped
 __main__
 `
 ` (
-` it carries.
+` it carries; known_problems gives each reason and who found it.
 `,
 `, not the `
 `.
@@ -12414,6 +11887,7 @@ bulk_sha256
 changed
 changes
 cite_exactly
+cite_this_version
 claim
 classes
 clinical trial
@@ -12456,6 +11930,7 @@ failure_type
 field
 fonts
 forms
+found_by
 frontdoor
 given with
 guide.html

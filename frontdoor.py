@@ -79,6 +79,10 @@ def plain_scoped(css: str) -> str:
     return "".join(out)
 
 
+MAKE = ("(function () { var t = document.getElementById('fdt'); if (!t) return; "
+        "t.parentNode.insertBefore(t.content.cloneNode(true), t); t.parentNode.removeChild(t); })();\n")
+
+
 def page(plain: str, guide_sheet: list, kelp_items: list, chips: list, guide_ids: list = (), facts: dict | None = None) -> str:
     head = plain[plain.index("<head>") + 6:plain.index("</head>")]
     head = re.sub(r"<style>(.*?)</style>", lambda m: "<style>" + plain_scoped(m.group(1)) + "</style>", head, count=1,
@@ -106,5 +110,7 @@ def page(plain: str, guide_sheet: list, kelp_items: list, chips: list, guide_ids
     js = _one(js, '["@@FACTS@@"]', as_js(facts))
     return (f'<!doctype html>\n<html lang="en" class="clean">\n<head>{head}</head>\n<body>\n'
             f'<div class="plainhome">{plainpart.strip()}\n</div>\n'
-            + (HERE / "body.html").read_text(encoding="utf-8")
-            + menu.strip() + "\n<script>" + js + "</script>\n</body>\n</html>\n")
+            # A118-3: the front door's own markup in a template, which the script makes before anything else, so a
+            # reader with no script (or no CSS) reads the plain home page and the Menu, not "Loading." and Kelp's labels
+            + '<template id="fdt">' + (HERE / "body.html").read_text(encoding="utf-8") + "</template>\n"
+            + menu.strip() + "\n<script>" + MAKE + js + "</script>\n</body>\n</html>\n")

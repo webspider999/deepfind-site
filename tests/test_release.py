@@ -469,3 +469,67 @@ def test_programs_are_told_what_claim_the_tiers_and_versions_mean(site):
     api = (site / "api.html").read_text(encoding="utf-8")
     ai = (site / "ai.html").read_text(encoding="utf-8")
     assert "is the statement its attempt tested" in api and "is the statement its attempt tested" in ai
+
+
+# The sweep before the maintainer letters (Web, 10 Dec, 21:43: "fully updated with all corrections")
+
+def test_a_pair_answer_counts_the_attempts_under_other_pairs():
+    # A123-1: "Cisplatin Lung Cancer" listed DF000000007276 and said nothing of DF000000004657 (small cell lung cancer)
+    d = build.SEARCH.answer_data("Cisplatin Lung Cancer")
+    u = d["under_other_names"]
+    assert [a["id"] for a in d["attempts"]] == ["DF000000007276"] and u["attempts"] == 1
+    assert u["names"][0]["studied"] == "Small Cell Lung Cancer" and "“Cisplatin” with “Small Cell Lung Cancer”" in u["sentence"]
+
+
+def test_pair_offers_say_how_many_attempts_they_hold_in_all():
+    # A123-2: five offers for "paclitaxel breast cancer" were one attempt, DF000000006791, each saying "1 attempt"
+    d = build.SEARCH.answer_data("paclitaxel breast cancer")
+    assert len(d["pairs"]) == 5 and d["pairs_in_all"] == "These 5 questions list 1 attempt in all: the same one."
+
+
+def test_with_notes_says_is_or_may_be_and_who_found_it(site):
+    # A123-4, A123-5: the answer note's verb is the record page's; each problem says who found it; the version's address
+    import json as _j
+    w = _j.loads((site / "r" / "DF000000016491" / "with-notes.json").read_text(encoding="utf-8"))
+    assert "answer may be `unclear`" in w["answer_note"] and all(k["found_by"] for k in w["known_problems"])
+    assert "answer is `unclear`" in _j.loads((site / "r" / "DF000000001747" / "with-notes.json").read_text(encoding="utf-8"))["answer_note"]
+    v = _j.loads((site / "r" / "DF000000001068" / "with-notes.json").read_text(encoding="utf-8"))
+    assert v["cite_this_version"] == "DeepFind record DF000000001068, version 2, https://deepfind.com/r/DF000000001068/v2"
+    assert "or read each record at /r/<ID>/with-notes.json" in (site / "llms.txt").read_text(encoding="utf-8")   # A123-6
+
+
+def test_search_data_with_an_id_ends_on_the_records_data():
+    # A118-2: /search.json?q=<ID> ended on the record's HTML page
+    import importlib
+    from urllib.parse import quote
+    lk = importlib.import_module("api.lookup")
+    st, h, _ = build.SEARCH.respond("/search.json?q=" + quote("What were DF000000000389's results?"))
+    assert st == 302 and h["Location"].endswith("&as=json")
+    assert lk.answer(h["Location"])[1]["Location"] == "/r/DF000000000389.json"
+    assert build.SEARCH.respond("/search?q=DF000000000389")[1]["Location"] == "/lookup?id=DF000000000389"
+
+
+def test_the_lookup_reads_a_doubled_space_in_a_sentence():
+    # L-release-23: "DF000000  000389" alone went to the record; inside a sentence it was "not a DeepFind ID"
+    import importlib
+    from urllib.parse import quote
+    lk = importlib.import_module("api.lookup")
+    assert lk.answer("/lookup?id=" + quote("What were DF000000  000389 results"))[1]["Location"] == "/r/DF000000000389"
+
+
+def test_a_reader_without_script_gets_no_front_door_strings(site):
+    # A118-3: "Loading.", Kelp's labels and the sheet's headings after the plain home page's footer, for a text reader
+    import re as _re
+    s = (site / "index.html").read_text(encoding="utf-8")
+    outside = _re.sub(r'(?s)<template id="fdt">.*?</template>|<script>.*?</script>', "", s)
+    assert '<template id="fdt">' in s and "Loading." not in outside and "Need help? Ask Kelp." not in outside
+
+
+def test_the_front_door_keeps_the_way_back_and_answers_a_clean_record():
+    # A117-3 (the library from an answer lost it), A117-4 (an ID over an answer: "Back to all 6 results"),
+    # A117-6 (/names as text), A114-6 (no answer to "Does this record have a known problem?"), the seven's label
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    for s in ("function backToAnswer()", "Back to the answer for \\u201c", "function namesLink(p, text)",
+              "Does this record have a known problem?", "That is not a check that it has none.",
+              "'Is or may be unclear whether it counts'"):
+        assert s in js, s

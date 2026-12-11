@@ -116,7 +116,7 @@ ENDING = re.compile(r"\.(json|txt|html)(?![a-z0-9])", re.I)
 
 # Inside an ID only a space or a dash may stand between two digits, never a line break or a tab: a numbered list
 # ("1. DF...389", line break, "2. DF...486") ran the second line's number into the first ID (sixth blind read, A-90)
-SPACED_ID = re.compile(r"DF[ \-]?((?:[0-9][ \-]?){11}[0-9])")
+SPACED_ID = re.compile(r"DF[ \-]{0,2}((?:[0-9][ \-]{0,2}){11}[0-9])")   # L-release-23: a doubled space, as a bare value reads it
 # Only what is attached to the ID counts as part of the request (fifth blind read, 5 Dec 2026, L-page-35: read anywhere in
 # the text, "V404" in a record's own title and "BRAF V600E" became versions and "llms.txt" an ending). Attached: the rest
 # of the ID's own word (an address's path after it: /v2, @v2, /2, /versions/2, .json, /v1/v2) and one " v2" or
@@ -211,7 +211,8 @@ def find_ids(s: str) -> list[tuple[str, int, int]]:
         nxt = s[m.end():m.end() + 2]
         # a 13th digit makes a longer run, not an ID: right after it, or, for an ID written with spaces or dashes, after
         # one more of them (A-87: "DF 0000 0000 0389 7"); "DF000000000389 2" is an ID and a number (A-90)
-        if nxt[:1].isdigit() or (spaced and re.match(r"[ \-][0-9]", nxt)):
+        nxt = s[m.end():m.end() + 3]
+        if nxt[:1].isdigit() or (spaced and re.match(r"[ \-]{1,2}[0-9]", nxt)):
             continue
         if m.start() > 0 and s[m.start() - 1].isdigit() and m.start() != end:
             continue                                   # digits before it that are not another ID
@@ -486,6 +487,9 @@ def answer(path_and_query: str) -> tuple[int, dict, bytes]:
         lasts |= {x_last} if x_last else set()
         unknown = unknown or x_unknown
     form = next(iter(lasts)) if len(lasts) == 1 and lasts <= {"json", "txt"} else ""
+    if not form and not lasts:                         # as=json or as=txt when the value carries no ending (A118-2: the
+        want = {v.lower() for k, vs in q.items() if k.lower() == "as" for v in vs}     # search sends /search.json's IDs)
+        form = next(iter(want)) if len(want) == 1 and want <= {"json", "txt"} else ""
     if len(found) > 1:                                 # two different IDs, in one value or several: answer neither
         return reply(400, form, "This address carries two different IDs", "Look up one ID at a time.", "two_ids", None, "")
     # "latest" and "previous" name a version of the record asked for (A-95: /v1/latest.json served version 1)

@@ -429,7 +429,7 @@ def verdicts(records: list) -> str:
                         "by class, with what a reader may get wrong, in `known-problems.json` "
                         "(https://deepfind.com/known-problems.json, and in the record store); each one's page, text and "
                         "description say so, and its JSON does not, so a program reading records should read that file "
-                        "too")
+                        "too, or read each record at /r/<ID>/with-notes.json, which carries them")
                 if LEDGER["unclear"]:
                     # each class gives its own reason (A-96 on the record pages; A114-2: the outside-evidence reason was
                     # given here for every class), and "is" where the class settles it, as the record's page says
@@ -487,7 +487,8 @@ def known_by_record(store: Path) -> dict:
     if p.is_file():
         for c in json.loads(p.read_text(encoding="utf-8"))["classes"].values():
             for i in c["ids"]:
-                out.setdefault(i, []).append({"says": c["says"], "answer_if_confirmed": c.get("answer_if_confirmed")})
+                out.setdefault(i, []).append({"says": c["says"], "answer_if_confirmed": c.get("answer_if_confirmed"),
+                                              "found_by": c.get("found_by")})
     return out
 
 
@@ -926,16 +927,21 @@ def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
     """/r/<ID>/with-notes.json (A122-2): the record as the store holds it, with what a reader needs beside it"""
     site = render.SITE
     unclear = [k for k in known if k.get("answer_if_confirmed")]
+    verb = render.answer_verb(known) if unclear else None
     return {"id": r["id"], "about": WITH_NOTES.replace("The record with its notes: exactly", "This record: exactly"),
             "record": r,
-            "known_problems": [{"says": k["says"], "answer_if_confirmed": k.get("answer_if_confirmed")} for k in known],
-            "answer_note": (f"Reviews since this record was issued found that its answer is or may be "
-                            f"`{unclear[0]['answer_if_confirmed']}`, not the `{r['counts_against_claim']}` it carries."
-                            if unclear else None),
+            "known_problems": [{"says": k["says"], "answer_if_confirmed": k.get("answer_if_confirmed"),
+                                "found_by": k.get("found_by")} for k in known],
+            # A123-5: "is" or "may be" as the record's page says it, by the class's own words
+            "answer_note": (f"Reviews since this record was issued say that its answer {verb} "
+                            f"`{unclear[0]['answer_if_confirmed']}`, not the `{r['counts_against_claim']}` it carries; "
+                            "known_problems gives each reason and who found it." if unclear else None),
             "current_version": r["version"], "versions": versions["versions"],
             "addresses": {"page": f"{site}/r/{r['id']}", "data": f"{site}/r/{r['id']}.json",
                           "text": f"{site}/r/{r['id']}.txt", "versions": f"{site}/r/{r['id']}/versions.json"},
             "credit": f"DeepFind record {r['id']}, {site}/r/{r['id']}",
+            # A123-4: the version's own address, as the page's full reference gives it
+            "cite_this_version": f"DeepFind record {r['id']}, version {r['version']}, {site}/r/{r['id']}/v{r['version']}",
             "known_problems_file": f"{site}/known-problems.json"}
 
 
@@ -1044,7 +1050,8 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             "citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the "
             "page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and "
             "<code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The "
-            "lookup takes the parameter <code>id</code> and, to ask for a version, any of the version parameters below; "
+            "lookup takes the parameter <code>id</code>; <code>as=json</code> or <code>as=txt</code>, to be sent to the "
+            "record's data or text when the ID carries no ending; and, to ask for a version, any of the version parameters below; "
             "<code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data "
             "holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and "
             f"<code>issued_as</code> for a reviewed draft. {code(ID_FIELD)}. {code(statuses_md())}</dd></div></dl>"

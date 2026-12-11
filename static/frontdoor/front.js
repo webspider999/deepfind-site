@@ -227,10 +227,22 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     var cut = d.read_first_characters ? 'Only the first ' + d.read_first_characters + ' characters were read. ' : '';
     // beside the count, the attempts under other names holding every word typed (A122-1: a model read the count as all)
     var oth = d.under_other_names && d.under_other_names.sentence ? ' ' + d.under_other_names.sentence : '';
-    if (d.listed) { $('ah').textContent = d.headlines.join(' '); $('ap').textContent = cut + (d.partial || '') + oth; }
-    else { $('ah').textContent = d.question.trim() ? 'No attempt is listed.' : ''; $('ap').textContent = cut + (d.why_none || '') + oth; }
+    if (d.listed) { $('ah').textContent = d.headlines.join(' '); namesLink($('ap'), cut + (d.partial || '') + oth); }
+    else { $('ah').textContent = d.question.trim() ? 'No attempt is listed.' : ''; namesLink($('ap'), cut + (d.why_none || '') + oth); }
+    answerBefore = null; fromId = false;
     pick = {}; other = {}; noFail = false; noOther = false; open = ''; drawList();
   }
+  // A117-6: "/names" in the answer's line is a link to the page of every name, opened in the card like the Menu's places
+  function namesLink(p, text) {
+    p.textContent = ''; var parts = text.split(/(\/names)(?=[.\s]|$)/);
+    parts.forEach(function (x) {
+      if (x !== '/names') { if (x) p.appendChild(document.createTextNode(x)); return; }
+      var a = el('a', '', '/names'); a.href = '/names'; a.addEventListener('click', function (e) { e.preventDefault(); openPage('/names'); }); p.appendChild(a);
+    });
+  }
+  // A117-3: the library opened from an answer keeps a way back to it, and the browser's Back returns to it;
+  // A117-4: a record opened from an ID typed over an answer says what Back returns to
+  var answerBefore = null, fromId = false;
   // the box beside the headline searches inside the list already on the sheet (the design's; Web, 30 Nov 2026)
   function fillWithin(n, what) {
     var wb = $('within'), w = what === 'records' ? recs(n) : n + ' attempts'; within = wb.value = ''; wb.hidden = n < 2;
@@ -239,7 +251,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
 
   // Two Show buttons and the order, as the design's sheet (Web, 30 Nov 2026). The split is the record's own answer to
   // "Does it count against the claim?"; a record a known problem may change (build.front_facts) is with the unclear ones.
-  var SIDE = { yes: ['counts against the claim', 'Counts against the claim'], no: ['do not count', 'Does not count against the claim'], unclear: ['unclear', 'Unclear whether it counts'] };
+  var SIDE = { yes: ['counts against the claim', 'Counts against the claim'], no: ['do not count', 'Does not count against the claim'], unclear: ['is or may be unclear', 'Is or may be unclear whether it counts'] };
   var FLAG = { no: 'Does not count against the claim: it ended for a reason that does not bear on it', unclear: 'Unclear whether it counts against the claim: the source does not say enough',
                review: 'Reviews since it was issued found that whether it counts against the claim is or may be unclear: open the record' };
   function sideOf(r) { return r.counts_against_claim === 'yes' ? 'yes' : r.counts_against_claim === 'no' ? 'no' : 'unclear'; }
@@ -305,7 +317,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     var prs = (listFrom === 'search' && lastData && lastData.pairs) || [];      // A122-6
     if (prs.length) {
       list.appendChild(el('li', 'ghead', 'Pairs of these names'));
-      if (lastData.pairs_note) list.appendChild(el('li', 'gnote', lastData.pairs_note));
+      if (lastData.pairs_note) list.appendChild(el('li', 'gnote', lastData.pairs_note + (lastData.pairs_in_all ? ' ' + lastData.pairs_in_all : '')));
       prs.forEach(function (s) {
         var li = el('li', 'near'), b = el('button'), l = el('span'); b.type = 'button';
         l.appendChild(el('span', 'c', s.question)); l.appendChild(el('span', 'o', s.headlines.join(' '))); b.appendChild(l);
@@ -440,7 +452,8 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     e.preventDefault(); var q = $('pa').value.trim(); if (!q) return; $('pa').value = ''; pask(q);
   });
   $('pnew').addEventListener('click', function () { if (here || KC.ctx) greet(); $('pa').focus({ preventScroll: true }); });
-  window.addEventListener('popstate', function () { if (KC.ctx) { fchat(false); return; } if (here && fromStatic) { goBackStatic(); return; } if (here) leave('back'); else if (location.pathname !== '/') reopen(location.pathname); else if (appOn && state === 'hold' && !/^#\/(add|claim|cosign)$/.test(location.hash)) putAway(); });
+  window.addEventListener('popstate', function () { if (KC.ctx) { fchat(false); return; }
+    if (!here && answerBefore && state === 'hold' && guideAt >= 100) { backToAnswer(); return; } if (here && fromStatic) { goBackStatic(); return; } if (here) leave('back'); else if (location.pathname !== '/') reopen(location.pathname); else if (appOn && state === 'hold' && !/^#\/(add|claim|cosign)$/.test(location.hash)) putAway(); });
   // the browser's Back or Forward to a page's address with nothing open: the front door opens that page, as a link would
   // (A121-3); while Kelp is busy, the address goes back to the front door's own
   function reopen(pth) {
@@ -656,11 +669,16 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     }
     fetch('/search.json?q=' + encodeURIComponent(q)).then(function (res) {
       var u = new URL(res.url, location.href);
-      if (res.redirected && /^\/r\//.test(u.pathname)) return { record: u.pathname };
+      // /search.json sends an ID to the lookup asking for data (A118-2); the front door shows the record's page and the
+      // lookup's page unless the question itself asked for data or text
+      var asked = /\.(json|txt)\s*$/i.test(q);
+      if (res.redirected && /^\/r\//.test(u.pathname)) return { record: asked ? u.pathname : u.pathname.replace(/\.(json|txt)$/, '') };
       if (res.status >= 500) throw new Error(res.status);
       if (res.redirected && u.pathname === '/lookup') {
-
-        if (!/text\/html/.test(res.headers.get('content-type') || '')) return { away: u.pathname + u.search };
+        if (!/text\/html/.test(res.headers.get('content-type') || '')) {
+          if (asked) return { away: u.pathname + u.search };
+          return fetch('/lookup?id=' + encodeURIComponent(q)).then(function (r2) { return r2.text(); }).then(function (t) { return { lookup: t }; });
+        }
         return res.text().then(function (t) { return { lookup: t }; });
       }
       if (!res.ok) throw new Error(res.status);
@@ -672,6 +690,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
         say('');
         if (/\.(json|txt)$/.test(a.record)) { location.href = a.record; return; }
         var m = a.record.match(/^\/r\/(DF\d{12})(\/v\d+)?$/);
+        fromId = state === 'hold' && !!lastQ;
         openStatic(a.record, 'record', RECQ, null, here ? 'link' : 'open', m && !m[2] ? { id: m[1] } : null); return;
       }
       if (a.lookup) {
@@ -745,6 +764,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     var nav = $('gnav'), body = $('gbody'); nav.textContent = ''; body.textContent = ''; body.scrollTop = 0;
     BROWSE.forEach(function (g, k) { var b = el('button', '', g[0]); b.type = 'button'; if (k === i) b.setAttribute('aria-current', 'true'); b.addEventListener('click', function () { showBrowse(k); $('gbody').focus({ preventScroll: true }); }); nav.appendChild(b); });
     var B = BROWSE[i], key = B[2], count = {}, ord, grid = el('div', 'bgrid');
+    if (answerBefore) { var ab = el('button', 'backb', 'Back to the answer for \u201c' + answerBefore.q + '\u201d'); ab.type = 'button'; ab.addEventListener('click', backToAnswer); $('sh').textContent = ''; $('sh').appendChild(ab); }
     body.appendChild(el('p', 'gstep', 'Browse')); body.appendChild(el('h2', '', B[0] === 'Withdrawn' ? 'Withdrawn records' : B[0])); body.appendChild(el('p', '', B[1]));
     function tile(name, n, fn, cls, stars) {
       var b = el('button', 'bt' + (cls ? ' ' + cls : '')); b.type = 'button'; b.disabled = !n;
@@ -778,6 +798,9 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   function openBrowse() {
     if (busy) return;
     if (here) { whenFront(openBrowse); return; }
+    if (state === 'hold' && listFrom === 'search' && lastData && guideAt < 0 && !appOn) {
+      answerBefore = { q: lastQ, d: lastData }; try { history.pushState({ lib: 1 }, '', location.pathname); } catch (e) {}
+    }
     if (KC.ctx) fchat(false, true);
     say('Bringing the library.', true);
     libRows().then(function (rows) {
@@ -786,6 +809,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     }).catch(function () { say('The library did not load. Try again in a moment.', true); });
   }
   $('plus').addEventListener('click', openBrowse);
+  function backToAnswer() { var a = answerBefore; if (!a) return; guideOff(); fillSheet(a.q, a.d); $('q').value = a.q; }
   function openGuide() {
     if (busy || here) return;
     if (state === 'hold') { showGuide(0); return; }
@@ -1054,6 +1078,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       if (guideAt >= 100) return 'Back to the library';
       if (guideAt >= 0) return 'Back to the guide';
       if (listFrom === 'browse') return lastHits.length > 1 ? 'Back to all ' + lastHits.length + ' records' : 'Back to the record list';
+      if (fromId || !lastHits.length) return 'Back to the answer for \u201c' + lastQ + '\u201d';
       return lastHits.length > 1 ? 'Back to all ' + lastHits.length + ' results' : 'Back to the result';
     }
     return 'Back to DeepFind';
@@ -1078,7 +1103,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   function idAnswer() { return null; }
   function idGo() {}
   function fillId(q, head, text) {
-    appOff(); guideOff(); lastQ = q; lastHits = []; lastData = null; listFrom = 'search'; $('sh').textContent = 'Has this been tried?';
+    appOff(); guideOff(); lastQ = q; answerBefore = null; fromId = false; lastHits = []; lastData = null; listFrom = 'search'; $('sh').textContent = 'Has this been tried?';
     var sh = $('sheet'); sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap');
     $('sq').textContent = q; var list = $('list'); list.textContent = ''; list.scrollTop = 0; $('kinds').textContent = ''; within = $('within').value = ''; $('within').hidden = true; $('sort').hidden = true;
     $('ah').textContent = head; $('ap').textContent = text; $('foot').textContent = '';
@@ -1086,7 +1111,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
   }
 
   function recStatic(r, from, turning) {
-    lastRow = from; var prev = pendingFrom; pendingFrom = null;
+    lastRow = from; fromId = false; var prev = pendingFrom; pendingFrom = null;
     openStatic('/r/' + r.id, 'record', RECQ, prev, turning ? 'turn' : here ? 'link' : 'open', r);
   }
 
@@ -1105,6 +1130,10 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       add('changed', 'What changed?', ['changed', 'change', 'changes', 'corrected', 'correction', 'version', 'versions', 'different', 'updated', 'earlier'], [(function (n) { var c = n.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('a'), function (a) { a.replaceWith(a.textContent); }); return txt(c).replace(/[\s·]+$/, ''); })((ver || old).querySelector('p') || ver || old), why ? 'Why: ' + why : '']); }
     if (rv) add('checking', 'What correction is being checked?', ['checked', 'checking', 'check', 'correction', 'pending', 'review', 'sent', 'author'], [txt(rv.querySelector('p'))]);
     var kn = m.querySelector('.note.known'); if (kn) add('knownhere', 'What is this record\'s known problem?', ['known', 'problem', 'problems', 'wrong', 'error', 'mistake', 'flag', 'review', 'reviews'], [txt(kn)]);
+    // A114-6: on a record with no known problem the same question had no answer; it says what the list says, no more
+    else if (scope === 'record' && !wd && !old) add('knownhere', 'Does this record have a known problem?', ['known', 'problem', 'problems', 'wrong', 'error', 'mistake', 'flag', 'review', 'reviews'],
+      ['This record is not in DeepFind\'s list of known problems (known-problems.json): no review since it was issued has listed a problem in it. That is not a check that it has none.']);
+    if (!kn && KA.BY.knownhere) KA.BY.knownhere.from = 'From DeepFind\'s list of known problems';
     if (scope === 'record' && !wd) recQs(m, kn, add);
     return !!wd;
   }

@@ -972,8 +972,11 @@ def rule_tests(smod, records: list) -> dict:
         for path in ("/search", "/search.json"):         # as typed, from the page and from the data alike (A-110-4)
             q = "is DF000000010671 a failure?"
             st, hd, _ = smod.respond(f"{path}?q=" + quote(q))
-            if hd.get("Location") != "/lookup?id=" + quote(q):
+            want = "/lookup?id=" + quote(q) + ("&as=json" if path.endswith(".json") else "")     # A118-2: data asks for data
+            if hd.get("Location") != want:
                 errs.append(f"search: {path} with an ID is not sent to the lookup as it was typed")
+            elif path.endswith(".json") and lmod.answer(want)[1].get("Location") != "/r/DF000000010671.json":
+                errs.append("search: /search.json with an ID does not end on the record's data")
         return errs
 
     def t_cut():                                       # the number the sentence states, not the code's constant
@@ -990,7 +993,8 @@ def rule_tests(smod, records: list) -> dict:
         errs = []
         for n in names[::9]:
             d = smod.answer_data(n["name"])
-            if d["partial"] != smod.PARTIAL or html.escape(smod.PARTIAL) not in smod.page(d):
+            shown = html.escape(smod.PARTIAL).replace("at /names.", 'at <a href="/names">/names</a>.')     # A117-6
+            if d["partial"] != smod.PARTIAL or shown not in smod.page(d):
                 errs.append(f"search: {n['name']!r} lists attempts without saying the listing may be a part")
         return errs
 
@@ -1756,7 +1760,8 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
         else:
             w = json.loads(wf.read_text(encoding="utf-8"))
             kp = [c for c in known_classes if rid in c["ids"]]
-            want_k = [{"says": c["says"], "answer_if_confirmed": c.get("answer_if_confirmed")} for c in kp]
+            want_k = [{"says": c["says"], "answer_if_confirmed": c.get("answer_if_confirmed"), "found_by": c.get("found_by")}
+                      for c in kp]
             unclear = [c for c in kp if c.get("answer_if_confirmed")]
             if w.get("record") != json.loads(p.read_text(encoding="utf-8")):
                 errs.append(f"{rid}: with-notes.json does not hold the store's record as it is")
@@ -1766,7 +1771,8 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
                 errs.append(f"{rid}: with-notes.json's answer note does not match its known problems")
             if vf.is_file() and w.get("versions") != json.loads(vf.read_text(encoding="utf-8"))["versions"]:
                 errs.append(f"{rid}: with-notes.json's versions differ from versions.json")
-            if w.get("credit") != f"DeepFind record {rid}, {SITE}/r/{rid}" or w.get("current_version") != r["version"]:
+            if w.get("credit") != f"DeepFind record {rid}, {SITE}/r/{rid}" or w.get("current_version") != r["version"] \
+                    or w.get("cite_this_version") != f"DeepFind record {rid}, version {r['version']}, {SITE}/r/{rid}/v{r['version']}":
                 errs.append(f"{rid}: with-notes.json's credit or version is wrong")
         page = (out / "r" / f"{rid}.html").read_text(encoding="utf-8") if (out / "r" / f"{rid}.html").is_file() else ""
         if f'<link rel="version-history" href="{SITE}/r/{rid}/versions.json">' not in page:

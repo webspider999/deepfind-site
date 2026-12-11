@@ -79,7 +79,8 @@ def rules() -> list[tuple[str, str]]:
                 "or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, "
                 "and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in "
                 "full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not "
-                "sent, and the answer says which words were not read."),
+                "sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for "
+                "data."),
         ("spelling", "When it lists nothing and at most " + str(MAX_UNREAD) + " words were not read, it tries each of "
                      "them against the words of the names: for a word of four to six letters, a word one letter away; "
                      "for seven or more, two (a letter left out, added or changed, or two neighbouring letters "
@@ -91,12 +92,14 @@ def rules() -> list[tuple[str, str]]:
                      + "\u201d It lists nothing for the question as typed."),
         ("others", "When other names in the list below hold every word typed, apart from the words in the list above, "
                    "the answer says beside its count how many attempts it does not list are under them, and names "
-                   "them, at most " + str(MAX_SUGGESTIONS) + " by name. They are not what was typed."),
+                   "them, at most " + str(MAX_SUGGESTIONS) + " by name; when it lists attempts, it counts the same way "
+                   "the attempts under a tested name and a condition of the same attempt, among the names read and "
+                   "those below, that hold every word typed between them. They are not what was typed."),
         ("pairs", "When it lists nothing and the words typed, apart from the words in the list above, are all held by "
                   "one name of what an attempt tested and one condition of the same attempt, among the names that hold "
                   "the words typed, it offers each such pair as a question, at most " + str(MAX_SUGGESTIONS) + ", with "
-                  "what each would list and this note: \u201c" + PAIR_NOTE + "\u201d It lists nothing for the question "
-                  "as typed."),
+                  "what each would list, how many different attempts they list in all, and this note: \u201c"
+                  + PAIR_NOTE + "\u201d It lists nothing for the question as typed."),
         ("cut", f"Only the first {MAX_CHARS} characters of a question are read."),
         ("index", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."),
     ]
@@ -246,7 +249,7 @@ def read(question: str, with_near: bool = True, spell: bool = True) -> dict:
     listed = {i for g in groups.values() for i in g}
     rest = content_words(words)
     return {"question": q, "cut": len(question) > MAX_CHARS, "words": words, "groups": groups, "unread": unread,
-            "near": nr, "others": others(rest, nr, listed) if with_near else [],
+            "near": nr, "others": others(rest, nr, listed, groups) if with_near else [],
             "pairs": pairs(rest, nr) if with_near and not groups else [],
             "did_you_mean": did_you_mean(q, toks) if spell and not groups else []}
 
@@ -263,9 +266,12 @@ def _holds(n: int, words) -> bool:
     return all(w in have for w in words)
 
 
-def others(rest: list, nr: list, listed: set) -> list[tuple[int, list]]:
+def others(rest: list, nr: list, listed: set, groups: dict | None = None) -> list[tuple]:
     """rules() "others": names near that hold every content word, with the attempts under each not listed (A122-1: a
-    model told its user DeepFind holds three sorafenib attempts; it holds six, under three names)"""
+    model told its user DeepFind holds three sorafenib attempts; it holds six, under three names); and, when the answer
+    lists attempts, pairs of a tested name and a condition, among the names read and near, that hold every content word
+    between them and share attempts not listed (A123-1: "Cisplatin Lung Cancer" lists one and said nothing of
+    DF000000004657, cisplatin in small cell lung cancer). An entry is (name number, ids) or ((tested, condition), ids)."""
     if not rest:
         return []
     out = []
@@ -274,7 +280,26 @@ def others(rest: list, nr: list, listed: set) -> list[tuple[int, list]]:
             new = sorted(set(NAMES[n]["ids"]) - listed)
             if new:
                 out.append((n, new))
+    if groups:
+        pool = list(dict.fromkeys([n for g in groups for n in g] + list(nr)))
+        tested = [n for n in pool if NAMES[n]["kind"] == "tested" and not _holds(n, rest)]
+        conds = [n for n in pool if NAMES[n]["kind"] == "condition" and not _holds(n, rest)]
+        for t in tested:
+            for c in conds:
+                if (t, c) in groups:
+                    continue
+                have = {w for n in (t, c) for f in NAMES[n]["forms"] for w in f}
+                if not all(w in have for w in rest):
+                    continue
+                new = sorted((set(NAMES[t]["ids"]) & set(NAMES[c]["ids"])) - listed)
+                if new:
+                    out.append(((t, c), new))
     return out
+
+
+def _other_name(k) -> str:
+    return (f"\u201c{NAMES[k[0]]['name']}\u201d with \u201c{NAMES[k[1]]['name']}\u201d" if isinstance(k, tuple)
+            else f"\u201c{NAMES[k]['name']}\u201d")
 
 
 def pairs(rest: list, nr: list) -> list[dict]:
@@ -309,18 +334,21 @@ def others_sentence(oth: list, listed: bool) -> str | None:
     if not oth:
         return None
     total = len({i for _, ids in oth for i in ids})
-    named = [f"\u201c{NAMES[n]['name']}\u201d ({plural(len(ids), 'attempt', 'attempts')})" for n, ids in oth[:MAX_SUGGESTIONS]]
+    named = [f"{_other_name(k)} ({plural(len(ids), 'attempt', 'attempts')})" for k, ids in oth[:MAX_SUGGESTIONS]]
     more = len(oth) - len(named)
     names = (", ".join(named[:-1]) + " and " + named[-1]) if len(named) > 1 else named[0]
+    has_pair = any(isinstance(k, tuple) for k, _ in oth)
     if more:
-        names += f", and {plural(more, 'other name', 'other names')}"
+        names += f", and {plural(more, 'other', 'others')}"
     lead = (f"{plural(total, 'more attempt', 'more attempts')}, not listed here, {'is' if total == 1 else 'are'}"
             if listed else f"{plural(total, 'attempt', 'attempts')} {'is' if total == 1 else 'are'}")
     if len(oth) == 1:
-        return (f"{lead} under another name that holds every word typed: {names}. It is not what was typed: search it "
-                "to see its attempts.")
-    return (f"{lead} under other names that hold every word typed: {names}. They are not what was typed: search a "
-            "name to see its attempts.")
+        what = ("another pair of a tested name and a condition that holds" if has_pair else "another name that holds")
+        return (f"{lead} under {what} every word typed: {names}. It is not what was typed: search it to see its "
+                "attempts.")
+    what = ("other names, or pairs of a tested name and a condition, that hold" if has_pair else "other names that hold")
+    return (f"{lead} under {what} every word typed: {names}. They are not what was typed: search "
+            + ("a name or a pair" if has_pair else "a name") + " to see its attempts.")
 
 
 def near(words: list, exclude: set = frozenset()) -> list[int]:
@@ -467,10 +495,7 @@ def answer_data(question: str, r: dict | None = None) -> dict:
         "headlines": [headline(g, r["groups"][g]) for g in order],
         "partial": PARTIAL if ids else None,
         "under_other_names": ({"attempts": len({i for _, x in r["others"] for i in x}),
-                               "names": [{"name": NAMES[n]["name"], "kind": KIND_WORDS[NAMES[n]["kind"]],
-                                          "attempts_not_listed": len(x),
-                                          "search": "https://deepfind.com/search?q=" + quote(NAMES[n]["name"])}
-                                         for n, x in r["others"]],
+                               "names": [_other_entry(k, x) for k, x in r["others"]],
                                "sentence": others_sentence(r["others"], bool(ids))} if r["others"] else None),
         "not_read": r["unread"],
         "why_none": None,
@@ -479,6 +504,7 @@ def answer_data(question: str, r: dict | None = None) -> dict:
         "did_you_mean_note": SPELL_NOTE if r["did_you_mean"] else None,
         "pairs": r["pairs"],
         "pairs_note": PAIR_NOTE if r["pairs"] else None,
+        "pairs_in_all": pairs_in_all(r["pairs"]),
         "names_with_these_words": [{"name": NAMES[n]["name"], "kind": KIND_WORDS[NAMES[n]["kind"]],
                                     "attempts": len(NAMES[n]["ids"]),
                                     "search": "https://deepfind.com/search?q=" + quote(NAMES[n]["name"]),
@@ -491,6 +517,27 @@ def answer_data(question: str, r: dict | None = None) -> dict:
     if not d["listed"] and d["question"].strip():
         d["why_none"] = not_listed(d)
     return d
+
+
+def _other_entry(k, x: list) -> dict:
+    if isinstance(k, tuple):
+        t, c = k
+        q = f"{NAMES[t]['name']} {NAMES[c]['name']}"
+        return {"name": NAMES[t]["name"], "kind": KIND_WORDS[NAMES[t]["kind"]], "studied": NAMES[c]["name"],
+                "attempts_not_listed": len(x), "search": "https://deepfind.com/search?q=" + quote(q)}
+    return {"name": NAMES[k]["name"], "kind": KIND_WORDS[NAMES[k]["kind"]], "attempts_not_listed": len(x),
+            "search": "https://deepfind.com/search?q=" + quote(NAMES[k]["name"])}
+
+
+def pairs_in_all(prs: list) -> str | None:
+    """A123-2: five offers of one attempt read as five: say how many different attempts the offers list in all"""
+    if len(prs) < 2:
+        return None
+    ids = set()
+    for p in prs:
+        ids |= {a["id"] for a in answer_data(p["question"], read(p["question"], with_near=False, spell=False))["attempts"]}
+    return (f"These {len(prs)} questions list {plural(len(ids), 'attempt', 'different attempts')} in all"
+            + (": the same one." if len(ids) == 1 else "."))
 
 
 def not_listed(d: dict) -> str:
@@ -521,7 +568,8 @@ def body(d: dict) -> str:
         out.append(f'<p class="hint">Only the first {MAX_CHARS} characters were read.</p>')
     if d["listed"]:
         out.append('<div class="answer" role="status">' + "".join(f"<b>{_e(h)}</b>" for h in d["headlines"])
-                   + f"<p>{_e(d['partial'])}</p>" + _others_p(d) + "</div>")
+                   + "<p>" + _e(d["partial"]).replace("at /names.", 'at <a href="/names">/names</a>.') + "</p>"
+                   + _others_p(d) + "</div>")
         # one list, no heading about the claim: a heading over the rows would state each record's stored answer, which
         # its page qualifies when it has a known problem (A113-1: DF000000001747's answer is unclear, not yes)
         out.append(f'<ul class="hits">{_rows([a["id"] for a in d["attempts"]])}</ul>')
@@ -534,7 +582,8 @@ def body(d: dict) -> str:
                              f'<span class="meta">{_e(" ".join(s["headlines"]))}</span></li>' for s in d["did_you_mean"])
                    + "</ul>")
     if d["pairs"]:
-        out.append(f'<h2>Pairs of these names</h2><p class="hint">{_e(PAIR_NOTE)}</p><ul class="plain">'
+        out.append(f'<h2>Pairs of these names</h2><p class="hint">{_e(PAIR_NOTE)}'
+                   + (f' {_e(d["pairs_in_all"])}' if d.get("pairs_in_all") else "") + '</p><ul class="plain">'
                    + "".join(f'<li><a href="{_e(s["search"][len("https://deepfind.com"):])}">{_e(s["question"])}</a> '
                              f'<span class="meta">{_e(" ".join(s["headlines"]))}</span></li>' for s in d["pairs"])
                    + "</ul>")
@@ -598,6 +647,8 @@ def respond(path_and_query: str) -> tuple[int, dict, bytes]:
     as_json = u.path.endswith(".json")
     if ID_SHAPE.search(question[:MAX_CHARS]):              # rules(), "ids": as typed (A115-1, cut back after A-116)
         target = "/lookup?id=" + quote(question[:MAX_CHARS])   # as typed; the lookup reads it as /api says (A-110-4)
+        if as_json:
+            target += "&as=json"            # A118-2: /search.json with an ID ended on the record's page, not its data
         return 302, {"Location": target, "X-Robots-Tag": "noindex"}, b""
     d = answer_data(question)
     if as_json:
