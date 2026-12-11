@@ -1783,7 +1783,7 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
         page = (out / "r" / f"{rid}.html").read_text(encoding="utf-8") if (out / "r" / f"{rid}.html").is_file() else ""
         # A125-2: the page robots.txt leaves open links the record with its known problems, in its head and its rows
         if f'<link rel="alternate" type="application/json" href="{SITE}/r/{rid}/with-notes.json"' not in page \
-                or f'href="{SITE}/r/{rid}/with-notes.json">Data with any known problems</a>' not in page:
+                or f'href="{SITE}/r/{rid}/with-notes.json">Data with notes</a>' not in page:
             errs.append(f"{rid}: its page does not link with-notes.json")
         if f'<link rel="version-history" href="{SITE}/r/{rid}/versions.json">' not in page:
             errs.append(f"{rid}: its page does not link its version history")

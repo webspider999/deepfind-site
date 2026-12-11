@@ -549,7 +549,7 @@ def test_a_records_page_links_it_with_its_known_problems(site):
     for rid in ("DF000000016491", "DF000000000389"):
         page = (site / "r" / f"{rid}.html").read_text(encoding="utf-8")
         assert f'<link rel="alternate" type="application/json" href="https://deepfind.com/r/{rid}/with-notes.json"' in page
-        assert f'href="https://deepfind.com/r/{rid}/with-notes.json">Data with any known problems</a>' in page
+        assert f'href="https://deepfind.com/r/{rid}/with-notes.json">Data with notes</a>' in page
 
 
 def test_with_notes_says_what_claim_and_tier_mean(site):
@@ -566,3 +566,16 @@ def test_every_version_has_its_own_address_in_versions_json(site):
     v = _j.loads((site / "r" / "DF000000001068" / "versions.json").read_text(encoding="utf-8"))["versions"]
     assert [x["this_version"] for x in v] == ["https://deepfind.com/r/DF000000001068/v1", "https://deepfind.com/r/DF000000001068/v2"]
     assert v[-1]["address"] == "https://deepfind.com/r/DF000000001068"
+
+
+def test_a126_notes_say_what_an_empty_list_means_and_what_a_confirmed_answer_brings(site):
+    # A126-4: an empty known_problems said nothing; A126-5: how_to_read pointed nowhere near answer_note; A126-3: a
+    # confirmed unclear answer promised only a mapper's fix
+    import json as _j
+    clean = _j.loads((site / "r" / "DF000000000389" / "with-notes.json").read_text(encoding="utf-8"))
+    assert clean["known_problems"] == [] and clean["known_problems_note"].startswith("No known problem is listed")
+    assert "read answer_note before counts_against_claim" in clean["how_to_read"]
+    listed = _j.loads((site / "r" / "DF000000012223" / "with-notes.json").read_text(encoding="utf-8"))
+    assert listed["known_problems_note"] is None and "answer is `unclear`" in listed["answer_note"]
+    page = (site / "r" / "DF000000012223.html").read_text(encoding="utf-8")
+    assert "Once a version that says &quot;Unclear&quot;, with this reason, passes every check, the record gets version 2" in page

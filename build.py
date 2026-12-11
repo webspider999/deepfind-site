@@ -913,6 +913,8 @@ CLAIM_LINE = ("A record's `claim` is the statement its attempt tested, not somet
               "`counts_against_claim` means the attempt counts against that statement.")
 TIER_MEANS = ("`confidence_tier` says who stands behind a record and how far others have checked it, not how strong its "
               "evidence is or whether it is true.")
+NOTE_FIRST = ("When answer_note is set, reviews since the record was issued say its answer is or may be other than the "
+              "one it carries: read answer_note before counts_against_claim.")
 VERSION_LINE = ("The full reference on each record's page names its version and gives that version's own address, "
                 "`/r/<ID>/v<N>`, which keeps that version once a later one replaces it; the plain address, `/r/<ID>`, "
                 "cites whatever version is current.")
@@ -942,7 +944,7 @@ def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
     verb = render.answer_verb(known) if unclear else None
     return {"id": r["id"], "about": WITH_NOTES.replace("The record with its notes: exactly", "This record: exactly"),
             # A125-1: what the record's fields mean, where a program reads the record
-            "how_to_read": CLAIM_LINE + " " + TIER_MEANS,
+            "how_to_read": CLAIM_LINE + " " + TIER_MEANS + " " + NOTE_FIRST,
             "record": r,
             "known_problems": [{"says": k["says"], "answer_if_confirmed": k.get("answer_if_confirmed"),
                                 "found_by": k.get("found_by"), "found_by_means": FOUND_BY.get(k.get("found_by"))}
@@ -951,6 +953,9 @@ def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
             "answer_note": (f"Reviews since this record was issued say that its answer {verb} "
                             f"`{unclear[0]['answer_if_confirmed']}`, not the `{r['counts_against_claim']}` it carries; "
                             "known_problems gives each reason and who found it." if unclear else None),
+            # A126-4: an empty list says what it does and does not mean
+            "known_problems_note": (None if known else "No known problem is listed for this record; that is not proof it "
+                                    "has none."),
             "current_version": r["version"], "versions": versions["versions"],
             "addresses": {"page": f"{site}/r/{r['id']}", "data": f"{site}/r/{r['id']}.json",
                           "text": f"{site}/r/{r['id']}.txt", "versions": f"{site}/r/{r['id']}/versions.json"},

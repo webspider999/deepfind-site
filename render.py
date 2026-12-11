@@ -317,8 +317,14 @@ def known_note(r: dict) -> list[str]:
                    f"\"{COUNTS[r['counts_against_claim']][0]}\", for the reason above.")
     # round 5 (6 Dec 2026): earlier versions are served now, so a correction no longer waits on that; A-96: the next
     # version, not "a version 2", which two listed records already are
-    out.append(f"If a later version of DeepFind's mapper fixes this and passes every check, the record gets version "
-               f"{r['version'] + 1}, with this version kept; until then, read it with this in mind.")
+    if answers and answer_verb(found) == "is":
+        # A126-3: a confirmed answer gets a new version that says it (Web, 6 Dec 2026), not only a mapper's fix
+        out.append(f"Once a version that says \"{sorted(answers)[0].capitalize()}\", with this reason, passes every check, "
+                   f"the record gets version {r['version'] + 1}, with this version kept; until then, read it with this in "
+                   "mind.")
+    else:
+        out.append(f"If a later version of DeepFind's mapper fixes this and passes every check, the record gets version "
+                   f"{r['version'] + 1}, with this version kept; until then, read it with this in mind.")
     return out
 
 
@@ -849,7 +855,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     formats = " · ".join([a(here, "Page"), a(here + ".json", "Data (JSON)"), a(here + ".txt", "Plain text")]
                          # A125-2: the record with its known problems, readable where robots.txt keeps its data from
                          # assistants, linked from the page robots.txt leaves open
-                         + ([] if draft or example else [a(url + "/with-notes.json", "Data with any known problems")])
+                         + ([] if draft or example else [a(url + "/with-notes.json", "Data with notes")])
                          + ([] if draft or example else [a(url + "/versions.json", "Every version, as data")])
                          + [a(BULK_URL, "All records")])
     # Everything for citing and reusing the record: all of it on the page and open (rule 4), set quieter after the content.
@@ -887,7 +893,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
 <meta name="robots" content="{robots}">
 {"" if draft else ("" if earlier else f'<link rel="canonical" href="{esc(url)}">' + chr(10)) + ("" if example else version_links(r, current) + chr(10)) + f"""<link rel="alternate" type="application/json" href="{esc(here)}.json" title="This record as data">
 <link rel="alternate" type="text/plain" href="{esc(here)}.txt" title="This record as plain text">
-""" + ("" if example else f"""<link rel="alternate" type="application/json" href="{esc(url)}/with-notes.json" title="This record with any known problems, its versions and its citation, as data">
+""" + ("" if example else f"""<link rel="alternate" type="application/json" href="{esc(url)}/with-notes.json" title="This record with its notes: any known problem, its versions and its citation, as data">
 """) + f"""<meta property="og:type" content="article">
 <meta property="og:site_name" content="DeepFind">
 <meta property="og:title" content="{esc(title.split(' | ')[0])}">

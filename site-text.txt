@@ -5572,10 +5572,10 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 ],
 "answer_if_confirmed": "unclear"
 },
-"fixed_dose_backbone_named_as_tested": {
+"dose_escalated_for_one_of_the_drugs_named": {
 "lesson": "L-ctgov-75",
 "found_by": "read by a person or a blind read",
-"says": "The claim names as tested a drug the trial gave at a fixed or standard dose while it searched for the dose of another drug added to it (a dose-escalation design, by the registry's title, summary or arm), so the stop speaks to the added drug given with that backbone, not to each drug the claim names; a search by the backbone's name lists this record among its attempts.",
+"says": "The claim names together drugs the trial gave together while it searched for the dose of only one of them (a dose-escalation design, by the registry's title, summary or arms), so the stop speaks to that drug given with the others, not to each drug the claim names on its own; a search by any of the other drugs' names lists this record among its attempts.",
 "ids": [
 "
 <ID>",
@@ -11393,6 +11393,7 @@ version
 " title="
 ", for the reason above.
 ", not "
+", with this reason, passes every check, the record gets version
 ">
 ">
 "> <meta name="robots" content="
@@ -11461,7 +11462,7 @@ version
 /versions.json
 /versions.json">
 /with-notes.json
-/with-notes.json" title="This record with any known problems, its versions and its citation, as data">
+/with-notes.json" title="This record with its notes: any known problem, its versions and its citation, as data">
 1, the first and current version
 :
 :
@@ -11608,7 +11609,7 @@ CreativeWork
 Credit:
 Data
 Data (JSON)
-Data with any known problems
+Data with notes
 Data:
 DataDownload
 Dataset
@@ -11686,6 +11687,7 @@ Not necessarily: tied to this sample
 Not necessarily: tied to this setup
 Not released for reuse or for training AI models yet: no person has reviewed this draft. Once reviewed and issued it will be
 Not stated
+Once a version that says "
 Organization
 Original study's effect
 Original study's effect:
@@ -12383,6 +12385,7 @@ NAMES and ATTEMPTS for api/search.py: every name the search reads, merged where 
 NCT[0-9]{8}
 Negative
 No attempt is listed.
+No known problem is listed for this record; that is not proof it has none.
 Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null.
 Nothing at this address | DeepFind
 Nothing at this address.
@@ -12433,6 +12436,7 @@ What the tested treatment was added to
 What the tested treatment was compared with
 What the tested treatment was given with
 What the tested treatment was given with or without
+When answer_note is set, reviews since the record was issued say its answer is or may be other than the one it carries: read answer_note before counts_against_claim.
 Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
 Who answers "does it count against the claim?", said from the records alone (A-83, L-page-25: the field after counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the pages turn the backticks into <code>. check_site.py holds every word of it to the store.
 Why they were stopped
@@ -12560,6 +12564,7 @@ known
 known-problems.json
 known_problems
 known_problems_file
+known_problems_note
 lack of efficacy or futility
 launch.json
 launch.json: crawlers is
