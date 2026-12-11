@@ -225,8 +225,10 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     lastHits = (d.attempts || []).map(function (a, i) { return withFacts({ n: i + 1, score: na - i, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], known: !!a.known_problem }); });
     fillWithin(lastHits.length, 'attempts');
     var cut = d.read_first_characters ? 'Only the first ' + d.read_first_characters + ' characters were read. ' : '';
-    if (d.listed) { $('ah').textContent = d.headlines.join(' '); $('ap').textContent = cut + (d.partial || ''); }
-    else { $('ah').textContent = d.question.trim() ? 'No attempt is listed.' : ''; $('ap').textContent = cut + (d.why_none || ''); }
+    // beside the count, the attempts under other names holding every word typed (A122-1: a model read the count as all)
+    var oth = d.under_other_names && d.under_other_names.sentence ? ' ' + d.under_other_names.sentence : '';
+    if (d.listed) { $('ah').textContent = d.headlines.join(' '); $('ap').textContent = cut + (d.partial || '') + oth; }
+    else { $('ah').textContent = d.question.trim() ? 'No attempt is listed.' : ''; $('ap').textContent = cut + (d.why_none || '') + oth; }
     pick = {}; other = {}; noFail = false; noOther = false; open = ''; drawList();
   }
   // the box beside the headline searches inside the list already on the sheet (the design's; Web, 30 Nov 2026)
@@ -295,6 +297,16 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
       list.appendChild(el('li', 'ghead', 'Did you mean'));
       if (lastData.did_you_mean_note) list.appendChild(el('li', 'gnote', lastData.did_you_mean_note));
       dym.forEach(function (s) {
+        var li = el('li', 'near'), b = el('button'), l = el('span'); b.type = 'button';
+        l.appendChild(el('span', 'c', s.question)); l.appendChild(el('span', 'o', s.headlines.join(' '))); b.appendChild(l);
+        b.addEventListener('click', function () { $('q').value = s.question; fetchFor(s.question); }); li.appendChild(b); list.appendChild(li);
+      });
+    }
+    var prs = (listFrom === 'search' && lastData && lastData.pairs) || [];      // A122-6
+    if (prs.length) {
+      list.appendChild(el('li', 'ghead', 'Pairs of these names'));
+      if (lastData.pairs_note) list.appendChild(el('li', 'gnote', lastData.pairs_note));
+      prs.forEach(function (s) {
         var li = el('li', 'near'), b = el('button'), l = el('span'); b.type = 'button';
         l.appendChild(el('span', 'c', s.question)); l.appendChild(el('span', 'o', s.headlines.join(' '))); b.appendChild(l);
         b.addEventListener('click', function () { $('q').value = s.question; fetchFor(s.question); }); li.appendChild(b); list.appendChild(li);

@@ -89,6 +89,14 @@ def rules() -> list[tuple[str, str]]:
                      "each question that then lists attempts under \u201cDid you mean\u201d, at most "
                      + str(MAX_SUGGESTIONS) + ", with what each would list and this note: \u201c" + SPELL_NOTE
                      + "\u201d It lists nothing for the question as typed."),
+        ("others", "When other names in the list below hold every word typed, apart from the words in the list above, "
+                   "the answer says beside its count how many attempts it does not list are under them, and names "
+                   "them, at most " + str(MAX_SUGGESTIONS) + " by name. They are not what was typed."),
+        ("pairs", "When it lists nothing and the words typed, apart from the words in the list above, are all held by "
+                  "one name of what an attempt tested and one condition of the same attempt, among the names that hold "
+                  "the words typed, it offers each such pair as a question, at most " + str(MAX_SUGGESTIONS) + ", with "
+                  "what each would list and this note: \u201c" + PAIR_NOTE + "\u201d It lists nothing for the question "
+                  "as typed."),
         ("cut", f"Only the first {MAX_CHARS} characters of a question are read."),
         ("index", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."),
     ]
@@ -234,9 +242,85 @@ def read(question: str, with_near: bool = True, spell: bool = True) -> dict:
                         groups.setdefault((t, c), set()).update(both)
     unread = [] if groups else [raw for k, (w, raw) in enumerate(toks) if w not in QUESTION_WORDS and w not in WORD_NAMES
                                 and not (w in POPULATION_WORDS and words[k + 1:k + 2] == ["with"])]
+    nr = near(words, exclude={n for g in groups for n in g}) if with_near else []
+    listed = {i for g in groups.values() for i in g}
+    rest = content_words(words)
     return {"question": q, "cut": len(question) > MAX_CHARS, "words": words, "groups": groups, "unread": unread,
-            "near": near(words, exclude={n for g in groups for n in g}) if with_near else [],
+            "near": nr, "others": others(rest, nr, listed) if with_near else [],
+            "pairs": pairs(rest, nr) if with_near and not groups else [],
             "did_you_mean": did_you_mean(q, toks) if spell and not groups else []}
+
+
+def content_words(words: list) -> list[str]:
+    """the words typed apart from the question words and "<population word> with" (rules() "words")"""
+    return [w for k, w in enumerate(words) if w not in QUESTION_WORDS
+            and not (w in POPULATION_WORDS and words[k + 1:k + 2] == ["with"])
+            and not (w == "with" and k and words[k - 1] in POPULATION_WORDS)]
+
+
+def _holds(n: int, words) -> bool:
+    have = {w for f in NAMES[n]["forms"] for w in f}
+    return all(w in have for w in words)
+
+
+def others(rest: list, nr: list, listed: set) -> list[tuple[int, list]]:
+    """rules() "others": names near that hold every content word, with the attempts under each not listed (A122-1: a
+    model told its user DeepFind holds three sorafenib attempts; it holds six, under three names)"""
+    if not rest:
+        return []
+    out = []
+    for n in nr:
+        if _holds(n, rest):
+            new = sorted(set(NAMES[n]["ids"]) - listed)
+            if new:
+                out.append((n, new))
+    return out
+
+
+def pairs(rest: list, nr: list) -> list[dict]:
+    """rules() "pairs": a tested name and a condition among the names near, sharing attempts, that hold every content
+    word between them (A122-6: "sorafenib breast cancer" listed nothing; "Sorafenib Metastatic Breast Cancer" lists one)"""
+    if not rest:
+        return []
+    out, seen = [], set()
+    tested = [n for n in nr if NAMES[n]["kind"] == "tested"]
+    conds = [n for n in nr if NAMES[n]["kind"] == "condition"]
+    for t in tested:
+        for c in conds:
+            have = {w for n in (t, c) for f in NAMES[n]["forms"] for w in f}
+            if not all(w in have for w in rest) or not set(NAMES[t]["ids"]) & set(NAMES[c]["ids"]):
+                continue
+            q = f"{NAMES[t]['name']} {NAMES[c]['name']}"
+            r = read(q, with_near=False, spell=False)
+            if not r["groups"] or key(q) in seen:
+                continue
+            seen.add(key(q))
+            ids = {i for g in r["groups"].values() for i in g}
+            order = sorted(r["groups"], key=lambda g: (-len(r["groups"][g]), headline(g, r["groups"][g])))
+            out.append({"question": q, "headlines": [headline(g, r["groups"][g]) for g in order], "attempts": len(ids),
+                        "search": "https://deepfind.com/search?q=" + quote(q),
+                        "data": "https://deepfind.com/search.json?q=" + quote(q)})
+    out.sort(key=lambda s: (-s["attempts"], s["question"].casefold()))
+    return out[:MAX_SUGGESTIONS]
+
+
+def others_sentence(oth: list, listed: bool) -> str | None:
+    """the sentence beside the count (rules() "others"), the same on the page and in the data"""
+    if not oth:
+        return None
+    total = len({i for _, ids in oth for i in ids})
+    named = [f"\u201c{NAMES[n]['name']}\u201d ({plural(len(ids), 'attempt', 'attempts')})" for n, ids in oth[:MAX_SUGGESTIONS]]
+    more = len(oth) - len(named)
+    names = (", ".join(named[:-1]) + " and " + named[-1]) if len(named) > 1 else named[0]
+    if more:
+        names += f", and {plural(more, 'other name', 'other names')}"
+    lead = (f"{plural(total, 'more attempt', 'more attempts')}, not listed here, {'is' if total == 1 else 'are'}"
+            if listed else f"{plural(total, 'attempt', 'attempts')} {'is' if total == 1 else 'are'}")
+    if len(oth) == 1:
+        return (f"{lead} under another name that holds every word typed: {names}. It is not what was typed: search it "
+                "to see its attempts.")
+    return (f"{lead} under other names that hold every word typed: {names}. They are not what was typed: search a "
+            "name to see its attempts.")
 
 
 def near(words: list, exclude: set = frozenset()) -> list[int]:
@@ -269,6 +353,8 @@ MAX_UNREAD = 3
 MAX_SPELLINGS = 4
 SPELL_NOTE = ("DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, "
               "which may not be what was meant.")
+PAIR_NOTE = ("No name holds every word typed. These questions pair a name of what was tested with a condition of the same "
+             "attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.")
 
 
 def _osa(a: str, b: str, limit: int) -> int:
@@ -380,11 +466,19 @@ def answer_data(question: str, r: dict | None = None) -> dict:
                  for n in dict.fromkeys(n for g in order for n in g)],
         "headlines": [headline(g, r["groups"][g]) for g in order],
         "partial": PARTIAL if ids else None,
+        "under_other_names": ({"attempts": len({i for _, x in r["others"] for i in x}),
+                               "names": [{"name": NAMES[n]["name"], "kind": KIND_WORDS[NAMES[n]["kind"]],
+                                          "attempts_not_listed": len(x),
+                                          "search": "https://deepfind.com/search?q=" + quote(NAMES[n]["name"])}
+                                         for n, x in r["others"]],
+                               "sentence": others_sentence(r["others"], bool(ids))} if r["others"] else None),
         "not_read": r["unread"],
         "why_none": None,
         "attempts": attempts,
         "did_you_mean": r["did_you_mean"],
         "did_you_mean_note": SPELL_NOTE if r["did_you_mean"] else None,
+        "pairs": r["pairs"],
+        "pairs_note": PAIR_NOTE if r["pairs"] else None,
         "names_with_these_words": [{"name": NAMES[n]["name"], "kind": KIND_WORDS[NAMES[n]["kind"]],
                                     "attempts": len(NAMES[n]["ids"]),
                                     "search": "https://deepfind.com/search?q=" + quote(NAMES[n]["name"]),
@@ -415,6 +509,11 @@ def _rows(ids: list) -> str:
     return "".join(ATTEMPTS[i]["row"] for i in ids)
 
 
+def _others_p(d: dict) -> str:
+    u = d.get("under_other_names")
+    return f'<p class="others">{_e(u["sentence"])}</p>' if u else ""
+
+
 def body(d: dict) -> str:
     """the answer as HTML, the same fields as answer_data()"""
     out = []
@@ -422,16 +521,22 @@ def body(d: dict) -> str:
         out.append(f'<p class="hint">Only the first {MAX_CHARS} characters were read.</p>')
     if d["listed"]:
         out.append('<div class="answer" role="status">' + "".join(f"<b>{_e(h)}</b>" for h in d["headlines"])
-                   + f"<p>{_e(d['partial'])}</p></div>")
+                   + f"<p>{_e(d['partial'])}</p>" + _others_p(d) + "</div>")
         # one list, no heading about the claim: a heading over the rows would state each record's stored answer, which
         # its page qualifies when it has a known problem (A113-1: DF000000001747's answer is unclear, not yes)
         out.append(f'<ul class="hits">{_rows([a["id"] for a in d["attempts"]])}</ul>')
     elif d["question"].strip():
-        out.append('<div class="answer" role="status"><b>No attempt is listed.</b><p>' + _e(d["why_none"]) + "</p></div>")
+        out.append('<div class="answer" role="status"><b>No attempt is listed.</b><p>' + _e(d["why_none"]) + "</p>"
+                   + _others_p(d) + "</div>")
     if d["did_you_mean"]:
         out.append(f'<h2>Did you mean</h2><p class="hint">{_e(SPELL_NOTE)}</p><ul class="plain">'
                    + "".join(f'<li><a href="{_e(s["search"][len("https://deepfind.com"):])}">{_e(s["question"])}</a> '
                              f'<span class="meta">{_e(" ".join(s["headlines"]))}</span></li>' for s in d["did_you_mean"])
+                   + "</ul>")
+    if d["pairs"]:
+        out.append(f'<h2>Pairs of these names</h2><p class="hint">{_e(PAIR_NOTE)}</p><ul class="plain">'
+                   + "".join(f'<li><a href="{_e(s["search"][len("https://deepfind.com"):])}">{_e(s["question"])}</a> '
+                             f'<span class="meta">{_e(" ".join(s["headlines"]))}</span></li>' for s in d["pairs"])
                    + "</ul>")
     if d["names_with_these_words"]:
         out.append('<h2>Names with these words</h2><p class="hint">Other names in DeepFind\'s records that hold the words '

@@ -512,8 +512,12 @@ def build(store: Path, out: Path) -> dict:
             kept = store / "versions" / f"{int(r['id'][2:12]) // 1000:07d}" / r["id"] / f"v{n}.json"
             render.render_version(old, r, out, kept.read_bytes())
         (out / "r" / r["id"]).mkdir(exist_ok=True)
-        (out / "r" / r["id"] / "versions.json").write_text(json.dumps(versions_doc(r), ensure_ascii=False, indent=1) + "\n",
+        vd = versions_doc(r)
+        (out / "r" / r["id"] / "versions.json").write_text(json.dumps(vd, ensure_ascii=False, indent=1) + "\n",
                                                           encoding="utf-8")
+        (out / "r" / r["id"] / "with-notes.json").write_text(
+            json.dumps(with_notes_doc(r, render.KNOWN.get(r["id"]) or [], vd), ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8")
     n = len(records)
     held = holdings(records)
     # the search's names: /names, its data, and the index the docs' examples run on (api/search.py, Day 11)
@@ -896,6 +900,45 @@ def status_text(at_lookup: int | None, under_r: int | None) -> str:
     return ", ".join(f"HTTP {s} {w}" for s, w in ((at_lookup, "at /lookup"), (under_r, "under /r/")) if s)
 
 
+# A-122 (Day 13: three AI models read the site cold): what programs read first defines the fields they misread
+WITH_NOTES = ("The record with its notes: exactly the file the record store holds, with any known problem found since it "
+              "was issued and what its answer may then be, its versions and how to cite it. While a record is listed with "
+              "a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and "
+              "text, but not from this.")
+CLAIM_LINE = ("A record's `claim` is the statement its attempt tested, not something DeepFind asserts: `yes` in "
+              "`counts_against_claim` means the attempt counts against that statement.")
+VERSION_LINE = ("The full reference on each record's page names its version and gives that version's own address, "
+                "`/r/<ID>/v<N>`, which keeps that version once a later one replaces it; the plain address, `/r/<ID>`, "
+                "cites whatever version is current.")
+
+
+def tier_line(records: list) -> str:
+    """confidence_tier's scale, from render.TIERS (A122-4: the data says registry, the pages Tier 3 of 5)"""
+    scale = ", ".join(f"`{c}` ({i} of 5: {m})" for i, (c, _, m) in enumerate(render.TIERS, start=1))
+    held = sorted({r["confidence_tier"] for r in records}, key=[c for c, _, _ in render.TIERS].index)
+    now = ("So far every record is `" + held[0] + "`." if len(held) == 1 else
+           "So far the records are " + ", ".join(f"`{h}`" for h in held) + ".")
+    return ("`confidence_tier` says who stands behind a record and how far others have checked it, not how strong its "
+            f"evidence is or whether it is true: {scale}. {now}")
+
+
+def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
+    """/r/<ID>/with-notes.json (A122-2): the record as the store holds it, with what a reader needs beside it"""
+    site = render.SITE
+    unclear = [k for k in known if k.get("answer_if_confirmed")]
+    return {"id": r["id"], "about": WITH_NOTES.replace("The record with its notes: exactly", "This record: exactly"),
+            "record": r,
+            "known_problems": [{"says": k["says"], "answer_if_confirmed": k.get("answer_if_confirmed")} for k in known],
+            "answer_note": (f"Reviews since this record was issued found that its answer is or may be "
+                            f"`{unclear[0]['answer_if_confirmed']}`, not the `{r['counts_against_claim']}` it carries."
+                            if unclear else None),
+            "current_version": r["version"], "versions": versions["versions"],
+            "addresses": {"page": f"{site}/r/{r['id']}", "data": f"{site}/r/{r['id']}.json",
+                          "text": f"{site}/r/{r['id']}.txt", "versions": f"{site}/r/{r['id']}/versions.json"},
+            "credit": f"DeepFind record {r['id']}, {site}/r/{r['id']}",
+            "known_problems_file": f"{site}/known-problems.json"}
+
+
 def machine_files(out: Path, records: list, held: str, n: int, size: int, digest: str) -> None:
     """robots.txt, sitemap.xml, llms.txt and the page for programs (/api): what crawlers, models and programs read first.
     Each says only what the build itself serves; check_site.py holds them to the built files and to the store."""
@@ -924,15 +967,16 @@ def machine_files(out: Path, records: list, held: str, n: int, size: int, digest
 
 {COVERAGE} {verdicts(records)}
 
-Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). {judge_line(records)} Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question.
+Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). {judge_line(records)} Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question. {CLAIM_LINE} {tier_line(records)}
 
-{id_line(ex)} Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
+{id_line(ex)} Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. {VERSION_LINE}
 
 Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record {ex}, {site}/r/{ex}". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 
 {search_section_md(site)}
 ## A record
 
+- [A record with its notes]({site}/r/{ex}/with-notes.json): `/r/<ID>/with-notes.json`. {WITH_NOTES}
 - [A record as data]({site}/r/{ex}.json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it
 - [A record as plain text]({site}/r/{ex}.txt): `/r/<ID>.txt`
 - [Every version of a record]({site}/r/{ex}/versions.json): `/r/<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text)
@@ -975,6 +1019,8 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             "that redirect for another site's page.</p>"
             "<h2>A record</h2><dl class=\"rows\">"
             f'<div><dt><code>/r/&lt;ID&gt;</code></dt><dd>The record\'s page, for people. <a href="/r/{ex}">Example</a></dd></div>'
+            f'<div><dt><code>/r/&lt;ID&gt;/with-notes.json</code></dt><dd>{esc(WITH_NOTES)} '
+            f'<a href="/r/{ex}/with-notes.json">Example</a></dd></div>'
             f'<div><dt><code>/r/&lt;ID&gt;.json</code></dt><dd>The record as data (<code>application/json</code>), on the '
             f'<a href="{render.FORMAT_URL}">Negative Result Record</a> format 0.1: exactly the file the record store holds. '
             f'<a href="/r/{ex}.json">Example</a></dd></div>'
@@ -1023,12 +1069,13 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             "<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts "
             "against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>). "
             f"{code(judge_line(records))} Whether a record counts against its claim is about that one attempt alone, "
-            "not a verdict on the claim; one failed attempt does not settle a question.</p>"
+            f"not a verdict on the claim; one failed attempt does not settle a question. {code(CLAIM_LINE)} "
+            f"{code(tier_line(records))}</p>"
             f"<p>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for "
             f"example <code>DeepFind record {ex}, {site}/r/{ex}</code> (each record's page also gives the full reference, "
             "under Cite this record). What a record takes from its source stays under the source's own "
             "terms, given in the record's <code>source.licence</code>. Cite an ID exactly as it is; never shorten, renumber or "
-            "invent one. IDs starting DF9 are drafts and are never issued.</p>"
+            f"invent one. IDs starting DF9 are drafts and are never issued. {code(VERSION_LINE)}</p>"
             '<p>Every issued record, and the ledger of the checks each passed, is in the '
             '<a href="https://github.com/webspider999/deepfind-records">record store</a>; its AGENTS.md gives the terms in plain '
             "words.</p>")
@@ -1043,7 +1090,10 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
                                        "What an AI assistant or agent that can open web addresses can read on DeepFind, and how to use what it finds.",
                                        aipage.body(ex, n, size / 1e6, llms_cc,
                                                    guide.sentence_with(verdicts(records), "known-problems.json").replace("`", ""),
-                                                   COVERAGE, dict(SEARCH.rules())["ids"]),
+                                                   COVERAGE, dict(SEARCH.rules())["ids"],
+                                                   {"with_notes": WITH_NOTES, "claim": CLAIM_LINE.replace("`", ""),
+                                                    "tiers": tier_line(records).replace("`", ""),
+                                                    "version": VERSION_LINE.replace("`", "")}),
                                        "/ai", canonical=site + "/ai", css=aipage.CSS), encoding="utf-8")
 
 
@@ -1199,18 +1249,22 @@ def search_section_md(site: str) -> str:
     return (f"How DeepFind's search reads a question:\n\n{rules}\n\nWhat it answers, run on this build:\n\n{ex}\n\n"
             f"## Search\n\n- [Search as data]({site}/search.json?q=Sorafenib): `/search.json?q=<question>`, the same answer "
             "as the page `/search?q=<question>`\n"
-            f"- [Every name the search reads]({site}/names.json): `/names.json` (and `/names.txt`); send a name exactly as "
-            "written there\n")
+            f"- [Every name the search reads]({site}/names.json): `/names.json` (and `/names.txt`, the same list in short); "
+            "send a name exactly as written there. To find the names that hold a word, ask `/search.json?q=<word>`: its "
+            "`names_with_these_words` lists them, and `under_other_names` counts their attempts\n")
 
 
 def search_section_html() -> str:
     return ("<h2>Search</h2><dl class=\"rows\">"
             '<div><dt><code>/search.json?q=&lt;question&gt;</code></dt><dd>The search\'s answer as data: the names it read, '
             'the words it did not read, the attempts listed with what each tested, the conditions in its registry entry and '
-            'whether it has a known problem, the other names that hold the words typed, and the rules. '
+            'whether it has a known problem, the attempts under other names that hold every word typed, the pairs of '
+            'names it offers when it lists nothing, the other names that hold the words typed, and the rules. '
             '<code>/search?q=&lt;question&gt;</code> is the same as a page. <a href="/search.json?q=Sorafenib">Example</a></dd></div>'
             '<div><dt><code>/names.json</code></dt><dd>Every name the search reads, with its kind and the IDs of its attempts '
-            '(also <code>/names.txt</code>, and <a href="/names">/names</a> for people). Send a name exactly as written there.'
+            '(also <code>/names.txt</code>, the same list in short, and <a href="/names">/names</a> for people). Send a name '
+            'exactly as written there. To find the names that hold a word, ask <code>/search.json?q=&lt;word&gt;</code>: its '
+            '<code>names_with_these_words</code> lists them, and <code>under_other_names</code> counts their attempts.'
             "</dd></div></dl><p>How DeepFind's search reads a question:</p><ul class=\"plain\">"
             + "".join(f"<li>{esc(x)}</li>" for _, x in SEARCH.rules()) + "</ul><p>What it answers, run on this build:</p>"
             '<ul class="plain">' + "".join(f"<li><code>{esc(q)}</code>: {esc(a)}</li>" for q, a in search_examples()) + "</ul>")

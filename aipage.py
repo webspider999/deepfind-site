@@ -17,15 +17,17 @@ USE = ["Read the whole record, not only its first line.",
        "Cite an ID exactly as it is; never shorten, renumber or invent one."]
 
 
-def rows(ex: str, n: int, size: float, licence: str, known: str, coverage: str, ids_rule: str) -> tuple:
+def rows(ex: str, n: int, size: float, licence: str, known: str, coverage: str, ids_rule: str, extra: dict) -> tuple:
     """(address shown, link, what it is): each 'what' a sentence /api says of that address"""
     return [
         ("/llms.txt", "/llms.txt", OWN[0]),
         ("/api", "/api", "Every address a program uses, and every answer the ID lookup gives."),
         ("/search.json?q=<question>", "/search.json?q=Sorafenib",
          ("The search's answer as data: the names it read, the words it did not read, the attempts listed with what each "
-          "tested, the conditions in its registry entry and whether it has a known problem, the other names that hold the "
+          "tested, the conditions in its registry entry and whether it has a known problem, the attempts under other names "
+          "that hold every word typed, the pairs of names it offers when it lists nothing, the other names that hold the "
           "words typed, and the rules.", ids_rule)),
+        ("/r/<ID>/with-notes.json", f"/r/{ex}/with-notes.json", extra["with_notes"]),
         ("/r/<ID>.json", f"/r/{ex}.json",
          "The record as data (application/json), on the Negative Result Record format 0.1: exactly the file the record "
          "store holds."),
@@ -34,11 +36,11 @@ def rows(ex: str, n: int, size: float, licence: str, known: str, coverage: str, 
         ("/bulk/deepfind-records.jsonl", "/bulk/deepfind-records.jsonl",
          f"Every issued record, one per line (JSON Lines, application/jsonl), the same data as each record's own address: "
          f"{n:,} records, {size:.1f} MB."),
-    ], [coverage, known, licence]
+    ], [coverage, known, licence, extra["claim"], extra["tiers"], extra["version"]]
 
 
-def body(ex: str, n: int, size: float, licence: str, known: str, coverage: str, ids_rule: str) -> str:
-    today, more = rows(ex, n, size, licence, known, coverage, ids_rule)
+def body(ex: str, n: int, size: float, licence: str, known: str, coverage: str, ids_rule: str, extra: dict) -> str:
+    today, more = rows(ex, n, size, licence, known, coverage, ids_rule, extra)
     lis = "".join(f'<li><div class="ad"><a href="{html.escape(link)}"><code>{html.escape(a)}</code></a></div>'
                   f'<div class="what">{"".join(f"<p>{html.escape(x)}</p>" for x in (w if isinstance(w, tuple) else (w,)))}'
                   "</div></li>" for a, link, w in today)

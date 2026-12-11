@@ -418,3 +418,54 @@ def test_kelps_log_fades_and_keeps_room_above_the_chips():
     # record answers on the phone); the design has the same fix since v172
     import frontdoor
     assert "#plog{padding-bottom:16px;" in frontdoor.LIVE_CSS and "mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)" in frontdoor.LIVE_CSS
+
+
+# A-122, Day 13: three AI models read deepfind.com cold (10 Dec 2026)
+
+def test_the_count_says_how_many_attempts_are_under_other_names():
+    # A122-1: Haiku told its user "DeepFind holds three sorafenib attempts"; the store holds six, under three names
+    d = build.SEARCH.answer_data("sorafenib")
+    u = d["under_other_names"]
+    assert len(d["attempts"]) == 3 and u["attempts"] == 3
+    assert [(x["name"], x["attempts_not_listed"]) for x in u["names"]] == [("sorafenib tosylate", 2),
+                                                                             ("pemetrexed, carboplatin, sorafenib", 1)]
+    assert u["sentence"].startswith("3 more attempts, not listed here, are under other names") and "not what was typed" in u["sentence"]
+    import html as _h
+    assert _h.escape(u["sentence"]) in build.SEARCH.page(d)
+    # Sonnet did not open the ketamine name: an answer that lists nothing says it beside "No attempt is listed." too
+    k = build.SEARCH.answer_data("ketamine")
+    assert not k["listed"] and k["under_other_names"]["sentence"].startswith("1 attempt is under another name")
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    assert "d.under_other_names.sentence" in js
+
+
+def test_a_name_and_a_condition_are_offered_as_a_pair():
+    # A122-6: all three models found "sorafenib breast cancer" listed nothing; DF000000006209 is that attempt
+    d = build.SEARCH.answer_data("sorafenib breast cancer")
+    assert not d["listed"] and d["pairs_note"] == build.SEARCH.PAIR_NOTE
+    assert [(p["question"], p["attempts"]) for p in d["pairs"]] == [("Sorafenib Metastatic Breast Cancer", 1)]
+    got = build.SEARCH.answer_data(d["pairs"][0]["question"])
+    assert [a["id"] for a in got["attempts"]] == ["DF000000006209"]
+    assert "Pairs of these names" in (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+
+
+def test_a_listed_record_is_readable_with_its_notes(site):
+    # A122-2: robots.txt kept all three models from /r/DF000000016491.json; with-notes.json is not kept, and carries the note
+    import json as _j
+    robots = (site / "robots.txt").read_text(encoding="utf-8")
+    assert "Disallow: /r/DF000000016491.json" in robots and "with-notes" not in robots
+    w = _j.loads((site / "r" / "DF000000016491" / "with-notes.json").read_text(encoding="utf-8"))
+    assert w["record"]["counts_against_claim"] == "yes" and "`unclear`" in w["answer_note"] and len(w["known_problems"]) == 2
+    clean = _j.loads((site / "r" / "DF000000000389" / "with-notes.json").read_text(encoding="utf-8"))
+    assert clean["known_problems"] == [] and clean["answer_note"] is None
+    assert "/r/<ID>/with-notes.json" in (site / "llms.txt").read_text(encoding="utf-8")
+
+
+def test_programs_are_told_what_claim_the_tiers_and_versions_mean(site):
+    # A122-3 (Haiku read DF000000000389's claim as the record's assertion), A122-4 (the scale), A122-5 (which version)
+    llms = (site / "llms.txt").read_text(encoding="utf-8")
+    for line in (build.CLAIM_LINE, build.VERSION_LINE, "`registry` (3 of 5:"):
+        assert line in llms
+    api = (site / "api.html").read_text(encoding="utf-8")
+    ai = (site / "ai.html").read_text(encoding="utf-8")
+    assert "is the statement its attempt tested" in api and "is the statement its attempt tested" in ai

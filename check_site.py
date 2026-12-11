@@ -191,7 +191,7 @@ def check(store: Path, out: Path) -> list[str]:
         errs.append(f"/r/{extra}: a file under /r/ that is not an issued record")
     for rid, (_, r) in stored.items():
         d_ = out / "r" / rid
-        want = {"versions.json"} | {f"v{k}.{e}" for k in range(1, r["version"]) for e in ("html", "json", "txt")}
+        want = {"versions.json", "with-notes.json"} | {f"v{k}.{e}" for k in range(1, r["version"]) for e in ("html", "json", "txt")}
         have = {f.name for f in d_.iterdir()} if d_.is_dir() else set()
         for extra in sorted(have - want):
             errs.append(f"/r/{rid}/{extra}: a file under the record's folder that is not one of its versions")
@@ -284,6 +284,15 @@ def check(store: Path, out: Path) -> list[str]:
         import guide as _g                            # and the guide's parts about the format, as Kelp's sheet carries them
         for t in _g.own_text():
             texts["/index.html"] = texts["/index.html"].replace(t, " ").replace(json.dumps(t)[1:-1], " ")
+    # the tier scale programs read (A122-4) names every tier the format has, as the record pages' stars do
+    sys.path.insert(0, str(HERE))
+    try:
+        import build as _b2
+        tl = _b2.tier_line([r for _, r in stored.values()])
+        for k in list(texts):
+            texts[k] = texts[k].replace(tl, " ").replace(_b2.code(tl), " ").replace(html.escape(tl.replace("`", "")), " ")
+    finally:
+        sys.path.remove(str(HERE))
     for where, text in texts.items():
         for kind, words in KIND_WORDS.items():
             m = re.search(words, text, re.I)
@@ -1032,9 +1041,65 @@ def rule_tests(smod, records: list) -> dict:
                     errs.append(f"search: {typo!r} does not offer {n['name']!r}")
         return errs
 
+    def t_others():
+        """every one-word name of five letters or more: the attempts beside the count are exactly those under the names
+        near that hold every word typed and are not listed, each name with its own count (A122-1)"""
+        errs = []
+        for n in names:
+            w = n["name"]
+            if " " in w.strip() or len(w) < 5:
+                continue
+            r = smod.read(w)
+            d = smod.answer_data(w, r)
+            listed = {a["id"] for a in d["attempts"]}
+            rest = smod.content_words(r["words"])
+            want = [(m, sorted(set(names[m]["ids"]) - listed)) for m in r["near"] if smod._holds(m, rest)]
+            want = [(m, x) for m, x in want if x]
+            u = d["under_other_names"]
+            if not want:
+                if u:
+                    errs.append(f"search: {w!r} counts attempts under other names that it should not")
+                continue
+            if not u or u["attempts"] != len({i for _, x in want for i in x}) \
+                    or [(x["name"], x["attempts_not_listed"]) for x in u["names"]] != [(names[m]["name"], len(x)) for m, x in want]:
+                errs.append(f"search: {w!r} does not count the attempts under the other names that hold it")
+            elif html.escape(u["sentence"]) not in smod.page(d):
+                errs.append(f"search: {w!r}'s page does not say the count beside its answer")
+        return errs
+
+    def t_pairs():
+        """a tested name with a condition of the same attempt, the condition's first word dropped: when that lists nothing,
+        every pair offered lists what it says, holds every word typed and is at most the limit (A122-6)"""
+        errs, tried = [], 0
+        cond_of = {}
+        for m, c in enumerate(names):
+            if c["kind"] == "condition" and len(c["name"].split()) >= 3:
+                for i in c["ids"]:
+                    cond_of.setdefault(i, []).append(m)
+        for t in names:
+            if t["kind"] != "tested" or tried >= 300:
+                continue
+            for i in t["ids"]:
+                for m in cond_of.get(i, []):
+                    q = t["name"] + " " + " ".join(names[m]["name"].split()[1:])
+                    d = smod.answer_data(q)
+                    tried += 1
+                    if d["listed"]:
+                        continue
+                    if len(d["pairs"]) > smod.MAX_SUGGESTIONS:
+                        errs.append(f"search: {q!r} offers {len(d['pairs'])} pairs")
+                    rest = smod.content_words(smod.read(q)["words"])
+                    for p in d["pairs"]:
+                        got = smod.answer_data(p["question"])
+                        have = set(smod.content_words(smod.read(p["question"])["words"]))
+                        if not got["listed"] or got["headlines"] != p["headlines"] or not set(rest) <= have:
+                            errs.append(f"search: {q!r} offers {p['question']!r}, which does not list what it says or "
+                                        "hold every word typed")
+        return errs
+
     return {"names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
             "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
-            "conditions": t_conditions, "spelling": t_spelling}
+            "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs}
 
 
 def check_search(store: Path, out: Path, smod=None) -> list[str]:
@@ -1649,6 +1714,8 @@ FIELD_WORDS_CHECK = {"summary": "the first line", "claim": "the claim tested", "
 def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[str]:
     """every earlier version served as kept, said to be earlier, kept out of search indexes and pointing to the current one;
     every record's versions.json its ledger lines; the current page linked to the version before it"""
+    kpf = store / "known-problems.json"
+    known_classes = list(json.loads(kpf.read_text(encoding="utf-8"))["classes"].values()) if kpf.is_file() else []
     errs = []
     by_id: dict = {}
     for e in ledger:
@@ -1681,6 +1748,26 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
                 errs.append(f"{rid}: versions.json is not its ledger lines")
         else:
             errs.append(f"{rid}: no versions.json")
+        # with-notes.json (A122-2): the store's record as it is, every known problem of the store's file, the answer note
+        # exactly when a class says the answer may change, and the versions as versions.json gives them
+        wf = out / "r" / rid / "with-notes.json"
+        if not wf.is_file():
+            errs.append(f"{rid}: no with-notes.json")
+        else:
+            w = json.loads(wf.read_text(encoding="utf-8"))
+            kp = [c for c in known_classes if rid in c["ids"]]
+            want_k = [{"says": c["says"], "answer_if_confirmed": c.get("answer_if_confirmed")} for c in kp]
+            unclear = [c for c in kp if c.get("answer_if_confirmed")]
+            if w.get("record") != json.loads(p.read_text(encoding="utf-8")):
+                errs.append(f"{rid}: with-notes.json does not hold the store's record as it is")
+            if w.get("known_problems") != want_k:
+                errs.append(f"{rid}: with-notes.json does not give its known problems as the store lists them")
+            if bool(w.get("answer_note")) != bool(unclear) or (unclear and f"`{unclear[0]['answer_if_confirmed']}`" not in w["answer_note"]):
+                errs.append(f"{rid}: with-notes.json's answer note does not match its known problems")
+            if vf.is_file() and w.get("versions") != json.loads(vf.read_text(encoding="utf-8"))["versions"]:
+                errs.append(f"{rid}: with-notes.json's versions differ from versions.json")
+            if w.get("credit") != f"DeepFind record {rid}, {SITE}/r/{rid}" or w.get("current_version") != r["version"]:
+                errs.append(f"{rid}: with-notes.json's credit or version is wrong")
         page = (out / "r" / f"{rid}.html").read_text(encoding="utf-8") if (out / "r" / f"{rid}.html").is_file() else ""
         if f'<link rel="version-history" href="{SITE}/r/{rid}/versions.json">' not in page:
             errs.append(f"{rid}: its page does not link its version history")
