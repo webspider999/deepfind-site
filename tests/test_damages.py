@@ -356,6 +356,14 @@ OUT = [
     # the sweep before the letters: a front door script that is not the committed files was approved as a marker
     ("T03", "L-day13-5", lambda d: edit(d / "public" / "index.html", "<script>(function () { var t = document.getElementById('fdt');",
         "<script>window.x = 1;(function () { var t = document.getElementById('fdt');"), "are not the committed files"),
+    # A-125 (the models re-run): the open page stops linking the record with its notes; the meaning of claim and tier
+    # leaves the copy programs read; a version's own address leaves versions.json
+    ("T04", "L-day13-7", lambda d: edit(page(LATE)(d), f'<link rel="alternate" type="application/json" href="https://deepfind.com/r/{LATE}/with-notes.json"',
+        '<link rel="alternate" type="application/json" href="https://deepfind.com/r/x"'), "does not link with-notes.json"),
+    ("T05", "L-day13-6", lambda d: edit(d / "public" / "r" / KNOWN_ONE / "with-notes.json", r'"how_to_read": "[^"]*",',
+        '"how_to_read": "",', regex=True), "does not say what claim and confidence_tier mean"),
+    ("T06", "A125-3", lambda d: edit(d / "public" / "r" / KNOWN_ONE / "versions.json", r'(?m)^   "this_version": "[^"]*",\n',
+        '', regex=True), "versions.json is not its ledger lines"),
     ("S04", "L-check-20", lambda d: edit(d / "public" / "bulk" / "index.html", r'class="hash">[0-9a-f]',
         'class="hash">0', regex=True), "which is not the bulk file's SHA-256"),
     ("S05", "L-check-20", lambda d: (d / "public" / "robots.txt").write_text(

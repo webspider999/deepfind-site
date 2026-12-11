@@ -847,6 +847,9 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
 
     here = version_url(r) if earlier else url
     formats = " · ".join([a(here, "Page"), a(here + ".json", "Data (JSON)"), a(here + ".txt", "Plain text")]
+                         # A125-2: the record with its known problems, readable where robots.txt keeps its data from
+                         # assistants, linked from the page robots.txt leaves open
+                         + ([] if draft or example else [a(url + "/with-notes.json", "Data with any known problems")])
                          + ([] if draft or example else [a(url + "/versions.json", "Every version, as data")])
                          + [a(BULK_URL, "All records")])
     # Everything for citing and reusing the record: all of it on the page and open (rule 4), set quieter after the content.
@@ -884,7 +887,8 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
 <meta name="robots" content="{robots}">
 {"" if draft else ("" if earlier else f'<link rel="canonical" href="{esc(url)}">' + chr(10)) + ("" if example else version_links(r, current) + chr(10)) + f"""<link rel="alternate" type="application/json" href="{esc(here)}.json" title="This record as data">
 <link rel="alternate" type="text/plain" href="{esc(here)}.txt" title="This record as plain text">
-<meta property="og:type" content="article">
+""" + ("" if example else f"""<link rel="alternate" type="application/json" href="{esc(url)}/with-notes.json" title="This record with any known problems, its versions and its citation, as data">
+""") + f"""<meta property="og:type" content="article">
 <meta property="og:site_name" content="DeepFind">
 <meta property="og:title" content="{esc(title.split(' | ')[0])}">
 <meta property="og:description" content="{esc(description(r, earlier))}">

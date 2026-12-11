@@ -242,13 +242,16 @@ def versions_doc(current: dict) -> dict:
     for e in render.history(current):
         n = e["version"]
         at = render.SITE + f"/r/{current['id']}" + ("" if n == current["version"] else f"/v{n}")
-        out.append({"version": n, "address": at, "data": at + ".json", "content_hash": e["content_hash"], "date": e["date"],
+        # A125-3: every version's own address, the current one's too, as the page's full reference cites it
+        out.append({"version": n, "address": at, "this_version": render.SITE + f"/r/{current['id']}/v{n}",
+                    "data": at + ".json", "content_hash": e["content_hash"], "date": e["date"],
                     "made_by": {"kind": "import", "name": e.get("mapper")}, "why": e.get("why"),
                     "changed": e.get("changed"), "material": e.get("material"),
                     "current": n == current["version"]})
     return {"id": current["id"], "current_version": current["version"], "status": current["status"],
             "about": "Every version of this DeepFind record, newest last. An earlier version keeps its own address, "
                      "/r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. "
+                     "this_version is each version's own address, the current one's included: cite it for that version. "
                      "made_by names the step that made each version; why says why it differs from the one before; changed "
                      "lists the record's fields that differ, but for version, content_hash and dates, which change with "
                      "every version; material is true when any of them is a field a reader concludes "
@@ -903,11 +906,13 @@ def status_text(at_lookup: int | None, under_r: int | None) -> str:
 
 # A-122 (Day 13: three AI models read the site cold): what programs read first defines the fields they misread
 WITH_NOTES = ("The record with its notes: exactly the file the record store holds, with any known problem found since it "
-              "was issued and what its answer may then be, its versions and how to cite it. While a record is listed with "
+              "was issued and what its answer may then be, what its claim and tier mean, its versions and how to cite it. While a record is listed with "
               "a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and "
               "text, but not from this.")
 CLAIM_LINE = ("A record's `claim` is the statement its attempt tested, not something DeepFind asserts: `yes` in "
               "`counts_against_claim` means the attempt counts against that statement.")
+TIER_MEANS = ("`confidence_tier` says who stands behind a record and how far others have checked it, not how strong its "
+              "evidence is or whether it is true.")
 VERSION_LINE = ("The full reference on each record's page names its version and gives that version's own address, "
                 "`/r/<ID>/v<N>`, which keeps that version once a later one replaces it; the plain address, `/r/<ID>`, "
                 "cites whatever version is current.")
@@ -936,6 +941,8 @@ def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
     unclear = [k for k in known if k.get("answer_if_confirmed")]
     verb = render.answer_verb(known) if unclear else None
     return {"id": r["id"], "about": WITH_NOTES.replace("The record with its notes: exactly", "This record: exactly"),
+            # A125-1: what the record's fields mean, where a program reads the record
+            "how_to_read": CLAIM_LINE + " " + TIER_MEANS,
             "record": r,
             "known_problems": [{"says": k["says"], "answer_if_confirmed": k.get("answer_if_confirmed"),
                                 "found_by": k.get("found_by"), "found_by_means": FOUND_BY.get(k.get("found_by"))}
@@ -993,7 +1000,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 - [A record with its notes]({site}/r/{ex}/with-notes.json): `/r/<ID>/with-notes.json`. {WITH_NOTES}
 - [A record as data]({site}/r/{ex}.json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it
 - [A record as plain text]({site}/r/{ex}.txt): `/r/<ID>.txt`
-- [Every version of a record]({site}/r/{ex}/versions.json): `/r/<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text)
+- [Every version of a record]({site}/r/{ex}/versions.json): `/r/<ID>/versions.json`, each version's address and its own `/r/<ID>/v<N>` address to cite it by (`this_version`), content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text)
 - [A record's page]({site}/r/{ex}): `/r/<ID>`, for people
 - [The library]({site}/r): every issued record, its first line and its ID
 
@@ -1045,7 +1052,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
                "(<code>.json</code>, byte for byte the file the record store keeps) and its text (<code>.txt</code>). "
                "The current version\'s number sends to the record itself.</dd></div>")
             + f'<div><dt><code>/r/&lt;ID&gt;/versions.json</code></dt><dd>Every version of the record, as data: each one\'s '
-            f'address, content hash, date, who made it, and for a correction why and what changed. '
+            f'address, its own address to cite it by (<code>this_version</code>), content hash, date, who made it, and for a correction why and what changed. '
             f'<a href="/r/{ex}/versions.json">Example</a></dd></div>'
             '<div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl>'
             "<h2>Check an ID</h2>"

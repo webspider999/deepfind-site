@@ -1743,7 +1743,8 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             for e in lines:
                 n = e["version"]
                 at = f"{SITE}/r/{rid}" + ("" if n == r["version"] else f"/v{n}")
-                want_v.append({"version": n, "address": at, "data": at + ".json", "content_hash": e["content_hash"],
+                want_v.append({"version": n, "address": at, "this_version": f"{SITE}/r/{rid}/v{n}", "data": at + ".json",
+                               "content_hash": e["content_hash"],
                                "date": e["date"], "made_by": {"kind": "import", "name": e.get("mapper")},
                                "why": e.get("why"), "changed": e.get("changed"), "material": e.get("material"),
                                "current": n == r["version"]})
@@ -1775,7 +1776,15 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             if w.get("credit") != f"DeepFind record {rid}, {SITE}/r/{rid}" or w.get("current_version") != r["version"] \
                     or w.get("cite_this_version") != f"DeepFind record {rid}, version {r['version']}, {SITE}/r/{rid}/v{r['version']}":
                 errs.append(f"{rid}: with-notes.json's credit or version is wrong")
+            # A125-1: the meaning of claim and tier travels with the record a program reads
+            if "`claim` is the statement its attempt tested" not in (w.get("how_to_read") or "") \
+                    or "not how strong its evidence is" not in (w.get("how_to_read") or ""):
+                errs.append(f"{rid}: with-notes.json does not say what claim and confidence_tier mean")
         page = (out / "r" / f"{rid}.html").read_text(encoding="utf-8") if (out / "r" / f"{rid}.html").is_file() else ""
+        # A125-2: the page robots.txt leaves open links the record with its known problems, in its head and its rows
+        if f'<link rel="alternate" type="application/json" href="{SITE}/r/{rid}/with-notes.json"' not in page \
+                or f'href="{SITE}/r/{rid}/with-notes.json">Data with any known problems</a>' not in page:
+            errs.append(f"{rid}: its page does not link with-notes.json")
         if f'<link rel="version-history" href="{SITE}/r/{rid}/versions.json">' not in page:
             errs.append(f"{rid}: its page does not link its version history")
         if r["version"] > 1:

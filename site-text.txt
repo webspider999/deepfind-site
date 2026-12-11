@@ -721,7 +721,7 @@ main{overflow-wrap:anywhere}
 <ID>/with-notes.json"><code>/r/&lt;ID&gt;/with-notes.json</code></a>
 </div>
 <div class="what">
-<p>The record with its notes: exactly the file the record store holds, with any known problem found since it was issued and what its answer may then be, its versions and how to cite it. While a record is listed with a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and text, but not from this.
+<p>The record with its notes: exactly the file the record store holds, with any known problem found since it was issued and what its answer may then be, what its claim and tier mean, its versions and how to cite it. While a record is listed with a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and text, but not from this.
 </p>
 </div>
 </li>
@@ -1221,7 +1221,7 @@ table.reasons td.sts{padding-top:.2rem}
 <div class="ad"><code>/r/&lt;ID&gt;/with-notes.json</code>
 </div>
 <div class="what">
-<p>The record with its notes: exactly the file the record store holds, with any known problem found since it was issued and what its answer may then be, its versions and how to cite it. While a record is listed with a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and text, but not from this.
+<p>The record with its notes: exactly the file the record store holds, with any known problem found since it was issued and what its answer may then be, what its claim and tier mean, its versions and how to cite it. While a record is listed with a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and text, but not from this.
 </p><a class="ex" href="/r/
 <ID>/with-notes.json">Example</a>
 </div>
@@ -1256,7 +1256,7 @@ table.reasons td.sts{padding-top:.2rem}
 <div class="ad"><code>/r/&lt;ID&gt;/versions.json</code>
 </div>
 <div class="what">
-<p>Every version of the record, as data: each one's address, content hash, date, who made it, and for a correction why and what changed.
+<p>Every version of the record, as data: each one's address, its own address to cite it by (<code>this_version</code>), content hash, date, who made it, and for a correction why and what changed.
 </p><a class="ex" href="/r/
 <ID>/versions.json">Example</a>
 </div>
@@ -6066,7 +6066,7 @@ What it answers, run on this build:
 ## A record
 - [A record with its notes](https://deepfind.com/r/
 <ID>/with-notes.json): `/r/
-<ID>/with-notes.json`. The record with its notes: exactly the file the record store holds, with any known problem found since it was issued and what its answer may then be, its versions and how to cite it. While a record is listed with a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and text, but not from this.
+<ID>/with-notes.json`. The record with its notes: exactly the file the record store holds, with any known problem found since it was issued and what its answer may then be, what its claim and tier mean, its versions and how to cite it. While a record is listed with a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and text, but not from this.
 - [A record as data](https://deepfind.com/r/
 <ID>.json): `/r/
 <ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it
@@ -6075,7 +6075,9 @@ What it answers, run on this build:
 <ID>.txt`
 - [Every version of a record](https://deepfind.com/r/
 <ID>/versions.json): `/r/
-<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/
+<ID>/versions.json`, each version's address and its own `/r/
+<ID>/v
+<N>` address to cite it by (`this_version`), content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/
 <ID>/v
 <N>` (`.json` for its data as issued, `.txt` for its text)
 - [A record's page](https://deepfind.com/r/
@@ -9277,7 +9279,7 @@ main{overflow-wrap:anywhere}
 </html>
 
 ## a record's versions.json, its about
-Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
+Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. this_version is each version's own address, the current one's included: cite it for that version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
 
 ## a library row (the worked example)
 <li><a class="s" href="/r/
@@ -11417,12 +11419,14 @@ version
 .json
 .json" title="This record as data"> <link rel="alternate" type="text/plain" href="
 .txt
-.txt" title="This record as plain text"> <meta property="og:type" content="article"> <meta property="og:site_name" content="DeepFind"> <meta property="og:title" content="
+.txt" title="This record as plain text">
 /bulk
 /r/
 /v
 /versions.json
 /versions.json">
+/with-notes.json
+/with-notes.json" title="This record with any known problems, its versions and its citation, as data">
 1, the first and current version
 :
 :
@@ -11505,6 +11509,7 @@ version
 <link rel="successor-version" href="
 <link rel="version-history" href="
 <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="article"> <meta property="og:site_name" content="DeepFind"> <meta property="og:title" content="
 <p class="citenote">The full reference, for a paper or a dataset's notes; to credit reuse, the Credit line above is enough.
 <p class="note corrected"><strong>An earlier version.</strong> This is version
 <p class="note corrected"><strong>Corrected on
@@ -11568,6 +11573,7 @@ CreativeWork
 Credit:
 Data
 Data (JSON)
+Data with any known problems
 Data:
 DataDownload
 Dataset
@@ -12170,7 +12176,7 @@ $id
 /v
 /versions.json
 /versions.json">Example</a></dd></div><div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl><h2>Check an ID</h2><p>
-/versions.json): `/r/<ID>/versions.json`, each version's address, content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text) - [A record's page](
+/versions.json): `/r/<ID>/versions.json`, each version's address and its own `/r/<ID>/v<N>` address to cite it by (`this_version`), content hash, date, who made it, and for a correction why and what changed; an earlier version keeps its own address, `/r/<ID>/v<N>` (`.json` for its data as issued, `.txt` for its text) - [A record's page](
 /where-to-publish
 /with-notes.json">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.json</code></dt><dd>The record as data (<code>application/json</code>), on the <a href="
 /with-notes.json): `/r/<ID>/with-notes.json`.
@@ -12242,7 +12248,7 @@ $id
 <div><dt><code>
 <div><dt><code>/r/&lt;ID&gt;/v&lt;N&gt;</code></dt><dd>An earlier version as it was issued: its page, its data (<code>.json</code>, byte for byte the file the record store keeps) and its text (<code>.txt</code>). The current version's number sends to the record itself.</dd></div>
 <div><dt><code>/r/&lt;ID&gt;/v1</code></dt><dd>The record's first version, sent to the record itself: every record is still at its first version.</dd></div>
-<div><dt><code>/r/&lt;ID&gt;/versions.json</code></dt><dd>Every version of the record, as data: each one's address, content hash, date, who made it, and for a correction why and what changed. <a href="/r/
+<div><dt><code>/r/&lt;ID&gt;/versions.json</code></dt><dd>Every version of the record, as data: each one's address, its own address to cite it by (<code>this_version</code>), content hash, date, who made it, and for a correction why and what changed. <a href="/r/
 <form class="ask" action="/search" method="get" role="search"><input name="q" type="search" aria-label="Search DeepFind" placeholder="Has this been tried?" autocomplete="off"><button type="submit">Search</button></form>
 <h1 class="big">Every name the search reads</h1><p class="lede">
 <h1 class="big">For programs and AI models</h1><p class="lede">Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text. No key or account is needed, and any web page may fetch them (<code>Access-Control-Allow-Origin: *</code>) at <code>https://deepfind.com</code> addresses, as every address here is written; <code>www.deepfind.com</code> only redirects there, and a browser does not follow that redirect for another site's page.</p><h2>A record</h2><dl class="rows"><div><dt><code>/r/&lt;ID&gt;</code></dt><dd>The record's page, for people. <a href="/r/
@@ -12319,7 +12325,7 @@ Every name the search reads | DeepFind
 Every reason's HTTP status, said from REASONS (A-84: a sentence written by hand said every miss at /lookup is 200).
 Every record DeepFind has issued:
 Every record so far was issued counting against its claim; none that does not, or cannot say, has been issued yet.
-Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
+Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. this_version is each version's own address, the current one's included: cite it for that version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
 FNAV =
 FOOTER =
 FORM =
@@ -12371,7 +12377,7 @@ The full reference on each record's page names its version and gives that versio
 The library:
 The lookup function carries the pages' look and the issued numbers in itself (no imports: Vercel loads it alone).
 The record with its notes: exactly
-The record with its notes: exactly the file the record store holds, with any known problem found since it was issued and what its answer may then be, its versions and how to cite it. While a record is listed with a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and text, but not from this.
+The record with its notes: exactly the file the record store holds, with any known problem found since it was issued and what its answer may then be, what its claim and tier mean, its versions and how to cite it. While a record is listed with a known problem, robots.txt keeps crawlers, and the AI assistants that follow it, from its plain data and text, but not from this.
 The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
 The store's issued running numbers (its ledger) as closed ranges: [(3, 242)] for the first issue.
 These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
@@ -12407,6 +12413,7 @@ __main__
 `, not the `
 `.
 `:
+`confidence_tier` says who stands behind a record and how far others have checked it, not how strong its evidence is or whether it is true.
 `confidence_tier` says who stands behind a record and how far others have checked it, not how strong its evidence is or whether it is true:
 `id` is the ID as read from what was asked, not proof a record has it (null for `not_an_id` and `two_ids`); `issued` is true whenever that ID is issued, whatever else was wrong with the request (an issued ID asked for plainly is sent to its record); `found` says the same, kept for programs that read it; for a draft that was reviewed and issued, `issued_as` gives the ID it was issued as. Only what is attached to the ID is read as part of the request: an ending or a version right after it on the same line (`/v2`, `@v2`, `.2`, ` version 2`, ` version two`, ` second version`, ` rev 2`, ` edition 2`, ` - v2`, ` [v2]`, ` latest version`, ` previous version`, ` original version`), or a version parameter in the ID's own address: `v`, `version`, `versions`, `ver`, `rev` or `revision`, its value a number, `v2`, a word (`two`, `second`), `latest` or `previous`, in any case at `/lookup`; on a record's own file (`/r/<ID>.json?v=2`) only all lower case, all capitals or a capital first are read. A ClinicalTrials.gov number of an issued record is read as that record's ID; letters run on to an ID's twelve digits answer `unknown_form`
 a model
@@ -12498,6 +12505,7 @@ headlines
 holdings
 holds
 home_lede
+how_to_read
 id
 id_line
 ids
@@ -12618,6 +12626,7 @@ the registry itself
 the site's own sentences, from where build.py writes them, for guide.parts() (check_site holds each to a page)
 the source itself
 the source's own ID (a ClinicalTrials.gov number) -> the issued record of it (A-91: an NCT number got not_an_id though the site holds the mapping); one attempt, one record
+this_version
 tiers
 trials
 trials_read

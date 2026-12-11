@@ -542,3 +542,27 @@ def test_the_sweeps_read_findings():
     assert "add('knownask', 'Does this record have a known problem?'" in js
     assert "Together they hold 1 attempt: the same one." in build.SEARCH.answer_data("Cyclophosphamide Breast Cancer")["under_other_names"]["sentence"]
     assert set(build.FOUND_BY) == {"scan, to be read", "scan, exact", "read by the model check", "read by a person or a blind read"}
+
+
+def test_a_records_page_links_it_with_its_known_problems(site):
+    # A125-2: a model refused a listed record's data by robots.txt never found with-notes.json; the open page links it
+    for rid in ("DF000000016491", "DF000000000389"):
+        page = (site / "r" / f"{rid}.html").read_text(encoding="utf-8")
+        assert f'<link rel="alternate" type="application/json" href="https://deepfind.com/r/{rid}/with-notes.json"' in page
+        assert f'href="https://deepfind.com/r/{rid}/with-notes.json">Data with any known problems</a>' in page
+
+
+def test_with_notes_says_what_claim_and_tier_mean(site):
+    # A125-1: Haiku read "shows a benefit" beside counts_against_claim yes as a contradiction (DF000000000389)
+    import json as _j
+    w = _j.loads((site / "r" / "DF000000000389" / "with-notes.json").read_text(encoding="utf-8"))
+    assert "`claim` is the statement its attempt tested" in w["how_to_read"]
+    assert "not how strong its evidence is" in w["how_to_read"]
+
+
+def test_every_version_has_its_own_address_in_versions_json(site):
+    # A125-3: the current version had only the plain address while the page cites /v<N>
+    import json as _j
+    v = _j.loads((site / "r" / "DF000000001068" / "versions.json").read_text(encoding="utf-8"))["versions"]
+    assert [x["this_version"] for x in v] == ["https://deepfind.com/r/DF000000001068/v1", "https://deepfind.com/r/DF000000001068/v2"]
+    assert v[-1]["address"] == "https://deepfind.com/r/DF000000001068"
