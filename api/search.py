@@ -342,12 +342,14 @@ def others_sentence(oth: list, listed: bool) -> str | None:
         names += f", and {plural(more, 'other', 'others')}"
     lead = (f"{plural(total, 'more attempt', 'more attempts')}, not listed here, {'is' if total == 1 else 'are'}"
             if listed else f"{plural(total, 'attempt', 'attempts')} {'is' if total == 1 else 'are'}")
+    same = (f" Together they hold {plural(total, 'attempt', 'different attempts')}"
+            + (": the same one." if total == 1 else ".")) if sum(len(ids) for _, ids in oth) > total else ""
     if len(oth) == 1:
         what = ("another pair of a tested name and a condition that holds" if has_pair else "another name that holds")
         return (f"{lead} under {what} every word typed: {names}. It is not what was typed: search it to see its "
                 "attempts.")
     what = ("other names, or pairs of a tested name and a condition, that hold" if has_pair else "other names that hold")
-    return (f"{lead} under {what} every word typed: {names}. They are not what was typed: search "
+    return (f"{lead} under {what} every word typed: {names}.{same} They are not what was typed: search "
             + ("a name or a pair" if has_pair else "a name") + " to see its attempts.")
 
 

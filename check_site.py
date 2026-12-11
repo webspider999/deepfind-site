@@ -1765,7 +1765,8 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             unclear = [c for c in kp if c.get("answer_if_confirmed")]
             if w.get("record") != json.loads(p.read_text(encoding="utf-8")):
                 errs.append(f"{rid}: with-notes.json does not hold the store's record as it is")
-            if w.get("known_problems") != want_k:
+            got_k = [{k: x.get(k) for k in ("says", "answer_if_confirmed", "found_by")} for x in w.get("known_problems") or []]
+            if got_k != want_k or not all(x.get("found_by_means") for x in w.get("known_problems") or []):
                 errs.append(f"{rid}: with-notes.json does not give its known problems as the store lists them")
             if bool(w.get("answer_note")) != bool(unclear) or (unclear and f"`{unclear[0]['answer_if_confirmed']}`" not in w["answer_note"]):
                 errs.append(f"{rid}: with-notes.json's answer note does not match its known problems")

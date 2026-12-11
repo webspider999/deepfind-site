@@ -533,3 +533,12 @@ def test_the_front_door_keeps_the_way_back_and_answers_a_clean_record():
               "Does this record have a known problem?", "That is not a check that it has none.",
               "'Is or may be unclear whether it counts'"):
         assert s in js, s
+
+
+def test_the_sweeps_read_findings():
+    # A124-1 (a listed record: "Does this record have a known problem?" could not match), A124-2 (five pairs, one attempt,
+    # under the count), A124-3 (found_by unexplained)
+    js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
+    assert "add('knownask', 'Does this record have a known problem?'" in js
+    assert "Together they hold 1 attempt: the same one." in build.SEARCH.answer_data("Cyclophosphamide Breast Cancer")["under_other_names"]["sentence"]
+    assert set(build.FOUND_BY) == {"scan, to be read", "scan, exact", "read by the model check", "read by a person or a blind read"}

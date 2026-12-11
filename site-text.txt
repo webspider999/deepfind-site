@@ -10498,6 +10498,8 @@ zero
 <style>
 <title>
 (
+They are not what was typed: search
+Together they hold
 and
 and studied
 between two letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too.
@@ -10545,7 +10547,6 @@ words were not read, it tries each of them against the words of the names: for a
 .
 .
 . It is not what was typed: search it to see its attempts.
-. They are not what was typed: search
 .json
 /lookup?id=
 : the same one.
@@ -11930,7 +11931,12 @@ failure_type
 field
 fonts
 forms
+found by a person, or by a separate AI reviewer reading the record
+found by a scan run over every record; no one has yet read this record to confirm it
+found by a scan that matches the problem exactly
+found by the model that checks each record against its registry entry
 found_by
+found_by_means
 frontdoor
 given with
 guide.html
@@ -12004,6 +12010,8 @@ programs
 public
 r
 read
+read by a person or a blind read
+read by the model check
 read_whole
 record
 record_id
@@ -12025,6 +12033,8 @@ runs.json
 s
 safety or side effects
 says
+scan, exact
+scan, to be read
 search
 search.py
 search_lead

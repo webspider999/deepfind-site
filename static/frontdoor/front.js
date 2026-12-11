@@ -1129,7 +1129,10 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (ver || old) { var cur = m.querySelector('ol.versions > li'), why = ver && cur ? txt(cur.querySelector(':scope > p.why') || cur.querySelector(':scope > p')) : '';
       add('changed', 'What changed?', ['changed', 'change', 'changes', 'corrected', 'correction', 'version', 'versions', 'different', 'updated', 'earlier'], [(function (n) { var c = n.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('a'), function (a) { a.replaceWith(a.textContent); }); return txt(c).replace(/[\s·]+$/, ''); })((ver || old).querySelector('p') || ver || old), why ? 'Why: ' + why : '']); }
     if (rv) add('checking', 'What correction is being checked?', ['checked', 'checking', 'check', 'correction', 'pending', 'review', 'sent', 'author'], [txt(rv.querySelector('p'))]);
-    var kn = m.querySelector('.note.known'); if (kn) add('knownhere', 'What is this record\'s known problem?', ['known', 'problem', 'problems', 'wrong', 'error', 'mistake', 'flag', 'review', 'reviews'], [txt(kn)]);
+    var kn = m.querySelector('.note.known');
+    if (kn) { add('knownhere', 'What is this record\'s known problem?', ['known', 'problem', 'problems', 'wrong', 'error', 'mistake', 'flag', 'review', 'reviews'], [txt(kn)]);
+      // A124-1: asked as a yes-or-no question it said it could not match
+      add('knownask', 'Does this record have a known problem?', ['known', 'problem', 'problems', 'have', 'has', 'any'], ['It is in DeepFind\'s list of known problems (known-problems.json). ' + txt(kn)]); }
     // A114-6: on a record with no known problem the same question had no answer; it says what the list says, no more
     else if (scope === 'record' && !wd && !old) add('knownhere', 'Does this record have a known problem?', ['known', 'problem', 'problems', 'wrong', 'error', 'mistake', 'flag', 'review', 'reviews'],
       ['This record is not in DeepFind\'s list of known problems (known-problems.json): no review since it was issued has listed a problem in it. That is not a check that it has none.']);

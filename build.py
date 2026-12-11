@@ -923,6 +923,13 @@ def tier_line(records: list) -> str:
             f"evidence is or whether it is true: {scale}. {now}")
 
 
+# A124-3: what each found_by in known-problems.json means, in plain words
+FOUND_BY = {"scan, to be read": "found by a scan run over every record; no one has yet read this record to confirm it",
+            "scan, exact": "found by a scan that matches the problem exactly",
+            "read by the model check": "found by the model that checks each record against its registry entry",
+            "read by a person or a blind read": "found by a person, or by a separate AI reviewer reading the record"}
+
+
 def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
     """/r/<ID>/with-notes.json (A122-2): the record as the store holds it, with what a reader needs beside it"""
     site = render.SITE
@@ -931,7 +938,8 @@ def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
     return {"id": r["id"], "about": WITH_NOTES.replace("The record with its notes: exactly", "This record: exactly"),
             "record": r,
             "known_problems": [{"says": k["says"], "answer_if_confirmed": k.get("answer_if_confirmed"),
-                                "found_by": k.get("found_by")} for k in known],
+                                "found_by": k.get("found_by"), "found_by_means": FOUND_BY.get(k.get("found_by"))}
+                               for k in known],
             # A123-5: "is" or "may be" as the record's page says it, by the class's own words
             "answer_note": (f"Reviews since this record was issued say that its answer {verb} "
                             f"`{unclear[0]['answer_if_confirmed']}`, not the `{r['counts_against_claim']}` it carries; "
