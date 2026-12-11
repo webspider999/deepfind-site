@@ -213,8 +213,10 @@ def test_the_holdings_say_what_the_record_pages_say(site):
     t = (site / "llms.txt").read_text(encoding="utf-8")
     assert "Every record so far counts against its claim" not in t
     assert "Every record so far was issued counting against its claim" in t
-    assert "for 7 of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their class gives: " \
-           "it is for 2 and may be for 5" in t
+    # the counts come from the store (11 Dec 2026: 10 of them, 5 and 5); check_site holds them to known-problems.json
+    import re as _re
+    assert _re.search(r"for \d+ of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their "
+                      r"class gives: it is for \d+ and may be for \d+", t)
     assert "their stop may rest on such evidence" not in t
     for i in ("DF000000001747", "DF000000014842"):
         assert 'count against the claim?&quot; is &quot;Unclear&quot;' in (site / "r" / f"{i}.html").read_text(encoding="utf-8")
