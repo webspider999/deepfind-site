@@ -1679,7 +1679,11 @@ def current_version_address(out: Path, path: str) -> bool:
 def version_row(r: dict, ledger_lines: list) -> str:
     """what the page's Version row says (design request 41), by the check's own wording"""
     if r["version"] > 1:
-        e = next(x for x in ledger_lines if x["version"] == r["version"])
+        # an earlier version 2 or later (the first versions 3, 11 Dec 2026) is checked before the ledger lines are read;
+        # its Version row is held in check_versions, so no line here is a mismatch, never a crash
+        e = next((x for x in ledger_lines if x["version"] == r["version"]), None)
+        if e is None:
+            return f"{r['version']}, with no ledger line"
         w = f"{r['version']}, the current version, corrected on {shown_date(e['date'])}"
     else:
         w = "1, the first and current version"

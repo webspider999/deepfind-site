@@ -210,6 +210,10 @@ def set_ledger(store: Path) -> None:
     # the runs that issued IDs (version 1), and the corrections since, by run (round 5, 6 Dec 2026: the first version 2s)
     LEDGER["runs"] = {e.get("run") for e in lines if e.get("version", 1) == 1}
     LEDGER["corrected"] = collections.Counter(e.get("run") for e in lines if e.get("event") == "corrected")
+    # the first versions 3 (11 Dec 2026): how many records were corrected in all, and in each run how many a second time
+    fixes = [e for e in lines if e.get("event") == "corrected"]
+    LEDGER["corrected_records"] = len({e["id"] for e in fixes})
+    LEDGER["again"] = collections.Counter(e.get("run") for e in fixes if e.get("version", 2) > 2)
     p = store / "ledger" / "runs.json"
     LEDGER["about"] = {r["run"]: r for r in json.loads(p.read_text(encoding="utf-8"))["runs"]} if p.is_file() else {}
     k = store / "known-problems.json"            # the issued records with a known problem (the store, 5 Dec 2026)
@@ -314,7 +318,8 @@ def holdings(records: list) -> str:
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
-LEDGER = {"runs": set(), "about": {}, "known": 0, "unclear": 0, "corrected": collections.Counter()}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
+LEDGER = {"runs": set(), "about": {}, "known": 0, "unclear": 0, "corrected": collections.Counter(),
+          "corrected_records": 0, "again": collections.Counter()}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
 STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
 
@@ -344,12 +349,22 @@ def holdings_blocks(records: list) -> list:
         out += [("h", f"How the {n:,} were chosen"), ("steps", steps),
                 ("p", f"Those {n:,} were issued, each with a permanent ID.")]
     since = []
-    for run, k in sorted(LEDGER["corrected"].items()):
-        fix = LEDGER["about"].get(run) or {}
-        if fix:
-            since.append(f"{k:,} have been corrected. Each correction is a new version, made by DeepFind's "
-                         f"{fix.get('source') or records[0]['source']['name']} mapper {fix['mapper'].rsplit(' ', 1)[-1]} "
-                         "in a later run, which passed the same checks; each earlier version stays at its own address.")
+    runs = [(run, k, LEDGER["about"].get(run) or {}) for run, k in sorted(LEDGER["corrected"].items())]
+    runs = [x for x in runs if x[2]]
+    if runs:
+        src = runs[0][2].get("source") or records[0]["source"]["name"]
+        if len(runs) == 1:
+            since.append(f"{runs[0][1]:,} have been corrected. Each correction is a new version, made by DeepFind's {src} "
+                         f"mapper {runs[0][2]['mapper'].rsplit(' ', 1)[-1]} in a later run, which passed the same checks; "
+                         "each earlier version stays at its own address.")
+        else:
+            # one record corrected twice is counted once (11 Dec 2026: 7 of the 18 corrected that day were among the 66)
+            parts = [f"{k:,} by mapper {fix['mapper'].rsplit(' ', 1)[-1]}"
+                     + (f" ({LEDGER['again'][run]:,} of them a second time)" if LEDGER["again"][run] else "")
+                     for run, k, fix in runs]
+            since.append(f"{LEDGER['corrected_records']:,} have been corrected. Each correction is a new version, made by "
+                         f"DeepFind's {src} mapper in a later run, which passed the same checks: " + ", then ".join(parts)
+                         + "; each earlier version stays at its own address.")
     if LEDGER["known"]:
         s = (f"Reviews since have found a problem in {LEDGER['known']:,} of the {n:,}. Each one's page says so, and every "
              "one is listed, with what a reader may get wrong, in known-problems.json.")
@@ -419,14 +434,26 @@ def verdicts(records: list) -> str:
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
                     f"{about['counts_against_claim']['yes']:,} of them counting against their claim. How these were chosen "
                     f"from those, with the number left after each step: {steps}")
-            for run, n in sorted(LEDGER["corrected"].items()):
-                fix = LEDGER["about"].get(run) or {}
-                if fix:
-                    out += (f". Since then {n:,} have been corrected, each to a new version made by DeepFind's "
-                            f"{next(iter(sources))} mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read "
-                            f"{fix['trials_read']:,} {unit} and made {fix['records']:,} records, "
-                            f"{fix['counts_against_claim']['yes']:,} of them counting against their claim) and passed the "
-                            "same checks; each earlier version stays at its own address")
+            fixes = [(run, n, LEDGER["about"].get(run) or {}) for run, n in sorted(LEDGER["corrected"].items())]
+            fixes = [x for x in fixes if x[2]]
+
+            def made(run, n, fix):
+                return (f"mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read {fix['trials_read']:,} {unit} "
+                        f"and made {fix['records']:,} records, {fix['counts_against_claim']['yes']:,} of them counting "
+                        "against their claim)")
+            if len(fixes) == 1:
+                run, n, fix = fixes[0]
+                out += (f". Since then {n:,} have been corrected, each to a new version made by DeepFind's "
+                        f"{next(iter(sources))} {made(run, n, fix)} and passed the same checks; each earlier version "
+                        "stays at its own address")
+            elif fixes:
+                # one record corrected twice is counted once (11 Dec 2026: the first versions 3)
+                out += (f". Since then {LEDGER['corrected_records']:,} have been corrected, each to a new version made by "
+                        f"DeepFind's {next(iter(sources))} mapper that passed the same checks: "
+                        + "; then ".join(f"{n:,} by {made(run, n, fix)}"
+                                         + (f", {LEDGER['again'][run]:,} of them a second time" if LEDGER["again"][run] else "")
+                                         for run, n, fix in fixes)
+                        + "; each earlier version stays at its own address")
             if LEDGER["known"]:
                 out += (f". Reviews since the issue found a problem in {LEDGER['known']:,} of the {len(records):,}, each listed "
                         "by class, with what a reader may get wrong, in `known-problems.json` "

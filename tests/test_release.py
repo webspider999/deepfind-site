@@ -581,3 +581,14 @@ def test_a126_notes_say_what_an_empty_list_means_and_what_a_confirmed_answer_bri
     assert listed["known_problems_note"] is None and "answer is `unclear`" in listed["answer_note"]
     page = (site / "r" / "DF000000012223.html").read_text(encoding="utf-8")
     assert "Once a version that says &quot;Unclear&quot;, with this reason, passes every check, the record gets version 2" in page
+
+
+def test_records_corrected_twice_are_counted_once(site):
+    # 11 Dec 2026: the first versions 3; "Since then 66 have been corrected ... Since then 18 have been corrected" counted
+    # seven records twice and said "since then" twice
+    t = (site / "llms.txt").read_text(encoding="utf-8")
+    assert t.count("Since then ") == 1
+    import json as _j, re as _re
+    lines = [_j.loads(x) for x in (STORE / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    fixed = {e["id"] for e in lines if e.get("event") == "corrected"}
+    assert f"Since then {len(fixed):,} have been corrected" in t
