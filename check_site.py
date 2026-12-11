@@ -1060,7 +1060,7 @@ def rule_tests(smod, records: list) -> dict:
                 if u:
                     errs.append(f"search: {w!r} counts attempts under other names that it should not")
                 continue
-            if not u or u["attempts"] != len({i for _, x in want for i in x}) \
+            if not u or not u.get("sentence") or u["attempts"] != len({i for _, x in want for i in x}) \
                     or [(x["name"], x["attempts_not_listed"]) for x in u["names"]] != [(names[m]["name"], len(x)) for m, x in want]:
                 errs.append(f"search: {w!r} does not count the attempts under the other names that hold it")
             elif html.escape(u["sentence"]) not in smod.page(d):

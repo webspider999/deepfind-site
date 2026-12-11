@@ -347,6 +347,12 @@ OUT = [
     # the holdings are laid out in parts now (L-10dec-4): the line that every record counts against its claim is gone
     ("S03", "L-page-29", lambda d: edit(d / "public" / "index.html", " Each was issued counting against the claim it tested.",
         ""), "build.verdicts"),
+    # A-122 (Day 13): a listed record's notes dropped from the copy programs may read past robots.txt; the count of the
+    # attempts under other names left out of the answer
+    ("T01", "L-day13-2", lambda d: edit(d / "public" / "r" / KNOWN_ONE / "with-notes.json", r'(?s)"known_problems": \[.*?\n \],',
+        '"known_problems": [],', regex=True), "does not give its known problems"),
+    ("T02", "L-day13-1", lambda d: edit(d / "api" / "search.py", '    if not oth:\n        return None\n',
+        '    return None\n'), "does not count the attempts under the other names"),
     ("S04", "L-check-20", lambda d: edit(d / "public" / "bulk" / "index.html", r'class="hash">[0-9a-f]',
         'class="hash">0', regex=True), "which is not the bulk file's SHA-256"),
     ("S05", "L-check-20", lambda d: (d / "public" / "robots.txt").write_text(
