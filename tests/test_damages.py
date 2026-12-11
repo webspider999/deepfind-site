@@ -353,6 +353,9 @@ OUT = [
         '"known_problems": [],', regex=True), "does not give its known problems"),
     ("T02", "L-day13-1", lambda d: edit(d / "api" / "search.py", '    if not oth:\n        return None\n',
         '    return None\n'), "does not count the attempts under the other names"),
+    # the sweep before the letters: a front door script that is not the committed files was approved as a marker
+    ("T03", "L-day13-5", lambda d: edit(d / "public" / "index.html", "<script>(function () { var t = document.getElementById('fdt');",
+        "<script>window.x = 1;(function () { var t = document.getElementById('fdt');"), "are not the committed files"),
     ("S04", "L-check-20", lambda d: edit(d / "public" / "bulk" / "index.html", r'class="hash">[0-9a-f]',
         'class="hash">0', regex=True), "which is not the bulk file's SHA-256"),
     ("S05", "L-check-20", lambda d: (d / "public" / "robots.txt").write_text(

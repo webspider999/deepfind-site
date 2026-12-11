@@ -2324,8 +2324,16 @@ def front_marked(t: str) -> str:
     if not m:
         return t + "\n<FRONT SCRIPT MISSING>"
     filled = m.group(1)
+    # A118-3: the script first makes the front door's markup from its template (frontdoor.MAKE), then is front.js
+    sys.path.insert(0, str(HERE))
+    try:
+        import frontdoor as _fd
+    finally:
+        sys.path.remove(str(HERE))
+    if not filled.startswith(_fd.MAKE):
+        return t.replace(m.group(1), "<FRONT SCRIPT CHANGED>")
     # the filled script is front.js with its five placeholders filled: take the fillings back out, in order
-    rest, pos, fills = js, 0, []
+    rest, pos, fills = js, len(_fd.MAKE), []
     for name in sorted(("FACTS", "GUIDE", "GUIDEIDS", "KELP", "CHIPS"), key=lambda n: js.index(f'["@@{n}@@"]')):
         k = rest.index(f'["@@{name}@@"]')
         head = rest[:k]
@@ -2349,8 +2357,16 @@ def front_marked(t: str) -> str:
     return t.replace(m.group(1), f"<front.js {h(js)}>{shown}\n")
 
 
+MARKERS = ("<FRONT SCRIPT CHANGED>", "<FRONT SCRIPT MISSING>", "<FRONT CSS MISSING>")
+
+
 def check_text(store: Path, out: Path) -> list[str]:
     now = site_text(store, out)
+    # a marker means the front door's script or styles could not be held to their files: never approved, never passed
+    # (b212a93: the template maker before front.js turned the script into "<FRONT SCRIPT CHANGED>", which was approved)
+    bad = [x for x in MARKERS if x in now]
+    if bad:
+        return [f"site text: {', '.join(bad)}: the front door's script or styles are not the committed files"]
     if not APPROVED.is_file():
         return ["site-text.txt is missing: write it with check_site.py --approve-text and review it"]
     was = APPROVED.read_text(encoding="utf-8")
@@ -2517,7 +2533,11 @@ def main() -> int:
     ap.add_argument("--approve-text", action="store_true", help="write site-text.txt from this build (after review)")
     a = ap.parse_args()
     if a.approve_text:
-        APPROVED.write_text(site_text(Path(a.records), Path(a.out)), encoding="utf-8")
+        text = site_text(Path(a.records), Path(a.out))
+        if any(x in text for x in MARKERS):
+            print("site-text.txt not written: the front door's script or styles are not the committed files")
+            return 1
+        APPROVED.write_text(text, encoding="utf-8")
         print("site-text.txt written: commit it with the change it approves")
         return 0
     errs = check(Path(a.records), Path(a.out)) + check_text(Path(a.records), Path(a.out)) + check_redirects(Path(a.out)) \
