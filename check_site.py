@@ -236,9 +236,16 @@ def check(store: Path, out: Path) -> list[str]:
         allowed |= {r["trials_read"], r["records"]}
     # the library's list is the records' own first lines (the record checks govern those), so it is left out here
     # and the guide's account of Hanchun Wang's study (guide.WHY), which speaks of the study's bank, not of DeepFind's records
-    texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>|<section id="(?:why|kinds|record|tiers)">.*?</section>', " ",
+    # and /about's plans (Day 13), held below to saying under their own heading that they are not built
+    texts = {f"/{f.relative_to(out)}": visible(re.sub(r'<ol class="hits">.*?</ol>|<section id="(?:why|kinds|record|tiers|plans)">.*?</section>', " ",
                                                       f.read_text(encoding="utf-8"), flags=re.S))
              for f in out.rglob("*.html") if not re.fullmatch(r"r/DF\d{12}(?:/v\d+)?\.html", str(f.relative_to(out)))}
+    if (out / "about.html").is_file():
+        ab = (out / "about.html").read_text(encoding="utf-8")
+        pl = re.findall(r'<section id="plans"><h2>([^<]*)</h2><p>([^<]*)</p>', ab)
+        if len(re.findall(r'<section id="plans"', ab)) != len(pl) or any(
+                "not built yet" not in h or "None of these is live yet" not in p for h, p in pl):
+            errs.append("/about.html: a plans section does not say, under its heading, that what it names is not built yet")
     # /where-to-publish is about other places: the kinds of result and the sources it names are what journals and preprint
     # servers take, not what DeepFind holds. Its sentences that speak of DeepFind are held like any page's (6 Dec 2026).
     if (out / "where-to-publish.html").is_file():
@@ -450,7 +457,7 @@ def check(store: Path, out: Path) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ the machine files (Day 10)
-SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/about")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
 
 
 def shown_meaning(r: dict, render) -> str:
@@ -1101,8 +1108,37 @@ def rule_tests(smod, records: list) -> dict:
                                         "hold every word typed")
         return errs
 
+    def t_empty():                      # Day 13 (15 Dec 2026): an empty answer says what the library holds, and where to go
+        errs = []
+        sys.path.insert(0, str(HERE))
+        try:
+            import build
+            held = build.holdings(records)
+        finally:
+            sys.path.remove(str(HERE))
+        tested = sorted((n for n in names if n["kind"] == "tested"), key=lambda n: (-len(n["ids"]), n["name"].casefold()))
+        want = [(n["name"], len(n["ids"])) for n in tested[:smod.MOST_SHOWN]]
+        for q in ("aspirin", "what was tried", "zzunread", names[0]["name"] + " zzunread"):
+            d = smod.answer_data(q)
+            w = d["ways_on"]
+            if d["listed"] or not w:
+                errs.append(f"search: {q!r} lists nothing but gives no way on")
+                continue
+            if w["library_holds"] != f"So far the library holds {held}." or w["records"] != len(records) \
+                    or held not in d["why_none"]:
+                errs.append(f"search: {q!r} does not say what the library holds as build.holdings() does")
+            if [(m["name"], m["attempts"]) for m in w["most_tested"]] != want:
+                errs.append(f"search: {q!r}'s names tested by the most attempts are not the {smod.MOST_SHOWN} the rule names")
+            for m in w["most_tested"]:
+                got = _ids(smod, m["name"]).get(((("tested"), m["name"]),))
+                if got is None or len(got) != m["attempts"]:
+                    errs.append(f"search: {m['name']!r} is offered with {m['attempts']} attempts, which its own answer does not list")
+        if smod.answer_data(names[0]["name"])["ways_on"] is not None:
+            errs.append("search: an answer that lists attempts gives the empty answer's way on")
+        return errs
+
     return {"names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
-            "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
+            "empty": t_empty, "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
             "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs}
 
 

@@ -11,6 +11,7 @@ byte for byte as stored, the plain text), and the pages around them:
   /r            the library: every issued record, newest number last
   /bulk         Download everything: every issued record in one file (JSON Lines), its SHA-256, and how to check, read
                 and credit it (request 56, in the design track's layout since 6 Dec 2026)
+  /about        why DeepFind exists, what it holds, how a record is made and checked, what is planned (Day 13)
   /where-to-publish  where to publish a failed attempt: journals and other places by field, each checked (request 47;
                 publish.py)
   /404.html     the page for any address that holds nothing
@@ -47,6 +48,7 @@ import guide  # noqa: E402
 import aipage  # noqa: E402
 import apilayout  # noqa: E402
 import frontdoor  # noqa: E402
+import about  # noqa: E402
 import importlib.util  # noqa: E402
 
 
@@ -147,8 +149,12 @@ main{overflow-wrap:anywhere}
 @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}}
 @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 """.strip()
-HOME_LEDE = ("DeepFind is a library of attempts that failed: what was tried, what happened, and where the source records it. "
-             "Each is a record with a permanent ID, a page a person can read, and the same record as data a model can read.")
+# Day 13 (15 Dec 2026): the first outside tester, an expert in trial transparency, could not tell what DeepFind is for or
+# who it is for ("A dataset of terminated trials listed on CT-gov?"): the first lines say both, and what a record adds
+HOME_LEDE = ("DeepFind is a library of attempts that failed, for researchers and the AI models that help them: before trying "
+             "something, check whether it has been tried and what happened. Each record says what was tried, what happened "
+             "and whether that counts against what it tested, quoting its source and linking to it. "
+             "Each has a permanent ID, a page a person can read, and the same record as data a model can read.")
 FOOTER = (f"<p>{render.SITE_LINE}</p>\n"
           '<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them freely, including for '
           "training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.</p>\n"
@@ -553,7 +559,7 @@ def build(store: Path, out: Path) -> dict:
     held = holdings(records)
     # the search's names: /names, its data, and the index the docs' examples run on (api/search.py, Day 11)
     names, attempts = search_index(records)
-    SEARCH.load(names, attempts)
+    SEARCH.load(names, attempts, held, n)
     names_files(out, names)
     # the store's known-problems.json, byte for byte, where a program reading records finds it (A-91: only on GitHub)
     if (store / "known-problems.json").is_file():
@@ -574,7 +580,10 @@ def build(store: Path, out: Path) -> dict:
     body = ('<h1 class="big">The library of failed attempts</h1>'
             f'<p class="lede">{esc(HOME_LEDE)}</p>'
             + SEARCH_FORM
-            + '<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>'
+            + '<p class="hint">Tested by the most attempts: ' + " · ".join(
+                f'<a href="/search?q={esc(quote(m["name"]))}">{esc(m["name"])}</a>' for m in SEARCH.most_tested()) + "</p>"
+            + '<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a> · '
+              f'<a href="/r">Browse all {n:,} records</a></p>'
             + f'<section class="facts"><h2>What it holds</h2>{blocks_html(holdings_blocks(records), "h3")}</section>'
             + '<ul class="doors">'
             f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
@@ -597,8 +606,11 @@ def build(store: Path, out: Path) -> dict:
     # /: the front door (Kelp, the ocean, the sheet) drawn over the plain home page, whose words stay in its HTML (D4)
     (out / "index.html").write_text(frontdoor.page(plain_home, guide.sheet(gparts),
                                                    guide.kelp_items(gparts, [k for k, _ in SEARCH.rules()]),
-                                                   [q for q in SEARCH_EXAMPLES if SEARCH.answer_data(q)["listed"]],
-                                                   [i for i, _, _ in gparts], front_facts(records)), encoding="utf-8")
+                                                   # Day 13: names a first search finds, not question forms (the
+                                                   # first outside tester's searches all came back empty)
+                                                   [m["name"] for m in SEARCH.most_tested()[:4]],
+                                                   [i for i, _, _ in gparts], front_facts(records),
+                                                   lede=HOME_LEDE.split(". ")[0] + "."), encoding="utf-8")
     if os.environ.get("DEEPFIND_LIGHT") != "1":               # Kelp's frames and their timings (the prototype's files),
         for d in ("s", "clips"):                              # 15 MB: the tests build hundreds of sites without them
             shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
@@ -632,6 +644,9 @@ def build(store: Path, out: Path) -> dict:
     (out / "withdrawn.html").write_text(shell(corrections.WD_TITLE, corrections.WD_DESC, corrections.withdrawn_body(gone),
                                               "/withdrawn", canonical=render.SITE + "/withdrawn", css=corrections.CSS),
                                         encoding="utf-8")
+    # /about: why DeepFind exists, what it holds, how a record is checked, what is planned (Day 13, about.py)
+    (out / "about.html").write_text(shell(about.TITLE, about.DESC, about.body(held, n, COVERAGE), "/about",
+                                          canonical=render.SITE + "/about", css=about.CSS), encoding="utf-8")
     # /where-to-publish: journals and other places that publish failed attempts, by field (request 47; publish.py)
     (out / "where-to-publish.html").write_text(shell(publish.TITLE, publish.DESC, publish.body(), "/where-to-publish",
                                                      canonical=render.SITE + "/where-to-publish", css=publish.CSS),
@@ -878,7 +893,7 @@ BULK_CSS = """
 """
 
 
-SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn")   # the site's own pages, first in the sitemap (check_site.py)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/about")   # the site's own pages, first in the sitemap (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
@@ -1234,7 +1249,8 @@ SEARCH_END = "# --- end of look and index ---"
 
 def search_block(store: Path) -> str:
     render.KNOWN = known_by_record(store)
-    names, attempts = search_index([r for _, r in load_records(store)])
+    records = [r for _, r in load_records(store)]
+    names, attempts = search_index(records)
     return "\n".join([SEARCH_START,
                       f"CSS = {json.dumps(render.CSS + chr(10) + EXTRA_CSS)}",
                       f"ICONS = {json.dumps(render.ICONS)}",
@@ -1246,6 +1262,8 @@ def search_block(store: Path) -> str:
                       f"CRAWLERS_OPEN = {crawlers_open()!r}",
                       f"ATTEMPTS = {dict(sorted(attempts.items()))!r}",
                       f"NAMES = {json.dumps(names, ensure_ascii=False)}",
+                      f"HELD = {json.dumps(holdings(records), ensure_ascii=False)}",
+                      f"LIBRARY = {len(records)}",
                       SEARCH_END])
 
 

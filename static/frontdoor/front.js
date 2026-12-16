@@ -342,9 +342,16 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     ['How to search', 'Name the drug, material, method or claim itself; every word that names it has to be on record.', function () { showGuide(guideIndex('search')); $('gbody').focus({ preventScroll: true }); }],
     ['Where to publish a failed attempt', 'Journals and other places, by field, that take this work.', function () { openPage('/where-to-publish'); }]];
   function doors(list) {
-    DOORS.forEach(function (d) {
-      var li = el('li', 'door'), b = el('button'), l = el('span'); b.type = 'button'; l.appendChild(el('span', 'c', d[0])); l.appendChild(el('span', 'o', d[1])); b.appendChild(l); b.addEventListener('click', d[2]); li.appendChild(b); list.appendChild(li);
-    });
+    function door(c, o, fn) { var li = el('li', 'door'), b = el('button'), l = el('span'); b.type = 'button'; l.appendChild(el('span', 'c', c)); l.appendChild(el('span', 'o', o)); b.appendChild(l); b.addEventListener('click', fn); li.appendChild(b); list.appendChild(li); }
+    // Day 13 (15 Dec 2026): the search's own way on first (rules() "empty"), the names of what attempts tested that the
+    // most attempts hold, so a first search that finds nothing shows at once what does find something
+    var w = lastData && lastData.ways_on;
+    if (w && w.most_tested && w.most_tested.length) {
+      list.appendChild(el('li', 'ghead', 'Tested by the most attempts'));
+      w.most_tested.forEach(function (m) { door(m.name, m.attempts + (m.attempts === 1 ? ' attempt' : ' attempts'), function () { $('q').value = m.name; fetchFor(m.name); }); });
+      list.appendChild(el('li', 'ghead', 'Other ways on'));
+    }
+    DOORS.forEach(function (d) { door(d[0], d[1], d[2]); });
   }
   function footNote() { return ''; }
   var lastData = null, asking = 0, RECQ = ['record', 'counts', 'known', 'cite', 'licence'];
