@@ -1026,7 +1026,7 @@ Read the whole record, not only its first line. `counts_against_claim` says whet
 
 Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record {ex}, {site}/r/{ex}". What a record takes from its source stays under the source's own terms, given in the record's `source.licence`.
 
-{search_section_md(site)}
+{search_section_md(site)}{mcp_section_md()}
 ## A record
 
 - [A record with its notes]({site}/r/{ex}/with-notes.json): `/r/<ID>/with-notes.json`. {WITH_NOTES}
@@ -1117,7 +1117,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             'search reads a question, and how to read, cite and reuse a record.</dd></div>'
             '<div><dt><a href="/schema/negative-result-record/0.1.json"><code>/schema/negative-result-record/0.1.json</code></a></dt>'
             "<dd>The format's JSON Schema, served at its own <code>$id</code>.</dd></div></dl>"
-            + search_section_html() +
+            + search_section_html() + mcp_section_html() +
             "<h2>Using the records</h2>"
             f"<p>{esc(COVERAGE)} {code(verdicts(records))}</p>"
             "<p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts "
@@ -1306,6 +1306,16 @@ def search_section_md(site: str) -> str:
             f"- [Every name the search reads]({site}/names.json): `/names.json` (and `/names.txt`, the same list in short); "
             "send a name exactly as written there. To find the names that hold a word, ask `/search.json?q=<word>`: its "
             "`names_with_these_words` lists them, and `under_other_names` counts their attempts\n")
+
+
+def mcp_section_md() -> str:
+    """llms.txt's part on the connector (api/mcp.py, Day 19): aipage.MCP's sentences as they are"""
+    return "\n## Connector (MCP)\n\n- [MCP server](https://deepfind.com/mcp): " + " ".join(aipage.MCP) + "\n"
+
+
+def mcp_section_html() -> str:
+    return ('<h2>Connector (MCP)</h2><dl class="rows"><div><dt><code>/mcp</code></dt><dd>'
+            + " ".join(esc(x) for x in aipage.MCP) + "</dd></div></dl>")
 
 
 def search_section_html() -> str:

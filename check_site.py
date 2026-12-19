@@ -431,7 +431,7 @@ def check(store: Path, out: Path) -> list[str]:
     # every link inside the site leads somewhere
     def exists(path: str) -> bool:
         path = path.split("#")[0].split("?")[0]
-        if path in ("/lookup", "/search", "/search.json"):
+        if path in ("/lookup", "/search", "/search.json", "/mcp"):      # answered by the functions (vercel.json)
             return True
         if path == "/":
             return (out / "index.html").is_file()
@@ -1534,7 +1534,7 @@ def check_machine_files(out: Path, stored: dict) -> list[str]:
 
     def exists(path: str) -> bool:
         path = path.split("#")[0].split("?")[0]
-        if path in ("/lookup", "/search", "/search.json"):      # the functions answer these (vercel.json)
+        if path in ("/lookup", "/search", "/search.json", "/mcp"):      # the functions answer these (vercel.json)
             return True
         if path == "/":
             return (out / "index.html").is_file()
@@ -1662,7 +1662,7 @@ def served(out: Path, url: str) -> bool:
     address the lookup answers."""
     path = url[len(SITE):] if url.startswith(SITE) else url
     path = (path or "/").split("#")[0].split("?")[0]
-    if path in ("/lookup", "/search", "/search.json", "/"):     # the lookup and the search answer these (vercel.json)
+    if path in ("/lookup", "/search", "/search.json", "/mcp", "/"):   # the lookup, the search and the connector (vercel.json)
         return path != "/" or (out / "index.html").is_file()
     p = out / path.lstrip("/")
     return (p.is_file() or (not p.suffix and p.with_suffix(".html").is_file()) or (p / "index.html").is_file()
@@ -2430,7 +2430,8 @@ VERSION_REDIRECTS = [{"source": "/r/:path+", "has": [{"type": "query", "key": k}
 REWRITES = [{"source": "/lookup", "destination": "/api/lookup"},
             {"source": "/r/:id+", "destination": "/api/lookup?missing=1&id=:id+"},
             {"source": "/search", "destination": "/api/search"},          # Day 11: the search (api/search.py)
-            {"source": "/search.json", "destination": "/api/search"}]
+            {"source": "/search.json", "destination": "/api/search"},
+            {"source": "/mcp", "destination": "/api/mcp"}]                # Day 19: the connector for AI apps (api/mcp.py)
 
 
 def redirect_pattern(source: str):
@@ -2498,7 +2499,7 @@ def check_redirects(out: Path) -> list[str]:
     if [r for r in json.loads(raw).get("redirects", []) if r.get("has")] != VERSION_REDIRECTS:
         errs.append("vercel.json: the redirects that send a version parameter on /r/ to the lookup are missing or changed")
     if json.loads(raw).get("rewrites") != REWRITES:
-        errs.append("vercel.json: its rewrites are not exactly the approved four, in order")
+        errs.append("vercel.json: its rewrites are not exactly the approved five, in order")
     for host in PORTAL_HOSTS:
         if host in raw:
             errs.append(f"vercel.json names {host}: the old portal is not part of this site, and nothing here leads to it")

@@ -12,7 +12,7 @@ It stops the build if the page gains a part it has no place for, or loses one it
 import html as _html
 import re
 
-SECTION_IDS = {"A record": "record", "Check an ID": "check", "Download everything": "download", "Search": "search",
+SECTION_IDS = {"A record": "record", "Check an ID": "check", "Download everything": "download", "Search": "search", "Connector (MCP)": "connector",
                "Using the records": "using"}
 
 

@@ -216,6 +216,10 @@
     {
       "source": "/search.json",
       "destination": "/api/search"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
     }
   ],
   "headers": [
@@ -290,6 +294,10 @@
       "excludeFiles": "{public,_records,_pydeps,negative-result-record,tests,static}/**"
     },
     "api/search.py": {
+      "maxDuration": 10,
+      "excludeFiles": "{public,_records,_pydeps,negative-result-record,tests,static}/**"
+    },
+    "api/mcp.py": {
       "maxDuration": 10,
       "excludeFiles": "{public,_records,_pydeps,negative-result-record,tests,static}/**"
     }

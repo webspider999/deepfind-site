@@ -2,12 +2,20 @@
 
 The design drew this page ahead of an MCP server, with dashed blanks for the server's address, its tools, a key and what
 DeepFind keeps. There is no server, so this release keeps only what works today (D6): the API, /llms.txt, /bulk and the
-lookup, with the search's data, and the rules for using what is found. No blank, no tool name, nothing about a server.
+lookup, with the search's data, and the rules for using what is found. Day 19 (19 Dec 2026): the MCP server exists
+(api/mcp.py, at /mcp), so the page adds it first, in the sentences of MCP below, which /api and /llms.txt print too.
 Every sentence under a heading is taken from /api or /llms.txt as build.py writes them (check_site.py fails on one that
 is not there); the heading, the lede and the section titles are the page's own.
 """
 import html
 
+# the connector (api/mcp.py): /api and /llms.txt print these sentences as they are (build.py), so this page may too
+MCP = ["DeepFind's MCP server, for AI apps and agents: add https://deepfind.com/mcp as a connector (in Claude, a custom "
+       "connector; in ChatGPT, an app; or any client that speaks MCP over HTTP). No key, no account; it only reads.",
+       "It has two tools: deepfind_search, which reads a question as DeepFind's search does (names as its records write "
+       "them), and deepfind_get_record, which gives one issued record with any known problem, how to read it and how to "
+       "cite it.",
+       "In an app that shows MCP Apps, each answer also comes as a card in DeepFind's own words, beside the AI's reply."]
 # the page's own sentences under its headings (check_site allows these and no other new one)
 OWN = ["What DeepFind is and every address a program uses, in short, for a language model to read first."]
 # sentences taken from /llms.txt, word for word (build.py writes them there; check_site holds them)
@@ -48,8 +56,11 @@ def body(ex: str, n: int, size: float, licence: str, known: str, coverage: str, 
     return ('<div class="ai"><h1 class="big">Add DeepFind to your AI</h1>'
             '<p class="lede">What an AI assistant or agent that can open web addresses can read on DeepFind, and how to use '
             'what it finds.</p>'
-            '<nav class="parts" aria-label="On this page"><a href="#today">What it can read</a>'
-            '<a href="#use">Using what it finds</a></nav>'
+            '<nav class="parts" aria-label="On this page"><a href="#connector">Add it as a connector</a>'
+            '<a href="#today">What it can read</a><a href="#use">Using what it finds</a></nav>'
+            '<section id="connector"><h2>Add it as a connector</h2><ul class="eps"><li><div class="ad"><code>'
+            'https://deepfind.com/mcp</code></div><div class="what">' + "".join(f"<p>{html.escape(x)}</p>" for x in MCP)
+            + '</div></li></ul></section>'
             f'<section id="today"><h2>What it can read</h2><ul class="eps">{lis}</ul></section>'
             f'<section id="use"><h2>Using what it finds</h2><ul class="plain">{use}</ul></section></div>')
 
