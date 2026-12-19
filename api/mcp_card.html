@@ -15,18 +15,18 @@ li.a{padding:10px 0;border-top:1px solid var(--line)}
 li.a:first-child{border-top:0}
 .s{margin:0}
 .m{margin:4px 0 0;font-size:13px;color:var(--mute)}
-.kp{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:600;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:1px 7px}
+.kp{margin:6px 0 0;font-size:13px;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:4px 8px}
 dl{margin:0;display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:7px 12px}
 dt{font-size:13px;color:var(--mute)}dd{margin:0}
 @media(max-width:480px){dl{grid-template-columns:1fr}dt{margin-top:4px}}
 .note{background:var(--warnbg);border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:14px}
 .note b{color:var(--warn)}
+.note ul{margin:4px 0 0;padding-left:18px;list-style:disc}
 .ans{font-weight:700}
 a{color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .foot{margin-top:12px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .foot p{margin:3px 0}
-.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.sugg span{border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:13px}
+.sugg{margin:6px 0 0;padding-left:18px;list-style:disc;font-size:14px}
 .wait{color:var(--mute)}
 </style></head>
 <body><div id="app"><p class="wait">Reading DeepFind…</p></div>
@@ -44,47 +44,41 @@ const sized = () => notify('ui/notifications/size-changed', {width: document.doc
 new ResizeObserver(sized).observe(document.body);
 
 const top = sub => `<p class="top"><b>DeepFind</b><span>${e(sub)}</span></p>`;
-const foot = d => `<div class="foot"><p>${e(d.kind === 'record' ? d.how_to_read_records : d.how_to_read)}</p><p>${e(d.licence || '')}</p></div>`;
+const foot = d => `<div class="foot"><p>${e(d.card_note || '')}</p></div>`;
 const a = (url, text) => `<a data-url="${e(url)}">${e(text)}</a>`;
 
 function searchView(d) {
-  let h = top('Has this been tried? · ' + d.question);
+  let h = top('Records listed for: ' + d.question);
   if (d.listed) {
     h += `<h1>${d.headlines.map(e).join(' ')}</h1><ul>` + d.attempts.map(x => `<li class="a">
       <p class="s">${e(x.summary)}</p>
       <p class="m">Tested: ${e(x.tested)}${x.conditions.length ? ' · Studied: ' + e(x.conditions.join(', ')) : ''} · ${a(x.url, x.id)}</p>
-      ${x.known_problem ? '<span class="kp">Known problem: open the record before relying on it</span>' : ''}</li>`).join('') + '</ul>';
+      ${(x.known_problems || []).map(k => `<p class="kp">Known problem with this record: ${e(k)}</p>`).join('')}</li>`).join('') + '</ul>';
     if (d.partial) h += `<p class="m">${e(d.partial)}</p>`;
   } else {
     h += `<h1>${e(d.why_none || 'No attempt is listed.')}</h1>`;
-    const names = (d.names_with_these_words || []).slice(0, 8).map(n => `${n.name} (${n.kind}, ${n.attempts})`)
-      .concat((d.did_you_mean || []).slice(0, 4).map(x => x.question || ''));
-    if (names.filter(Boolean).length) h += `<p class="m">Names DeepFind holds that you could ask for:</p><div class="sugg">${names.filter(Boolean).map(n => `<span>${e(n)}</span>`).join('')}</div>`;
+    h += `<p class="m">${e(d.what_deepfind_holds || '')} No attempt listed does not mean safe, effective or never tried.</p>`;
+    h += '<p class="m">Search again with the name of the treatment or the condition alone.</p>';
   }
   return h + foot(d);
 }
 
-// the format's transferability scopes, in words (SPEC: broad, setup_bound, sample_bound, unknown)
-const SCOPE = {broad: 'Not tied to one setup: expected to fail elsewhere too (the source\'s judgment, not DeepFind\'s).',
-  setup_bound: 'Tied to this setup: dose, model, protocol, equipment or software (the source\'s judgment).',
-  sample_bound: 'Tied to this sample, population or dataset (the source\'s judgment).',
-  unknown: 'The source does not say how far it applies: take it as holding for what was tested, as tested.'};
 function recordView(d) {
-  const r = d.record;
-  let h = top(`${r.id} · version ${r.version} · ${r.status}`);
-  h += `<h1>${e(r.summary)}</h1>`;
-  if (d.answer_note) h += `<p class="note"><b>Read first:</b> ${e(d.answer_note)}</p>`;
+  const r = d.record, src = r.source || {};
+  let h = top(`Record ${r.id} · version ${r.version} of the record${r.version === d.current_version ? ' (current)' : ''}`);
   const kp = (d.known_problems || []).map(p => `<li>${e(p.says)}</li>`).join('');
+  if (kp) h += `<div class="note"><b>Known problems with this record, read first:</b><ul>${kp}</ul></div>`;
+  if (d.answer_note) h += `<p class="note"><b>Answer note, read first:</b> ${e(d.answer_note)}</p>`;
   const rows = [
-    ['Claim tested', e(r.claim)],
-    ['Counts against it', `<span class="ans">${e(r.counts_against_claim)}</span>`],
+    ['Claim it tested', e(r.claim)],
+    ['Counts against that claim', `<span class="ans">${e(r.counts_against_claim)}</span>${d.answer_note ? ' (read the answer note above first)' : ''}`],
+    ['Summary line', e(r.summary)],
     ['Tested on', e(r.tested_on && r.tested_on.description)],
     ['Method', e(r.method && r.method.description)],
     ['Outcome', e(r.outcome && r.outcome.description)],
-    ['Holds for', e(!r.transferability ? '' : (SCOPE[r.transferability.scope] || r.transferability.scope) + (r.transferability.does_not_apply_when ? ' ' + r.transferability.does_not_apply_when : ''))],
-    ['Source', r.source ? `${e(r.source.name)} ${r.source.url ? a(r.source.url, r.source.record_id) : e(r.source.record_id)}` : ''],
-    ['Known problems', kp ? `<ul>${kp}</ul>` : 'None listed; that is not proof there is none.'],
-    ['Record', a(r.url, r.url)],
+    ['How far it holds', e(d.holds_for)],
+    ['Source', src.url ? `${e(src.name)} ${a(src.url, src.record_id)}` : e([src.name, src.record_id].filter(Boolean).join(' '))],
+    ['Cite', `${e(d.cite_this_version || d.credit || r.url)} · ${a(r.url, 'open the record')}`],
   ];
   h += '<dl>' + rows.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>';
   return h + foot(d);

@@ -1,0 +1,96 @@
+"""api/mcp.py, the connector for AI apps (Day 19, 19 Dec 2026), and the search wording it carries."""
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, ROOT / path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+MCP = load("mcp_fn", "api/mcp.py")
+SEARCH = load("search_fn", "api/search.py")
+
+
+def call(method, params=None, mid=1):
+    return MCP.rpc({"jsonrpc": "2.0", "id": mid, "method": method, "params": params or {}})
+
+
+def test_it_answers_the_handshake_lists_two_read_only_tools_and_serves_the_card():
+    st, r = call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}})
+    assert st == 200 and r["result"]["protocolVersion"] == "2025-06-18"
+    assert "CC BY 4.0" in r["result"]["instructions"] and "never shorten, renumber or invent" in r["result"]["instructions"]
+    tools = call("tools/list")[1]["result"]["tools"]
+    assert [t["name"] for t in tools] == ["deepfind_search", "deepfind_get_record"]
+    assert all(t["annotations"]["readOnlyHint"] and t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools)
+    card = call("resources/read", {"uri": MCP.UI_URI})[1]["result"]["contents"][0]
+    assert card["mimeType"] == "text/html;profile=mcp-app" and "ui/initialize" in card["text"]
+    assert MCP.rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) == (202, None)
+    assert call("nope")[1]["error"]["code"] == -32601
+
+
+def test_the_licence_line_names_all_three_conditions_of_cc_by():
+    # connector read 1 (19 Dec 2026): it named only credit
+    for words in ("share and adapt", "DeepFind ID and link", "link the licence", "say if they changed it",
+                  "commercial use included"):
+        assert words in MCP.LICENCE
+
+
+def test_a_search_lists_attempts_with_their_known_problems_spelled_out(monkeypatch):
+    name = next(n["name"] for n in SEARCH.NAMES if n["kind"] == "tested"
+                and any(SEARCH.ATTEMPTS[i]["known"] for i in n["ids"]))
+    kid = next(i for n in SEARCH.NAMES if n["name"] == name for i in n["ids"] if SEARCH.ATTEMPTS[i]["known"])
+    monkeypatch.setattr(MCP, "_known", {kid: ["A made-up problem the record has."]})
+    r = call("tools/call", {"name": "deepfind_search", "arguments": {"names": name}})[1]["result"]
+    assert not r.get("isError") and r["structuredContent"]["listed"]
+    assert "Known problem with this record: A made-up problem the record has." in r["content"][0]["text"]
+
+
+def test_nothing_listed_says_it_is_not_safe_or_untried_and_suggestions_are_names_not_results():
+    r = call("tools/call", {"name": "deepfind_search", "arguments": {"names": "zzqx unheard of words"}})[1]["result"]
+    assert not r["structuredContent"]["listed"]
+    t = r["content"][0]["text"]
+    assert "does not mean the treatment is safe, works, or was never tried" in t
+
+
+def test_a_record_gives_the_ai_every_field_the_card_shows(monkeypatch):
+    # connector read 1: the card showed the method, outcome, how far it holds and the source; the AI's text did not
+    rec = json.loads((ROOT / "negative-result-record" / "examples" / "stopped-trial.json").read_text())
+    d = {"record": rec, "known_problems": [{"says": "A made-up known problem."}], "answer_note": None,
+         "current_version": rec["version"], "versions": [], "cite_this_version": f"DeepFind record {rec['id']}, version 1"}
+    monkeypatch.setattr(MCP, "get_record", lambda rid: d)
+    r = call("tools/call", {"name": "deepfind_get_record", "arguments": {"id": rec["id"]}})[1]["result"]
+    t = r["content"][0]["text"]
+    for label in ("Claim it tested:", "Counts against that claim:", "Tested on:", "Method:", "Outcome:", "How far it holds:",
+                  "Source:", "Cite:", "Known problem with this record (read before relying on it): A made-up known problem."):
+        assert label in t
+    assert t.index("Known problem") < t.index("Summary line:")
+
+
+def test_a_bad_id_is_a_tool_error_not_a_crash():
+    r = call("tools/call", {"name": "deepfind_get_record", "arguments": {"id": "nonsense"}})[1]["result"]
+    assert r["isError"] and "DF and 12 digits" in r["content"][0]["text"]
+
+
+def test_a_headline_says_when_the_name_was_part_of_a_combination():
+    # L-day19-3: "3 attempts tested Sorafenib" headed three combinations, one with sorafenib as a fixed backbone
+    for n in SEARCH.NAMES:
+        if n["kind"] != "tested":
+            continue
+        h = SEARCH.headline((SEARCH.NAMES.index(n),), set(n["ids"]))
+        heads = [SEARCH.key(SEARCH.ATTEMPTS[i]["tested"]) for i in n["ids"]]
+        if all(SEARCH.key(n["name"]) == k for k in heads):
+            assert "combination" not in h, (n["name"], h)
+
+
+def test_nothing_listed_offers_no_names_that_read_as_results():
+    # connector read 2 (19 Dec 2026): "Ketamine Hcl 100Mg/Ml Inj: tested in 1 attempt" was read as "ketamine was tried"
+    r = call("tools/call", {"name": "deepfind_search", "arguments": {"names": "is ketamine safe"}})[1]["result"]
+    sc, t = r["structuredContent"], r["content"][0]["text"]
+    assert not sc["listed"] and not sc["names_with_these_words"] and not sc["did_you_mean"] and not sc["pairs"]
+    assert "attempt" not in t.split("\n")[0].replace("whether it was tried", "") and "Search again" in t

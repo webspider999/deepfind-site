@@ -209,10 +209,18 @@ def set_ledger(store: Path) -> None:
     lines = [json.loads(x) for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     # the runs that issued IDs (version 1), and the corrections since, by run (round 5, 6 Dec 2026: the first version 2s)
     LEDGER["runs"] = {e.get("run") for e in lines if e.get("version", 1) == 1}
+    # each issue, in the order its first ID was issued, with how many it issued and the day (Day 19, L-day19-1: the
+    # text on how records were chosen was written for one issue, and dropped out at the second)
+    first = [e for e in lines if e.get("version", 1) == 1]
+    LEDGER["issues"] = sorted(LEDGER["runs"], key=lambda r: min(e["number"] for e in first if e.get("run") == r))
+    LEDGER["issued_in"] = collections.Counter(e.get("run") for e in first)
+    LEDGER["issued_on"] = {r: min(e["date"] for e in first if e.get("run") == r) for r in LEDGER["runs"]}
     LEDGER["corrected"] = collections.Counter(e.get("run") for e in lines if e.get("event") == "corrected")
     # the first versions 3 (11 Dec 2026): how many records were corrected in all, and in each run how many a second time
     fixes = [e for e in lines if e.get("event") == "corrected"]
     LEDGER["corrected_records"] = len({e["id"] for e in fixes})
+    LEDGER["corrected_ids"] = {e["id"] for e in fixes}
+    LEDGER["issue_of"] = {e["id"]: e.get("run") for e in lines if e.get("version", 1) == 1}
     LEDGER["again"] = collections.Counter(e.get("run") for e in fixes if e.get("version", 2) > 2)
     p = store / "ledger" / "runs.json"
     LEDGER["about"] = {r["run"]: r for r in json.loads(p.read_text(encoding="utf-8"))["runs"]} if p.is_file() else {}
@@ -333,8 +341,9 @@ def holdings_blocks(records: list) -> list:
     out = [("p", f"So far it holds {held}." + (" Each was issued counting against the claim it tested."
                                                 if set(c) == {"yes"} else ""))]
     runs = LEDGER["runs"]
-    about = LEDGER["about"].get(next(iter(runs))) if len(runs) == 1 else None
-    if about and about.get("selection") and set(c) == {"yes"}:
+    issues = LEDGER.get("issues") or []
+
+    def chosen_steps(about: dict) -> list:
         src = about.get("source") or records[0]["source"]["name"]
         unit = "trials" if src == "ClinicalTrials.gov" else "entries"
         mapper = about["mapper"].rsplit(" ", 1)[-1]
@@ -346,8 +355,18 @@ def holdings_blocks(records: list) -> list:
                 continue
             text = text[0].upper() + text[1:]
             steps.append((s["records"], text))
-        out += [("h", f"How the {n:,} were chosen"), ("steps", steps),
+        return steps
+    about = LEDGER["about"].get(next(iter(runs))) if len(runs) == 1 else None
+    if about and about.get("selection") and set(c) == {"yes"}:
+        out += [("h", f"How the {n:,} were chosen"), ("steps", chosen_steps(about)),
                 ("p", f"Those {n:,} were issued, each with a permanent ID.")]
+    elif len(issues) > 1 and set(c) == {"yes"} and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues):
+        # one part per issue, in order (Day 19, L-day19-1)
+        for k, run in enumerate(issues):
+            m = LEDGER["issued_in"][run]
+            out += [("h", f"How the {ORDINAL[k]} {m:,} were chosen ({day(LEDGER['issued_on'][run])})"),
+                    ("steps", chosen_steps(LEDGER["about"][run])),
+                    ("p", f"Those {m:,} were issued, each with a permanent ID.")]
     since = []
     runs = [(run, k, LEDGER["about"].get(run) or {}) for run, k in sorted(LEDGER["corrected"].items())]
     runs = [x for x in runs if x[2]]
@@ -403,6 +422,60 @@ def blocks_html(blocks: list, h: str = "h2") -> str:
     return "".join(out)
 
 
+def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
+    """verdicts()' part on the corrections and known problems since the records were issued"""
+    out = ""
+    fixes = [(run, n, LEDGER["about"].get(run) or {}) for run, n in sorted(LEDGER["corrected"].items())]
+    fixes = [x for x in fixes if x[2]]
+
+    def made(run, n, fix):
+        return (f"mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read {fix['trials_read']:,} {unit} "
+                f"and made {fix['records']:,} records, {fix['counts_against_claim']['yes']:,} of them counting "
+                "against their claim)")
+    issues = LEDGER.get("issues") or []
+    fixed_ids = {e for e in LEDGER.get("corrected_ids", ())}
+    def lead(k: int) -> str:
+        if len(issues) > 1 and fixed_ids and all(LEDGER["issue_of"].get(i) == issues[0] for i in fixed_ids):
+            return f". Of the first issue's records, {k:,} have since been corrected"   # the first issue's alone (Day 19)
+        return f". Since then {k:,} have been corrected"
+    if len(fixes) == 1:
+        run, n, fix = fixes[0]
+        out += (f"{lead(n)}, each to a new version made by DeepFind's "
+                f"{next(iter(sources))} {made(run, n, fix)} and passed the same checks; each earlier version "
+                "stays at its own address")
+    elif fixes:
+        # one record corrected twice is counted once (11 Dec 2026: the first versions 3)
+        out += (f"{lead(LEDGER['corrected_records'])}, each to a new version made by "
+                f"DeepFind's {next(iter(sources))} mapper that passed the same checks: "
+                + "; then ".join(f"{n:,} by {made(run, n, fix)}"
+                                 + (f", {LEDGER['again'][run]:,} of them a second time" if LEDGER["again"][run] else "")
+                                 for run, n, fix in fixes)
+                + "; each earlier version stays at its own address")
+    if LEDGER["known"]:
+        out += (f". Reviews since {which} found a problem in {LEDGER['known']:,} of the {n_records:,}, each listed "
+                "by class, with what a reader may get wrong, in `known-problems.json` "
+                "(https://deepfind.com/known-problems.json, and in the record store); each one's page, text and "
+                "description say so, and its JSON does not, so a program reading records should read that file "
+                "too, or read each record at /r/<ID>/with-notes.json, which carries them")
+        if LEDGER["unclear"]:
+            # each class gives its own reason (A-96 on the record pages; A114-2: the outside-evidence reason was
+            # given here for every class), and "is" where the class settles it, as the record's page says
+            u, s = LEDGER["unclear"], LEDGER.get("settled", 0)
+            verb = ("is" if s == u else "may be" if not s else "is or may be")
+            out += (f"; for {u:,} of them the answer {verb} `unclear`, not the `yes` they carry, for the reason "
+                    "their class gives" + (f": it is for {s:,} and may be for {u - s:,}" if 0 < s < u else ""))
+    return out
+
+
+ORDINAL = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth")
+
+
+def day(iso: str) -> str:
+    """"19 December 2026" from "2026-12-19" """
+    y, m, d = iso[:10].split("-")
+    return f"{int(d)} {('January February March April May June July August September October November December').split()[int(m) - 1]} {y}"
+
+
 def verdicts(records: list) -> str:
     """What the issued records say about their claims, from the records alone (second blind read, 5 Dec 2026: nothing said
     all 240 count against their claim, so a model could take the file for a cross-section of stopped trials)."""
@@ -418,7 +491,27 @@ def verdicts(records: list) -> str:
     mappers = {m.group(1) for r in records
                for m in [re.search(r"DeepFind .+? mapper ([0-9][0-9.]*[0-9])", r["source"].get("changes") or "")] if m}
     sources = {r["source"]["name"] for r in records}
-    if len(runs) == 1 and len(sources) == 1 and (len(mappers) == 1 or (LEDGER["about"].get(next(iter(runs))) or {}).get("mapper")):
+    issues = LEDGER.get("issues") or []
+    multi = (len(issues) > 1 and len(sources) == 1 and set(c) == {"yes"}
+             and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues))
+    if multi:
+        about = LEDGER["about"][issues[0]]
+        unit = "trials" if next(iter(sources)) == "ClinicalTrials.gov" else "entries"
+        parts = []
+        for k, run in enumerate(issues):
+            a = LEDGER["about"][run]
+            shown = a["selection"][1:]
+            steps = "; ".join(f"{re.sub(r'^then ', '', x['step']) if i == 0 else x['step']}, {x['records']:,}"
+                              for i, x in enumerate(shown))
+            parts.append(f"the {ORDINAL[k]} issued {LEDGER['issued_in'][run]:,} on {day(LEDGER['issued_on'][run])}, "
+                         f"from a run of mapper {a['mapper'].rsplit(' ', 1)[-1]}, which read {a['trials_read']:,} {unit} and "
+                         f"made {a['records']:,} records, {a['counts_against_claim']['yes']:,} of them counting against "
+                         f"their claim; how these were chosen from those, with the number left after each step: {steps}")
+        out += (f" They come from {len(issues)} issues, each from one run of DeepFind's {next(iter(sources))} mapper: "
+                + ". Then ".join(parts))
+        out += since_issued(sources, unit, "each issue", len(records))
+        chosen = True
+    elif len(runs) == 1 and len(sources) == 1 and (len(mappers) == 1 or (LEDGER["about"].get(next(iter(runs))) or {}).get("mapper")):
         about = LEDGER["about"].get(next(iter(runs)))
         if about and about.get("mapper"):            # the issuing run's mapper; corrections name theirs below (round 5)
             mappers = {about["mapper"].rsplit(" ", 1)[-1]}
@@ -434,39 +527,7 @@ def verdicts(records: list) -> str:
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
                     f"{about['counts_against_claim']['yes']:,} of them counting against their claim. How these were chosen "
                     f"from those, with the number left after each step: {steps}")
-            fixes = [(run, n, LEDGER["about"].get(run) or {}) for run, n in sorted(LEDGER["corrected"].items())]
-            fixes = [x for x in fixes if x[2]]
-
-            def made(run, n, fix):
-                return (f"mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read {fix['trials_read']:,} {unit} "
-                        f"and made {fix['records']:,} records, {fix['counts_against_claim']['yes']:,} of them counting "
-                        "against their claim)")
-            if len(fixes) == 1:
-                run, n, fix = fixes[0]
-                out += (f". Since then {n:,} have been corrected, each to a new version made by DeepFind's "
-                        f"{next(iter(sources))} {made(run, n, fix)} and passed the same checks; each earlier version "
-                        "stays at its own address")
-            elif fixes:
-                # one record corrected twice is counted once (11 Dec 2026: the first versions 3)
-                out += (f". Since then {LEDGER['corrected_records']:,} have been corrected, each to a new version made by "
-                        f"DeepFind's {next(iter(sources))} mapper that passed the same checks: "
-                        + "; then ".join(f"{n:,} by {made(run, n, fix)}"
-                                         + (f", {LEDGER['again'][run]:,} of them a second time" if LEDGER["again"][run] else "")
-                                         for run, n, fix in fixes)
-                        + "; each earlier version stays at its own address")
-            if LEDGER["known"]:
-                out += (f". Reviews since the issue found a problem in {LEDGER['known']:,} of the {len(records):,}, each listed "
-                        "by class, with what a reader may get wrong, in `known-problems.json` "
-                        "(https://deepfind.com/known-problems.json, and in the record store); each one's page, text and "
-                        "description say so, and its JSON does not, so a program reading records should read that file "
-                        "too, or read each record at /r/<ID>/with-notes.json, which carries them")
-                if LEDGER["unclear"]:
-                    # each class gives its own reason (A-96 on the record pages; A114-2: the outside-evidence reason was
-                    # given here for every class), and "is" where the class settles it, as the record's page says
-                    u, s = LEDGER["unclear"], LEDGER.get("settled", 0)
-                    verb = ("is" if s == u else "may be" if not s else "is or may be")
-                    out += (f"; for {u:,} of them the answer {verb} `unclear`, not the `yes` they carry, for the reason "
-                            "their class gives" + (f": it is for {s:,} and may be for {u - s:,}" if 0 < s < u else ""))
+            out += since_issued(sources, unit, "the issue", len(records))
         elif about and set(c) == {"yes"}:             # the run's own figures (the store's ledger/runs.json; A-86)
             out += (f" They come from one run of DeepFind's {next(iter(sources))} mapper ({next(iter(mappers))}), which read "
                     f"{about['trials_read']:,} {unit} and made {about['records']:,} records, "
@@ -1284,7 +1345,7 @@ def names_files(out: Path, names: list) -> None:
 
 # every example's attempts carry no known problem: an example is a claim about the records it lands on (A-118: the pair
 # "sorafenib in patients with hepatocellular carcinoma" listed DF000000010671, a known fixed-dose backbone; L-release-29)
-SEARCH_EXAMPLES = ("has ancrod been tried", "ancrod in patients with stroke", "viral pneumonia", "HCC after sorafenib")
+SEARCH_EXAMPLES = ("has ancrod been tried", "ancrod in patients with stroke", "knee osteoarthritis", "HCC after sorafenib")
 
 
 def search_examples() -> list[tuple[str, str]]:

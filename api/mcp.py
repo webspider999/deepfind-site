@@ -31,21 +31,29 @@ UI_MIME = "text/html;profile=mcp-app"
 ID = re.compile(r"(?i)^\s*(df\d{12})\s*$")
 MAX_BODY = 64_000
 
-# The licence, as each record states it (record_licence CC-BY-4.0) and the site's footer says it
-LICENCE = ("Records are CC BY 4.0: free for anyone to use, commercial use included, on one condition: credit each record "
-           "by its DeepFind ID and link (https://deepfind.com/r/<ID>). Content taken from a source stays under that "
-           "source's terms.")
-READING = ("Each record reports one attempt: what was tried and what happened. Whether it counts against its claim is about "
-           "that attempt alone, not a verdict on the claim; one failed attempt does not settle a question. A record holds "
-           "for what was tested, as tested (its claim and tested_on), nothing wider. Read the whole record, and any known "
-           "problem or answer note, before its first line. Cite an ID exactly as it is; never shorten, renumber or invent "
-           "one. No record listed does not mean it was never tried: DeepFind holds only what it has issued so far.")
-INSTRUCTIONS = ("DeepFind is a library of failed attempts. Before you try or recommend something, ask deepfind_search "
-                "whether it has been tried. The search reads names, not meaning: put the name of what was tried, as a "
-                "trial registry would write it, optionally with one condition (\"sorafenib\", \"metformin\", "
-                "\"bevacizumab metastatic breast cancer\"), and follow the names it suggests when it lists nothing. Open "
-                "a record with deepfind_get_record before you rely on it. " + READING + " " + LICENCE)
-
+# The licence, as each record states it (record_licence CC-BY-4.0): all three of CC BY's conditions (connector read 1)
+LICENCE = ("Records are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): anyone may share and adapt them, "
+           "commercial use included, provided they credit each record by its DeepFind ID and link "
+           "(https://deepfind.com/r/<ID>), link the licence and say if they changed it. Sharing a record without that "
+           "credit breaks the licence. Content taken from a source stays under that source's terms.")
+WHAT = ("So far DeepFind's records are clinical trials registered on ClinicalTrials.gov that were stopped or ended early, "
+        "each with the reason the registry gives.")
+READING = ("A record reports one attempt: what was tried, on what, and what happened. Whether it counts against the claim "
+           "it tested is about that attempt alone, not a verdict on the treatment; one attempt does not settle a "
+           "question, and a trial stopped early has not by that shown that a treatment fails: read why it stopped. A "
+           "record holds for what was tested, as tested, nothing wider. Before relying on a record, read all of it, "
+           "including any known problem or answer note, not only its first line. Cite an ID exactly as written; never "
+           "shorten, renumber or invent one. When no attempt is listed, that does not mean the treatment is safe, works, "
+           "or was never tried: DeepFind holds only what it has issued so far.")
+CARD_NOTE = ("One record is one attempt, not a verdict on the treatment. Records are CC BY 4.0: credit each by its DeepFind "
+             "ID and link when you share it, link the licence and say if you changed it.")
+INSTRUCTIONS = ("DeepFind is a library of failed attempts. " + WHAT + " Before you try or recommend a treatment, call "
+                "deepfind_search with its name as a trial registry would write it, a condition's name, or one of each "
+                "(\"sorafenib\", \"knee osteoarthritis\", \"bevacizumab metastatic breast cancer\"). The search reads "
+                "names, not sentences: other words stop it listing anything. Say an attempt exists only when a "
+                "search lists it with its ID, and open it with deepfind_get_record before you rely on it. "
+                + READING + " " + LICENCE)
+SITE_WORDS = (("Every name is at /names.", "Every name is at https://deepfind.com/names."),)
 _search = None
 
 
@@ -62,30 +70,57 @@ def search():
 UI_META = {"ui": {"resourceUri": UI_URI}}
 TOOLS = [
     {"name": "deepfind_search",
-     "title": "Has this been tried?",
-     "description": ("Search DeepFind's issued records of failed attempts before you try something. The question is read "
-                     "as DeepFind's own search reads it: names only, as its records write them: what an attempt tested, "
-                     "what that was added to, given with or compared with, and the conditions its trial studied. Give one "
-                     "name, or one name and one condition (\"sorafenib\", \"bevacizumab metastatic breast cancer\"). Other "
-                     "words stop it listing anything; it then says which words it did not read and suggests names it "
-                     "holds. Each attempt listed says what it tested and whether it has a known problem; open it with "
-                     "deepfind_get_record before relying on it. No attempt listed does not mean never tried."),
-     "inputSchema": {"type": "object", "properties": {"question": {"type": "string", "maxLength": 300,
-                     "description": "A name of what was tried, optionally with one condition"}},
-                     "required": ["question"], "additionalProperties": False},
+     "title": "Look up DeepFind records by name",
+     "description": ("Look up DeepFind's issued records of failed attempts by the name of a treatment, before you try or "
+                     "recommend it. " + WHAT + " Give the name of a treatment as a trial registry writes it, the name of a "
+                     "condition, or one of each (\"sorafenib\", \"knee osteoarthritis\", \"bevacizumab metastatic breast "
+                     "cancer\"). The search reads names, not sentences: other words stop it listing anything, and it then "
+                     "says which words it did not read. "
+                     "Each attempt listed says what it tested, whether the name was all of it or part of a combination, "
+                     "and any known problem with its record. No attempt listed does not mean safe, effective or never "
+                     "tried."),
+     "inputSchema": {"type": "object", "properties": {"names": {"type": "string", "maxLength": 300,
+                     "description": "The name of a treatment, of a condition, or one of each"}},
+                     "required": ["names"], "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
      "_meta": UI_META},
     {"name": "deepfind_get_record",
      "title": "Read one DeepFind record",
-     "description": ("One issued DeepFind record in full (Negative Result Record 0.1), with any known problem found since "
-                     "it was issued and what its answer may then be, how to read it, its versions and how to cite it. "
-                     "When answer_note is set, read it before counts_against_claim."),
+     "description": ("One issued DeepFind record in full: what was tested, on what, how, what happened, whether it counts "
+                     "against the claim it tested, how far it holds, its source, any known problem found since it was "
+                     "issued and what its answer may then be, its versions and how to cite it. Read an answer note, when "
+                     "there is one, before the answer."),
      "inputSchema": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[Dd][Ff][0-9]{12}$",
-                     "description": "A DeepFind ID: DF and 12 digits, e.g. DF000000006209"}},
+                     "description": "A DeepFind ID from a search: DF and 12 digits"}},
                      "required": ["id"], "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
      "_meta": UI_META},
 ]
+
+_known = None
+
+
+def known() -> dict:
+    """{ID: [what each known problem says]} from the site's known-problems.json (connector read 1: the search's flag
+    said a record had a problem, not which)"""
+    global _known
+    if _known is None:
+        try:
+            with urllib.request.urlopen(f"{SITE}/known-problems.json", timeout=6) as f:
+                kp = json.loads(f.read().decode("utf-8"))
+            _known = {}
+            for c in kp["classes"].values():
+                for i in c["ids"]:
+                    _known.setdefault(i, []).append(c["says"])
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
+            return {}
+    return _known
+
+
+def site_words(t):
+    for a, b in SITE_WORDS:
+        t = t.replace(a, b) if isinstance(t, str) else t
+    return t
 
 
 def text_of_search(d: dict) -> str:
@@ -93,32 +128,53 @@ def text_of_search(d: dict) -> str:
     if d["listed"]:
         out += d["headlines"]
         for a in d["attempts"]:
-            kp = " Known problem: open the record before relying on it." if a["known_problem"] else ""
-            out.append(f"- {a['id']} ({a['url']}): tested {a['tested']}; studied {', '.join(a['conditions']) or 'no condition listed'}."
-                       f" {a['summary']}{kp}")
+            out.append(f"- {a['id']} ({a['url']}): tested {a['tested']}; studied "
+                       f"{', '.join(a['conditions']) or 'no condition listed'}. {a['summary']}")
+            for k in a.get("known_problems") or []:
+                out.append(f"  Known problem with this record: {k}")
         if d.get("partial"):
-            out.append(d["partial"])
+            out.append(site_words(d["partial"]))
     else:
         out.append(d["why_none"] or "No attempt is listed.")
-        sugg = [n["name"] + " (" + n["kind"] + ")" for n in d.get("names_with_these_words") or []][:8]
-        sugg += [x.get("question", "") for x in d.get("did_you_mean") or []][:4]
-        if sugg:
-            out.append("Names DeepFind holds that you could ask for: " + "; ".join(s for s in sugg if s) + ".")
+        out.append("Search again with the name of the treatment or the condition alone, as a trial registry writes it.")
     out += [READING, LICENCE]
     return "\n".join(out)
 
 
+SCOPE = {"broad": "Not tied to one setup: expected to fail elsewhere too (the source's judgment, not DeepFind's).",
+         "setup_bound": "Tied to this setup: dose, model, protocol, equipment or software (the source's judgment).",
+         "sample_bound": "Tied to this sample, population or dataset (the source's judgment).",
+         "unknown": "The source does not say how far it applies: take it as holding for what was tested, as tested."}
+
+
+def holds_for(r: dict) -> str:
+    t = r.get("transferability") or {}
+    return (SCOPE.get(t.get("scope"), t.get("scope") or "") + (" " + t["does_not_apply_when"] if t.get("does_not_apply_when")
+                                                                 else "")).strip()
+
+
 def text_of_record(d: dict) -> str:
     r = d["record"]
-    out = [f"{r['id']} ({r['url']}), version {r['version']}, {r['status']}.", "Summary: " + r["summary"],
-           "Claim tested: " + r["claim"]]
+    src = r.get("source") or {}
+    out = [f"DeepFind record {r['id']} ({r['url']}), version {r['version']} of the record"
+           + (" (the current one)" if r["version"] == d.get("current_version") else "") + f"; record status: {r['status']}" + (" (not withdrawn)." if r["status"] == "active" else ".")]
+    for k in d.get("known_problems") or []:
+        out.append("Known problem with this record (read before relying on it): " + k["says"])
     if d.get("answer_note"):
-        out.append("Answer note (read before counts_against_claim): " + d["answer_note"])
-    out.append("Counts against its claim: " + r["counts_against_claim"])
-    out.append("Tested on: " + r["tested_on"]["description"])
-    for p in d.get("known_problems") or []:
-        out.append("Known problem: " + p["says"])
-    out += [READING, LICENCE, "Cite: " + json.dumps(d.get("cite_this_version"), ensure_ascii=False)]
+        out.append("Answer note (read before the answer): " + d["answer_note"])
+    out += ["Summary line: " + r["summary"], "Claim it tested: " + r["claim"],
+            "Counts against that claim: " + r["counts_against_claim"]
+            + (" (the answer note above says this may be other than it reads; read it first)" if d.get("answer_note") else ""),
+            "Tested on: " + (r.get("tested_on") or {}).get("description", ""),
+            "Method: " + (r.get("method") or {}).get("description", ""),
+            "Outcome: " + (r.get("outcome") or {}).get("description", ""),
+            "How far it holds: " + holds_for(r),
+            "Source: " + " ".join(x for x in (src.get("name"), src.get("record_id"), src.get("url")) if x)]
+    vs = d.get("versions") or []
+    if len(vs) > 1:
+        out.append("Versions: " + "; ".join(f"version {v['version']} ({v['date']}){', current' if v.get('current') else ''}: "
+                                            f"{v['this_version']}" for v in vs))
+    out += ["Cite: " + (d.get("cite_this_version") or d.get("credit") or r["url"]), READING, LICENCE]
     return "\n".join(out)
 
 
@@ -152,15 +208,23 @@ def get_record(rid: str) -> dict:
 def call_tool(name: str, args: dict) -> dict:
     try:
         if name == "deepfind_search":
-            q = args.get("question")
+            q = args.get("names", args.get("question"))
             if not isinstance(q, str) or not q.strip():
-                raise ToolError("Give a question: a name of what was tried, optionally with one condition.")
+                raise ToolError("Give the name of a treatment, of a condition, or one of each.")
             d = search().answer_data(q[:300])
-            sc = {"kind": "search", **d, "how_to_read": READING, "licence": LICENCE}
+            kp = known() if any(a["known_problem"] for a in d["attempts"]) else {}
+            for a in d["attempts"]:
+                a["known_problems"] = kp.get(a["id"], []) if a["known_problem"] else []
+            d["partial"] = site_words(d.get("partial"))
+            for k in ("names_with_these_words", "did_you_mean", "pairs", "under_other_names"):
+                d[k] = [] if k != "under_other_names" else None    # names offered without their attempts read as results
+            sc = {"kind": "search", **d, "what_deepfind_holds": WHAT, "how_to_read": READING, "card_note": CARD_NOTE,
+                  "licence": LICENCE}
             return {"content": [{"type": "text", "text": text_of_search(d)}], "structuredContent": sc}
         if name == "deepfind_get_record":
             d = get_record(args.get("id", ""))
-            sc = {"kind": "record", **d, "how_to_read_records": READING, "licence": LICENCE}
+            sc = {"kind": "record", **d, "holds_for": holds_for(d["record"]), "how_to_read_records": READING,
+                  "card_note": CARD_NOTE, "licence": LICENCE}
             return {"content": [{"type": "text", "text": text_of_record(d)}], "structuredContent": sc}
     except ToolError as e:
         return {"content": [{"type": "text", "text": str(e)}], "isError": True}
