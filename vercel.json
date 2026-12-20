@@ -4,6 +4,12 @@
   "installCommand": "true",
   "buildCommand": "sh build.sh",
   "outputDirectory": "public",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [

@@ -5728,7 +5728,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 "measure_cut": {
 "lesson": "L-ctgov-64",
 "found_by": "scan, exact",
-"says": "The outcome named in its first line is cut (marked …), so it may read as a different outcome; the claim and the registry give it whole.",
+"says": "The outcome named in its first line is cut (marked …), so it may read as a different outcome; the registry entry gives it whole.",
 "ids": [
 "
 <ID>",
