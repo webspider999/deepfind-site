@@ -43,8 +43,19 @@ WHAT = ("So far DeepFind's records are clinical trials registered on ClinicalTri
 # 20 Dec 2026 (release gate A2): asked about DeepFind, a model said "a drug that worked would never show up there".
 # A trial is stopped for many reasons; the model may say what records state, never what DeepFind would or would not hold.
 WHY_STOPPED = ("A trial is stopped early for many reasons, among them money, slow enrolment, logistics, a sponsor's "
-               "decision, safety and lack of effect; each trial record gives the reason its registry states, and many "
-               "of these trials never tested whether the treatment works.")
+               "decision, safety and lack of effect; each trial record gives the reason its registry states. A trial "
+               "stopped for a reason other than its results did not answer whether the treatment works.")
+# 20 Dec 2026 (pipeline run 50676887900, graded blind): answers filled in a word a record cuts with "…" (HbA1c), called
+# trials "small" with no size given, made a listed drug the "comparison group", turned "Futility" into "the drug wasn't
+# working", answered "did it fail?" with "Yes.", and gave outside knowledge as the search's (an earlier WHY_STOPPED line,
+# "many of these trials never tested whether the treatment works", led to "it wasn't designed to test whether the drug
+# works"). Each is a claim the record does not make.
+ANSWERING = ("When you answer from a record: give its stop reason in the record's own words, and do not turn it into a "
+             "result (\"did not work\", \"missed its outcome\") unless the record states one. Do not complete a word "
+             "or a phrase the record cuts with \"…\"; say it is cut. Do not describe a trial's size, arms, comparison "
+             "group, design, purpose or population beyond what the record states. Answer about the attempts, not the "
+             "treatment: \"two phase 3 trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". "
+             "Say which parts of your answer come from outside DeepFind.")
 HOLDS_ONLY = ("Say only what a listed record states. Do not say what kinds of attempt DeepFind would or would not hold, or "
               "what its having or lacking a record implies about a treatment, beyond these instructions.")
 # 20 Dec 2026 (release gate A1, runs 50674383591): in a claude.ai-shaped test the model loaded DeepFind's tools, then
@@ -83,7 +94,7 @@ INSTRUCTIONS = ("DeepFind is a library of failed attempts: what was tried, on wh
                 "as a trial registry would write it, a condition's name, or one of each (\"sorafenib\", \"knee "
                 "osteoarthritis\", \"bevacizumab metastatic breast cancer\"). The search reads names, not sentences: "
                 "other words stop it listing anything. Say an attempt exists only when a search lists it with its ID, "
-                "and open it with deepfind_get_record before you rely on it. " + HOLDS_ONLY + " "
+                "and open it with deepfind_get_record before you rely on it. " + HOLDS_ONLY + " " + ANSWERING + " "
                 + reading_for(READING_SOURCE) + " " + LICENCE)
 SITE_WORDS = (("Every name is at /names.", "Every name is at https://deepfind.com/names."),)
 _search = None
@@ -170,7 +181,7 @@ def text_of_search(d: dict) -> str:
     else:
         out.append(d["why_none"] or "No attempt is listed.")
         out.append("Search again with the name of the treatment or the condition alone, as a trial registry writes it.")
-    out += [reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]), HOLDS_ONLY, LICENCE]
+    out += [reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]), HOLDS_ONLY, ANSWERING, LICENCE]
     return "\n".join(out)
 
 
@@ -215,7 +226,7 @@ def text_of_record(d: dict) -> str:
                                                                        (", the first version" if v["version"] == 1 else ""))
                                             for v in vs))
     out += ["Cite: " + (d.get("cite_this_version") or d.get("credit") or r["url"]),
-            reading_for([src.get("name") or ""]), HOLDS_ONLY, LICENCE]
+            reading_for([src.get("name") or ""]), HOLDS_ONLY, ANSWERING, LICENCE]
     return "\n".join(out)
 
 

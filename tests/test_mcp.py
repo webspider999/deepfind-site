@@ -119,7 +119,9 @@ def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_me
     ins = call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}})[1]["result"]["instructions"]
     for words in ("has this been tried", "why was this trial stopped", "before you plan, propose or run an experiment",
                   "before searching the web, also for a trial you think you know", "money, slow enrolment",
-                  "many of these trials never tested whether the treatment works",
+                  "stopped for a reason other than its results did not answer whether the treatment works",
+                  "Do not complete a word or a phrase the record cuts", "Answer about the attempts, not the treatment",
+                  "Say which parts of your answer come from outside DeepFind",
                   "Do not say what kinds of attempt DeepFind would or would not hold"):
         assert words in ins, words
     tools = {t["name"]: t for t in call("tools/list")[1]["result"]["tools"]}
@@ -155,3 +157,12 @@ def test_a_corrected_record_lists_each_version_with_why(monkeypatch):
     t = MCP.text_of_record(d)
     assert "version 1 (2026-12-01): u/v1, the first version" in t
     assert "version 2 (2026-12-19), current: u/v2, made because: The stop reason was cut short." in t
+
+
+def test_search_and_record_texts_carry_the_answering_rules():
+    """20 Dec 2026 (pipeline run 50676887900): the rules sit in the tool results too, where a model reads them beside
+    the record"""
+    assert MCP.ANSWERING in MCP.text_of_search({"listed": False, "why_none": "", "attempts": []})
+    d = {"record": {"id": "DF000000000001", "url": "u", "version": 1, "status": "active", "summary": "s", "claim": "c",
+                    "counts_against_claim": "yes", "source": {"name": "ClinicalTrials.gov"}}, "current_version": 1}
+    assert MCP.ANSWERING in MCP.text_of_record(d)
