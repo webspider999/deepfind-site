@@ -470,11 +470,12 @@ def part_of(name: str, ids) -> str:
         # what was tested, without what the claim says it was added to, given with or compared with (rules(), "names")
         head = re.split(r" (?:" + "|".join(map(re.escape, CONNECTORS)) + r") ", ATTEMPTS[i]["tested"], maxsplit=1)[0]
         return key(head) in forms(name) or key(name) in forms(head)
-    alone = sum(1 for i in ids if whole(i))
-    if alone == len(ids):
+    known = [i for i in ids if i in ATTEMPTS]
+    alone = sum(1 for i in known if whole(i))
+    if alone == len(known):
         return ""
     return ", alone or as part of a combination" if alone else (
-        ", as part of a combination" if len(ids) == 1 else ", each as part of a combination")
+        ", as part of a combination" if len(known) == 1 else ", each as part of a combination")
 
 
 def headline(g: tuple, ids: set) -> str:

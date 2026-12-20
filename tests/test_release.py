@@ -70,10 +70,15 @@ def test_ai_page_takes_its_sentences(site, tmp_path):
     assert any("Cite an ID as you like" in e for e in check_site.check_taken(out, check_site.load_search()))
 
 
-def test_ai_page_has_no_server_and_no_blanks(site):
+def test_ai_page_has_no_blanks_and_names_the_server_only_as_it_is_served(site):
+    # 8 Dec (D6): no server, so nothing about one. Day 19 (19 Dec 2026): the server exists (api/mcp.py at /mcp), so the
+    # page names it, in aipage.MCP's sentences, and only with the address vercel.json serves
     t = (site / "ai.html").read_text(encoding="utf-8")
-    for w in ("MCP", "class=\"blank\"", "ADDRESS", "tool name", "Designed ahead", "privacy policy"):
+    for w in ("class=\"blank\"", "ADDRESS", "tool name", "Designed ahead", "privacy policy"):
         assert w not in t
+    assert "https://deepfind.com/mcp" in t and "deepfind_search" in t and "deepfind_get_record" in t
+    v = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert {"source": "/mcp", "destination": "/api/mcp"} in v["rewrites"] and "api/mcp.py" in v["functions"]
 
 
 def test_the_front_door_keeps_the_plain_home_page(site, tmp_path):
@@ -343,7 +348,7 @@ def test_the_holdings_are_laid_out_for_people(site):
         t = (site / name).read_text(encoding="utf-8")
         assert '<ol class="steps">' in t, name
         assert "How these were chosen from those, with the number left after each step" not in t.split("<script>")[0], name
-    assert "How these were chosen from those" in (site / "llms.txt").read_text(encoding="utf-8")
+    assert "how these were chosen from those" in (site / "llms.txt").read_text(encoding="utf-8").lower()   # one issue or each
 
 
 def test_the_plain_search_box_has_no_half_ring():
@@ -428,7 +433,7 @@ def test_the_count_says_how_many_attempts_are_under_other_names():
     # A122-1: Haiku told its user "DeepFind holds three sorafenib attempts"; the store holds six, under three names
     d = build.SEARCH.answer_data("sorafenib")
     u = d["under_other_names"]
-    assert len(d["attempts"]) == 3 and u["attempts"] == 3
+    assert len(d["attempts"]) == 5 and u["attempts"] == 3          # 5 since the second issue (19 Dec 2026), 3 before
     assert [(x["name"], x["attempts_not_listed"]) for x in u["names"]] == [("sorafenib tosylate", 2),
                                                                              ("pemetrexed, carboplatin, sorafenib", 1)]
     assert u["sentence"].startswith("3 more attempts, not listed here, are under other names") and "not what was typed" in u["sentence"]
@@ -479,7 +484,7 @@ def test_a_pair_answer_counts_the_attempts_under_other_pairs():
     # A123-1: "Cisplatin Lung Cancer" listed DF000000007276 and said nothing of DF000000004657 (small cell lung cancer)
     d = build.SEARCH.answer_data("Cisplatin Lung Cancer")
     u = d["under_other_names"]
-    assert [a["id"] for a in d["attempts"]] == ["DF000000007276"] and u["attempts"] == 1
+    assert [a["id"] for a in d["attempts"]] == ["DF000000007276"] and u["attempts"] == 3   # 1 before the second issue
     assert u["names"][0]["studied"] == "Small Cell Lung Cancer" and "“Cisplatin” with “Small Cell Lung Cancer”" in u["sentence"]
 
 
@@ -587,8 +592,9 @@ def test_records_corrected_twice_are_counted_once(site):
     # 11 Dec 2026: the first versions 3; "Since then 66 have been corrected ... Since then 18 have been corrected" counted
     # seven records twice and said "since then" twice
     t = (site / "llms.txt").read_text(encoding="utf-8")
-    assert t.count("Since then ") == 1
+    assert t.count("Since then ") + t.count("have since been corrected") == 1       # one issue, or two (19 Dec 2026)
     import json as _j, re as _re
     lines = [_j.loads(x) for x in (STORE / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     fixed = {e["id"] for e in lines if e.get("event") == "corrected"}
-    assert f"Since then {len(fixed):,} have been corrected" in t
+    assert (f"Since then {len(fixed):,} have been corrected" in t
+            or f"Of the first issue's records, {len(fixed):,} have since been corrected" in t)
