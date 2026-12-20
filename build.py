@@ -330,7 +330,7 @@ def holdings(records: list) -> str:
     if len(parts) == 1:
         return parts[0].replace(", from ", ", all from ", 1) if len(records) > 1 else parts[0]
     # 20 Dec 2026 (L-site-null-3): "…; 9 attempts that hit a dead end, from the Null Registry." read as a clause with no verb
-    return "; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 2 else " and ".join(parts)
+    return "; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 2 else ", and ".join(parts)
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
