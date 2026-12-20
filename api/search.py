@@ -52,8 +52,9 @@ def rules() -> list[tuple[str, str]]:
                   "it (not the further interventions a claim counts as \u201cand N more\u201d); what that was "
                   + ", ".join(f"\u201c{c}\u201d" for c in CONNECTORS[:-1]) + f" or \u201c{CONNECTORS[-1]}\u201d, as the "
                   "claim says; and the conditions its trial's registry entry lists, which the answers call what it studied."),
-        ("conditions", "A condition is not read for an attempt whose registry entry also lists its opposite (the same words "
-                       "with Positive for Negative), nor when it names a harm or the safety of what was tested: "
+        ("conditions", "A condition is not read for an attempt whose registry entry also lists the same condition with "
+                       "“Positive” in place of “Negative” (or the reverse), nor when it names a harm or the safety of "
+                       "what was tested: "
                        + ", ".join(HARM_CONDITIONS) + "."),
         ("lists", "It lists attempts when the question is one of those names, or one name of what an attempt tested and "
                   "one condition of the same attempt, in either order."),
@@ -94,7 +95,8 @@ def rules() -> list[tuple[str, str]]:
                      "each question that then lists attempts under \u201cDid you mean\u201d, at most "
                      + str(MAX_SUGGESTIONS) + ", with what each would list and this note: \u201c" + SPELL_NOTE
                      + "\u201d It lists nothing for the question as typed."),
-        ("others", "When other names in the list below hold every word typed, apart from the words in the list above, "
+        ("others", "When other names DeepFind holds (every name is at /names) hold every word typed, apart from the "
+                   "question words listed above, "
                    "the answer says beside its count how many attempts it does not list are under them, and names "
                    "them, at most " + str(MAX_SUGGESTIONS) + " by name; when it lists attempts, it counts the same way "
                    "the attempts under a tested name and a condition of the same attempt, among the names read and "
