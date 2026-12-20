@@ -94,3 +94,19 @@ def test_nothing_listed_offers_no_names_that_read_as_results():
     sc, t = r["structuredContent"], r["content"][0]["text"]
     assert not sc["listed"] and not sc["names_with_these_words"] and not sc["did_you_mean"] and not sc["pairs"]
     assert "attempt" not in t.split("\n")[0].replace("whether it was tried", "") and "Search again" in t
+
+
+def test_a_draft_id_or_a_mistyped_one_is_not_a_record_never_try_again(monkeypatch):
+    # Day 19 live check of the deployment (bb672ff): DF900285836258 (a draft) and DF000000003203 (check digits fail) are
+    # answered 400 by /r/<id>/with-notes.json, and the connector said "could not be read just now (HTTP 400); try again"
+    import io
+    import urllib.error
+
+    def refuse(url, timeout=0):
+        raise urllib.error.HTTPError(url, 400, "Bad Request", {}, io.BytesIO(b""))
+    monkeypatch.setattr(MCP.urllib.request, "urlopen", refuse)
+    for rid in ("DF900285836258", "DF000000003203"):
+        t = call("tools/call", {"name": "deepfind_get_record", "arguments": {"id": rid}})[1]["result"]
+        assert t["isError"]
+        text = t["content"][0]["text"]
+        assert f"No issued record has the ID {rid}" in text and "Do not cite it" in text and "try again" not in text

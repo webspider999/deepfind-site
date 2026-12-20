@@ -4,3 +4,4 @@
 /_pydeps/
 /public/
 __pycache__/
+/.tested/

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dev-time: serves ./public as Vercel does (vercel.json: cleanUrls, the /library redirect, the rewrites to the lookup and the
-search, and both functions), for the browser checks of the front door (release of 8 Dec 2026).
+search, and both functions), for the browser checks of the front door (release of 8 Dec 2026), and the connector at /mcp (POST), which
+reads records from this server when DEEPFIND_SITE points at it (tools/prepush.py does that).
 
     python3 tools/devserver.py [port]      # default 8765; ctrl-c to stop
 """
@@ -27,7 +28,7 @@ def load(name):
     return mod
 
 
-LOOKUP, SEARCH = load("lookup"), load("search")
+LOOKUP, SEARCH, MCP = load("lookup"), load("search"), load("mcp")
 REDIRECTS = {r["source"]: r["destination"] for r in json.loads((ROOT / "vercel.json").read_text())["redirects"]
              if not r.get("has")}
 
@@ -78,6 +79,17 @@ class H(BaseHTTPRequestHandler):
 
     def do_HEAD(self):  # noqa: N802
         self.handle_get(False)
+
+    def do_POST(self):  # noqa: N802: only /mcp takes a POST, as on Vercel (the /mcp rewrite to api/mcp.py)
+        if urlsplit(self.path).path != "/mcp":
+            return self.send(405, {"Content-Type": "text/plain"}, b"POST only at /mcp")
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        try:
+            status, reply = MCP.rpc(json.loads(body))
+        except ValueError:
+            status, reply = 400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+        out = b"" if reply is None else json.dumps(reply).encode()
+        return self.send(status, {"Content-Type": "application/json"}, out)
 
 
 if __name__ == "__main__":

@@ -194,15 +194,15 @@ def get_record(rid: str) -> dict:
             raise ValueError(rid)
         return d
     except urllib.error.HTTPError as e:
-        if e.code == 404:
+        if e.code in (400, 404):   # 400: the lookup refuses a draft ID or one whose check digits fail (never "try again")
             raise ToolError(f"No issued record has the ID {rid}. {SITE}/lookup?id={rid} says why (mistyped, a draft ID, "
-                            "or not issued yet).")
+                            "or not issued yet). Do not cite it.")
         raise ToolError(f"DeepFind could not be read just now (HTTP {e.code}); try again.")
     except (urllib.error.URLError, TimeoutError):
         raise ToolError("DeepFind could not be read just now; try again.")
     except (ValueError, UnicodeDecodeError):      # not the record's data (an unissued ID may be answered by /lookup)
         raise ToolError(f"No issued record has the ID {rid}. {SITE}/lookup?id={rid} says why (mistyped, a draft ID, "
-                        "or not issued yet).")
+                        "or not issued yet). Do not cite it.")
 
 
 def call_tool(name: str, args: dict) -> dict:
