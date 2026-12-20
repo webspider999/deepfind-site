@@ -1,7 +1,7 @@
 # Fetched and built by build.sh from the commits in site.lock; never committed.
 /_records/
 /negative-result-record/
-/_pydeps/
+/_pydeps
 /public/
 __pycache__/
 .pytest_cache/

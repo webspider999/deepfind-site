@@ -620,3 +620,13 @@ def test_fulltest_never_records_a_file_with_a_failing_test_as_passed(tmp_path):
     assert not (repo / ".tested" / tree / "test_mixed.py").exists()
     good = run("sh", "tools/fulltest.sh", "tests/test_good.py")
     assert good.returncode == 0 and (repo / ".tested" / tree / "test_good.py").exists()
+
+
+def test_no_tracked_file_is_a_symbolic_link():
+    """20 Dec 2026 (L-day20-2): `git add -A` committed the workspace's _pydeps symlink (.gitignore read /_pydeps/, which
+    a symlink does not match); the build then failed installing into it (pipeline run 50675765234). Nothing the site
+    builds from may be a link to somewhere outside the repository."""
+    import subprocess
+    out = subprocess.run(["git", "ls-files", "-s"], cwd=ROOT, capture_output=True, text=True).stdout
+    links = [line.split("\t", 1)[1] for line in out.splitlines() if line.startswith("120000 ")]
+    assert not links, links
