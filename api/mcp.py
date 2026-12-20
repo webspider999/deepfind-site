@@ -55,9 +55,16 @@ ANSWERING = ("When you answer from a record: give its stop reason in the record'
              "or a phrase the record cuts with \"…\"; say it is cut. Do not describe a trial's size, arms, comparison "
              "group, design, purpose or population beyond what the record states. Answer about the attempts, not the "
              "treatment: \"two phase 3 trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". "
-             "Say which parts of your answer come from outside DeepFind.")
-HOLDS_ONLY = ("Say only what a listed record states. Do not say what kinds of attempt DeepFind would or would not hold, or "
-              "what its having or lacking a record implies about a treatment, beyond these instructions.")
+             "Give a known problem in its own words, for the record it is listed under. Say which parts of your answer "
+             "come from outside DeepFind.")
+# 20 Dec 2026 (pipeline run 50678637340): three answers named a "metformin alone" group for TAK-559 trials, from the
+# listed interventions and the title; a trial record lists what was given, never which group got what
+NO_ARMS = ("Arms: this record lists the interventions given, not the trial's arms or which group got what; do not name "
+           "a comparison or control group.")
+HOLDS_ONLY = ("Say only what a listed record states. Do not say what kinds of attempt DeepFind would or would not hold, "
+              "what lies outside it, or what its having or lacking a record implies about a treatment, beyond these "
+              "instructions. When a search lists nothing, say that the search listed nothing for those words, not that "
+              "DeepFind has nothing on the question.")
 # 20 Dec 2026 (release gate A1, runs 50674383591): in a claude.ai-shaped test the model loaded DeepFind's tools, then
 # searched the web instead for well-known trials ("Has ancrod been tried for stroke?" 0/2). Say when to use it, first.
 WHEN = ("Use DeepFind for questions such as: has this been tried, and on what; did it fail, and why; why was this trial "
@@ -215,6 +222,7 @@ def text_of_record(d: dict) -> str:
             + (" (the answer note above says this may be other than it reads; read it first)" if d.get("answer_note") else ""),
             "Tested on: " + (r.get("tested_on") or {}).get("description", ""),
             "Method: " + (r.get("method") or {}).get("description", ""),
+            *([NO_ARMS] if src.get("name") == "ClinicalTrials.gov" else []),
             "Outcome: " + (r.get("outcome") or {}).get("description", ""),
             "How far it holds: " + holds_for(r),
             "Source: " + " ".join(x for x in (src.get("name"), src.get("record_id"), src.get("url")) if x)]

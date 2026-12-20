@@ -166,3 +166,14 @@ def test_search_and_record_texts_carry_the_answering_rules():
     d = {"record": {"id": "DF000000000001", "url": "u", "version": 1, "status": "active", "summary": "s", "claim": "c",
                     "counts_against_claim": "yes", "source": {"name": "ClinicalTrials.gov"}}, "current_version": 1}
     assert MCP.ANSWERING in MCP.text_of_record(d)
+
+
+def test_a_trial_record_says_it_names_no_arms_and_an_empty_search_is_not_an_empty_library():
+    """20 Dec 2026 (pipeline run 50678637340): "TAK-559 plus metformin and metformin alone" (DF000000007761 lists no
+    arms); "DeepFind had nothing on this" after a search that listed nothing"""
+    d = {"record": {"id": "DF000000007761", "url": "u", "version": 1, "status": "active", "summary": "s", "claim": "c",
+                    "counts_against_claim": "yes", "source": {"name": "ClinicalTrials.gov"}}, "current_version": 1}
+    assert MCP.NO_ARMS in MCP.text_of_record(d)
+    d["record"]["source"] = {"name": "Null Registry"}
+    assert MCP.NO_ARMS not in MCP.text_of_record(d)
+    assert "say that the search listed nothing for those words, not that DeepFind has nothing" in MCP.HOLDS_ONLY
