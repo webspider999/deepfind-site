@@ -13,7 +13,7 @@ import html
 MCP = ["DeepFind's MCP server, for AI apps and agents: add https://deepfind.com/mcp as a connector (in Claude, a custom "
        "connector; in ChatGPT, an app; or any client that speaks MCP over HTTP). No key, no account; it only reads.",
        "It has two tools: deepfind_search, which lists attempts by the name of a treatment, of a condition, or one "
-       "of each, as DeepFind's own search does, and deepfind_get_record, which gives one issued record in full, with "
+       "of each, as DeepFind's own search does (stopped trials only, so far), and deepfind_get_record, which gives one issued record in full, with "
        "any known problem, how far it holds, its source and how to cite it.",
        "In an app that can show a connector's own view (MCP Apps), each answer also comes as a card in DeepFind's own "
        "words, beside the AI's reply.",

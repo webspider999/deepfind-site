@@ -76,6 +76,18 @@ WHOSE = {"import": "in the source's words", "mined": "in the source's words", "d
          "agent_log": "in the depositor's words"}
 
 
+# 20 Dec 2026 (L-site-null-3): "dose, model, protocol, equipment" on a software dead end read as clinical wording
+SETUP_SOFTWARE = "software, version, configuration or platform"
+
+
+def scope_words(r) -> tuple[str, str]:
+    """SCOPE's label and meaning for this record; a setup outside medicine is a software setup"""
+    label, meaning = SCOPE[r["transferability"]["scope"]]
+    if r["transferability"]["scope"] == "setup_bound" and r.get("field") in ("Computer Science", "Mathematics"):
+        meaning = SETUP_SOFTWARE
+    return label, meaning
+
+
 def scope_judge(r) -> str | None:
     """Scope is always the source's or the depositor's judgment, never evidence: the tier says how far it was checked."""
     if r["transferability"]["scope"] == "unknown":
@@ -702,7 +714,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
         named = [s + (f" ({STOP_GLOSS[s]})" if s in STOP_GLOSS else "") for s in r["stop_reasons"]]
         kind += f"<small>{label}: {esc('; '.join(named))}</small>"
         kind += f"<small>assigned by: {esc(stop_reasons_by_text(r['stop_reasons_by']))}</small>"
-    scope_label, scope_meaning = SCOPE[r["transferability"]["scope"]]
+    scope_label, scope_meaning = scope_words(r)
     judge = scope_judge(r)
     scope = f"{esc(scope_label)}<small>{esc(scope_meaning + (', ' + judge if judge else ''))}</small>"
     # The answers a reader came for, as plain questions, right under the trust strip (design rule 5).
@@ -992,7 +1004,7 @@ def render_txt(r: dict, example: bool = False, draft: bool = False, current: dic
     _, counts_meaning, counts_how = counts_text(r)
     L += [f"Kind of failure: {kind}",
           f"Does it count against the claim: {r['counts_against_claim']} ({counts_meaning}; {counts_how})",
-          f"Would it fail elsewhere too: {r['transferability']['scope']} ({SCOPE[r['transferability']['scope']][1]}"
+          f"Would it fail elsewhere too: {r['transferability']['scope']} ({scope_words(r)[1]}"
           + (f", {scope_judge(r)})" if scope_judge(r) else ")")]
     if r["transferability"].get("does_not_apply_when"):
         L.append(f"Where it does not apply, {WHOSE[r['origin']]}: {r['transferability']['does_not_apply_when']}")

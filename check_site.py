@@ -1101,7 +1101,14 @@ def rule_tests(smod, records: list) -> dict:
                                         "hold every word typed")
         return errs
 
-    return {"names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
+    def t_sources():
+        # 20 Dec 2026 (L-site-null-1, -3): the search reads trial records only, as its rule says
+        trials = {r["id"] for r in records if r["source"]["name"] == "ClinicalTrials.gov" and r.get("status", "active") == "active"}
+        errs = [f"search: lists {i}, which is not a ClinicalTrials.gov record" for i in smod.ATTEMPTS if i not in trials][:5]
+        errs += [f"search: does not read {i}, an active ClinicalTrials.gov record" for i in sorted(trials - set(smod.ATTEMPTS))][:5]
+        return errs
+
+    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
             "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
             "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs}
 
@@ -2051,8 +2058,10 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
     if kp_file.is_file():
         n_known = json.loads(kp_file.read_text(encoding="utf-8"))["records_with_a_known_problem"]
         said = re.search(r"found a problem in ([\d,]+) of the ([\d,]+)", line)
-        if n_known and (not said or (int(said.group(1).replace(",", "")), int(said.group(2).replace(",", ""))) != (n_known, len(recs))):
-            errs.append(f"build.verdicts: does not say that {n_known} of the {len(recs)} have a known problem, as "
+        # 20 Dec 2026 (L-site-null-3): the classes check trial records, so the count is of those
+        base = len([r for r in recs if r["source"]["name"] == "ClinicalTrials.gov"])
+        if n_known and (not said or (int(said.group(1).replace(",", "")), int(said.group(2).replace(",", ""))) != (n_known, base)):
+            errs.append(f"build.verdicts: does not say that {n_known} of the {base} have a known problem, as "
                         "known-problems.json lists them")
     if line.startswith("Every record so far was issued counting against its claim") and set(counted) != {"yes"}:
         errs.append("build.verdicts: says every record counts against its claim; the store says otherwise")

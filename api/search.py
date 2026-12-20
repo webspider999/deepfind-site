@@ -44,6 +44,10 @@ def rules() -> list[tuple[str, str]]:
     pop = ", ".join(f"“{w} with”" for w in POPULATION_WORDS)
     con = ", ".join(CONNECTORS[:-1]) + " or " + CONNECTORS[-1]
     return [
+        # 20 Dec 2026 (L-site-null-1, -3): the first records outside medicine are not in the search's index
+        ("sources", "The search reads the records of stopped trials (from ClinicalTrials.gov) only, so far: a record from "
+                    "any other source is not listed by it, and is found in the library, in the bulk file and at its own "
+                    "address."),
         ("names", "The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names "
                   "it (not the further interventions a claim counts as \u201cand N more\u201d); what that was "
                   + ", ".join(f"\u201c{c}\u201d" for c in CONNECTORS[:-1]) + f" or \u201c{CONNECTORS[-1]}\u201d, as the "

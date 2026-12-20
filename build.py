@@ -329,7 +329,8 @@ def holdings(records: list) -> str:
         parts.append(f"{c:,} {one if c == 1 else many} {KIND[kind]}, from {THE.get(src, '')}{src}")
     if len(parts) == 1:
         return parts[0].replace(", from ", ", all from ", 1) if len(records) > 1 else parts[0]
-    return "; ".join(parts)
+    # 20 Dec 2026 (L-site-null-3): "…; 9 attempts that hit a dead end, from the Null Registry." read as a clause with no verb
+    return "; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 2 else " and ".join(parts)
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
@@ -464,17 +465,15 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
                                  for run, n, fix in fixes)
                 + "; each earlier version stays at its own address")
     if LEDGER["known"]:
-        out += (f". Reviews since {which} found a problem in {LEDGER['known']:,} of the {n_records:,}, each listed "
+        others = LEDGER.get("not_trials") or {}
+        base = n_records - sum(others.values())          # the classes check trial records only (L-site-null-3)
+        out += (f". Reviews since {which} found a problem in {LEDGER['known']:,} of the {base:,}"
+                + (" from ClinicalTrials.gov" if others else "") + ", each listed "
                 "by class, with what a reader may get wrong, in `known-problems.json` "
                 "(https://deepfind.com/known-problems.json, and in the record store); each one's page, text and "
                 "description say so, and its JSON does not, so a program reading records should read that file "
                 "too, or read each record at /r/<ID>/with-notes.json, which carries them")
-        others = LEDGER.get("not_trials") or {}
-        if others:
-            # step 3 (20 Dec 2026, L-site-null-1): every class is a check on a trial record
-            out += ("; its classes are checks on ClinicalTrials.gov records, so the "
-                    + " and the ".join(f"{n:,} from the {src}" for src, n in sorted(others.items()))
-                    + " are checked by none of them and their not being listed says nothing about them")
+
         if LEDGER["unclear"]:
             # each class gives its own reason (A-96 on the record pages; A114-2: the outside-evidence reason was
             # given here for every class), and "is" where the class settles it, as the record's page says
@@ -482,6 +481,12 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
             verb = ("is" if s == u else "may be" if not s else "is or may be")
             out += (f"; for {u:,} of them the answer {verb} `unclear`, not the `yes` they carry, for the reason "
                     "their class gives" + (f": it is for {s:,} and may be for {u - s:,}" if 0 < s < u else ""))
+        if others:
+            # step 3 (20 Dec 2026, L-site-null-1, -3): every class is a check on a trial record; said after the unclear
+            # ones, so "of them" there still means the listed trials
+            out += ("; the classes are checks on ClinicalTrials.gov records, so the "
+                    + " and the ".join(f"{n:,} records from the {src}" for src, n in sorted(others.items()))
+                    + " are checked by none of them, and their not being listed says nothing about them")
     return out
 
 
@@ -812,10 +817,12 @@ def judge_line(records: list) -> str:
                 "failed; it has no `stop_reasons`.")
         return (f"{lead} is worked out from the record's "
                 "`stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field "
-                f"just before `counts_against_claim`: {so_far}, {who}. For a `yes`, DeepFind's fixed rules "
-                "on the registry's own words also had to agree with that reading, and before its ID was issued each record "
+                f"just before `counts_against_claim`: {so_far}, {who}. For {"a" if not mixed else "such a"} `yes`, DeepFind's fixed rules "
+                "on the registry's own words also had to agree with that reading, and before its ID was issued each "
+                + ("" if not mixed else "such ") + "record "
                 "passed a model's check against the registry and a blind read; the record itself names only the "
-                "classifier. The registry's own words are kept in `source.original_labels.whyStopped`. The categories "
+                "classifier. " + ("The registry's" if not mixed else "The trial registry's") + " own words are kept in "
+                "`source.original_labels.whyStopped`. The categories "
                 "in `stop_reasons` are the classifier's: `Negative` means the trial was stopped for lack of efficacy or "
                 "futility, nothing more." + tail)
     return ("For a study stopped early the answer is worked out from its `stop_reasons`. Who assigned those is named in "
@@ -1048,8 +1055,11 @@ def tier_line(records: list) -> str:
     held = sorted({r["confidence_tier"] for r in records}, key=[c for c, _, _ in render.TIERS].index)
     n = collections.Counter(r["confidence_tier"] for r in records)
     # step 3 (20 Dec 2026): "So far the records are `deposited`, `registry`." read as each record being both
+    # 20 Dec 2026 (L-site-null-3): the Null Registry is a registry, yet its records are `deposited`: say why
+    why = {"deposited": " (each one an entry by its own author, checked by nobody else)"} if any(
+        r["source"]["name"] == "Null Registry" for r in records) else {}
     now = ("So far every record is `" + held[0] + "`." if len(held) == 1 else
-           "So far " + " and ".join(f"{n[h]:,} are `{h}`" for h in held) + ".")
+           "So far " + " and ".join(f"{n[h]:,} are `{h}`{why.get(h, '')}" for h in held) + ".")
     return ("`confidence_tier` says who stands behind a record and how far others have checked it, not how strong its "
             f"evidence is or whether it is true: {scale}. {now}")
 

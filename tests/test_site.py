@@ -1504,6 +1504,7 @@ def test_a_library_of_two_sources_says_each_issue_from_its_own_source():
         assert f"the {src} mapper" in line
     tiers = build.tier_line(records)
     assert "So far the records are" not in tiers and " are `registry`" in tiers
-    assert "from Null Registry" not in build.holdings(records)
+    assert "(each one an entry by its own author, checked by nobody else)" in tiers      # why a registry's are deposited
+    assert "from Null Registry" not in build.holdings(records) and " and " in build.holdings(records)
     judge = build.judge_line(records)
     assert "In every trial stopped early so far" in judge and "it has no `stop_reasons`" in judge

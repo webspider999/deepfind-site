@@ -36,8 +36,10 @@ LICENCE = ("Records are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
            "commercial use included, provided they credit each record by its DeepFind ID and link "
            "(https://deepfind.com/r/<ID>), link the licence and say if they changed it. Sharing a record without that "
            "credit breaks the licence. Content taken from a source stays under that source's terms.")
+# 20 Dec 2026 (L-site-null-3): the store now also holds Null Registry records, which the search does not read
 WHAT = ("So far DeepFind's records are clinical trials registered on ClinicalTrials.gov that were stopped or ended early, "
-        "each with the reason the registry gives.")
+        "each with the reason the registry gives, and a few software and machine-learning dead ends from the Null "
+        "Registry, a public log of failed approaches; the search reads the trials only, so far.")
 READING = ("A record reports one attempt: what was tried, on what, and what happened. Whether it counts against the claim "
            "it tested is about that attempt alone, not a verdict on the treatment; one attempt does not settle a "
            "question, and a trial stopped early has not by that shown that a treatment fails: read why it stopped. A "
@@ -145,11 +147,15 @@ SCOPE = {"broad": "Not tied to one setup: expected to fail elsewhere too (the so
          "setup_bound": "Tied to this setup: dose, model, protocol, equipment or software (the source's judgment).",
          "sample_bound": "Tied to this sample, population or dataset (the source's judgment).",
          "unknown": "The source does not say how far it applies: take it as holding for what was tested, as tested."}
+SCOPE_SOFTWARE = "Tied to this setup: software, version, configuration or platform (the source's judgment)."
 
 
 def holds_for(r: dict) -> str:
     t = r.get("transferability") or {}
-    return (SCOPE.get(t.get("scope"), t.get("scope") or "") + (" " + t["does_not_apply_when"] if t.get("does_not_apply_when")
+    said = SCOPE.get(t.get("scope"), t.get("scope") or "")
+    if t.get("scope") == "setup_bound" and r.get("field") in ("Computer Science", "Mathematics"):
+        said = SCOPE_SOFTWARE      # 20 Dec 2026 (L-site-null-3): not "dose" on a software dead end
+    return (said + (" " + t["does_not_apply_when"] if t.get("does_not_apply_when")
                                                                  else "")).strip()
 
 
