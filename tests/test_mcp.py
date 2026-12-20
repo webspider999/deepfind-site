@@ -124,7 +124,8 @@ def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_me
                   "before searching the web, also for a trial you think you know", "money, slow enrolment",
                   "Do not say whether a stop came from the trial's own results unless its reason says so",
                   "Do not complete a word or a phrase the record cuts", "Answer about the attempts, not the treatment",
-                  "give your answer in two parts", "Under \"Not from DeepFind:\" put everything else you add",
+                  "give your answer in two parts", "Begin the answer with \"From DeepFind:\" and put nothing before it",
+                  "Do not suggest what to try instead", "Under \"Not from DeepFind:\" put everything else you add",
                   "Put quotation marks only around words copied character for character from a tool result",
                   "Do not say what kinds of attempt DeepFind would or would not hold"):
         assert words in ins, words
