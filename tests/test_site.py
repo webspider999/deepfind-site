@@ -1480,3 +1480,30 @@ def test_the_rereads_lookup_inputs(value, status, where):
     st, headers, body = get(value.format(c=CORRECTED, f=FIRST_ONLY))
     assert st == status and headers.get("Location") == (where.format(c=CORRECTED, f=FIRST_ONLY) if where else None), \
         (st, headers, body[:200])
+
+
+@needs_store
+def test_a_library_of_two_sources_says_each_issue_from_its_own_source():
+    """L-site-null-1 and L-site-null-2 (20 Dec 2026, step 3): with the first Null Registry records the search's index
+    stopped the build on a claim that is not a trial's; the sentence on how records were chosen and the known-problem
+    sentence dropped out; the tiers line read "So far the records are `deposited`, `registry`."; the holdings said
+    "from Null Registry"."""
+    records = [r for _, r in build.load_records(STORE)]
+    build.set_ledger(STORE)
+    render.KNOWN = build.known_by_record(STORE)
+    sources = {r["source"]["name"] for r in records}
+    if sources == {"ClinicalTrials.gov"}:
+        pytest.skip("the store holds one source")
+    names, attempts = build.search_index(records)
+    assert all(i.startswith("DF") for i in attempts)
+    trials = {r["id"] for r in records if r["source"]["name"] == "ClinicalTrials.gov"}
+    assert set(attempts) == trials and all(set(n["ids"]) <= trials for n in names)
+    line = build.verdicts(records)
+    assert "known-problems.json" in line and "checked by none of them" in line
+    for src in sources:
+        assert f"the {src} mapper" in line
+    tiers = build.tier_line(records)
+    assert "So far the records are" not in tiers and " are `registry`" in tiers
+    assert "from Null Registry" not in build.holdings(records)
+    judge = build.judge_line(records)
+    assert "In every trial stopped early so far" in judge and "it has no `stop_reasons`" in judge

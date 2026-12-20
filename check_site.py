@@ -2148,10 +2148,12 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
             errs.append(f"{name}: does not say who judges counts_against_claim as the records do")
     for r in recs:
         keys = list(r)
-        if "the field just before `counts_against_claim`" in line and keys[keys.index("counts_against_claim") - 1] != "stop_reasons_by":
+        # step 3 (20 Dec 2026): the pages say it of a study stopped early, which a record with stop reasons is
+        if "the field just before `counts_against_claim`" in line and r.get("stop_reasons") and \
+                keys[keys.index("counts_against_claim") - 1] != "stop_reasons_by":
             errs.append(f"{r['id']}: stop_reasons_by is not the field just before counts_against_claim, as the pages say")
             break
-        if "whyStopped" in line and "whyStopped" not in r["source"].get("original_labels", {}):
+        if "whyStopped" in line and r.get("stop_reasons") and "whyStopped" not in r["source"].get("original_labels", {}):
             errs.append(f"{r['id']}: has no source.original_labels.whyStopped, which the pages say keeps the registry's words")
             break
     for f in ("llms.txt", "api.html", "bulk/index.html"):

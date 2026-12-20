@@ -221,6 +221,9 @@ def set_ledger(store: Path) -> None:
     LEDGER["corrected_records"] = len({e["id"] for e in fixes})
     LEDGER["corrected_ids"] = {e["id"] for e in fixes}
     LEDGER["issue_of"] = {e["id"]: e.get("run") for e in lines if e.get("version", 1) == 1}
+    # step 3 (20 Dec 2026): how many issued records come from each source the known-problem classes do not check
+    LEDGER["not_trials"] = dict(collections.Counter(e["source"]["name"] for e in first
+                                                    if e["source"]["name"] != "ClinicalTrials.gov"))
     LEDGER["again"] = collections.Counter(e.get("run") for e in fixes if e.get("version", 2) > 2)
     p = store / "ledger" / "runs.json"
     LEDGER["about"] = {r["run"]: r for r in json.loads(p.read_text(encoding="utf-8"))["runs"]} if p.is_file() else {}
@@ -310,6 +313,9 @@ KIND = {"stopped_early": "stopped early", "null_result": "that found no effect",
         "method_dead_end": "that hit a dead end", "abandoned": "dropped before a real test"}
 
 
+THE = {"Null Registry": "the "}
+
+
 def holdings(records: list) -> str:
     """'240 clinical trials stopped early, all from ClinicalTrials.gov' or, for a mixed library, one group per source and kind."""
     groups = {}
@@ -319,7 +325,8 @@ def holdings(records: list) -> str:
     parts = []
     for (src, kind), c in sorted(groups.items(), key=lambda x: -x[1]):
         one, many = UNIT.get(src, ("attempt", "attempts"))
-        parts.append(f"{c:,} {one if c == 1 else many} {KIND[kind]}, from {src}")
+        # step 3: "from Null Registry" (a name that takes "the", as the store's README writes it)
+        parts.append(f"{c:,} {one if c == 1 else many} {KIND[kind]}, from {THE.get(src, '')}{src}")
     if len(parts) == 1:
         return parts[0].replace(", from ", ", all from ", 1) if len(records) > 1 else parts[0]
     return "; ".join(parts)
@@ -422,6 +429,9 @@ def blocks_html(blocks: list, h: str = "h2") -> str:
     return "".join(out)
 
 
+RUN_UNIT = {"ClinicalTrials.gov": "trials"}  # what a run of each source reads; any other source reads "entries"
+
+
 def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
     """verdicts()' part on the corrections and known problems since the records were issued"""
     out = ""
@@ -429,7 +439,8 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
     fixes = [x for x in fixes if x[2]]
 
     def made(run, n, fix):
-        return (f"mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read {fix['trials_read']:,} {unit} "
+        u = RUN_UNIT.get(fix.get("source"), "entries") if len(sources) > 1 else unit   # the fix's own source (step 3)
+        return (f"mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read {fix['trials_read']:,} {u} "
                 f"and made {fix['records']:,} records, {fix['counts_against_claim']['yes']:,} of them counting "
                 "against their claim)")
     issues = LEDGER.get("issues") or []
@@ -441,12 +452,13 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
     if len(fixes) == 1:
         run, n, fix = fixes[0]
         out += (f"{lead(n)}, each to a new version made by DeepFind's "
-                f"{next(iter(sources))} {made(run, n, fix)} and passed the same checks; each earlier version "
+                f"{fix.get('source') or next(iter(sources))} {made(run, n, fix)} and passed the same checks; each earlier version "
                 "stays at its own address")
     elif fixes:
         # one record corrected twice is counted once (11 Dec 2026: the first versions 3)
         out += (f"{lead(LEDGER['corrected_records'])}, each to a new version made by "
-                f"DeepFind's {next(iter(sources))} mapper that passed the same checks: "
+                f"DeepFind's {' and '.join(sorted({f.get('source') or next(iter(sources)) for _, _, f in fixes}))} "
+                "mapper that passed the same checks: "
                 + "; then ".join(f"{n:,} by {made(run, n, fix)}"
                                  + (f", {LEDGER['again'][run]:,} of them a second time" if LEDGER["again"][run] else "")
                                  for run, n, fix in fixes)
@@ -457,6 +469,12 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
                 "(https://deepfind.com/known-problems.json, and in the record store); each one's page, text and "
                 "description say so, and its JSON does not, so a program reading records should read that file "
                 "too, or read each record at /r/<ID>/with-notes.json, which carries them")
+        others = LEDGER.get("not_trials") or {}
+        if others:
+            # step 3 (20 Dec 2026, L-site-null-1): every class is a check on a trial record
+            out += ("; its classes are checks on ClinicalTrials.gov records, so the "
+                    + " and the ".join(f"{n:,} from the {src}" for src, n in sorted(others.items()))
+                    + " are checked by none of them and their not being listed says nothing about them")
         if LEDGER["unclear"]:
             # each class gives its own reason (A-96 on the record pages; A114-2: the outside-evidence reason was
             # given here for every class), and "is" where the class settles it, as the record's page says
@@ -492,22 +510,25 @@ def verdicts(records: list) -> str:
                for m in [re.search(r"DeepFind .+? mapper ([0-9][0-9.]*[0-9])", r["source"].get("changes") or "")] if m}
     sources = {r["source"]["name"] for r in records}
     issues = LEDGER.get("issues") or []
-    multi = (len(issues) > 1 and len(sources) == 1 and set(c) == {"yes"}
+    multi = (len(issues) > 1 and set(c) == {"yes"}
              and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues))
     if multi:
         about = LEDGER["about"][issues[0]]
-        unit = "trials" if next(iter(sources)) == "ClinicalTrials.gov" else "entries"
+        unit = RUN_UNIT.get(next(iter(sources)), "entries") if len(sources) == 1 else "entries"
         parts = []
         for k, run in enumerate(issues):
             a = LEDGER["about"][run]
             shown = a["selection"][1:]
             steps = "; ".join(f"{re.sub(r'^then ', '', x['step']) if i == 0 else x['step']}, {x['records']:,}"
                               for i, x in enumerate(shown))
+            which = (f"mapper {a['mapper'].rsplit(' ', 1)[-1]}" if len(sources) == 1 else
+                     f"the {a['source']} mapper {a['mapper'].rsplit(' ', 1)[-1]}")    # step 3: each run's own source
             parts.append(f"the {ORDINAL[k]} issued {LEDGER['issued_in'][run]:,} on {day(LEDGER['issued_on'][run])}, "
-                         f"from a run of mapper {a['mapper'].rsplit(' ', 1)[-1]}, which read {a['trials_read']:,} {unit} and "
+                         f"from a run of {which}, which read {a['trials_read']:,} {RUN_UNIT.get(a['source'], 'entries')} and "
                          f"made {a['records']:,} records, {a['counts_against_claim']['yes']:,} of them counting against "
                          f"their claim; how these were chosen from those, with the number left after each step: {steps}")
-        out += (f" They come from {len(issues)} issues, each from one run of DeepFind's {next(iter(sources))} mapper: "
+        out += (f" They come from {len(issues)} issues, each from one run of DeepFind's "
+                + (f"{next(iter(sources))} mapper: " if len(sources) == 1 else "mappers: ")
                 + ". Then ".join(parts))
         out += since_issued(sources, unit, "each issue", len(records))
         chosen = True
@@ -540,12 +561,15 @@ def verdicts(records: list) -> str:
     else:
         chosen = False
     stops = collections.Counter(tuple(r["stop_reasons"]) for r in records if r.get("stop_reasons"))
-    if stops and sum(stops.values()) == len(records):
-        readers = {r["stop_reasons_by"].split(":")[0] for r in records}
+    stopped = [r for r in records if r.get("stop_reasons")]
+    if stops and sum(stops.values()) == len(stopped) == len([r for r in records if r["source"]["name"] == "ClinicalTrials.gov"]):
+        readers = {r["stop_reasons_by"].split(":")[0] for r in stopped}
         who = STOP_READER[next(iter(readers))] if len(readers) == 1 else "whoever each record's `stop_reasons_by` names"
         parts = [f"{n:,} {'were ' if i == 0 else ''}stopped for {' and '.join(STOP_NAME.get(s, s) for s in k)}"
                  for i, (k, n) in enumerate(sorted(stops.items(), key=lambda x: (-x[1], x[0])))]
         lead = ". Of the issued ones, " if chosen and about and about.get("selection") else ": " if chosen else " "
+        if len(stopped) < len(records):             # step 3: the trials among records of several sources
+            lead = f". Of the {len(stopped):,} issued from ClinicalTrials.gov, "
         out += lead + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + \
             f", as {who} read each registry's stop reason. These counts are not a rate for stopped trials in general."
     elif chosen:
@@ -772,18 +796,28 @@ def judge_line(records: list) -> str:
     counts_against_claim is transferability; its judge is named by stop_reasons_by, the field before it). Markdown: the
     pages turn the backticks into <code>. check_site.py holds every word of it to the store."""
     stopped = [r for r in records if r.get("stop_reasons_by")]
-    if records and len(stopped) == len(records) and {r["failure_type"] for r in records} == {"stopped_early"}:
-        kinds = {r["stop_reasons_by"].split(":")[0] for r in records}
+    trials = [r for r in records if r["failure_type"] == "stopped_early"]
+    # step 3 (20 Dec 2026): with records of another source the trial part is said of the trials, and the rest in a line
+    rest = [r for r in records if r["failure_type"] != "stopped_early"]
+    mixed = bool(trials) and len(stopped) == len(trials) and {r["source"]["name"] for r in rest} == {"Null Registry"}
+    if records and ((len(stopped) == len(records) and {r["failure_type"] for r in records} == {"stopped_early"}) or mixed):
+        kinds = {r["stop_reasons_by"].split(":")[0] for r in stopped}
         who = (JUDGE_NAME[next(iter(kinds))] if len(kinds) == 1 else
                ", ".join(JUDGE_NAME[k] for k in FAILURE_ORDER if k in kinds))
-        return ("In every record so far, each a trial stopped early, the answer is worked out from the record's "
+        lead = ("In every record so far, each a trial stopped early, the answer" if not mixed else
+                f"In every trial stopped early so far (the {len(trials):,} from ClinicalTrials.gov), the answer")
+        so_far = "in every record so far" if not mixed else "in every such record so far"
+        tail = ("" if not mixed else
+                " A Null Registry record counts against its claim because its signed entry records the approach as "
+                "failed; it has no `stop_reasons`.")
+        return (f"{lead} is worked out from the record's "
                 "`stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field "
-                f"just before `counts_against_claim`: in every record so far, {who}. For a `yes`, DeepFind's fixed rules "
+                f"just before `counts_against_claim`: {so_far}, {who}. For a `yes`, DeepFind's fixed rules "
                 "on the registry's own words also had to agree with that reading, and before its ID was issued each record "
                 "passed a model's check against the registry and a blind read; the record itself names only the "
                 "classifier. The registry's own words are kept in `source.original_labels.whyStopped`. The categories "
                 "in `stop_reasons` are the classifier's: `Negative` means the trial was stopped for lack of efficacy or "
-                "futility, nothing more.")
+                "futility, nothing more." + tail)
     return ("For a study stopped early the answer is worked out from its `stop_reasons`. Who assigned those is named in "
             "`stop_reasons_by`, the field just before `counts_against_claim`; the format's spec says how every other kind of "
             "record is judged.")
@@ -1012,8 +1046,10 @@ def tier_line(records: list) -> str:
     """confidence_tier's scale, from render.TIERS (A122-4: the data says registry, the pages Tier 3 of 5)"""
     scale = ", ".join(f"`{c}` ({i} of 5: {m})" for i, (c, _, m) in enumerate(render.TIERS, start=1))
     held = sorted({r["confidence_tier"] for r in records}, key=[c for c, _, _ in render.TIERS].index)
+    n = collections.Counter(r["confidence_tier"] for r in records)
+    # step 3 (20 Dec 2026): "So far the records are `deposited`, `registry`." read as each record being both
     now = ("So far every record is `" + held[0] + "`." if len(held) == 1 else
-           "So far the records are " + ", ".join(f"`{h}`" for h in held) + ".")
+           "So far " + " and ".join(f"{n[h]:,} are `{h}`" for h in held) + ".")
     return ("`confidence_tier` says who stands behind a record and how far others have checked it, not how strong its "
             f"evidence is or whether it is true: {scale}. {now}")
 
@@ -1270,6 +1306,11 @@ def search_index(records: list) -> tuple[list, dict]:
     attempts = {}
     for r in records:
         if r.get("status", "active") != "active":
+            continue
+        if r["source"]["name"] != "ClinicalTrials.gov":
+            # 20 Dec 2026 (L-site-null-1): the search reads trial claims and registry conditions only; a record of another
+            # source (the Null Registry's "It is possible to …") is listed in the library by field and source and has its
+            # page, and is read by name in the search rebuild (step 5)
             continue
         p = search_parts(r)
         for kind, nm in ([("tested", t) for t in p["tested"]] + p["along"] + [("condition", c) for c in p["read"]]):
