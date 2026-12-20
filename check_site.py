@@ -793,6 +793,27 @@ def load_search(path: Path | None = None):
     return smod
 
 
+def check_reader(store: Path) -> list[str]:
+    """release gate B1 (20 Dec 2026): no Null Registry record could be found by any search. The connector's reader holds
+    every active issued record, of every source, and lists each one for at least one of its own names (a trial by a
+    name it tested, another source's record by one of its tags)."""
+    errs, smod = [], load_search()
+    active = {}
+    for p in (store / "records").rglob("*.json"):
+        r = json.loads(p.read_text(encoding="utf-8"))
+        if r.get("status", "active") == "active":
+            active[r["id"]] = r
+    held = {row["id"]: row for row in smod.READER}
+    if set(held) != set(active):
+        errs.append(f"search.py READER: {len(set(active) - set(held))} active records missing, "
+                    f"{len(set(held) - set(active))} not active or not issued")
+    for rid, row in sorted(held.items()):
+        names = [t for t, k in row["treat"] if k == "tested"] if row["source"] == "ClinicalTrials.gov" else row["tags"]
+        if not any(rid in {a["id"] for a in smod.reader_answer(n)["attempts"]} for n in names):
+            errs.append(f"{rid}: the connector's reader lists it for none of its own names ({names[:3]})")
+    return errs
+
+
 def _ids(smod, q: str) -> dict:
     """{(kind, name) or (tested, condition): ids} as the search groups a question"""
     r = smod.read(q, with_near=False)
@@ -2566,7 +2587,7 @@ def main() -> int:
         print("site-text.txt written: commit it with the change it approves")
         return 0
     errs = check(Path(a.records), Path(a.out)) + check_text(Path(a.records), Path(a.out)) + check_redirects(Path(a.out)) \
-        + check_headers()
+        + check_headers() + check_reader(Path(a.records))
     for e in errs:
         print(e, file=sys.stderr)
     print(f"check_site: {len(errs)} problem(s)")

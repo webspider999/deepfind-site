@@ -623,6 +623,7 @@ def build(store: Path, out: Path) -> dict:
     render.CRAWLERS_OPEN = crawlers_open()
     pairs = load_records(store)
     records = [r for _, r in pairs]
+    beside = other_names(store)
     for p, r in pairs:
         files = render.render(r, out)                       # validates; refuses a draft
         stored = p.read_bytes()
@@ -637,7 +638,8 @@ def build(store: Path, out: Path) -> dict:
         (out / "r" / r["id"] / "versions.json").write_text(json.dumps(vd, ensure_ascii=False, indent=1) + "\n",
                                                           encoding="utf-8")
         (out / "r" / r["id"] / "with-notes.json").write_text(
-            json.dumps(with_notes_doc(r, render.KNOWN.get(r["id"]) or [], vd), ensure_ascii=False, indent=1) + "\n",
+            json.dumps(with_notes_doc(r, render.KNOWN.get(r["id"]) or [], vd, beside.get(r["id"])), ensure_ascii=False,
+                       indent=1) + "\n",
             encoding="utf-8")
     n = len(records)
     held = holdings(records)
@@ -1071,7 +1073,12 @@ FOUND_BY = {"scan, to be read": "found by a scan run over every record; no one h
             "read by a person or a blind read": "found by a person, or by a separate AI reviewer reading the record"}
 
 
-def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
+REGISTRY_ARMS = ("The trial's arms as its registry entry lists them (label, type, what each arm got), from the store's "
+                 "registry/clinicaltrials-gov.json: the registry's words, not part of the record, and not checked by "
+                 "DeepFind beyond being read from the entry.")
+
+
+def with_notes_doc(r: dict, known: list, versions: dict, beside: dict | None = None) -> dict:
     """/r/<ID>/with-notes.json (A122-2): the record as the store holds it, with what a reader needs beside it"""
     site = render.SITE
     unclear = [k for k in known if k.get("answer_if_confirmed")]
@@ -1096,7 +1103,10 @@ def with_notes_doc(r: dict, known: list, versions: dict) -> dict:
             "credit": f"DeepFind record {r['id']}, {site}/r/{r['id']}",
             # A123-4: the version's own address, as the page's full reference gives it
             "cite_this_version": f"DeepFind record {r['id']}, version {r['version']}, {site}/r/{r['id']}/v{r['version']}",
-            "known_problems_file": f"{site}/known-problems.json"}
+            "known_problems_file": f"{site}/known-problems.json",
+            # 20 Dec 2026 (release gate A2): blind-graded answers named arms the record does not list
+            **({"registry_arms": beside["arms"], "registry_arms_about": REGISTRY_ARMS}
+               if beside and beside.get("arms") else {})}
 
 
 def machine_files(out: Path, records: list, held: str, n: int, size: int, digest: str) -> None:
@@ -1340,13 +1350,61 @@ def search_index(records: list) -> tuple[list, dict]:
     return names, attempts
 
 
+def reader_index(records: list, other: dict) -> list:
+    """READER for api/search.py (release gate of 21 Dec 2026, B1 to B4): every issued record, of every source, with
+    the names the connector's reader matches a question against, each by what it is:
+      treat   what a trial tested or was given with (as the search reads it), the registry's other names for those
+              interventions and its MeSH headings for them (registry/clinicaltrials-gov.json in the store: Nexavar)
+      cond    the conditions its registry entry lists, and the trial's title, read only for condition names
+      tags    a record of another source (the Null Registry): its tags, the record's own words for its approach
+    L-search-41: an attempt counts only by what it tested or studied, never by its prose; a title is read for a
+    condition, never for a treatment."""
+    rows = []
+    for r in records:
+        if r.get("status", "active") != "active":
+            continue
+        src = r["source"]["name"]
+        if src == "ClinicalTrials.gov":
+            p = search_parts(r)
+            o = other.get(r["id"]) or {}
+            # each name with what it is: the treatment tested, one given beside it (and how), or a name the registry
+            # gives one of the trial's interventions that is neither (a comparator or background drug): 20 Dec 2026,
+            # "metformin" must not list TAK-559 with metformin as a metformin attempt (the LANCET lesson, L-ctgov)
+            treat = [[t, "tested"] for t in p["tested"]] + [[nm, kind] for kind, nm in p["along"]]
+            def kind_of(name):
+                n = name.casefold()
+                for t, k in treat:
+                    if n in t.casefold() or t.casefold() in n:
+                        return k
+                return "registry"
+            treat += [[alias, kind_of(iv["intervention"])] for iv in o.get("interventions", []) for alias in iv["other_names"]]
+            treat += [[m["term"], kind_of(m["term"])] for m in o.get("intervention_mesh", [])]
+            title = CLAIM_PARTS.match(r["claim"]).group(1)
+            rows.append({"id": r["id"], "source": src, "treat": [list(x) for x in dict.fromkeys(map(tuple, treat))],
+                         "cond": p["conditions"], "title": title, "tags": [],
+                         "tested": p["phrase"], "conditions": p["conditions"], "summary": r["summary"]})
+        else:
+            tags = [t.replace("-", " ") for t in r.get("tags") or []]
+            rows.append({"id": r["id"], "source": src, "treat": [], "cond": [], "title": "", "tags": tags,
+                         "tested": "an approach its author logged as failed", "conditions": tags, "summary": r["summary"]})
+    return rows
+
+
+def other_names(store: Path) -> dict:
+    """registry/clinicaltrials-gov.json in the store (deepfind-pipeline ctgov/names.py), or nothing"""
+    f = store / "registry" / "clinicaltrials-gov.json"
+    return json.loads(f.read_text(encoding="utf-8"))["records"] if f.exists() else {}
+
+
 SEARCH_START = "# --- look and index: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---"
 SEARCH_END = "# --- end of look and index ---"
 
 
 def search_block(store: Path) -> str:
     render.KNOWN = known_by_record(store)
-    names, attempts = search_index([r for _, r in load_records(store)])
+    recs = [r for _, r in load_records(store)]
+    names, attempts = search_index(recs)
+    reader = reader_index(recs, other_names(store))
     return "\n".join([SEARCH_START,
                       f"CSS = {json.dumps(render.CSS + chr(10) + EXTRA_CSS)}",
                       f"ICONS = {json.dumps(render.ICONS)}",
@@ -1358,6 +1416,7 @@ def search_block(store: Path) -> str:
                       f"CRAWLERS_OPEN = {crawlers_open()!r}",
                       f"ATTEMPTS = {dict(sorted(attempts.items()))!r}",
                       f"NAMES = {json.dumps(names, ensure_ascii=False)}",
+                      f"READER = {json.dumps(reader, ensure_ascii=False)}",
                       SEARCH_END])
 
 

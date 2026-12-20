@@ -13204,6 +13204,7 @@ words were not read, it tries each of them against the words of the names: for a
 .json
 /lookup?id=
 : the same one.
+;
 ; and
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1">
 </a> <span class="meta">
@@ -13270,10 +13271,19 @@ When it lists nothing and at most
 When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most
 When other names in the list below hold every word typed, apart from the words in the list above, the answer says beside its count how many attempts it does not list are under them, and names them, at most
 X-Robots-Tag
+[^A-Za-z0-9]+
 \s*\(([^()]*)\)
+_cond
+_tags
+_title
+_treat
 a
+a about after again against all also am an and any anybody anyone anything are as at be because been before being both but by can could did do does doing done during each either ever fail failed failing fails failure failures few for from further had has have having he her here his how i if in into is it its just know known like look looking many may me might more most my negative no nor not now of off on once only or other our out over own plan planning results result same she should so some still such than that the their them then there these they this those through tried trial trials try trying to too under until up us very was we were what when where whether which while who why will with would yet you your stopped stop early ended attempt attempts attempted any been tested testing study studies dead end ends anyone already check checking before next experiment queue loop autoresearch deepfind give gave work worked works working effect effects efficacy
+a condition its registry entry lists
+a condition named in its trial's title
 a name
 a name or a pair
+a name the registry gives one of the trial's interventions, which is not the treatment tested (a comparison or a drug given to everyone)
 added to
 an
 another name that holds
@@ -13292,6 +13302,7 @@ attempts
 attempts_not_listed
 been
 compared with
+cond
 condition
 conditions
 cut
@@ -13300,8 +13311,10 @@ did
 did_you_mean
 did_you_mean_note
 different attempts
+disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours patients patient people adults children infection infections pain failure injury condition conditions treatment treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic
 do
 does
+each
 ever
 every_name
 for
@@ -13312,6 +13325,7 @@ had
 has
 have
 headlines
+how each record holds a span: as a treatment, a condition (its listed conditions or, for a condition name, its title), or a tag
 https://deepfind.com
 https://deepfind.com/known-problems.json
 https://deepfind.com/names.json
@@ -13320,6 +13334,7 @@ https://deepfind.com/search.json?q=
 https://deepfind.com/search?q=
 id
 ids
+ignored
 in
 index
 is
@@ -13345,6 +13360,7 @@ noindex, nofollow
 not_read
 of
 on
+one of the record's tags
 other
 other names that hold
 other names that hold the typed words (rules(), "near"); A-110 cut the names-read runs and the attempts' other names: they showed names that hold no typed word
@@ -13364,10 +13380,12 @@ question
 questions near the one typed that list attempts: each word not read tried as each of its spellings()
 read
 read_first_characters
+registry
 row
 rules
 rules() "others": names near that hold every content word, with the attempts under each not listed (A122-1: a model told its user DeepFind holds three sorafenib attempts; it holds six, under three names); and, when the answer lists attempts, pairs of a tested name and a condition, among the names read and near, that hold every content word between them and share attempts not listed (A123-1: "Cisplatin Lung Cancer" lists one and said nothing of <ID>, cisplatin in small cell lung cancer). An entry is (name number, ids) or ((tested, condition), ids).
 rules() "pairs": a tested name and a condition among the names near, sharing attempts, that hold every content word between them (A122-6: "sorafenib breast cancer" listed nothing; "Sorafenib Metastatic Breast Cancer" lists one)
+s
 search
 sentence
 set the index (build.py calls this with the store's names to make the docs' examples and /names)
@@ -13375,13 +13393,16 @@ signs
 somebody
 someone
 something
+source
 sources
 spelling
+ss
 studied
 studies
 study
 subjects
 summary
+tags
 tested
 text/html; charset=utf-8
 the
@@ -13391,8 +13412,12 @@ the forms of a name the search reads (rules(), "forms"): as written; one bracket
 the question as rules() "signs" says it is read: the marks and Unicode's Cf characters dropped, then NFKC; every test on a question runs on this (A115-1: the ID test ran on the raw question)
 the registry's conditions the search reads for one attempt (rules() "conditions")
 the sentence beside the count (rules() "others"), the same on the page and in the data
+the treatment tested
+the words of a text as written, signs dropped
 the words of the names and the question words a word not read may be (rules() "spelling"), nearest first
 the words typed apart from the question words and " <population word> with" (rules() "words")
+title
+treat
 trial
 trials
 tried
@@ -13400,22 +13425,28 @@ try
 under_other_names
 unread
 url
+us
 utf-8
 was
 were
 what
+what the tested treatment was
 which
 why nothing is listed, in the same words on the page and in the data
 why_none
 with
 with or without
 words
+{"read": [names read], "ignored": [words not read], "attempts": [...], "listed": bool}
 |
 “
 ”
 ” It lists nothing for the question as typed.
+” as
+” matched only by its shorter, broader name “
 ” with “
 ”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied.
+”, which the record's registry entry lists
 ™®©
 
 ## render.py's words
@@ -14512,6 +14543,8 @@ Not shaped like an ID at all: an ID is DF and 12 digits. Its id is null.
 Nothing at this address | DeepFind
 Nothing at this address.
 Null Registry
+READER =
+READER for api/search.py (release gate of 21 Dec 2026, B1 to B4): every issued record, of every source, with the names the connector's reader matches a question against, each by what it is: treat what a trial tested or was given with (as the search reads it), the registry's other names for those interventions and its MeSH headings for them (registry/clinicaltrials-gov.json in the store: Nexavar) cond the conditions its registry entry lists, and the trial's title, read only for condition names tags a record of another source (the Null Registry): its tags, the record's own words for its approach L-search-41: an attempt counts only by what it tested or studied, never by its prose; a title is read for a condition, never for a treatment.
 Read the whole record, not only its first line.
 Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.
 Records are CC BY 4.0: reuse them,
@@ -14543,6 +14576,7 @@ The registry's
 The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked.
 The store's issued running numbers (its ledger) as closed ranges: [(3, 242)] for the first issue.
 The trial registry's
+The trial's arms as its registry entry lists them (label, type, what each arm got), from the store's registry/clinicaltrials-gov.json: the registry's words, not part of the record, and not checked by DeepFind beyond being read from the entry.
 These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
 This record: exactly
 Those
@@ -14595,6 +14629,7 @@ again
 ai.html
 all
 along
+an approach its author logged as failed
 ancrod in patients with stroke
 answer_if_confirmed
 answer_note
@@ -14602,6 +14637,7 @@ api
 api.html
 api/search.py as a module: the pages print its rules and run its code for their examples (Day 11, 7 Dec 2026)
 api_lede
+arms
 assets
 at /lookup
 attempt
@@ -14616,9 +14652,11 @@ claim
 classes
 clinical trial
 clinical trials
+clinicaltrials-gov.json
 clips
 closed
 compared with
+cond
 condition
 conditions
 confidence_tier
@@ -14688,6 +14726,9 @@ in every record so far
 in every such record so far
 index, follow
 index.html
+intervention
+intervention_mesh
+interventions
 is
 is or may be
 issue_of
@@ -14748,6 +14789,7 @@ number
 open
 open: every page may be read, and the pages DeepFind doubts (earlier versions, records listed with a known problem) say noindex themselves, which a crawler can see only if it may fetch them (A-96); the files with no such mark may not be fetched: each earlier version's data and text, each listed record's data, text and version list, and the bulk file while any record is listed (Web, 6 Dec 2026: keep all listed records out of search indexes until each is clean). Only Disallow lines, each a plain path, no Allow and no wildcard, so every reading of robots.txt agrees: the longest match of RFC 9309 and Google, the matched length of Python's parser, and the first match of the 1994 draft (A-97: Allow: /r/*/versions.json won over a listed record's own line in Python's reading). earlier: (ID, N) for each earlier version. Closed: every crawler asked to stay out.
 opposite_result
+other_names
 p
 page
 phrase
@@ -14764,6 +14806,10 @@ record_id
 records
 records_with_a_known_problem
 recs
+registry
+registry/clinicaltrials-gov.json in the store (deepfind-pipeline ctgov/names.py), or nothing
+registry_arms
+registry_arms_about
 reserved_not_issued
 review
 robots.txt
@@ -14806,7 +14852,9 @@ store_true
 such
 such a
 summary
+tags
 tenth
+term
 tested
 tested_on
 text
@@ -14825,6 +14873,8 @@ the source's own ID (a ClinicalTrials.gov number) -> the issued record of it (A-
 third
 this_version
 tiers
+title
+treat
 trials
 trials_read
 two_ids

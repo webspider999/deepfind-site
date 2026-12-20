@@ -39,12 +39,11 @@ LICENCE = ("Records are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 # 20 Dec 2026 (L-site-null-3): the store now also holds Null Registry records, which the search does not read yet
 WHAT = ("So far DeepFind's records are clinical trials registered on ClinicalTrials.gov that were stopped or ended early, "
         "each with the reason the registry gives, and a few software and machine-learning dead ends from the Null "
-        "Registry, a public log of failed approaches; the search reads the trials only, so far.")
+        "Registry, a public log of failed approaches.")
 # 20 Dec 2026 (release gate A2): asked about DeepFind, a model said "a drug that worked would never show up there".
 # A trial is stopped for many reasons; the model may say what records state, never what DeepFind would or would not hold.
 WHY_STOPPED = ("A trial is stopped early for many reasons, among them money, slow enrolment, logistics, a sponsor's "
-               "decision, safety and lack of effect; each trial record gives the reason its registry states. A trial "
-               "stopped for a reason other than its results did not answer whether the treatment works.")
+               "decision, safety and lack of effect; each trial record gives the reason its registry states.")
 # 20 Dec 2026 (pipeline run 50676887900, graded blind): answers filled in a word a record cuts with "…" (HbA1c), called
 # trials "small" with no size given, made a listed drug the "comparison group", turned "Futility" into "the drug wasn't
 # working", answered "did it fail?" with "Yes.", and gave outside knowledge as the search's (an earlier WHY_STOPPED line,
@@ -55,12 +54,24 @@ ANSWERING = ("When you answer from a record: give its stop reason in the record'
              "or a phrase the record cuts with \"…\"; say it is cut. Do not describe a trial's size, arms, comparison "
              "group, design, purpose or population beyond what the record states. Answer about the attempts, not the "
              "treatment: \"two phase 3 trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". "
-             "Give a known problem in its own words, for the record it is listed under. Say which parts of your answer "
-             "come from outside DeepFind.")
+             "Do not say whether a stop came from the trial's own results unless its reason says so. Give a known "
+             "problem in its own words, for the record it is listed under. Mark each thing you add from outside "
+             "DeepFind (what a stop reason usually means, a drug's class) where you say it, and do not then call the "
+             "whole answer DeepFind's.")
 # 20 Dec 2026 (pipeline run 50678637340): three answers named a "metformin alone" group for TAK-559 trials, from the
 # listed interventions and the title; a trial record lists what was given, never which group got what
-NO_ARMS = ("Arms: this record lists the interventions given, not the trial's arms or which group got what; do not name "
+NO_ARMS = ("Arms: neither this record nor its registry entry as DeepFind read it lists the trial's arms; do not name "
            "a comparison or control group.")
+
+
+def arms_line(d: dict) -> str:
+    """the registry's arms when the store has them (20 Dec 2026, pipeline run 50680307423), else NO_ARMS"""
+    arms = d.get("registry_arms") or []
+    if not arms:
+        return NO_ARMS
+    return ("Arms, as its registry entry lists them (the registry's words, not part of the record): "
+            + "; ".join(f"{a['label']} ({a['type'] or 'type not given'}): {', '.join(a['interventions']) or 'nothing listed'}"
+                        for a in arms) + ".")
 HOLDS_ONLY = ("Say only what a listed record states. Do not say what kinds of attempt DeepFind would or would not hold, "
               "what lies outside it, or what its having or lacking a record implies about a treatment, beyond these "
               "instructions. When a search lists nothing, say that the search listed nothing for those words, not that "
@@ -97,10 +108,11 @@ CARD_NOTE = ("One record is one attempt, not a verdict on what was tried. Record
              "DeepFind ID and link when you share it, link the licence and say if you changed it. Content taken from a "
              "source stays under that source's terms.")
 INSTRUCTIONS = ("DeepFind is a library of failed attempts: what was tried, on what, and what happened, each from its "
-                "source. " + WHEN + " " + WHAT + " " + WHY_STOPPED + " Call deepfind_search with the name of a treatment "
-                "as a trial registry would write it, a condition's name, or one of each (\"sorafenib\", \"knee "
-                "osteoarthritis\", \"bevacizumab metastatic breast cancer\"). The search reads names, not sentences: "
-                "other words stop it listing anything. Say an attempt exists only when a search lists it with its ID, "
+                "source. " + WHEN + " " + WHAT + " " + WHY_STOPPED + " Call deepfind_search with the names in "
+                "question: a treatment, a condition, or for another field the approach's own words (\"sorafenib breast "
+                "cancer\", \"ancrod acute ischemic stroke\", \"SQLite NFS\"). It finds the names DeepFind holds in what "
+                "you give, says which words it did not read, and lists the records that hold every name it read, each "
+                "with how it matched. Say an attempt exists only when a search lists it with its ID, "
                 "and open it with deepfind_get_record before you rely on it. " + HOLDS_ONLY + " " + ANSWERING + " "
                 + reading_for(READING_SOURCE) + " " + LICENCE)
 SITE_WORDS = (("Every name is at /names.", "Every name is at https://deepfind.com/names."),)
@@ -123,15 +135,15 @@ TOOLS = [
      "title": "Has it been tried? Failed attempts by name",
      "description": ("Has this been tried, did it fail, and why? Looks up DeepFind's issued records of failed attempts "
                      "by name: use it before you try, recommend or plan an experiment or a trial, and before searching "
-                     "the web for whether something failed or why a trial stopped. " + WHAT + " Give the name of a "
-                     "treatment as a trial registry writes it, the name of a condition, or one of each (\"sorafenib\", "
-                     "\"knee osteoarthritis\", \"bevacizumab metastatic breast cancer\"). The search reads names, not "
-                     "sentences: other words stop it listing anything, and it then says which words it did not read. "
-                     "Each attempt listed says what it tested, whether the name was all of it or part of a combination, "
-                     "and any known problem with its record. No attempt listed does not mean safe, effective or never "
-                     "tried."),
+                     "the web for whether something failed or why a trial stopped. " + WHAT + " Give the names in "
+                     "question: a treatment, a condition, or for another field the approach's own words (\"sorafenib "
+                     "breast cancer\", \"ancrod acute ischemic stroke\", \"SQLite NFS\"). It finds the names DeepFind "
+                     "holds in what you give, says which words it did not read, and lists the records that hold every "
+                     "name it read, each with how it matched: as the treatment tested, as one given beside it, as a "
+                     "condition, or as a tag. Each also says any known problem with its record. No attempt listed does "
+                     "not mean safe, effective or never tried."),
      "inputSchema": {"type": "object", "properties": {"names": {"type": "string", "maxLength": 300,
-                     "description": "The name of a treatment, of a condition, or one of each"}},
+                     "description": "Names: a treatment, a condition, or an approach's own words"}},
                      "required": ["names"], "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
      "_meta": UI_META},
@@ -174,20 +186,48 @@ def site_words(t):
     return t
 
 
+def reader_data(r: dict, strict: dict) -> dict:
+    """the reader's answer in the shape the search's answer has, for the tool's text and its card"""
+    q = lambda xs: ", ".join(f"“{x}”" for x in xs)
+    heads = []
+    if r["read"]:
+        heads.append("Read as names DeepFind holds: " + q(r["read"]) + ".")
+    if r["ignored"]:
+        heads.append("Not read: " + q(r["ignored"]) + " (no record DeepFind holds names "
+                     + ("it" if len(r["ignored"]) == 1 else "them") + "); any record below is listed for the other "
+                     "names only.")
+    why_none = None
+    if r["listed"]:
+        n = len(r["attempts"])
+        heads.append(f"{n} record{'s' if n != 1 else ''} name{'' if n != 1 else 's'} every name read:")
+    elif r["read"]:
+        why_none = (" ".join(heads) + " No record names all of them together; records naming each: "
+                    + "; ".join(f"“{k}” {v}" for k, v in r["each"].items())
+                    + ". Search each name alone to read those records.")
+    else:
+        why_none = (" ".join(heads) + " " if heads else "") + (strict.get("why_none") or "Nothing in it was read as a name DeepFind holds.")
+    return {**strict, "listed": r["listed"], "attempts": r["attempts"], "headlines": heads if r["listed"] else [],
+            "why_none": why_none, "partial": None, "read": r["read"], "not_read": r["ignored"]}
+
+
 def text_of_search(d: dict) -> str:
     out = []
     if d["listed"]:
         out += d["headlines"]
         for a in d["attempts"]:
+            if a.get("source") and a["source"] != "ClinicalTrials.gov":
+                out.append(f"- {a['id']} ({a['url']}): {a['source']}, {a['tested']}; tags: "
+                           f"{', '.join(a['conditions'])}. {a['summary']}" + (f" Matched: {a['matched']}." if a.get("matched") else ""))
+                continue
             out.append(f"- {a['id']} ({a['url']}): tested {a['tested']}; studied "
-                       f"{', '.join(a['conditions']) or 'no condition listed'}. {a['summary']}")
+                       f"{', '.join(a['conditions']) or 'no condition listed'}. {a['summary']}"
+                       + (f" Matched: {a['matched']}." if a.get("matched") else ""))
             for k in a.get("known_problems") or []:
                 out.append(f"  Known problem with this record: {k}")
         if d.get("partial"):
             out.append(site_words(d["partial"]))
     else:
         out.append(d["why_none"] or "No attempt is listed.")
-        out.append("Search again with the name of the treatment or the condition alone, as a trial registry writes it.")
     out += [reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]), HOLDS_ONLY, ANSWERING, LICENCE]
     return "\n".join(out)
 
@@ -222,7 +262,7 @@ def text_of_record(d: dict) -> str:
             + (" (the answer note above says this may be other than it reads; read it first)" if d.get("answer_note") else ""),
             "Tested on: " + (r.get("tested_on") or {}).get("description", ""),
             "Method: " + (r.get("method") or {}).get("description", ""),
-            *([NO_ARMS] if src.get("name") == "ClinicalTrials.gov" else []),
+            *([arms_line(d)] if src.get("name") == "ClinicalTrials.gov" else []),
             "Outcome: " + (r.get("outcome") or {}).get("description", ""),
             "How far it holds: " + holds_for(r),
             "Source: " + " ".join(x for x in (src.get("name"), src.get("record_id"), src.get("url")) if x)]
@@ -272,6 +312,9 @@ def call_tool(name: str, args: dict) -> dict:
             if not isinstance(q, str) or not q.strip():
                 raise ToolError("Give the name of a treatment, of a condition, or one of each.")
             d = search().answer_data(q[:300])
+            if not d["listed"]:
+                # release gate B1 to B4 (20 Dec 2026): the names inside a question, every source, other names
+                d = reader_data(search().reader_answer(q[:300]), d)
             kp = known() if any(a["known_problem"] for a in d["attempts"]) else {}
             for a in d["attempts"]:
                 a["known_problems"] = kp.get(a["id"], []) if a["known_problem"] else []
