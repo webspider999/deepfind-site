@@ -10,6 +10,11 @@ export PYTHONPATH="$PWD/_pydeps"
 mkdir -p ".tested/$tree"
 for t in "$@"; do
   b=/tmp/pt-$(basename "$t" .py); rm -rf "$b"
-  python3 -m pytest -q -p no:cacheprovider --basetemp="$b" "$t" | tail -1 | grep -q " passed" || { echo "fulltest: $t failed"; rm -rf "$b"; exit 1; }
+  # pytest's own exit status, never its summary line: "2 failed, 647 passed" holds " passed" (20 Dec 2026, L-day20-1: two
+  # failing tests went to main as passed, and the build failed in CI)
+  python3 -m pytest -q -p no:cacheprovider --basetemp="$b" "$t" > "$b.log" 2>&1; rc=$?
+  tail -1 "$b.log"
+  [ "$rc" -eq 0 ] || { echo "fulltest: $t failed (pytest exit $rc)"; rm -rf "$b" "$b.log"; exit 1; }
+  rm -f "$b.log"
   rm -rf "$b"; date -u +%FT%TZ > ".tested/$tree/$(basename "$t")"; echo "fulltest: $t passed"
 done

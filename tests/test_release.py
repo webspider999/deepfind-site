@@ -598,3 +598,25 @@ def test_records_corrected_twice_are_counted_once(site):
     fixed = {e["id"] for e in lines if e.get("event") == "corrected"}
     assert (f"Since then {len(fixed):,} have been corrected" in t
             or f"Of the first issue's records, {len(fixed):,} have since been corrected" in t)
+
+
+def test_fulltest_never_records_a_file_with_a_failing_test_as_passed(tmp_path):
+    """20 Dec 2026 (L-day20-1): fulltest.sh read pytest's last line for " passed"; "2 failed, 647 passed" holds it, so
+    test_site.py was recorded as passed on 093bd65's tree, the pre-push hook let it go to main and CI failed the build."""
+    import subprocess
+    repo = tmp_path / "r"
+    (repo / "tests").mkdir(parents=True)
+    (repo / "tools").mkdir()
+    shutil.copy(ROOT / "tools" / "fulltest.sh", repo / "tools" / "fulltest.sh")
+    (repo / "tests" / "test_mixed.py").write_text("def test_ok():\n    assert True\n\n\ndef test_bad():\n    assert False\n")
+    (repo / "tests" / "test_good.py").write_text("def test_ok():\n    assert True\n")
+    run = lambda *a: subprocess.run(a, cwd=repo, capture_output=True, text=True)
+    run("git", "init", "-q")
+    run("git", "-c", "user.name=t", "-c", "user.email=t@t", "add", ".")
+    run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "t")
+    tree = run("git", "rev-parse", "HEAD^{tree}").stdout.strip()
+    bad = run("sh", "tools/fulltest.sh", "tests/test_mixed.py")
+    assert bad.returncode != 0 and "1 failed, 1 passed" in bad.stdout
+    assert not (repo / ".tested" / tree / "test_mixed.py").exists()
+    good = run("sh", "tools/fulltest.sh", "tests/test_good.py")
+    assert good.returncode == 0 and (repo / ".tested" / tree / "test_good.py").exists()

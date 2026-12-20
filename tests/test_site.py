@@ -567,7 +567,7 @@ def test_the_home_page_says_what_the_store_holds(site):
 def test_holdings_for_a_mixed_library():
     rs = [{"source": {"name": "ClinicalTrials.gov"}, "failure_type": "stopped_early"}] * 3 + \
          [{"source": {"name": "FReD"}, "failure_type": "failed_replication"}]
-    assert build.holdings(rs) == "3 clinical trials stopped early, from ClinicalTrials.gov; 1 attempt that did not replicate, from FReD"
+    assert build.holdings(rs) == "3 clinical trials stopped early, from ClinicalTrials.gov, and 1 attempt that did not replicate, from FReD"
 
 
 # The re-check of 3 Dec 2026 (after ab28c16)
@@ -1035,7 +1035,7 @@ def test_two_versions_of_one_id_and_a_wanted_format():
     ("render.py", '("registry", "Registry", "on file in an official registry', '("registry", "Registry", "checked by doctors and on file in an official registry'),
     ("render.py", 'YES_SAFETY = "stopped for safety or side effects"', 'YES_SAFETY = "stopped because the drug is unsafe"'),
     ("build.py", 'UNIT.get(src, ("attempt", "attempts"))', 'UNIT.get(src, ("peer-reviewed attempt", "peer-reviewed attempts"))'),
-    ("build.py", "f\"{c:,} {one if c == 1 else many} {KIND[kind]}, from {src}\"", "f\"{c:,} {one if c == 1 else many} {KIND[kind]}, verified, from {src}\""),
+    ("build.py", "f\"{c:,} {one if c == 1 else many} {KIND[kind]}, from {THE.get(src, '')}{src}\"", "f\"{c:,} {one if c == 1 else many} {KIND[kind]}, verified, from {THE.get(src, '')}{src}\""),
 ])
 def test_every_template_string_needs_approval(tmp_path, monkeypatch, source, old, new):
     fake = tmp_path / "site"
