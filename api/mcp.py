@@ -51,15 +51,20 @@ WHY_STOPPED = ("A trial is stopped early for many reasons, among them money, slo
 # works"). Each is a claim the record does not make.
 # Web, 20 Dec 2026, 18:10: "it specifies what comes from deepfind and what doesn't ... if it's giving a size it says not
 # from deepfind. Miscopied quotes need to be fixed, general knowledge should say not from deepfind."
-ANSWERING = ("When you answer from records, say where each statement comes from. A statement taken from a DeepFind record "
-             "carries that record's ID. Anything else, such as a trial's size, what a stop reason usually means, a "
-             "drug's class or what a published paper found, is marked \"(not from DeepFind)\" where you say it. Put "
+# 20 Dec 2026 (pipeline run 50693199924): marked inline, outside knowledge was still unmarked in a third of answers (a
+# drug's class, a brand's generic name, a reading of what a stop implies); two labelled parts are kept apart reliably
+ANSWERING = ("When you answer from records, give your answer in two parts. Under \"From DeepFind:\" put only what the "
+             "records state, each statement with its record's ID. Under \"Not from DeepFind:\" put everything else you "
+             "add: a trial's size when the record does not give it, a drug's class or other names, what a stop reason "
+             "usually means, what a paper found, and any conclusion you draw that a record does not state (that a stop "
+             "was or was not about the drug's effect, the order of events, what the registry holds beyond the record). "
+             "Leave that part out when you add nothing. Put "
              "quotation marks only around words copied character for character from a tool result; if you cannot copy "
              "them exactly, say it in your own words without quotation marks. Give a stop reason in the record's own "
              "words, and do not turn it into a result (\"did not work\", \"missed its outcome\") unless the record "
              "states one. Do not complete a word or a phrase the record cuts with \"…\"; say it is cut. Do not describe "
              "a trial's size, arms, design, purpose or population beyond what the record and its registry arms state, "
-             "unless you mark it as not from DeepFind. Answer about the attempts, not the treatment: \"two phase 3 "
+             "except under \"Not from DeepFind:\". Answer about the attempts, not the treatment: \"two phase 3 "
              "trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". Do not say whether a stop "
              "came from the trial's own results unless its reason says so. Give a known problem in its own words, for "
              "the record it is listed under.")
