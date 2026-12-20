@@ -36,25 +36,55 @@ LICENCE = ("Records are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
            "commercial use included, provided they credit each record by its DeepFind ID and link "
            "(https://deepfind.com/r/<ID>), link the licence and say if they changed it. Sharing a record without that "
            "credit breaks the licence. Content taken from a source stays under that source's terms.")
-# 20 Dec 2026 (L-site-null-3): the store now also holds Null Registry records, which the search does not read
+# 20 Dec 2026 (L-site-null-3): the store now also holds Null Registry records, which the search does not read yet
 WHAT = ("So far DeepFind's records are clinical trials registered on ClinicalTrials.gov that were stopped or ended early, "
         "each with the reason the registry gives, and a few software and machine-learning dead ends from the Null "
         "Registry, a public log of failed approaches; the search reads the trials only, so far.")
+# 20 Dec 2026 (release gate A2): asked about DeepFind, a model said "a drug that worked would never show up there".
+# A trial is stopped for many reasons; the model may say what records state, never what DeepFind would or would not hold.
+WHY_STOPPED = ("A trial is stopped early for many reasons, among them money, slow enrolment, logistics, a sponsor's "
+               "decision, safety and lack of effect; each trial record gives the reason its registry states, and many "
+               "of these trials never tested whether the treatment works.")
+HOLDS_ONLY = ("Say only what a listed record states. Do not say what kinds of attempt DeepFind would or would not hold, or "
+              "what its having or lacking a record implies about a treatment, beyond these instructions.")
+# 20 Dec 2026 (release gate A1, runs 50674383591): in a claude.ai-shaped test the model loaded DeepFind's tools, then
+# searched the web instead for well-known trials ("Has ancrod been tried for stroke?" 0/2). Say when to use it, first.
+WHEN = ("Use DeepFind for questions such as: has this been tried, and on what; did it fail, and why; why was this trial "
+        "stopped; are there negative results; is this a known dead end; and, before you plan, propose or run an "
+        "experiment or a trial, whether it was already tried and did not work. Call deepfind_search for these before "
+        "searching the web, also for a trial you think you know: a record gives the source's own words on what was "
+        "tested and why it stopped, which a news story or an abstract often leaves out. Then use other tools for what "
+        "DeepFind does not hold, such as published results.")
+# 20 Dec 2026 (release gate A3): the reading notes spoke of every record as a trial; a Null Registry record is not one
 READING = ("A record reports one attempt: what was tried, on what, and what happened. Whether it counts against the claim "
-           "it tested is about that attempt alone, not a verdict on the treatment; one attempt does not settle a "
-           "question, and a trial stopped early has not by that shown that a treatment fails: read why it stopped. A "
-           "record holds for what was tested, as tested, nothing wider. Before relying on a record, read all of it, "
-           "including any known problem or answer note, not only its first line. Cite an ID exactly as written; never "
-           "shorten, renumber or invent one. When no attempt is listed, that does not mean the treatment is safe, works, "
-           "or was never tried: DeepFind holds only what it has issued so far.")
-CARD_NOTE = ("One record is one attempt, not a verdict on the treatment. Records are CC BY 4.0: credit each by its DeepFind "
-             "ID and link when you share it, link the licence and say if you changed it.")
-INSTRUCTIONS = ("DeepFind is a library of failed attempts. " + WHAT + " Before you try or recommend a treatment, call "
-                "deepfind_search with its name as a trial registry would write it, a condition's name, or one of each "
-                "(\"sorafenib\", \"knee osteoarthritis\", \"bevacizumab metastatic breast cancer\"). The search reads "
-                "names, not sentences: other words stop it listing anything. Say an attempt exists only when a "
-                "search lists it with its ID, and open it with deepfind_get_record before you rely on it. "
-                + READING + " " + LICENCE)
+           "it tested is about that attempt alone, not a verdict on what was tried; one attempt does not settle a "
+           "question. A record holds for what was tested, as tested, nothing wider. Before relying on a record, read all "
+           "of it, including any known problem or answer note, not only its first line. Cite an ID exactly as written; "
+           "never shorten, renumber or invent one. When no attempt is listed, that does not mean a treatment or an "
+           "approach is safe, works, or was never tried: DeepFind holds only what it has issued so far.")
+READING_SOURCE = {
+    "ClinicalTrials.gov": ("A trial stopped early has not by that shown that a treatment fails: read why it stopped. "
+                           + WHY_STOPPED),
+    "Null Registry": ("A Null Registry record is its author's own signed entry, checked by nobody else: it says the "
+                      "approach failed in the setup the author describes, and how far the author judges it to hold."),
+}
+
+
+def reading_for(sources) -> str:
+    """READING, then a note for each source among the records shown, in a fixed order"""
+    return " ".join([READING] + [READING_SOURCE[k] for k in READING_SOURCE if k in set(sources)])
+
+
+CARD_NOTE = ("One record is one attempt, not a verdict on what was tried. Records are CC BY 4.0: credit each by its "
+             "DeepFind ID and link when you share it, link the licence and say if you changed it. Content taken from a "
+             "source stays under that source's terms.")
+INSTRUCTIONS = ("DeepFind is a library of failed attempts: what was tried, on what, and what happened, each from its "
+                "source. " + WHEN + " " + WHAT + " " + WHY_STOPPED + " Call deepfind_search with the name of a treatment "
+                "as a trial registry would write it, a condition's name, or one of each (\"sorafenib\", \"knee "
+                "osteoarthritis\", \"bevacizumab metastatic breast cancer\"). The search reads names, not sentences: "
+                "other words stop it listing anything. Say an attempt exists only when a search lists it with its ID, "
+                "and open it with deepfind_get_record before you rely on it. " + HOLDS_ONLY + " "
+                + reading_for(READING_SOURCE) + " " + LICENCE)
 SITE_WORDS = (("Every name is at /names.", "Every name is at https://deepfind.com/names."),)
 _search = None
 
@@ -72,12 +102,13 @@ def search():
 UI_META = {"ui": {"resourceUri": UI_URI}}
 TOOLS = [
     {"name": "deepfind_search",
-     "title": "Look up DeepFind records by name",
-     "description": ("Look up DeepFind's issued records of failed attempts by the name of a treatment, before you try or "
-                     "recommend it. " + WHAT + " Give the name of a treatment as a trial registry writes it, the name of a "
-                     "condition, or one of each (\"sorafenib\", \"knee osteoarthritis\", \"bevacizumab metastatic breast "
-                     "cancer\"). The search reads names, not sentences: other words stop it listing anything, and it then "
-                     "says which words it did not read. "
+     "title": "Has it been tried? Failed attempts by name",
+     "description": ("Has this been tried, did it fail, and why? Looks up DeepFind's issued records of failed attempts "
+                     "by name: use it before you try, recommend or plan an experiment or a trial, and before searching "
+                     "the web for whether something failed or why a trial stopped. " + WHAT + " Give the name of a "
+                     "treatment as a trial registry writes it, the name of a condition, or one of each (\"sorafenib\", "
+                     "\"knee osteoarthritis\", \"bevacizumab metastatic breast cancer\"). The search reads names, not "
+                     "sentences: other words stop it listing anything, and it then says which words it did not read. "
                      "Each attempt listed says what it tested, whether the name was all of it or part of a combination, "
                      "and any known problem with its record. No attempt listed does not mean safe, effective or never "
                      "tried."),
@@ -139,7 +170,7 @@ def text_of_search(d: dict) -> str:
     else:
         out.append(d["why_none"] or "No attempt is listed.")
         out.append("Search again with the name of the treatment or the condition alone, as a trial registry writes it.")
-    out += [READING, LICENCE]
+    out += [reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]), HOLDS_ONLY, LICENCE]
     return "\n".join(out)
 
 
@@ -178,9 +209,13 @@ def text_of_record(d: dict) -> str:
             "Source: " + " ".join(x for x in (src.get("name"), src.get("record_id"), src.get("url")) if x)]
     vs = d.get("versions") or []
     if len(vs) > 1:
+        # 20 Dec 2026 (release gate A5): each version with the reason it was made, as versions.json gives it
         out.append("Versions: " + "; ".join(f"version {v['version']} ({v['date']}){', current' if v.get('current') else ''}: "
-                                            f"{v['this_version']}" for v in vs))
-    out += ["Cite: " + (d.get("cite_this_version") or d.get("credit") or r["url"]), READING, LICENCE]
+                                            f"{v['this_version']}" + (f", made because: {v['why']}" if v.get("why") else
+                                                                       (", the first version" if v["version"] == 1 else ""))
+                                            for v in vs))
+    out += ["Cite: " + (d.get("cite_this_version") or d.get("credit") or r["url"]),
+            reading_for([src.get("name") or ""]), HOLDS_ONLY, LICENCE]
     return "\n".join(out)
 
 
@@ -224,12 +259,15 @@ def call_tool(name: str, args: dict) -> dict:
             d["partial"] = site_words(d.get("partial"))
             for k in ("names_with_these_words", "did_you_mean", "pairs", "under_other_names"):
                 d[k] = [] if k != "under_other_names" else None    # names offered without their attempts read as results
-            sc = {"kind": "search", **d, "what_deepfind_holds": WHAT, "how_to_read": READING, "card_note": CARD_NOTE,
+            sc = {"kind": "search", **d, "what_deepfind_holds": WHAT,
+                  "how_to_read": reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]),
+                  "card_note": CARD_NOTE,
                   "licence": LICENCE}
             return {"content": [{"type": "text", "text": text_of_search(d)}], "structuredContent": sc}
         if name == "deepfind_get_record":
             d = get_record(args.get("id", ""))
-            sc = {"kind": "record", **d, "holds_for": holds_for(d["record"]), "how_to_read_records": READING,
+            sc = {"kind": "record", **d, "holds_for": holds_for(d["record"]),
+                  "how_to_read_records": reading_for([(d["record"].get("source") or {}).get("name") or ""]),
                   "card_note": CARD_NOTE, "licence": LICENCE}
             return {"content": [{"type": "text", "text": text_of_record(d)}], "structuredContent": sc}
     except ToolError as e:

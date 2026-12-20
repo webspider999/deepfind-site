@@ -55,7 +55,7 @@ def test_nothing_listed_says_it_is_not_safe_or_untried_and_suggestions_are_names
     r = call("tools/call", {"name": "deepfind_search", "arguments": {"names": "zzqx unheard of words"}})[1]["result"]
     assert not r["structuredContent"]["listed"]
     t = r["content"][0]["text"]
-    assert "does not mean the treatment is safe, works, or was never tried" in t
+    assert "does not mean a treatment or an approach is safe, works, or was never tried" in t
 
 
 def test_a_record_gives_the_ai_every_field_the_card_shows(monkeypatch):
@@ -110,3 +110,48 @@ def test_a_draft_id_or_a_mistyped_one_is_not_a_record_never_try_again(monkeypatc
         assert t["isError"]
         text = t["content"][0]["text"]
         assert f"No issued record has the ID {rid}" in text and "Do not cite it" in text and "try again" not in text
+
+
+def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_mean():
+    """20 Dec 2026 (release gate A1, A2): in Web's claude.ai, "Has ancrod been tried for stroke?" went to web search; in a
+    claude.ai-shaped test (pipeline run 50674383591) the model loaded DeepFind, then searched the web for well-known
+    trials. Asked about DeepFind, a model said "a drug that worked would never show up there"."""
+    ins = call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}})[1]["result"]["instructions"]
+    for words in ("has this been tried", "why was this trial stopped", "before you plan, propose or run an experiment",
+                  "before searching the web, also for a trial you think you know", "money, slow enrolment",
+                  "many of these trials never tested whether the treatment works",
+                  "Do not say what kinds of attempt DeepFind would or would not hold"):
+        assert words in ins, words
+    tools = {t["name"]: t for t in call("tools/list")[1]["result"]["tools"]}
+    d = tools["deepfind_search"]["description"]
+    assert d.startswith("Has this been tried, did it fail, and why?") and "before searching the web" in d
+
+
+def test_reading_notes_follow_the_source_of_each_record_shown():
+    """20 Dec 2026 (release gate A3): every record was read as a trial ("a trial stopped early …") on a Null Registry
+    record"""
+    trial, nr = MCP.reading_for(["ClinicalTrials.gov"]), MCP.reading_for(["Null Registry"])
+    assert "A trial stopped early" in trial and "Null Registry" not in trial
+    assert "its author's own signed entry, checked by nobody else" in nr and "trial" not in nr.lower()
+    assert "verdict on the treatment" not in MCP.READING and "verdict on the treatment" not in MCP.CARD_NOTE
+
+
+def test_every_licence_line_keeps_the_source_terms():
+    """20 Dec 2026 (release gate A4, page read 2): the card's note and the AI page's licence sentence dropped "content
+    taken from a source stays under that source's terms" """
+
+    for line in (MCP.LICENCE, MCP.CARD_NOTE):
+        assert "stays under that source's terms" in line, line
+
+
+def test_a_corrected_record_lists_each_version_with_why(monkeypatch):
+    """20 Dec 2026 (release gate A5, 19 Dec list): the versions line gave addresses without the reason for each"""
+    d = {"record": {"id": "DF000000000001", "url": "u", "version": 2, "status": "active", "summary": "s", "claim": "c",
+                    "counts_against_claim": "yes", "source": {"name": "ClinicalTrials.gov"}},
+         "current_version": 2,
+         "versions": [{"version": 1, "date": "2026-12-01", "this_version": "u/v1", "why": None},
+                      {"version": 2, "date": "2026-12-19", "this_version": "u/v2", "current": True,
+                       "why": "The stop reason was cut short."}]}
+    t = MCP.text_of_record(d)
+    assert "version 1 (2026-12-01): u/v1, the first version" in t
+    assert "version 2 (2026-12-19), current: u/v2, made because: The stop reason was cut short." in t
