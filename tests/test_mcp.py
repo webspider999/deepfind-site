@@ -124,7 +124,8 @@ def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_me
                   "before searching the web, also for a trial you think you know", "money, slow enrolment",
                   "Do not say whether a stop came from the trial's own results unless its reason says so",
                   "Do not complete a word or a phrase the record cuts", "Answer about the attempts, not the treatment",
-                  "Mark each thing you add from outside DeepFind",
+                  "is marked \"(not from DeepFind)\" where you say it",
+                  "Put quotation marks only around words copied character for character from a tool result",
                   "Do not say what kinds of attempt DeepFind would or would not hold"):
         assert words in ins, words
     tools = {t["name"]: t for t in call("tools/list")[1]["result"]["tools"]}

@@ -49,15 +49,20 @@ WHY_STOPPED = ("A trial is stopped early for many reasons, among them money, slo
 # working", answered "did it fail?" with "Yes.", and gave outside knowledge as the search's (an earlier WHY_STOPPED line,
 # "many of these trials never tested whether the treatment works", led to "it wasn't designed to test whether the drug
 # works"). Each is a claim the record does not make.
-ANSWERING = ("When you answer from a record: give its stop reason in the record's own words, and do not turn it into a "
-             "result (\"did not work\", \"missed its outcome\") unless the record states one. Do not complete a word "
-             "or a phrase the record cuts with \"…\"; say it is cut. Do not describe a trial's size, arms, comparison "
-             "group, design, purpose or population beyond what the record states. Answer about the attempts, not the "
-             "treatment: \"two phase 3 trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". "
-             "Do not say whether a stop came from the trial's own results unless its reason says so. Give a known "
-             "problem in its own words, for the record it is listed under. Mark each thing you add from outside "
-             "DeepFind (what a stop reason usually means, a drug's class) where you say it, and do not then call the "
-             "whole answer DeepFind's.")
+# Web, 20 Dec 2026, 18:10: "it specifies what comes from deepfind and what doesn't ... if it's giving a size it says not
+# from deepfind. Miscopied quotes need to be fixed, general knowledge should say not from deepfind."
+ANSWERING = ("When you answer from records, say where each statement comes from. A statement taken from a DeepFind record "
+             "carries that record's ID. Anything else, such as a trial's size, what a stop reason usually means, a "
+             "drug's class or what a published paper found, is marked \"(not from DeepFind)\" where you say it. Put "
+             "quotation marks only around words copied character for character from a tool result; if you cannot copy "
+             "them exactly, say it in your own words without quotation marks. Give a stop reason in the record's own "
+             "words, and do not turn it into a result (\"did not work\", \"missed its outcome\") unless the record "
+             "states one. Do not complete a word or a phrase the record cuts with \"…\"; say it is cut. Do not describe "
+             "a trial's size, arms, design, purpose or population beyond what the record and its registry arms state, "
+             "unless you mark it as not from DeepFind. Answer about the attempts, not the treatment: \"two phase 3 "
+             "trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". Do not say whether a stop "
+             "came from the trial's own results unless its reason says so. Give a known problem in its own words, for "
+             "the record it is listed under.")
 # 20 Dec 2026 (pipeline run 50678637340): three answers named a "metformin alone" group for TAK-559 trials, from the
 # listed interventions and the title; a trial record lists what was given, never which group got what
 NO_ARMS = ("Arms: neither this record nor its registry entry as DeepFind read it lists the trial's arms; do not name "
