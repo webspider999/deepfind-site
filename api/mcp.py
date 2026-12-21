@@ -86,7 +86,8 @@ ANSWERING = ("When you answer from records, give your answer in up to three part
              "own words, for the record it is listed under.")
 # Web, 20 Dec 2026, 21:40: the hallucination checker
 CHECK = ("Before you give an answer that draws on DeepFind, send it in full to deepfind_check_answer and fix every problem it "
-         "lists; then give the fixed answer.")
+         "lists; send the fixed answer again, and give only an answer it returns no problem for, with nothing added "
+         "after the check.")
 # 20 Dec 2026 (pipeline run 50678637340): three answers named a "metformin alone" group for TAK-559 trials, from the
 # listed interventions and the title; a trial record lists what was given, never which group got what
 NO_ARMS = ("Arms: neither this record nor its registry entry as DeepFind read it lists the trial's arms; do not name "
@@ -207,7 +208,7 @@ TOOLS = [
                      "the records it cites and lists what to fix: draft or unknown IDs, quotations not in the records "
                      "character for character, a missing \"From DeepFind:\" part or text before it, claims about what "
                      "DeepFind holds, a registry said to stop a trial, a size no record gives, a suggested route no "
-                     "record advises. Fix each one, then answer. It cannot find a statement that is wrong in meaning."),
+                     "record advises, a target or drug class in your reading that no record names. Fix each one and send the answer again; give only an answer it returns no problem for. It cannot find a statement that is wrong in meaning."),
      "inputSchema": {"type": "object", "properties": {"answer": {"type": "string", "maxLength": 20000,
                      "description": "The answer you are about to give, in full"}},
                      "required": ["answer"], "additionalProperties": False},

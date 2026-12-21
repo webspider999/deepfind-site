@@ -229,6 +229,11 @@ def test_the_hallucination_checker_finds_each_slip_the_graded_answers_made(monke
     assert "suggested_route" in kinds(good + "\nA shorter window could be worth trying.")
     assert "draft_id" in kinds(good + " See DF900000010917.") and "not_an_issued_record" in kinds(good + " See DF000000099982.")
     assert "no_from_deepfind_part" in kinds("Two trials were stopped (DF000000002135).")
+    # run 50741034847 (m16): the model's reading named a drug class no record gives ("Yes: … TAK-559" for PPAR agonists)
+    read = good.replace("\n\nNot from DeepFind:", "\n\nRead from DeepFind by this model (may be wrong):\n- %s\n\nNot from DeepFind:")
+    assert kinds(read % "Yes: the trial of this PPAR agonist stopped.") == ["outside_term_in_reading"]
+    assert kinds(read % "It ended for futility, as the record says.") == []
+    assert "send the fixed answer here again" in MCP.call_tool("deepfind_check_answer", {"answer": "Yes. " + good})["content"][0]["text"]
 
 
 def test_a_withdrawn_record_is_named_withdrawn_before_anything_a_model_could_rely_on(monkeypatch):

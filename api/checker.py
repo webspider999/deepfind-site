@@ -36,6 +36,13 @@ def _flat(t: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[’‘“”\"]", "'", t)).strip().casefold()
 
 
+# 21 Dec 2026 (run 50741034847, m02 and m16): the model's reading of the records used outside knowledge unmarked ("another
+# drug that also blocks VEGF"; "Yes: … TAK-559" for a question about PPAR agonists). A name of a target or a drug class in
+# that part, found in no record read, is outside knowledge.
+TERM = re.compile(r"\b(?:[A-Z][A-Z0-9]{2,}(?:-[A-Z0-9]+)*|[A-Za-z-]*(?:agonist|antagonist|inhibitor|blocker)s?)\b")
+TERM_OK = {"NCT", "URL", "IDS", "JSON", "DEEPFIND"}
+
+
 def parts(answer: str) -> dict:
     """the answer's three parts by their headings; "before" is any text before the first heading"""
     marks = sorted((m.start(), m.end(), k) for k, rx in PARTS.items() for m in rx.finditer(answer))
@@ -83,7 +90,18 @@ def check(answer: str, get_record) -> dict:
         if pieces and any(_flat(x).strip(" .,;:") not in hay for x in pieces):
             problems.append({"kind": "quote_not_in_the_records", "quote": q[:200],
                              "fix": "These words are not in any record you cite, character for character. Copy them "
-                                    "exactly from the record, or say it in your own words without quotation marks."})
+                                    "exactly from the record, or say it in your own words without quotation marks; "
+                                    "the words you searched for are written without them."})
+    seen = set()
+    for m in TERM.finditer(p["read"]):
+        t = m.group(0)
+        if t.upper() in TERM_OK or ID.fullmatch(t) or t.lower() in seen or _flat(t) in hay:
+            continue
+        seen.add(t.lower())
+        problems.append({"kind": "outside_term_in_reading", "quote": t,
+                         "fix": f"\"{t}\" is in no record you read. Under \"Read from DeepFind by this model\" say only "
+                                "what you read from the records; move what you know from elsewhere, and any conclusion "
+                                "that rests on it, under \"Not from DeepFind:\"."})
     for rx, kind, fix in (
             (HOLDINGS, "holdings_claim", "Say what a search listed (\"the search for <the words> listed 2 records\"), "
                                          "not what DeepFind has or has not got."),
@@ -106,7 +124,8 @@ def check(answer: str, get_record) -> dict:
     return {"problems": problems, "records_read": sorted(docs),
             "limits": ("These checks are rules run by code: they find draft or unknown IDs, quotations not in the "
                        "records, the missing part headings, claims about what DeepFind holds, registries said to stop "
-                       "trials, sizes no record gives and suggested routes. They cannot find a statement that is wrong "
+                       "trials, sizes no record gives, suggested routes and names of targets or drug classes in your "
+                       "reading that no record gives. They cannot find a statement that is wrong "
                        "in meaning; read your answer against the records for that.")}
 
 
@@ -114,7 +133,9 @@ def text_of(result: dict) -> str:
     if not result["problems"]:
         head = "No problem found by these checks."
     else:
-        head = f"{len(result['problems'])} problem{'s' if len(result['problems']) != 1 else ''} to fix before you answer:"
+        # run 50741034847, s10: a draft was checked, then text was added and the answer given without a second check
+        head = (f"{len(result['problems'])} problem{'s' if len(result['problems']) != 1 else ''} to fix before you answer. "
+                "Fix them, send the fixed answer here again, and give only an answer this check returns no problem for:")
     lines = [head] + [f"- {x['kind']}: {('“' + x['quote'] + '”: ') if x['quote'] else ''}{x['fix']}"
                       for x in result["problems"]]
     lines.append("Records read: " + (", ".join(result["records_read"]) or "none") + ".")
