@@ -1635,7 +1635,7 @@ table.reasons td.sts{padding-top:.2rem}
 <ID>,
 <ID>,
 <ID> and
-<ID>), 16; issued, 16. Since then
+<ID>), 16; then read on its page by a separate AI reviewer, with four known-bad pages mixed in that it had to catch (it caught all four): none of the 16, nor of the 4 second versions, read as wrong or misleading; 2 read as unclear in wording, which does not hold a record, 16; issued, 16. Since then
 <N> have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov and Null Registry mappers that passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
 <N> records, 1,760 of them counting against their claim); then 18 by the ClinicalTrials.gov mapper 0.13.3 in a later run (which read
@@ -2094,7 +2094,7 @@ main{overflow-wrap:anywhere}
 <ID>,
 <ID>,
 <ID> and
-<ID>), 16; issued, 16. Since then
+<ID>), 16; then read on its page by a separate AI reviewer, with four known-bad pages mixed in that it had to catch (it caught all four): none of the 16, nor of the 4 second versions, read as wrong or misleading; 2 read as unclear in wording, which does not hold a record, 16; issued, 16. Since then
 <N> have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov and Null Registry mappers that passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
 <N> records, 1,760 of them counting against their claim); then 18 by the ClinicalTrials.gov mapper 0.13.3 in a later run (which read
@@ -3238,6 +3238,8 @@ main{overflow-wrap:anywhere}
 <ID> and
 <ID>)</span>
 </li>
+<li><b>16</b><span>Read on its page by a separate AI reviewer, with four known-bad pages mixed in that it had to catch (it caught all four): none of the 16, nor of the 4 second versions, read as wrong or misleading; 2 read as unclear in wording, which does not hold a record</span>
+</li>
 </ol>
 <p>Those
 <N> were issued, each with a permanent ID.
@@ -4072,6 +4074,8 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <ID>,
 <ID> and
 <ID>)</span>
+</li>
+<li><b>16</b><span>Read on its page by a separate AI reviewer, with four known-bad pages mixed in that it had to catch (it caught all four): none of the 16, nor of the 4 second versions, read as wrong or misleading; 2 read as unclear in wording, which does not hold a record</span>
 </li>
 </ol>
 <p>Those
@@ -5583,7 +5587,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <ID>,
 <ID>,
 <ID> and
-<ID>)"]]], ["p", "Those
+<ID>)"], ["16", "Read on its page by a separate AI reviewer, with four known-bad pages mixed in that it had to catch (it caught all four): none of the 16, nor of the 4 second versions, read as wrong or misleading; 2 read as unclear in wording, which does not hold a record"]]], ["p", "Those
 <N> were issued, each with a permanent ID."], ["h", "Since they were issued"], ["p", "
 <N> have been corrected. Each correction is a new version, made by DeepFind's ClinicalTrials.gov mapper in a later run, which passed the same checks: 66 by mapper 0.13.1, then 18 by mapper 0.13.3 (7 of them a second time), then 4 by mapper 0.7; each earlier version stays at its own address."], ["p", "Reviews since have found a problem in 217 of the 448. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5."], ["p", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]]]
 ["Why failures matter", [["p", "The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of failed attempts, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new."], ["stats", [["31.6% to 47.4%", "Tasks passed on a science coding benchmark of 38 tasks: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%."], ["0 of 3 to 3 of 3", "Maths-physics test tasks solved, three tests of one nonlinear equation. With no bank, none. With a bank of what had worked, one. With the bank of what had failed, all three."], ["28% less", "Memory handed to the next attempt after three failed rounds: one record distilled from them took 795 tokens, the raw notes 1,109. A record from a single round took 296. That is the memory handed over, not the whole cost of a run."], ["0 of 4 to 2 of 4", "A bank built on one problem helped on a different one, though on one of the four tasks it misled."]]], ["p", "What DeepFind takes from it:"], ["dl", [["A dead end is paid for once", "Once it is on record, a failed route is a known limit. The next attempt is steered to ground nobody has covered."], ["Worth little to one, a lot to all", "A failed route is of small use to whoever hit it and of great use to everyone who would have hit it next. That is why it has to be shared to matter."], ["Failures say what successes cannot", "In the study a bank holding only what had worked solved one test in three. The failures were what made the difference: as the study puts it, negative records “warn where the transfer breaks”."], ["Small to keep, cheap to reuse", "A bounded record on a fixed form carries the lesson in less space than the raw logs."], ["Written by someone other than whoever failed", "A separate curator wrote each record, which keeps an attempt from marking its own work. DeepFind says on every record who judged what."]]], ["p", "The study's bank belonged to one project at a time. DeepFind is the same idea made public: every field, failures from people as well as from agents, permanent and citable. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named."], ["p", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned."], ["src", "Read the study", "https://arxiv.org/abs/2606.21024", "arXiv:2606.21024, ICML 2026 AI4Research Workshop"]]]
@@ -6957,7 +6961,7 @@ These are the records DeepFind has issued so far, each after passing every check
 <ID>,
 <ID>,
 <ID> and
-<ID>), 16; issued, 16. Since then
+<ID>), 16; then read on its page by a separate AI reviewer, with four known-bad pages mixed in that it had to catch (it caught all four): none of the 16, nor of the 4 second versions, read as wrong or misleading; 2 read as unclear in wording, which does not hold a record, 16; issued, 16. Since then
 <N> have been corrected, each to a new version made by DeepFind's ClinicalTrials.gov and Null Registry mappers that passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
 <N> records, 1,760 of them counting against their claim); then 18 by the ClinicalTrials.gov mapper 0.13.3 in a later run (which read
@@ -8208,6 +8212,8 @@ main{overflow-wrap:anywhere}
 <ID>,
 <ID> and
 <ID>)</span>
+</li>
+<li><b>16</b><span>Read on its page by a separate AI reviewer, with four known-bad pages mixed in that it had to catch (it caught all four): none of the 16, nor of the 4 second versions, read as wrong or misleading; 2 read as unclear in wording, which does not hold a record</span>
 </li>
 </ol>
 <p>Those
