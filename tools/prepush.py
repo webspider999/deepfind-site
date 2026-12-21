@@ -83,7 +83,8 @@ def main() -> int:
                                   "clientInfo": {"name": "prepush", "version": "1"}})
         check("result" in init and init["result"].get("serverInfo", {}).get("name") == "deepfind", "/mcp: no handshake")
         tools = rpc("tools/list")["result"]["tools"]
-        check(sorted(t["name"] for t in tools) == ["deepfind_get_record", "deepfind_search"], "/mcp: not the two tools")
+        check(sorted(t["name"] for t in tools) == ["deepfind_check_answer", "deepfind_get_record", "deepfind_search"],
+              "/mcp: not the three tools")   # 21 Dec 2026: the hallucination checker
         card = rpc("resources/read", {"uri": "ui://deepfind/card.html"})["result"]["contents"][0]
         check(card.get("mimeType", "").startswith("text/html") and len(card.get("text", "")) > 1000, "/mcp: no card")
 
@@ -116,7 +117,10 @@ def main() -> int:
         check(not err and "attempt" in t.split("\n")[0] and "DF0" in t, "search sorafenib: no listing")
         check("try again" not in t, "search sorafenib: says try again")
         t, err = tool("deepfind_search", {"names": "zzqqxx"})
-        check(not err and "does not mean the treatment is safe" in t, "search with nothing listed: no caution")
+        check(not err and "does not mean a treatment or an approach is safe" in t, "search with nothing listed: no caution")
+        # the hallucination checker answers, and finds a made-up ID (21 Dec 2026)
+        t, err = tool("deepfind_check_answer", {"answer": "From DeepFind:\n- Stopped (DF900000010917)."})
+        check(not err and "draft_id" in t, "check_answer: did not find a draft ID")
         t, err = tool("deepfind_search", {"names": ""})
         check(err, "search with no name: not an error")
 
