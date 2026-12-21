@@ -721,7 +721,10 @@ deepfind give gave work worked works working effect effects efficacy""".split())
 # words a question may use that name no condition by themselves (a condition is read from at least one more word)
 READER_GENERIC = set("""disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours
 patients patient people adults children infection infections pain failure injury condition conditions treatment
-treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic""".split())
+treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic
+feature features method methods approach approaches model models data dataset datasets""".split())
+# 21 Dec 2026 (the plugin's first run): "feature normalization" was read as "feature" and listed trials of "psychotic
+# features" and "HPI Software Feature"; a word that names no attempt on its own is read only beside another name
 
 
 def _words(s: str) -> list:

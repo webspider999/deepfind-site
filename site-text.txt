@@ -13939,7 +13939,7 @@ did
 did_you_mean
 did_you_mean_note
 different attempts
-disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours patients patient people adults children infection infections pain failure injury condition conditions treatment treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic
+disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours patients patient people adults children infection infections pain failure injury condition conditions treatment treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic feature features method methods approach approaches model models data dataset datasets
 do
 does
 each

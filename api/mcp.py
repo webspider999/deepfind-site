@@ -16,6 +16,7 @@ Streamable HTTP, stateless: every request is one JSON-RPC message in a POST, ans
 server-sent events). Standard library only, like the site's other functions; it loads api/search.py from beside it.
 """
 import importlib.util
+import threading
 import json
 import os
 import re
@@ -150,13 +151,26 @@ SITE_WORDS = (("Every name is at /names.", "Every name is at https://deepfind.co
 _search = None
 
 
+# 21 Dec 2026 (the plugin's first run in Claude Code): the loaders set the module before it had finished loading, so a
+# second call arriving during a cold start found it half-built ("no attribute 'answer_data'") and the request failed
+# (502). 11 of 12 simultaneous first calls failed. Load under a lock and publish only a finished module.
+_load_lock = threading.Lock()
+
+
+def _load(name: str, file: str):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, file))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def search():
     """api/search.py, the code /search runs, with the index build.py wrote into it"""
     global _search
     if _search is None:
-        spec = importlib.util.spec_from_file_location("deepfind_search_fn", os.path.join(HERE, "search.py"))
-        _search = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(_search)
+        with _load_lock:
+            if _search is None:
+                _search = _load("deepfind_search_fn", "search.py")
     return _search
 
 
@@ -167,9 +181,9 @@ def checker():
     """api/checker.py, the hallucination checker (Web, 20 Dec 2026, 21:40)"""
     global _checker
     if _checker is None:
-        spec = importlib.util.spec_from_file_location("deepfind_checker", os.path.join(HERE, "checker.py"))
-        _checker = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(_checker)
+        with _load_lock:
+            if _checker is None:
+                _checker = _load("deepfind_checker", "checker.py")
     return _checker
 
 
@@ -226,10 +240,11 @@ def known() -> dict:
         try:
             with urllib.request.urlopen(f"{SITE}/known-problems.json", timeout=6) as f:
                 kp = json.loads(f.read().decode("utf-8"))
-            _known = {}
+            built = {}   # built whole, then published: a call during the load never sees a part (21 Dec 2026)
             for c in kp["classes"].values():
                 for i in c["ids"]:
-                    _known.setdefault(i, []).append(c["says"])
+                    built.setdefault(i, []).append(c["says"])
+            _known = built
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
             return {}
     return _known

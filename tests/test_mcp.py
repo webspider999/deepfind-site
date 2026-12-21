@@ -249,3 +249,32 @@ def test_a_withdrawn_record_is_named_withdrawn_before_anything_a_model_could_rel
     t = call("tools/call", {"name": "deepfind_get_record", "arguments": {"id": rec["id"]}})[1]["result"]["content"][0]["text"]
     assert t.index("WITHDRAWN: do not rely on this record") < t.index("Summary line:")
     assert "A made-up reason." in t and "(as issued; the record is withdrawn)" in t
+
+
+def test_many_first_calls_at_once_all_get_the_finished_search_and_checker(monkeypatch):
+    # the plugin's first run in Claude Code, 21 Dec 2026: parallel searches on a cold start failed with "module
+    # 'deepfind_search_fn' has no attribute 'answer_data'" (502); 11 of 12 simultaneous first calls failed
+    import threading
+    monkeypatch.setattr(MCP, "_search", None)
+    monkeypatch.setattr(MCP, "_checker", None)
+    errs = []
+
+    def go(i):
+        try:
+            if i % 2:
+                MCP.search().answer_data("sorafenib")
+            else:
+                MCP.checker().check("From DeepFind:\n- nothing.", lambda rid: None)
+        except Exception as e:   # noqa: BLE001 — any failure is the bug
+            errs.append(repr(e))
+    ts = [threading.Thread(target=go, args=(i,)) for i in range(12)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert errs == []
+
+
+def test_a_word_that_names_no_attempt_alone_lists_nothing():
+    # the plugin's first run, 21 Dec 2026: "feature normalization" listed DF000000028228 (psychotic features) and
+    # DF000000041420 (HPI Software Feature), read from "feature" alone
+    for q in ("feature normalization", "features", "model", "data"):
+        assert not MCP.call_tool("deepfind_search", {"names": q})["structuredContent"]["listed"], q
