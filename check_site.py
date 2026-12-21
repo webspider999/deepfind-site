@@ -1307,11 +1307,18 @@ def check_shown(stored: dict, out: Path) -> list[str]:
         ans = dd("Does it count against the claim?")
         label = re.sub(r"<small>.*", "", ans or "", flags=re.S)
         smalls = re.findall(r"<small>(.*?)</small>", ans or "", re.S)
-        if label != SHOWN_COUNTS[r["counts_against_claim"]]:
-            errs.append(f"{rid}: its page answers {label!r} to 'Does it count against the claim?'; its data says "
-                        f"{r['counts_against_claim']}")
-        if not smalls or smalls[0] != shown_meaning(r, render):
-            errs.append(f"{rid}: its page's meaning under the answer is not the one its data calls for")
+        if r.get("status") == "withdrawn":
+            # 21 Dec 2026 (page read): a withdrawn record answers "Withdrawn" and says not to rely on what it said
+            if label != "Withdrawn" or not smalls or not smalls[0].startswith("Do not rely on it. As issued, it said: "
+                                                                               + SHOWN_COUNTS[r["counts_against_claim"]]):
+                errs.append(f"{rid}: its page does not answer 'Withdrawn' to 'Does it count against the claim?', with "
+                            "what it said as issued")
+        else:
+            if label != SHOWN_COUNTS[r["counts_against_claim"]]:
+                errs.append(f"{rid}: its page answers {label!r} to 'Does it count against the claim?'; its data says "
+                            f"{r['counts_against_claim']}")
+            if not smalls or smalls[0] != shown_meaning(r, render):
+                errs.append(f"{rid}: its page's meaning under the answer is not the one its data calls for")
         kind = dd("Kind of failure") or ""
         if not kind.startswith(SHOWN_KIND[r["failure_type"]]):
             errs.append(f"{rid}: its page's kind of failure is not {SHOWN_KIND[r['failure_type']]!r}")
@@ -1445,7 +1452,8 @@ def check_rows(r: dict, h: str, t: str, known: list, earlier: bool = False) -> l
     if r["content_hash"] not in rows.get("Content hash", ""):
         errs.append(f"{rid}: its page does not give its content hash")
     cite = re.search(r'<p class="cite">(.*?)</p>', h, re.S)
-    own = f"DeepFind ({r['dates']['added'][:4]}). Record {rid}, version {r['version']}: {r['summary']} {r['url']}/v{r['version']}"
+    own = (f"DeepFind ({r['dates']['added'][:4]}). Record {rid}, version {r['version']}"
+           + (" (withdrawn)" if r.get("status") == "withdrawn" else "") + f": {r['summary']} {r['url']}/v{r['version']}")
     if not cite or text_of(cite.group(1)) != re.sub(r"\s+", " ", own):
         errs.append(f"{rid}: its page's citation is not the record's own (ID, version, summary, address)")
     # the rest of the text, line by line, and the rest of the page's rows (eighth blind read, A-92: twenty text lines and

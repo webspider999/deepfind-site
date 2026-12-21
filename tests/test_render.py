@@ -298,6 +298,10 @@ def test_withdrawn_numbers_mined_related_all_render(tmp_path):
     assert "Mean difference -0.4 (95% interval -1.2 to 0.4)" in page
     assert "No difference &lt;between&gt; arms &amp; groups." in page
     assert 'href="https://deepfind.com/r/DF000000000292"' in page
+    # page read, 21 Dec 2026 (DF000000043263): the rest of a withdrawn page read as if the record stood
+    assert render.WITHDRAWN_BELOW.replace(";", ";") in page
+    assert "<dd>Withdrawn<small>Do not rely on it. As issued, it said:" in page
+    assert f"version {r['version']} (withdrawn):" in page
     assert '"creativeWorkStatus": "Withdrawn"' in page
     txt = files["txt"].read_text()
     assert txt.splitlines()[0] == r["summary"]
@@ -485,7 +489,8 @@ def test_the_menu_and_the_footer_list_only_live_pages_and_nothing_from_the_proto
                               ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
                               ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api"),
                                                        ("Add DeepFind to your AI", "/ai")]),
-                              ("About", [("What DeepFind is", "/guide#what"), ("How records are corrected", "/corrections")])]
+                              ("About", [("What DeepFind is", "/guide#what"), ("How records are corrected", "/corrections"),
+                                         ("Privacy", "/privacy")])]   # 20 Dec 2026: the privacy page, approved by Web
     assert sitenav.BOX in sitenav.bar(render.LOGO) and "<form" not in sitenav.bar(render.LOGO, sitenav.HOME_BACK, False)
     assert [sitenav.has_box(p) for p in ("/", "/search", "/search?q=x", "/404", "/r/DF000000000389", "/names")] == \
         [False, False, False, False, True, True]

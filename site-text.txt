@@ -14089,6 +14089,7 @@ words
 (stop reasons:
 (this page)
 (tier
+(withdrawn)
 <small>
 Content taken from a source stays under that source's terms.</p> <p>Written on the
 Its answer
@@ -14349,6 +14350,7 @@ Design
 Design:
 Did not replicate
 Did not reproduce
+Do not rely on it. As issued, it said:
 Does it count against the claim:
 Does it count against the claim?
 Draft record:
@@ -14361,6 +14363,7 @@ Entered by a person
 Entity:
 Every version, as data
 Every version, as data:
+Everything below is kept as it was issued, so that a copy made before it was withdrawn can be put right; do not rely on any part of it.
 Example record: this ID is an example and has not been issued.
 Expected to
 Extraction model:
@@ -14489,6 +14492,7 @@ Where this result is written up
 Who judged a degree or gave advice. The format's rule 1 calls curated work 'a person at DeepFind'.
 Withdrawn
 Withdrawn:
+Withdrawn<small>
 Work done by
 Work done by:
 Would it fail elsewhere too:

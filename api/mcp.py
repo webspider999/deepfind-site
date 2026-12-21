@@ -309,12 +309,16 @@ def text_of_record(d: dict) -> str:
     src = r.get("source") or {}
     out = [f"DeepFind record {r['id']} ({r['url']}), version {r['version']} of the record"
            + (" (the current one)" if r["version"] == d.get("current_version") else "") + f"; record status: {r['status']}" + (" (not withdrawn)." if r["status"] == "active" else ".")]
+    if r["status"] == "withdrawn":   # 21 Dec 2026: the status alone, at the end of a line, was all a model was told
+        out.append("WITHDRAWN: do not rely on this record or cite it as standing. Why DeepFind withdrew it: "
+                   + (r.get("withdrawal_reason") or "").strip() + " The fields below are kept as issued.")
     for k in d.get("known_problems") or []:
         out.append("Known problem with this record (read before relying on it): " + k["says"])
     if d.get("answer_note"):
         out.append("Answer note (read before the answer): " + d["answer_note"])
     out += ["Summary line: " + r["summary"], "Claim it tested: " + r["claim"],
             "Counts against that claim: " + r["counts_against_claim"]
+            + (" (as issued; the record is withdrawn)" if r["status"] == "withdrawn" else "")
             + (" (the answer note above says this may be other than it reads; read it first)" if d.get("answer_note") else ""),
             "Tested on: " + (r.get("tested_on") or {}).get("description", ""),
             "Method: " + (r.get("method") or {}).get("description", ""),

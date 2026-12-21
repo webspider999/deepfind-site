@@ -229,3 +229,16 @@ def test_the_hallucination_checker_finds_each_slip_the_graded_answers_made(monke
     assert "suggested_route" in kinds(good + "\nA shorter window could be worth trying.")
     assert "draft_id" in kinds(good + " See DF900000010917.") and "not_an_issued_record" in kinds(good + " See DF000000099982.")
     assert "no_from_deepfind_part" in kinds("Two trials were stopped (DF000000002135).")
+
+
+def test_a_withdrawn_record_is_named_withdrawn_before_anything_a_model_could_rely_on(monkeypatch):
+    # page read, 21 Dec 2026: DF000000043263's text said "record status: withdrawn." at the end of its first line, then
+    # gave its claim and "Counts against that claim: yes" as if the record stood
+    rec = json.loads((ROOT / "negative-result-record" / "examples" / "stopped-trial.json").read_text())
+    rec = dict(rec, status="withdrawn", withdrawal_reason="Withdrawn on 1 Jan 2027. A made-up reason.")
+    d = {"record": rec, "known_problems": [], "answer_note": None, "current_version": rec["version"], "versions": [],
+         "cite_this_version": "x"}
+    monkeypatch.setattr(MCP, "get_record", lambda rid: d)
+    t = call("tools/call", {"name": "deepfind_get_record", "arguments": {"id": rec["id"]}})[1]["result"]["content"][0]["text"]
+    assert t.index("WITHDRAWN: do not rely on this record") < t.index("Summary line:")
+    assert "A made-up reason." in t and "(as issued; the record is withdrawn)" in t

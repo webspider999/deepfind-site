@@ -465,10 +465,16 @@ def version_url(r: dict, n: int | None = None) -> str:
     return f"{r['url']}/v{n or r['version']}"
 
 
+# 21 Dec 2026 (page read of the fourth issue): a withdrawn record's page read as if it stood everywhere but its notice
+WITHDRAWN_BELOW = ("Everything below is kept as it was issued, so that a copy made before it was withdrawn can be put "
+                   "right; do not rely on any part of it.")
+
+
 def citation(r: dict) -> str:
     """the version and its own address (design request 40): a citation leads to what was read, as arXiv and Zenodo do"""
     year = r["dates"]["added"][:4]
-    return f"DeepFind ({year}). Record {r['id']}, version {r['version']}: {r['summary']} {version_url(r)}"
+    gone = " (withdrawn)" if r.get("status") == "withdrawn" else ""
+    return f"DeepFind ({year}). Record {r['id']}, version {r['version']}{gone}: {r['summary']} {version_url(r)}"
 
 
 CITE_NOTE = "The plain address, {url}, cites the record in whatever its current version is."
@@ -719,9 +725,12 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     judge = scope_judge(r)
     scope = f"{esc(scope_label)}<small>{esc(scope_meaning + (', ' + judge if judge else ''))}</small>"
     # The answers a reader came for, as plain questions, right under the trust strip (design rule 5).
+    counted = f"{esc(counts_label)}<small>{esc(counts_meaning)}</small><small>{esc(counts_how)}</small>"
+    if r["status"] == "withdrawn":
+        counted = (f"Withdrawn<small>{esc('Do not rely on it. As issued, it said: ' + counts_label + ', ' + counts_meaning)}"
+                   "</small>")
     answers = [
-        ("Does it count against the claim?", f"{esc(counts_label)}<small>{esc(counts_meaning)}</small>"
-         f"<small>{esc(counts_how)}</small>"),
+        ("Does it count against the claim?", counted),
         ("Kind of failure", kind),
         ("Would it fail elsewhere too?", scope),
     ] + ([("How bad was the failure?", esc(DEGREE[r["failure_degree"]])
@@ -754,7 +763,8 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     if known_note(r) and not draft and not example and not earlier:
         parts.append('<p class="note known"><strong>Known problem.</strong> ' + esc(" ".join(known_note(r))) + "</p>")
     if r["status"] == "withdrawn":
-        parts.append(f'<p class="note withdrawn"><strong>Withdrawn.</strong> {esc(r["withdrawal_reason"])}</p>')
+        parts.append(f'<p class="note withdrawn"><strong>Withdrawn.</strong> {esc(r["withdrawal_reason"])} '
+                     f'{esc(WITHDRAWN_BELOW)}</p>')
     if example:
         parts.append('<p class="note"><strong>Example page.</strong> This ID is an example and has not been issued.</p>')
     if draft:
@@ -971,7 +981,7 @@ def render_txt(r: dict, example: bool = False, draft: bool = False, current: dic
     if draft:
         L += ["Draft record: " + draft_note(r), ""]
     if r["status"] == "withdrawn":
-        L += [f"Withdrawn: {r['withdrawal_reason']}", ""]
+        L += [f"Withdrawn: {r['withdrawal_reason']} {WITHDRAWN_BELOW}", ""]
     L += [f"Record {r['id']}, version {r['version']}, {r['status']}",
           f"Address: {r['url']}"] + ([] if draft or example else [f"This version: {version_url(r)}",
                                                                   f"Every version, as data: {r['url']}/versions.json"]) + [
