@@ -21,13 +21,14 @@ def call(method, params=None, mid=1):
     return MCP.rpc({"jsonrpc": "2.0", "id": mid, "method": method, "params": params or {}})
 
 
-def test_it_answers_the_handshake_lists_two_read_only_tools_and_serves_the_card():
+def test_it_answers_the_handshake_lists_three_read_only_tools_and_serves_the_card():
     st, r = call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}})
     assert st == 200 and r["result"]["protocolVersion"] == "2025-06-18"
     assert "CC BY 4.0" in r["result"]["instructions"] and "never shorten, renumber or invent" in r["result"]["instructions"]
     tools = call("tools/list")[1]["result"]["tools"]
-    assert [t["name"] for t in tools] == ["deepfind_search", "deepfind_get_record"]
-    assert all(t["annotations"]["readOnlyHint"] and t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools)
+    assert [t["name"] for t in tools] == ["deepfind_search", "deepfind_get_record", "deepfind_check_answer"]
+    assert all(t["annotations"]["readOnlyHint"] for t in tools)
+    assert all(t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools[:2]) and tools[2]["title"] == "Hallucination checker"
     card = call("resources/read", {"uri": MCP.UI_URI})[1]["result"]["contents"][0]
     assert card["mimeType"] == "text/html;profile=mcp-app" and "ui/initialize" in card["text"]
     assert MCP.rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) == (202, None)
@@ -199,9 +200,32 @@ def test_the_reader_finds_names_inside_questions_other_names_and_every_source():
     assert {"DF000000000971", "DF000000002135"} <= set(ids("Has ancrod been tried for acute ischemic stroke?"))  # B4
     assert set(ids("Nexavar")) >= {"DF000000007858"}                          # B4: the registry's other name
     assert ids("regular expression balanced parentheses") == ["DF000000042681"]  # B1: a Null Registry record
+    assert ids("zzqx unheard of words") == []        # 21 Dec 2026: one word inside the tag "word-splitting" is no match
     t = ask("metformin type 2 diabetes")["content"][0]["text"]
     assert "“metformin” as what the tested treatment was added to" in t      # never a metformin attempt
     none = ask("aspirin colorectal cancer prevention")["content"][0]["text"]
     assert "Not read: “aspirin”, “prevention”" in none and "listed for the other names only" in none
     empty = ask("zzqx nothing at all")["content"][0]["text"]
     assert "Say it as: the search listed no record for these words." in empty
+
+
+def test_the_hallucination_checker_finds_each_slip_the_graded_answers_made(monkeypatch):
+    """Web, 20 Dec 2026, 21:40: the hallucination checker. Each case is a slip from the blind-graded answers of that day
+    (pipeline agent-eval runs 50695016905 to 50709022955)."""
+    rec = {"record": {"id": "DF000000002135", "status": "active", "summary": "A phase 3 trial of ancrod in acute ischemic "
+                      "stroke was terminated (277 enrolled).", "outcome": {"description": "Stop reason: \"Futility\"."}}}
+    monkeypatch.setattr(MCP, "get_record", lambda rid: rec if rid == "DF000000002135" else (_ for _ in ()).throw(MCP.ToolError("no")))
+    ask = lambda a: MCP.call_tool("deepfind_check_answer", {"answer": a})["structuredContent"]["problems"]
+    kinds = lambda a: sorted({p["kind"] for p in ask(a)})
+    good = ("From DeepFind:\n- A phase 3 trial of ancrod in acute ischemic stroke was terminated, 277 enrolled, the reason "
+            "given \"Futility\" (DF000000002135).\n\nNot from DeepFind:\n- Futility usually means an interim analysis.")
+    assert ask(good) == []
+    assert kinds("Yes. " + good) == ["text_before_from_deepfind"]
+    assert "quote_not_in_the_records" in kinds(good.replace('"Futility"', '"Futility after the interim analysis"'))
+    assert "holdings_claim" in kinds(good + "\nDeepFind has one record on this.")
+    assert "registry_stopped" in kinds(good.replace("was terminated", "was stopped; the registry stopped it"))
+    assert "size_not_in_the_records" in kinds(good.replace("277 enrolled", "a small trial"))
+    assert kinds(good.replace("277 enrolled", "300 patients"))[0] == "size_not_in_the_records"
+    assert "suggested_route" in kinds(good + "\nA shorter window could be worth trying.")
+    assert "draft_id" in kinds(good + " See DF900000010917.") and "not_an_issued_record" in kinds(good + " See DF000000099982.")
+    assert "no_from_deepfind_part" in kinds("Two trials were stopped (DF000000002135).")

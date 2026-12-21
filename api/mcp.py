@@ -84,6 +84,9 @@ ANSWERING = ("When you answer from records, give your answer in up to three part
              "phase 3 trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". Do not say "
              "whether a stop came from the trial's own results unless its reason says so. Give a known problem in its "
              "own words, for the record it is listed under.")
+# Web, 20 Dec 2026, 21:40: the hallucination checker
+CHECK = ("Before you give an answer that draws on DeepFind, send it in full to deepfind_check_answer and fix every problem it "
+         "lists; then give the fixed answer.")
 # 20 Dec 2026 (pipeline run 50678637340): three answers named a "metformin alone" group for TAK-559 trials, from the
 # listed interventions and the title; a trial record lists what was given, never which group got what
 NO_ARMS = ("Arms: neither this record nor its registry entry as DeepFind read it lists the trial's arms; do not name "
@@ -140,6 +143,7 @@ INSTRUCTIONS = ("DeepFind is a library of failed attempts: what was tried, on wh
                 "you give, says which words it did not read, and lists the records that hold every name it read, each "
                 "with how it matched. Say an attempt exists only when a search lists it with its ID, "
                 "and open it with deepfind_get_record before you rely on it. " + HOLDS_ONLY + " " + ANSWERING + " "
+                + CHECK + " "
                 + reading_for(READING_SOURCE) + " " + LICENCE)
 SITE_WORDS = (("Every name is at /names.", "Every name is at https://deepfind.com/names."),)
 _search = None
@@ -153,6 +157,19 @@ def search():
         _search = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_search)
     return _search
+
+
+_checker = None
+
+
+def checker():
+    """api/checker.py, the hallucination checker (Web, 20 Dec 2026, 21:40)"""
+    global _checker
+    if _checker is None:
+        spec = importlib.util.spec_from_file_location("deepfind_checker", os.path.join(HERE, "checker.py"))
+        _checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_checker)
+    return _checker
 
 
 UI_META = {"ui": {"resourceUri": UI_URI}}
@@ -184,6 +201,17 @@ TOOLS = [
                      "required": ["id"], "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
      "_meta": UI_META},
+    {"name": "deepfind_check_answer",
+     "title": "Hallucination checker",
+     "description": ("Before you give an answer that draws on DeepFind, send it here. DeepFind checks it by code against "
+                     "the records it cites and lists what to fix: draft or unknown IDs, quotations not in the records "
+                     "character for character, a missing \"From DeepFind:\" part or text before it, claims about what "
+                     "DeepFind holds, a registry said to stop a trial, a size no record gives, a suggested route no "
+                     "record advises. Fix each one, then answer. It cannot find a statement that is wrong in meaning."),
+     "inputSchema": {"type": "object", "properties": {"answer": {"type": "string", "maxLength": 20000,
+                     "description": "The answer you are about to give, in full"}},
+                     "required": ["answer"], "additionalProperties": False},
+     "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True}},
 ]
 
 _known = None
@@ -360,6 +388,13 @@ def call_tool(name: str, args: dict) -> dict:
                   "how_to_read_records": reading_for([(d["record"].get("source") or {}).get("name") or ""]),
                   "card_note": CARD_NOTE, "licence": LICENCE}
             return {"content": [{"type": "text", "text": text_of_record(d)}], "structuredContent": sc}
+        if name == "deepfind_check_answer":
+            a = args.get("answer")
+            if not isinstance(a, str) or not a.strip():
+                raise ToolError("Give the answer you are about to send, in full.")
+            res = checker().check(a, get_record)
+            return {"content": [{"type": "text", "text": checker().text_of(res)}],
+                    "structuredContent": {"kind": "check", **res}}
     except ToolError as e:
         return {"content": [{"type": "text", "text": str(e)}], "isError": True}
     raise KeyError(name)

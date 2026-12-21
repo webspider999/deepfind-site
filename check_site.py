@@ -51,7 +51,7 @@ SHOWN_COUNTS = {"yes": "Yes", "no": "No", "unclear": "Unclear"}
 SHOWN_TITLE_REASON = (("Safety and Side Effects", "safety or side effects"), ("Negative", "lack of efficacy or futility"))
 SHOWN_GLOSS = {"Negative": "Negative (lack of efficacy or futility)"}
 SHOWN_TITLE_WORDS = {"Safety and Side Effects": "safety or side effects", "Negative": "lack of efficacy or futility"}
-SHOWN_SCOPE = {"broad": "Probably", "setup_bound": "Not necessarily: tied to this setup",
+SHOWN_SCOPE = {"broad": "Expected to", "setup_bound": "Not necessarily: tied to this setup",
                "sample_bound": "Not necessarily: tied to this sample", "unknown": "Not stated"}
 SHOWN_LICENCE = {"CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/"}
 SHOWN_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()

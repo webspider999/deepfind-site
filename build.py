@@ -442,7 +442,9 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
 
     def made(run, n, fix):
         u = RUN_UNIT.get(fix.get("source"), "entries") if len(sources) > 1 else unit   # the fix's own source (step 3)
-        return (f"mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read {fix['trials_read']:,} {u} "
+        # 21 Dec 2026: with fixes from two sources, each says whose mapper made it
+        who = f"the {fix.get('source')} " if len({f.get("source") for _, _, f in fixes}) > 1 and fix.get("source") else ""
+        return (f"{who}mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read {fix['trials_read']:,} {u} "
                 f"and made {fix['records']:,} records, {fix['counts_against_claim']['yes']:,} of them counting "
                 "against their claim)")
     issues = LEDGER.get("issues") or []
@@ -460,7 +462,7 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
         # one record corrected twice is counted once (11 Dec 2026: the first versions 3)
         out += (f"{lead(LEDGER['corrected_records'])}, each to a new version made by "
                 f"DeepFind's {' and '.join(sorted({f.get('source') or next(iter(sources)) for _, _, f in fixes}))} "
-                "mapper that passed the same checks: "
+                + ("mappers" if len({f.get("source") for _, _, f in fixes}) > 1 else "mapper") + " that passed the same checks: "
                 + "; then ".join(f"{n:,} by {made(run, n, fix)}"
                                  + (f", {LEDGER['again'][run]:,} of them a second time" if LEDGER["again"][run] else "")
                                  for run, n, fix in fixes)
@@ -1058,6 +1060,9 @@ VERSION_LINE = ("The full reference on each record's page names its version and 
 def tier_line(records: list) -> str:
     """confidence_tier's scale, from render.TIERS (A122-4: the data says registry, the pages Tier 3 of 5)"""
     scale = ", ".join(f"`{c}` ({i} of 5: {m})" for i, (c, _, m) in enumerate(render.TIERS, start=1))
+    # 21 Dec 2026: a withdrawn record is not counted as standing at a tier (DF000000043263 was counted as deposited)
+    gone = sum(1 for r in records if r.get("status", "active") == "withdrawn")
+    records = [r for r in records if r.get("status", "active") != "withdrawn"]
     held = sorted({r["confidence_tier"] for r in records}, key=[c for c, _, _ in render.TIERS].index)
     n = collections.Counter(r["confidence_tier"] for r in records)
     # step 3 (20 Dec 2026): "So far the records are `deposited`, `registry`." read as each record being both
@@ -1066,6 +1071,9 @@ def tier_line(records: list) -> str:
         r["source"]["name"] == "Null Registry" for r in records) else {}
     now = ("So far every record is `" + held[0] + "`." if len(held) == 1 else
            "So far " + " and ".join(f"{n[h]:,} are `{h}`{why.get(h, '')}" for h in held) + ".")
+    if gone:
+        now += (f" {gone:,} more {'was' if gone == 1 else 'were'} withdrawn, "
+                f"{'with its reason' if gone == 1 else 'each with its reason'}, at /withdrawn.")
     return ("`confidence_tier` says who stands behind a record and how far others have checked it, not how strong its "
             f"evidence is or whether it is true: {scale}. {now}")
 

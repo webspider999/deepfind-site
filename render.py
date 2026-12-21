@@ -65,7 +65,8 @@ COUNTS = {
     "unclear": ("Unclear", "the source does not say enough to tell"),
 }
 SCOPE = {
-    "broad": ("Probably", "not tied to one setup"),
+    # C2 (second page read, 20 Dec 2026): "Probably" was softer than the source's "universal"
+    "broad": ("Expected to", "not tied to one setup"),
     "setup_bound": ("Not necessarily: tied to this setup", "dose, model, protocol, equipment or software environment"),
     "sample_bound": ("Not necessarily: tied to this sample", "this sample, population or dataset"),
     "unknown": ("Not stated", "the source does not say"),
