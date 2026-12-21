@@ -39,7 +39,9 @@ def _flat(t: str) -> str:
 # 21 Dec 2026 (run 50741034847, m02 and m16): the model's reading of the records used outside knowledge unmarked ("another
 # drug that also blocks VEGF"; "Yes: … TAK-559" for a question about PPAR agonists). A name of a target or a drug class in
 # that part, found in no record read, is outside knowledge.
-TERM = re.compile(r"\b(?:[A-Z][A-Z0-9]{2,}(?:-[A-Z0-9]+)*|[A-Za-z-]*(?:agonist|antagonist|inhibitor|blocker)s?)\b")
+# run 50753719998 (r03): "after anthracycline-based chemotherapy", a drug class no record names; classes by their suffixes
+TERM = re.compile(r"\b(?:[A-Z][A-Z0-9]{2,}(?:-[A-Z0-9]+)*|[A-Za-z-]*(?:agonist|antagonist|inhibitor|blocker)s?"
+                  r"|[A-Za-z]*(?:cycline|taxane|platin|statin|azole|steroid|opioid|kinase)s?)\b")
 TERM_OK = {"NCT", "URL", "IDS", "JSON", "DEEPFIND"}
 
 

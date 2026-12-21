@@ -233,6 +233,8 @@ def test_the_hallucination_checker_finds_each_slip_the_graded_answers_made(monke
     read = good.replace("\n\nNot from DeepFind:", "\n\nRead from DeepFind by this model (may be wrong):\n- %s\n\nNot from DeepFind:")
     assert kinds(read % "Yes: the trial of this PPAR agonist stopped.") == ["outside_term_in_reading"]
     assert kinds(read % "It ended for futility, as the record says.") == []
+    # run 50753719998 (r03): a drug class the record does not name
+    assert kinds(read % "It came after anthracycline-based chemotherapy.") == ["outside_term_in_reading"]
     assert "send the fixed answer here again" in MCP.call_tool("deepfind_check_answer", {"answer": "Yes. " + good})["content"][0]["text"]
 
 
