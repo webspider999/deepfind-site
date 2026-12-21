@@ -626,6 +626,9 @@ def test_fulltest_never_records_a_file_with_a_failing_test_as_passed(tmp_path):
     tree = run("git", "rev-parse", "HEAD^{tree}").stdout.strip()
     bad = run("sh", "tools/fulltest.sh", "tests/test_mixed.py")
     assert bad.returncode != 0 and "1 failed, 1 passed" in bad.stdout
+    # 21 Dec 2026: the failing test is named and its log kept (two failures were deleted with the temp folder, unread)
+    assert "FAILED tests/test_mixed.py::test_bad" in bad.stdout
+    assert "test_bad" in Path("/tmp/fulltest-failed-test_mixed.log").read_text()
     assert not (repo / ".tested" / tree / "test_mixed.py").exists()
     good = run("sh", "tools/fulltest.sh", "tests/test_good.py")
     assert good.returncode == 0 and (repo / ".tested" / tree / "test_good.py").exists()

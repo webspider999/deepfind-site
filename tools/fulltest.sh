@@ -14,7 +14,10 @@ for t in "$@"; do
   # failing tests went to main as passed, and the build failed in CI)
   python3 -m pytest -q -p no:cacheprovider --basetemp="$b" "$t" > "$b.log" 2>&1; rc=$?
   tail -1 "$b.log"
-  [ "$rc" -eq 0 ] || { echo "fulltest: $t failed (pytest exit $rc)"; rm -rf "$b" "$b.log"; exit 1; }
+  # the failing log is kept, outside the temp folder (21 Dec 2026: two failures were deleted with it, unread)
+  [ "$rc" -eq 0 ] || { grep -E "^(FAILED|ERROR)" "$b.log"; mv "$b.log" "/tmp/fulltest-failed-$(basename "$t" .py).log";
+                       echo "fulltest: $t failed (pytest exit $rc); log in /tmp/fulltest-failed-$(basename "$t" .py).log";
+                       rm -rf "$b"; exit 1; }
   rm -f "$b.log"
   rm -rf "$b"; date -u +%FT%TZ > ".tested/$tree/$(basename "$t")"; echo "fulltest: $t passed"
 done
