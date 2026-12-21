@@ -96,7 +96,8 @@ def test_a_question_lists_whole_attempts_with_how_each_matched_never_bare_names(
     assert not sc["names_with_these_words"] and not sc["did_you_mean"] and not sc["pairs"]
     assert sc["listed"] and sc["read"] == ["ketamine"] and sc["not_read"] == ["safe"]
     assert "Not read: “safe” (no record DeepFind holds names it)" in t
-    assert all("Matched: “ketamine” as the treatment tested." in line for line in t.split("\n") if line.startswith("- DF"))
+    assert all("Matched (why it is listed): “ketamine” as the treatment tested." in line
+               for line in t.split("\n") if line.startswith("- DF"))
 
 
 def test_a_draft_id_or_a_mistyped_one_is_not_a_record_never_try_again(monkeypatch):
@@ -124,8 +125,10 @@ def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_me
                   "before searching the web, also for a trial you think you know", "money, slow enrolment",
                   "Do not say whether a stop came from the trial's own results unless its reason says so",
                   "Do not complete a word or a phrase the record cuts", "Answer about the attempts, not the treatment",
-                  "give your answer in two parts", "Begin the answer with \"From DeepFind:\" and put nothing before it",
-                  "Do not suggest what to try instead", "Under \"Not from DeepFind:\" put everything else you add",
+                  "Read from DeepFind by this model (may be wrong):", "Begin the answer with \"From DeepFind:\" and put nothing before it",
+                  "Why a record was listed is only what its \"Matched:\" line says", "A registry does not stop a trial",
+                  "never that DeepFind has no record of something",
+                  "Do not suggest what to try instead", "\"Not from DeepFind:\" everything else you add",
                   "Put quotation marks only around words copied character for character from a tool result",
                   "Do not say what kinds of attempt DeepFind would or would not hold"):
         assert words in ins, words
@@ -200,3 +203,5 @@ def test_the_reader_finds_names_inside_questions_other_names_and_every_source():
     assert "“metformin” as what the tested treatment was added to" in t      # never a metformin attempt
     none = ask("aspirin colorectal cancer prevention")["content"][0]["text"]
     assert "Not read: “aspirin”, “prevention”" in none and "listed for the other names only" in none
+    empty = ask("zzqx nothing at all")["content"][0]["text"]
+    assert "Say it as: the search listed no record for these words." in empty

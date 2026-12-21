@@ -53,23 +53,33 @@ WHY_STOPPED = ("A trial is stopped early for many reasons, among them money, slo
 # from deepfind. Miscopied quotes need to be fixed, general knowledge should say not from deepfind."
 # 20 Dec 2026 (pipeline run 50693199924): marked inline, outside knowledge was still unmarked in a third of answers (a
 # drug's class, a brand's generic name, a reading of what a stop implies); two labelled parts are kept apart reliably
-ANSWERING = ("When you answer from records, give your answer in two parts. Under \"From DeepFind:\" put only what the "
-             "records state, each statement with its record's ID. Under \"Not from DeepFind:\" put everything else you "
-             "add: a trial's size when the record does not give it, a drug's class or other names, what a stop reason "
-             "usually means, what a paper found, and any conclusion you draw that a record does not state (that a stop "
-             "was or was not about the drug's effect, the order of events, what the registry holds beyond the record). "
-             "Begin the answer with \"From DeepFind:\" and put nothing before it; leave the second part out when you "
-             "add nothing. Do not suggest what to try instead (another dose, population, design or combination) unless "
-             "a record's own advice says it, given with its ID. Put "
-             "quotation marks only around words copied character for character from a tool result; if you cannot copy "
-             "them exactly, say it in your own words without quotation marks. Give a stop reason in the record's own "
-             "words, and do not turn it into a result (\"did not work\", \"missed its outcome\") unless the record "
-             "states one. Do not complete a word or a phrase the record cuts with \"…\"; say it is cut. Do not describe "
-             "a trial's size, arms, design, purpose or population beyond what the record and its registry arms state, "
-             "except under \"Not from DeepFind:\". Answer about the attempts, not the treatment: \"two phase 3 "
-             "trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". Do not say whether a stop "
-             "came from the trial's own results unless its reason says so. Give a known problem in its own words, for "
-             "the record it is listed under.")
+# Web, 20 Dec 2026, 19:42 (pipeline run 50697003864): a comparison with the person's plan stood under From DeepFind
+# ("it should be something like uses deepfind info but made by your model so may include hallucinations"); a wrong
+# account of why a record matched; "the registry stopped both"; "DeepFind has no record of this". All four must go.
+ANSWERING = ("When you answer from records, give your answer in up to three parts, in this order. "
+             "\"From DeepFind:\" only what the records state, each statement with its record's ID, close to the "
+             "record's words. "
+             "\"Read from DeepFind by this model (may be wrong):\" anything you work out from the records that no record "
+             "states: a comparison with the person's plan or question, what the records add up to, why a stop may "
+             "matter. "
+             "\"Not from DeepFind:\" everything else you add: a trial's size when the record does not give it, a drug's "
+             "class or other names, what a stop reason usually means, what a paper found. "
+             "Begin the answer with \"From DeepFind:\" and put nothing before it; leave out a part you have nothing "
+             "for. Do not suggest what to try instead (another dose, population, design or combination) unless a "
+             "record's own advice says it, given with its ID. "
+             "Why a record was listed is only what its \"Matched:\" line says; do not give another reason. "
+             "A registry does not stop a trial: it records that the trial was stopped and the reason given. "
+             "When a search lists nothing, say \"the search listed no record for <the words>\", never that DeepFind "
+             "has no record of something. "
+             "Put quotation marks only around words copied character for character from a tool result; if you cannot "
+             "copy them exactly, say it in your own words without quotation marks. Give a stop reason in the record's "
+             "own words, and do not turn it into a result (\"did not work\", \"missed its outcome\") unless the record "
+             "states one. Do not complete a word or a phrase the record cuts with \"…\"; say it is cut. Do not "
+             "describe a trial's size, arms, design, purpose or population beyond what the record and its registry "
+             "arms state, except under \"Not from DeepFind:\". Answer about the attempts, not the treatment: \"two "
+             "phase 3 trials of ancrod in stroke were stopped for futility\", not \"yes, it failed\". Do not say "
+             "whether a stop came from the trial's own results unless its reason says so. Give a known problem in its "
+             "own words, for the record it is listed under.")
 # 20 Dec 2026 (pipeline run 50678637340): three answers named a "metformin alone" group for TAK-559 trials, from the
 # listed interventions and the title; a trial record lists what was given, never which group got what
 NO_ARMS = ("Arms: neither this record nor its registry entry as DeepFind read it lists the trial's arms; do not name "
@@ -229,17 +239,19 @@ def text_of_search(d: dict) -> str:
         for a in d["attempts"]:
             if a.get("source") and a["source"] != "ClinicalTrials.gov":
                 out.append(f"- {a['id']} ({a['url']}): {a['source']}, {a['tested']}; tags: "
-                           f"{', '.join(a['conditions'])}. {a['summary']}" + (f" Matched: {a['matched']}." if a.get("matched") else ""))
+                           f"{', '.join(a['conditions'])}. {a['summary']}" + (f" Matched (why it is listed): {a['matched']}." if a.get("matched") else ""))
                 continue
             out.append(f"- {a['id']} ({a['url']}): tested {a['tested']}; studied "
                        f"{', '.join(a['conditions']) or 'no condition listed'}. {a['summary']}"
-                       + (f" Matched: {a['matched']}." if a.get("matched") else ""))
+                       + (f" Matched (why it is listed): {a['matched']}." if a.get("matched") else ""))
             for k in a.get("known_problems") or []:
                 out.append(f"  Known problem with this record: {k}")
         if d.get("partial"):
             out.append(site_words(d["partial"]))
     else:
         out.append(d["why_none"] or "No attempt is listed.")
+        out.append("Say it as: the search listed no record for these words. It does not mean DeepFind holds nothing "
+                   "on the question, or that nothing was tried.")
     out += [reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]), HOLDS_ONLY, ANSWERING, LICENCE]
     return "\n".join(out)
 
