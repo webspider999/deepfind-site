@@ -2630,7 +2630,7 @@ main{overflow-wrap:anywhere}
 </h2>
 <p>A record that should not have been a record is withdrawn: a duplicate, a claim that misstated what was tested, something that is not a failed attempt, or a source that was itself withdrawn.
 </p>
-<p>Its page stays, marked withdrawn, and says why and what to use instead, so a citation to it still leads somewhere. A withdrawn record is never counted or listed in an answer, nor in the library but for its list of withdrawn records.
+<p>Its page stays, marked withdrawn, and says why, with the record to use instead when there is one, so a citation to it still leads somewhere. A withdrawn record is never counted or listed in an answer, nor in the library but for its list of withdrawn records.
 </p>
 <ul class="ex">
 <li><a href="/withdrawn">Withdrawn records</a>
@@ -4092,7 +4092,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 </p>
 </section>
 <ul class="doors">
-<li><a href="/r"><b>The library</b><span>Every issued record,
+<li><a href="/r"><b>The library</b><span>Every issued record that stands,
 <N> so far, each line its first sentence.</span></a>
 </li>
 <li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, the other treatments their claims name beside it, and the conditions they studied, as the records write them.</span></a>
@@ -7870,7 +7870,7 @@ main{overflow-wrap:anywhere}
 <title>The library:
 <N> records | DeepFind, the library of failed attempts
 </title>
-<meta name="description" content="Every record DeepFind has issued:
+<meta name="description" content="Every record DeepFind has issued that stands:
 <N> so far.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://deepfind.com/r">
@@ -8230,6 +8230,8 @@ main{overflow-wrap:anywhere}
 </p>
 </details>
 <ROWS>
+<p class="hint">A record withdrawn since its issue is not listed here; each is listed, with its reason, under <a href="/withdrawn">Withdrawn records</a>
+</p>
 </main>
 <footer>
 <nav class="fnav" aria-label="Everything on DeepFind">
@@ -11266,7 +11268,7 @@ main{overflow-wrap:anywhere}
 </h1>
 <p class="lede">A record that should not have been a record is withdrawn: a duplicate, a claim that misstated what was tested, something that is not a failed attempt, or a source that was itself withdrawn.
 </p>
-<p>Its page stays, marked withdrawn, and says why and what to use instead, so a citation to it still leads somewhere. A withdrawn record is never counted or listed in an answer, nor in the library but for its list of withdrawn records.
+<p>Its page stays, marked withdrawn, and says why, with the record to use instead when there is one, so a citation to it still leads somewhere. A withdrawn record is never counted or listed in an answer, nor in the library but for its list of withdrawn records.
 </p>
 <ROWS>
 <ul class="ex">
@@ -14796,6 +14798,7 @@ deepfind-records.jsonl
 ,
 ,;
 <a href="/r/
+<a href="/withdrawn">Withdrawn records</a></p>
 <small>
 A Null Registry record counts against its claim because its signed entry records the approach as failed; it has no `stop_reasons`.
 Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
@@ -14874,6 +14877,7 @@ unclear, not yes
 were chosen
 were chosen (
 were issued, each with a permanent ID.
+withdrawn
 withdrawn,
 · <code>
 " value="
@@ -15089,6 +15093,7 @@ $id
 <li><b>
 <li><code>
 <ol class="steps">
+<p class="hint">
 <p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>
 <p class="meta"><span>Tested:
 <p>
@@ -15098,13 +15103,14 @@ $id
 <span class="kp">Known problem</span>
 <span class="stars" aria-hidden="true">
 <span>
-<ul class="doors"><li><a href="/r"><b>The library</b><span>Every issued record,
+<ul class="doors"><li><a href="/r"><b>The library</b><span>Every issued record that stands,
 <ul class="snaps"><li class="due"><div class="sn"><b>
 <url><loc>
 >
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 A line of the machine files' Markdown as HTML: escaped, its `backticks` as <code>.
 A page around `body`: the bar (the logo, the way back `back`, the Menu, with `current` marked in it), the footer's list of pages and lines, and the Menu's panel (sitenav.py, 6 Dec 2026). `css`: the page's own styles.
+A record withdrawn since its issue is not listed here; each is listed, with its reason, under
 A record's `claim` is the statement its attempt tested, not something DeepFind asserts: `yes` in `counts_against_claim` means the attempt counts against that statement.
 ATTEMPTS =
 Add DeepFind to your AI | DeepFind
@@ -15145,6 +15151,7 @@ Every issued DeepFind record in one JSON Lines file with its SHA-256:
 Every name DeepFind's search reads:
 Every name the search reads | DeepFind
 Every reason's HTTP status, said from REASONS (A-84: a sentence written by hand said every miss at /lookup is 200).
+Every record DeepFind has issued that stands:
 Every record DeepFind has issued:
 Every record so far was issued counting against its claim; none that does not, or cannot say, has been issued yet.
 Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. this_version is each version's own address, the current one's included: cite it for that version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).

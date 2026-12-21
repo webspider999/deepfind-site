@@ -174,7 +174,10 @@ def check(store: Path, out: Path) -> list[str]:
         tn = TIER_NUMBER[r["confidence_tier"]]
         m = re.search(rf'<li><a class="s" href="/r/{rid}">.*?<span class="t">Tier (\d) of 5: (\w+) <span class="stars"[^>]*>(.*?)</span>',
                       lib, re.S)
-        if not m or int(m.group(1)) != tn or m.group(2) != r["confidence_tier"].replace("_", " ") \
+        if r.get("status", "active") == "withdrawn":   # not in the library (21 Dec 2026); its page and text still are
+            if m:
+                errs.append(f"{rid}: the library lists a withdrawn record")
+        elif not m or int(m.group(1)) != tn or m.group(2) != r["confidence_tier"].replace("_", " ") \
                 or m.group(3).count('class="on"') != tn or m.group(3).count("<i") != 5:
             errs.append(f"{rid}: the library does not show tier {tn} of 5 ({r['confidence_tier']}) with {tn} stars")
         txt = (out / "r" / f"{rid}.txt").read_text(encoding="utf-8") if (out / "r" / f"{rid}.txt").is_file() else ""
@@ -211,8 +214,9 @@ def check(store: Path, out: Path) -> list[str]:
     # the library lists every record exactly once, in order, and nothing else
     lib = (out / "r" / "index.html").read_text(encoding="utf-8")
     listed = re.findall(r'<a class="s" href="/r/(DF\d{12})">', lib)
-    if listed != sorted(stored):
-        errs.append(f"library: lists {len(listed)} records ({len(set(listed))} distinct); the store has {n}")
+    stands = sorted(i for i, (_, r) in stored.items() if r.get("status", "active") != "withdrawn")
+    if listed != stands:   # 21 Dec 2026: the records that stand; a withdrawn one only on /withdrawn
+        errs.append(f"library: lists {len(listed)} records ({len(set(listed))} distinct); the store has {len(stands)} that stand")
 
     # what site pages, and the lookup function's own words, say about the library holds of the store
     recs = [r for _, r in stored.values()]
@@ -221,11 +225,15 @@ def check(store: Path, out: Path) -> list[str]:
     origins = {r["origin"] for r in recs}
     fields = {r.get("field") for r in recs}
     allowed = {n, len(sources), len(fields - {None})}
+    # the counts over every issued record, and over those that stand (21 Dec 2026: a withdrawn record is not "held")
+    standing = [r for r in recs if r.get("status", "active") != "withdrawn"]
+    allowed |= {len(standing), len(recs) - len(standing)} - {0}
     for key in (lambda r: r["failure_type"], lambda r: r["source"]["name"], lambda r: (r["source"]["name"], r["failure_type"])):
-        groups = {}
-        for r in recs:
-            groups[key(r)] = groups.get(key(r), 0) + 1
-        allowed |= set(groups.values())
+        for group in (recs, standing):
+            groups = {}
+            for r in group:
+                groups[key(r)] = groups.get(key(r), 0) + 1
+            allowed |= set(groups.values())
     # a run that issued records may be described by its own figures, as the store's ledger/runs.json gives them (A-86);
     # only for runs that issued records here, and the sentence that states them must give them exactly
     runs_file = store / "ledger" / "runs.json"
@@ -1251,8 +1259,8 @@ def check_library(stored: dict, out: Path) -> list[str]:
     rows = re.findall(r'<li><a class="s" href="/r/(DF\d{12})">(.*?)</a>', f.read_text(encoding="utf-8"), re.S)
     errs = [f"/r: the row for {rid} is not its record's first line" for rid, text in rows
             if rid in stored and html.unescape(text) != stored[rid][1]["summary"]]
-    if sorted(rid for rid, _ in rows) != sorted(stored):
-        errs.append("/r: its rows are not exactly the issued records")
+    if sorted(rid for rid, _ in rows) != sorted(i for i, (_, r) in stored.items() if r.get("status", "active") != "withdrawn"):
+        errs.append("/r: its rows are not exactly the issued records that stand")
     marked = set(re.findall(r'href="/r/(DF\d{12})">[^<]*</a><p class="meta">(?:(?!</p>).)*<span class="kp">Known problem</span>',
                             f.read_text(encoding="utf-8")))
     listed = {i for c in (json.loads(STORE_KP[0].read_text(encoding="utf-8"))["classes"].values()

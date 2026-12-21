@@ -319,6 +319,10 @@ THE = {"Null Registry": "the "}
 
 def holdings(records: list) -> str:
     """'240 clinical trials stopped early, all from ClinicalTrials.gov' or, for a mixed library, one group per source and kind."""
+    # 21 Dec 2026 (fourth issue): a withdrawn record is not held; it was counted as "25 attempts … from the Null Registry"
+    gone = sum(1 for r in records if r.get("status", "active") == "withdrawn")
+    records = [r for r in records if r.get("status", "active") != "withdrawn"]
+    after = f"; {gone:,} more {'was' if gone == 1 else 'were'} withdrawn" if gone else ""
     groups = {}
     for r in records:
         k = (r["source"]["name"], r["failure_type"])
@@ -329,9 +333,9 @@ def holdings(records: list) -> str:
         # step 3: "from Null Registry" (a name that takes "the", as the store's README writes it)
         parts.append(f"{c:,} {one if c == 1 else many} {KIND[kind]}, from {THE.get(src, '')}{src}")
     if len(parts) == 1:
-        return parts[0].replace(", from ", ", all from ", 1) if len(records) > 1 else parts[0]
+        return (parts[0].replace(", from ", ", all from ", 1) if len(records) > 1 else parts[0]) + after
     # 20 Dec 2026 (L-site-null-3): "…; 9 attempts that hit a dead end, from the Null Registry." read as a clause with no verb
-    return "; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 2 else ", and ".join(parts)
+    return ("; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 2 else ", and ".join(parts)) + after
 
 
 # Who read each stop reason, by the kind stop_reasons_by names (format SPEC); the stop reasons by name, as people read them.
@@ -654,16 +658,21 @@ def build(store: Path, out: Path) -> dict:
     if (store / "known-problems.json").is_file():
         (out / "known-problems.json").write_bytes((store / "known-problems.json").read_bytes())
 
-    # /r: the library of issued records
+    # /r: the library of issued records. 21 Dec 2026 (fourth issue): a withdrawn record was listed as an ordinary row,
+    # unmarked, while /withdrawn says a withdrawn record is listed nowhere in the library but there
+    standing = [r for r in records if r.get("status", "active") != "withdrawn"]
+    gone = len(records) - len(standing)
     body = ('<h1 class="big">The library</h1>'
             f'<p class="lede">Every record DeepFind has issued: {esc(held)}. {esc(LIBRARY_LINE)}</p>'
             f'<p class="hint">{esc(LIBRARY_STARS)}</p>'
             '<details class="facts"><summary>How these were chosen, and what has changed since</summary>'
             f'{blocks_html(holdings_blocks(records)[1:], "h3")}</details>'
-            f'<ol class="hits">{"".join(row(r) for r in records)}</ol>')
-    (out / "r" / "index.html").write_text(shell(f"The library: {n:,} records | DeepFind, the library of failed attempts",
-                                                f"Every record DeepFind has issued: {n:,} so far.", body, "/r",
-                                                canonical=render.SITE + "/r"), encoding="utf-8")
+            f'<ol class="hits">{"".join(row(r) for r in standing)}</ol>'
+            + (f'<p class="hint">{esc(LIBRARY_GONE)} '
+               '<a href="/withdrawn">Withdrawn records</a></p>' if gone else ""))
+    (out / "r" / "index.html").write_text(shell(f"The library: {len(standing):,} records | DeepFind, the library of failed attempts",
+                                                f"Every record DeepFind has issued that stands: {len(standing):,} so far.",
+                                                body, "/r", canonical=render.SITE + "/r"), encoding="utf-8")
 
     # /: what DeepFind is, the lookup, the way in
     body = ('<h1 class="big">The library of failed attempts</h1>'
@@ -672,7 +681,7 @@ def build(store: Path, out: Path) -> dict:
             + '<p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>'
             + f'<section class="facts"><h2>What it holds</h2>{blocks_html(holdings_blocks(records), "h3")}</section>'
             + '<ul class="doors">'
-            f'<li><a href="/r"><b>The library</b><span>Every issued record, {n:,} so far, each line its first sentence.</span></a></li>'
+            f'<li><a href="/r"><b>The library</b><span>Every issued record that stands, {len(standing):,} so far, each line its first sentence.</span></a></li>'
             f'<li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, the other treatments their claims name beside it, and the conditions they studied, as the records write them.</span></a></li>'
             f'<li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li>'
             f'<li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li>'
@@ -786,6 +795,7 @@ def guide_sources(records: list, held: str) -> dict:
 COVERAGE = ("These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was "
             "issued, not every failed attempt there is: no record of something does not mean it was never tried.")
 # Sentences the guide takes (guide.py): each is said on another page too, where check_site.py finds it word for word.
+LIBRARY_GONE = "A record withdrawn since its issue is not listed here; each is listed, with its reason, under"
 LIBRARY_LINE = "Each line is the record's first sentence; open it for the whole record, its source and how to cite it."
 LIBRARY_STARS = ("The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; "
                  "nobody else has checked) to 5 (an independent team found the same failure again): how far the record is "

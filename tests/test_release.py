@@ -199,7 +199,9 @@ def test_the_sheets_show_lists_a_record_a_known_problem_may_change_with_the_uncl
     for i in may:
         assert facts[i][4] == "unclear" and facts[i][5] == "review", i
     for r in recs:
-        if r["id"] not in may:
+        if r.get("status") == "withdrawn":   # never shown on the sheet (fourth issue: DF000000043263)
+            assert r["id"] not in facts, r["id"]
+        elif r["id"] not in may:
             assert facts[r["id"]][4] == r["counts_against_claim"], r["id"]
     js = (ROOT / "static" / "frontdoor" / "front.js").read_text(encoding="utf-8")
     assert "Reviews since it was issued found that whether it counts against the claim is or may be unclear" in js
@@ -393,7 +395,14 @@ def test_the_corrections_page_counts_and_shows_real_corrections(site):
     for gone in ("ORCID", "being checked", "Removed", "Tell DeepFind", "report.html"):
         assert gone not in t, gone
     w = (site / "withdrawn.html").read_text(encoding="utf-8")
-    assert corrections.NONE_YET in w and corrections.NONE_YET in t
+    # the store's withdrawn records, not today's count (L-page-19): the fourth issue withdrew the first, DF000000043263
+    gone = [r["id"] for _, r in build.load_records(ROOT / "_records") if r.get("status") == "withdrawn"]
+    if gone:
+        assert corrections.NONE_YET not in w and corrections.NONE_YET not in t
+        for i in gone:
+            assert f'href="/r/{i}"' in w, i
+    else:
+        assert corrections.NONE_YET in w and corrections.NONE_YET in t
 
 
 # The ride-along items of A-121 (10 Dec, after `ffd6231`)

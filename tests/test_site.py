@@ -568,6 +568,10 @@ def test_holdings_for_a_mixed_library():
     rs = [{"source": {"name": "ClinicalTrials.gov"}, "failure_type": "stopped_early"}] * 3 + \
          [{"source": {"name": "FReD"}, "failure_type": "failed_replication"}]
     assert build.holdings(rs) == "3 clinical trials stopped early, from ClinicalTrials.gov, and 1 attempt that did not replicate, from FReD"
+    # fourth issue, 21 Dec 2026: the home page said "25 attempts … from the Null Registry" with one of them withdrawn
+    gone = {"source": {"name": "FReD"}, "failure_type": "failed_replication", "status": "withdrawn"}
+    assert build.holdings(rs + [gone]) == ("3 clinical trials stopped early, from ClinicalTrials.gov, and 1 attempt that did "
+                                           "not replicate, from FReD; 1 more was withdrawn")
 
 
 # The re-check of 3 Dec 2026 (after ab28c16)
@@ -1508,3 +1512,16 @@ def test_a_library_of_two_sources_says_each_issue_from_its_own_source():
     assert "from Null Registry" not in build.holdings(records) and " and " in build.holdings(records)
     judge = build.judge_line(records)
     assert "In every trial stopped early so far" in judge and "it has no `stop_reasons`" in judge
+
+
+def test_a_withdrawn_record_is_listed_only_on_the_withdrawn_page(site):
+    # fourth issue, 21 Dec 2026: DF000000043263 sat in the library as an ordinary row, unmarked, and the home page counted
+    # it among "25 attempts … from the Null Registry", while /withdrawn says it is listed nowhere but there
+    out, _ = site
+    recs = [json.loads(p.read_text()) for p in (STORE / "records").rglob("*.json")]
+    gone = [r["id"] for r in recs if r.get("status") == "withdrawn"]
+    lib = (out / "r" / "index.html").read_text(encoding="utf-8")
+    for i in gone:
+        assert f'href="/r/{i}"' not in lib and f'href="/r/{i}"' in (out / "withdrawn.html").read_text(encoding="utf-8")
+    assert (build.LIBRARY_GONE in html.unescape(lib)) == bool(gone)
+    assert f"{len(recs) - len(gone):,} records | DeepFind" in lib
