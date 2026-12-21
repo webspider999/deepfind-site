@@ -1136,7 +1136,8 @@ def test_the_check_catches_damage_to_the_machine_files(site, tmp_path, damage, e
     elif damage == "robots_disallows":
         robots.write_text(robots.read_text() + "Disallow: /r/\n")
     elif damage == "llms_dead_link":
-        llms.write_text(llms.read_text() + "\n- [Privacy](https://deepfind.com/privacy): what DeepFind keeps\n")
+        # /privacy was the made-up page until it was built (20 Dec 2026); /terms is not a page DeepFind serves
+        llms.write_text(llms.read_text() + "\n- [Terms](https://deepfind.com/terms): what DeepFind asks of users\n")
     elif damage == "llms_off_site_link":
         llms.write_text(llms.read_text() + "\n- [Mirror](https://example.org/deepfind): a copy\n")
     elif damage == "llms_no_h1":
@@ -1226,7 +1227,7 @@ def test_the_check_catches_what_the_blind_read_found(site, tmp_path, damage, exp
     elif damage == "credit_wrong_address":
         llms.write_text(llms.read_text().replace(f"/r/{rid}\"", f"/r/{id_of(4)}\"", 1))
     elif damage == "llms_bare_dead_url":
-        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/privacy for more.\n")
+        llms.write_text(llms.read_text() + "\nSee https://deepfind.com/terms for more.\n")
     elif damage == "llms_field_after":
         llms.write_text(llms.read_text() + "\nThe field after it says who judged that.\n")
     elif damage == "llms_no_coverage":

@@ -150,7 +150,7 @@ CODE = [
     # the port of the design's bar, Menu, footer, /bulk and /where-to-publish (6 Dec 2026): a page listed that does not
     # exist, a page that loses its Menu, and a list of journals left past its recheck
     ("D44", "L-page-46", lambda d: edit(d / "sitenav.py", '("Guide", "/guide")]),',
-        '("Guide", "/guide"), ("Privacy", "/privacy")]),'),
+        '("Guide", "/guide"), ("Terms", "/terms")]),'),   # /privacy was the made-up page until it was built (20 Dec 2026)
      "which this site does not serve"),
     ("D45", "L-page-46", lambda d: edit(d / "render.py", "{sitenav.menu()}\n</body>", "</body>"), "Menu panels"),
     ("D46", "L-page-46", lambda d: edit(d / "publish.py", "CHECKED = datetime.date(2026, 12, 3)", "CHECKED = datetime.date(2026, 5, 1)"),
