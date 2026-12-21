@@ -27,7 +27,8 @@ GROUPS = [
               ("Guide", "/guide")]),
     ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
     ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api"), ("Add DeepFind to your AI", "/ai")]),
-    ("About", [("What DeepFind is", "/guide#what"), ("How records are corrected", "/corrections")]),      # the guide's first part, which a reader with script reaches too (A112-4)
+    ("About", [("What DeepFind is", "/guide#what"), ("How records are corrected", "/corrections"),
+               ("Privacy", "/privacy")]),      # the guide's first part, which a reader with script reaches too (A112-4)
 ]
 HOME_BACK = ("/", "Back to DeepFind")          # a top page: the search, the library, /names, /bulk, /api ...
 RECORD_BACK = ("/r", "Back to the library")    # a record's page

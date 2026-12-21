@@ -43,6 +43,7 @@ import render  # noqa: E402
 import sitenav  # noqa: E402
 import publish  # noqa: E402
 import corrections  # noqa: E402
+import privacy  # noqa: E402
 import guide  # noqa: E402
 import aipage  # noqa: E402
 import apilayout  # noqa: E402
@@ -724,6 +725,9 @@ def build(store: Path, out: Path) -> dict:
     (out / "withdrawn.html").write_text(shell(corrections.WD_TITLE, corrections.WD_DESC, corrections.withdrawn_body(gone),
                                               "/withdrawn", canonical=render.SITE + "/withdrawn", css=corrections.CSS),
                                         encoding="utf-8")
+    # /privacy (release gate E2, 20 Dec 2026; privacy.py)
+    (out / "privacy.html").write_text(shell(privacy.TITLE, privacy.DESC, privacy.body(), "/privacy",
+                                            canonical=render.SITE + "/privacy", css=privacy.CSS), encoding="utf-8")
     # /where-to-publish: journals and other places that publish failed attempts, by field (request 47; publish.py)
     (out / "where-to-publish.html").write_text(shell(publish.TITLE, publish.DESC, publish.body(), "/where-to-publish",
                                                      canonical=render.SITE + "/where-to-publish", css=publish.CSS),
@@ -982,7 +986,7 @@ BULK_CSS = """
 """
 
 
-SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn")   # the site's own pages, first in the sitemap (check_site.py)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy")   # the site's own pages, first in the sitemap (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
