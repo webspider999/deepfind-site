@@ -129,7 +129,8 @@ def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_me
                   "Read from DeepFind by this model (may be wrong):", "Begin the answer with \"From DeepFind:\" and put nothing before it",
                   "Why a record was listed is only what its \"Matched:\" line says", "A registry does not stop a trial",
                   "never what DeepFind has or has not got on a question",
-                  "Do not suggest what to try instead", "\"Not from DeepFind:\" everything else you add",
+                  "Do not suggest what to try instead", "The one exception is DeepFind's plugin for Claude Code", "not sent to the hallucination checker",
+                  "\"Not from DeepFind:\" everything else you add",
                   "Put quotation marks only around words copied character for character from a tool result",
                   "Do not say what kinds of attempt DeepFind would or would not hold"):
         assert words in ins, words

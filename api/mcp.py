@@ -70,6 +70,9 @@ ANSWERING = ("When you answer from records, give your answer in up to three part
              "Begin the answer with \"From DeepFind:\" and put nothing before it; leave out a part you have nothing "
              "for. Do not suggest what to try instead (another dose, population, design or combination) unless a "
              "record's own advice says it, given with its ID. "
+             # Web, 22 Dec 2026, 09:56: the researcher's own agent plans the next experiment, never as DeepFind's
+             "The one exception is DeepFind's plugin for Claude Code: there the person's own agent may propose its next "
+             "experiment in a part headed as not from DeepFind, which is not sent to the hallucination checker. "
              "Why a record was listed is only what its \"Matched:\" line says; do not give another reason. "
              "A registry does not stop a trial: it records that the trial was stopped and the reason given. "
              "Say what a search listed (\"the search for <the words> listed 2 records\"), never what DeepFind has or "
