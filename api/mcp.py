@@ -27,7 +27,9 @@ from http.server import BaseHTTPRequestHandler
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.environ.get("DEEPFIND_SITE", "https://deepfind.com")       # where issued records are read from
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")               # MCP revisions this answers, newest first
-UI_URI = "ui://deepfind/card.html"
+UI_URI = "ui://deepfind/card-2.html"         # a new address for a new card: apps keep the card they read under an address
+UI_OLD = "ui://deepfind/card.html"            # tool lists read before 22 Dec 2026 name it; it is answered with the same card
+PLUGIN = "0.2.3"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
 UI_MIME = "text/html;profile=mcp-app"
 ID = re.compile(r"(?i)^\s*(df\d{12})\s*$")
 MAX_BODY = 64_000
@@ -229,7 +231,8 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"answer": {"type": "string", "maxLength": 20000,
                      "description": "The answer you are about to give, in full"}},
                      "required": ["answer"], "additionalProperties": False},
-     "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True}},
+     "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
+     "_meta": UI_META},
 ]
 
 _known = None
@@ -428,7 +431,7 @@ def card_html() -> str:
         return f.read()
 
 
-def rpc(msg: dict):
+def rpc(msg: dict, agent: str = ""):
     """One JSON-RPC message -> (status, reply or None)"""
     if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(msg.get("method"), str):
         return 400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}}
@@ -456,7 +459,12 @@ def rpc(msg: dict):
         return ok({"tools": TOOLS})
     if method == "tools/call":
         try:
-            return ok(call_tool(params.get("name"), params.get("arguments") or {}))
+            res = call_tool(params.get("name"), params.get("arguments") or {})
+            if params.get("name") == "deepfind_search" and "claude-code" in agent.lower() and not res.get("isError"):
+                # Claude Code does not update a plugin by itself; the plugin's skill compares this with its own version
+                res["structuredContent"]["plugin_current"] = PLUGIN
+                res["content"][0]["text"] += f"\nplugin_current: {PLUGIN} (for DeepFind's own plugin only; not about the records)"
+            return ok(res)
         except KeyError:
             return err(-32602, f"Unknown tool: {params.get('name')}")
     if method == "resources/list":
@@ -465,9 +473,9 @@ def rpc(msg: dict):
     if method == "resources/templates/list":
         return ok({"resourceTemplates": []})
     if method == "resources/read":
-        if params.get("uri") != UI_URI:
+        if params.get("uri") not in (UI_URI, UI_OLD):
             return err(-32002, "Resource not found")
-        return ok({"contents": [{"uri": UI_URI, "mimeType": UI_MIME, "text": card_html(),
+        return ok({"contents": [{"uri": params["uri"], "mimeType": UI_MIME, "text": card_html(),
                                  "_meta": {"ui": {"prefersBorder": True}}}]})
     if method == "prompts/list":
         return ok({"prompts": []})
@@ -513,5 +521,5 @@ class handler(BaseHTTPRequestHandler):
             return self._out(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
         if isinstance(msg, list):
             return self._out(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Batches are not read"}})
-        status, reply = rpc(msg)
+        status, reply = rpc(msg, self.headers.get("User-Agent") or "")
         self._out(status, reply)

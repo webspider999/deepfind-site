@@ -28,7 +28,7 @@ def test_it_answers_the_handshake_lists_three_read_only_tools_and_serves_the_car
     tools = call("tools/list")[1]["result"]["tools"]
     assert [t["name"] for t in tools] == ["deepfind_search", "deepfind_get_record", "deepfind_check_answer"]
     assert all(t["annotations"]["readOnlyHint"] for t in tools)
-    assert all(t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools[:2]) and tools[2]["title"] == "Hallucination checker"
+    assert all(t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools) and tools[2]["title"] == "Hallucination checker"
     card = call("resources/read", {"uri": MCP.UI_URI})[1]["result"]["contents"][0]
     assert card["mimeType"] == "text/html;profile=mcp-app" and "ui/initialize" in card["text"]
     assert MCP.rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) == (202, None)
@@ -287,3 +287,18 @@ def test_the_privacy_page_says_what_the_checker_is_sent():
     import privacy
     assert any(t["name"] == "deepfind_check_answer" for t in MCP.TOOLS)
     assert "it also sends the text of the answer being checked" in " ".join(privacy.PARAS)
+
+
+def test_an_app_that_kept_the_old_tool_list_still_gets_the_card():
+    # 22 Dec 2026: an app may keep the first tool list it read, which names the card's old address
+    for uri in (MCP.UI_URI, MCP.UI_OLD):
+        c = call("resources/read", {"uri": uri})[1]["result"]["contents"][0]
+        assert c["uri"] == uri and "function checkView" in c["text"]
+    assert call("resources/read", {"uri": "ui://deepfind/other.html"})[1]["error"]["code"] == -32002
+
+
+def test_only_claude_code_is_told_the_plugins_current_version():
+    ask = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "deepfind_search", "arguments": {"names": "zzqx"}}}
+    r = MCP.rpc(ask, "claude-code/2.1.355 (cli)")[1]["result"]
+    assert r["structuredContent"]["plugin_current"] == MCP.PLUGIN and MCP.PLUGIN in r["content"][0]["text"]
+    assert "plugin_current" not in json.dumps(MCP.rpc(ask, "Claude-User")[1])
