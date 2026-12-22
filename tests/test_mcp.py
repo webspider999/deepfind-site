@@ -278,3 +278,11 @@ def test_a_word_that_names_no_attempt_alone_lists_nothing():
     # DF000000041420 (HPI Software Feature), read from "feature" alone
     for q in ("feature normalization", "features", "model", "data"):
         assert not MCP.call_tool("deepfind_search", {"names": q})["structuredContent"]["listed"], q
+
+
+def test_the_privacy_page_says_what_the_checker_is_sent():
+    # plugin review, 21 Dec 2026: the connector gained deepfind_check_answer, which is sent a whole answer, while /privacy
+    # still said an app sends only "the names it searches"
+    import privacy
+    assert any(t["name"] == "deepfind_check_answer" for t in MCP.TOOLS)
+    assert "it also sends the text of the answer being checked" in " ".join(privacy.PARAS)

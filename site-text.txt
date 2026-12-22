@@ -7726,7 +7726,7 @@ main{overflow-wrap:anywhere}
 </h1>
 <p>DeepFind asks for no account, sets no cookies, keeps nothing in your browser and runs no analytics or advertising.
 </p>
-<p>A search typed on the site is part of the page&#x27;s address (/search?q=…); an AI app using DeepFind&#x27;s connector sends the names it searches in its request. DeepFind&#x27;s own code stores none of it.
+<p>A search typed on the site is part of the page&#x27;s address (/search?q=…); an AI app using DeepFind&#x27;s connector sends the names it searches in its request. If the app uses the hallucination checker, it also sends the text of the answer being checked. DeepFind&#x27;s own code stores none of it.
 </p>
 <p>deepfind.com is served by Vercel, which keeps records of requests (time, method, address and response) for a limited time under its own privacy policy; words typed into the site&#x27;s search are part of the address, so they are in those records.
 </p>
