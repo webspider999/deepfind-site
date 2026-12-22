@@ -725,12 +725,13 @@ treatments therapy therapies drug drugs agent agents chronic acute advanced seve
 feature features method methods approach approaches model models data dataset datasets
 analysis analyses sample samples control controls system systems software level levels group groups technique techniques
 weight weights standard deep posterior quality assessment combination dose management care device imaging light cell cells
-protein gene genes reaction surface solution""".split())
+protein gene genes reaction surface solution metric metrics accuracy performance""".split())
 # 21 Dec 2026 (the plugin's first run): "feature normalization" was read as "feature" and listed trials of "psychotic
 # features" and "HPI Software Feature"; a word that names no attempt on its own is read only beside another name.
 # 22 Dec 2026 (the plugin on the web): "linear discriminant analysis projection" was read as "analysis" and listed a
-# colorectal cancer trial. Swept 190 words of method; the ones above listed an attempt by accident. Words a source chose as
-# its own tag (validation, evaluation, metrics, accuracy, performance) are still read.
+# colorectal cancer trial. Swept 190 words of method; the ones above listed an attempt by accident. The third run
+# read "metric learning" as "metric" and "raise accuracy" would list the same record on imbalanced data: a record tagged so is
+# still found by its own subject. "validation" and "evaluation" are still read alone.
 
 
 def _words(s: str) -> list:
