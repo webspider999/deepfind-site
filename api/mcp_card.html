@@ -20,7 +20,7 @@ a,button{color:var(--brand);font:inherit;font-weight:600;font-size:13px;min-heig
 .note{background:var(--badtint);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.note b{color:var(--bad);font-weight:650}.note p{font-size:13px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.three div{background:var(--soft);border-radius:12px;padding:12px 14px}.three dt{font-size:12.5px;color:var(--mute)}.three dd{margin-top:3px;font-size:16px;font-weight:650;line-height:1.3}.three dd+dd{margin-top:4px;font-size:12.5px;font-weight:400;line-height:1.4;color:var(--mute)}
 .rows div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}.rows dt{color:var(--mute);font-size:13px}
-.src{border-top:1px solid var(--line);padding-top:12px}.links{display:flex;flex-wrap:wrap;gap:0 22px}.bad{font-size:12.5px;font-weight:650;color:var(--bad);background:var(--badtint);border-radius:6px;padding:2px 8px;flex:none}.ok{color:var(--ok)}
+summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:13px;min-height:24px}details>p{margin-top:6px}.src{border-top:1px solid var(--line);padding-top:12px}.links{display:flex;flex-wrap:wrap;gap:0 22px}.bad{font-size:12.5px;font-weight:650;color:var(--bad);background:var(--badtint);border-radius:6px;padding:2px 8px;flex:none}.ok{color:var(--ok)}
 .p{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:5px}.p .r{gap:12px;flex-wrap:nowrap;align-items:flex-start}.p .q{font-size:14px}
 :focus-visible{outline:2px solid #6f8df0;outline-offset:2px}
 @media(max-width:520px){.three,.rows div{grid-template-columns:minmax(0,1fr)}.rows div{gap:2px}}
@@ -52,7 +52,7 @@ const nameOf = w => typeof w === 'string' ? w : (w || {}).name;      // a one-na
 
 function searchView(d) {
   const words = `<div class="words">${chips('Read', (d.read || []).map(nameOf), true)}${chips('Not read', (d.not_read || []).map(nameOf), false)}</div>`;
-  if (!d.listed) return body('Search results', `<h1>No attempt listed for these words</h1>${words}<p class="s">This says nothing about whether the idea was tried, works or is safe. ${e(d.what_deepfind_holds)}</p>${a('https://deepfind.com/r', 'Browse the library')}`, d.card_note);
+  if (!d.listed) return body('Search results', `<h1>No attempt listed for these words</h1>${words}<p class="m">This says nothing about whether the idea was tried, works or is safe.</p><details><summary>What DeepFind holds so far</summary><p class="m">${e(d.what_deepfind_holds)}</p>${a('https://deepfind.com/r', 'Browse the library')}</details>`);
   const L = d.attempts, one = L.length === 1, by = (d.read || []).map(w => `“${nameOf(w)}”`).join(' and '),
     own = /^\d+ attempts? /.test((d.headlines || [])[0] || '') ? d.headlines.join(' ') : '';      // the search's own count, when it gives one
   body('Search results', `<h1>${own ? e(own.replace(/\.$/, '')) : plural(L.length, 'attempt', 'attempts') + ' listed' + (by ? ' for ' + e(by) : '')}</h1>${words}<div>` + L.map(x => {

@@ -277,7 +277,7 @@ def test_many_first_calls_at_once_all_get_the_finished_search_and_checker(monkey
 def test_a_word_that_names_no_attempt_alone_lists_nothing():
     # the plugin's first run, 21 Dec 2026: "feature normalization" listed DF000000028228 (psychotic features) and
     # DF000000041420 (HPI Software Feature), read from "feature" alone
-    for q in ("feature normalization", "features", "model", "data"):
+    for q in ("feature normalization", "features", "model", "data", "linear discriminant analysis projection", "deep learning system", "weights", "sample group"):   # and the first run on the web, 22 Dec 2026
         assert not MCP.call_tool("deepfind_search", {"names": q})["structuredContent"]["listed"], q
 
 
