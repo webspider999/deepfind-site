@@ -192,6 +192,15 @@ def test_a_trial_record_says_it_names_no_arms_and_an_empty_search_is_not_an_empt
     assert "say that the search listed nothing for those words, not that DeepFind has nothing" in MCP.HOLDS_ONLY
 
 
+def test_the_answer_never_carries_the_search_boxs_rules():
+    """23 Dec 2026 (Windows run): told "stopped trials only", the model went round the search. Listed or not, both sources"""
+    for q in ("L2 normalization", "test set overfitting", "sorafenib breast cancer", "ancrod"):
+        d = call("tools/call", {"name": "deepfind_search", "arguments": {"names": q}})[1]["result"]["structuredContent"]
+        assert d["rules"] == MCP.CONNECTOR_RULES
+        assert "is not listed by it" not in json.dumps(d) and "it lists no attempt" not in json.dumps(d)
+    assert "Null Registry" in MCP.CONNECTOR_RULES[0]
+
+
 def test_the_reader_finds_names_inside_questions_other_names_and_every_source():
     """release gate B1 to B4, each from its live case of 20 Dec 2026"""
     ask = lambda q: call("tools/call", {"name": "deepfind_search", "arguments": {"names": q}})[1]["result"]

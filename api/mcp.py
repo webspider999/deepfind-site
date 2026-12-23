@@ -262,6 +262,24 @@ def site_words(t):
     return t
 
 
+# 23 Dec 2026 (Web's Windows run): the answer's data carried the website search box's rules, among them that it reads trial
+# records only and lists nothing on a word it does not know. Both are false here. The model believed them, said "the search
+# tool only reads trial records", and downloaded the whole library to look for what the search had already looked for.
+CONNECTOR_RULES = [
+    "This search looks in the records DeepFind has issued and not withdrawn, from both sources: stopped trials from ClinicalTrials.gov, and "
+    "software and machine-learning dead ends from the Null Registry.",
+    "It reads names, not prose: a trial by what it tested, what that was given or compared with, its conditions and "
+    "those its title names; a Null Registry record by its tags.",
+    "It lists a record only when that record holds every name it read: a long question can list nothing where one or two "
+    "names list a record.",
+    "Words it does not know are named as not read, and the records listed are listed for the other names. If it knows none of "
+    "the words, it lists nothing.",
+    "When the question is exactly one trial name, or one treatment and one condition of the same trial, it lists the trials "
+    "that hold it.",
+    "Only the first 300 characters are read.",
+]
+
+
 def reader_data(r: dict, strict: dict) -> dict:
     """the reader's answer in the shape the search's answer has, for the tool's text and its card"""
     q = lambda xs: ", ".join(f"“{x}”" for x in xs)
@@ -400,6 +418,7 @@ def call_tool(name: str, args: dict) -> dict:
             kp = known() if any(a["known_problem"] for a in d["attempts"]) else {}
             for a in d["attempts"]:
                 a["known_problems"] = kp.get(a["id"], []) if a["known_problem"] else []
+            d["rules"] = CONNECTOR_RULES       # never the search box's own rules
             d["partial"] = site_words(d.get("partial"))
             for k in ("names_with_these_words", "did_you_mean", "pairs", "under_other_names"):
                 d[k] = [] if k != "under_other_names" else None    # names offered without their attempts read as results
