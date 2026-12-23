@@ -683,10 +683,10 @@ def test_a_word_not_read_gives_no_records_apart(typed):
 
 
 @pytest.mark.parametrize("typed", ["hypotension", "hyperglycemia", "axitinib", "ceritinib", "golimumab", "nifedipine", "clozapine",
-                                   "prednisolone"])
+                                   "prednisolone", "EGFR", "SLE", "TKI", "futility", "arms", "amoxapine", "BCR-ABL", "TDM1"])
 def test_a_real_word_is_never_read_as_another_misspelled(typed):
     # 23 Dec 2026, found before release: "hypotension" was shown hypertension's records, "axitinib" apatinib's
     S = build.SEARCH
     d = S.answer_data(typed, with_also=True)
-    assert d["also"] is None and d["title"] == "No attempt is listed." and not S.close_names([typed])
-    assert "/r/DF" not in S.body(d)
+    assert not (d["also"] or {}).get("spelled") and not S.close_names([typed])
+    assert d["also"] or "/r/DF" not in S.body(d)

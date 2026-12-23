@@ -4,7 +4,8 @@
     python3 tools/other_words.py studies.jsonl.gz      # the pipeline's fetched registry entries (ctgov/fetch.py)
 
 23 Dec 2026: "hypotension" was offered hypertension's records, "axitinib" apatinib's. The words are those of the
-registry's own MeSH terms, and any word at least four condition or intervention names use. build.py keeps those near a
+registry's own MeSH terms, any word at least four condition or intervention names use, and any word at least ten titles
+or stop reasons use ("futility" is not "fertility"). build.py keeps those near a
 name of DeepFind's (OTHER_WORDS in api/search.py, "other_words" in names.json)."""
 import collections
 import gzip
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "api"))
 import search  # noqa: E402
 
-count, mesh = collections.Counter(), set()
+count, prose, mesh = collections.Counter(), collections.Counter(), set()
 with gzip.open(sys.argv[1], "rt", encoding="utf-8") as f:
     for line in f:
         d = json.loads(line)
@@ -25,10 +26,13 @@ with gzip.open(sys.argv[1], "rt", encoding="utf-8") as f:
         for iv in p.get("armsInterventionsModule", {}).get("interventions", []):
             names += [iv.get("name", "")] + iv.get("otherNames", [])
         count.update({w for x in names for w in search.key(x)})
+        i = p.get("identificationModule", {})
+        prose.update({w for x in (i.get("briefTitle"), i.get("officialTitle"), p.get("statusModule", {}).get("whyStopped"))
+                      if x for w in search.key(x)})
         for m in ("conditionBrowseModule", "interventionBrowseModule"):
             for k in ("meshes", "ancestors"):
                 for t in b.get(m, {}).get(k, []):
                     mesh.update(search.key(t["term"]))
-words = sorted(w for w in mesh | {w for w, c in count.items() if c >= 4} if len(w) > 4 and w.isalpha() and w.isascii())
+words = sorted(w for w in mesh | {w for w, c in count.items() if c >= 4} | {w for w, c in prose.items() if c >= 10} if len(w) > 2 and w.isalpha() and w.isascii())
 (ROOT / "static" / "other-words.txt").write_text("\n".join(words) + "\n", encoding="utf-8")
 print(len(words), "words")

@@ -1432,7 +1432,8 @@ def other_words(names: list) -> list:
         if w in have or w in SEARCH.QUESTION_WORDS:
             continue
         limit = 1 if len(w) < 7 else 2
-        near = [v for v in have if abs(len(v) - len(w)) <= limit and SEARCH._osa(w, v, limit) <= limit]
+        near = [v for v in have if (abs(len(v) - len(w)) <= limit and SEARCH._osa(w, v, limit) <= limit)
+                or (len(w) < 6 and v.startswith(w))]        # "SLE" is not the start of "sleep"
         # a plural is the same word (alzheimers, nerves)
         if near and not any(SEARCH._one(w) == SEARCH._one(v) for v in near):
             out.append(w)
