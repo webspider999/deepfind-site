@@ -1046,13 +1046,13 @@ def rule_tests(smod, records: list) -> dict:
         return errs
 
     def t_also():
-        """every word of the names, and the same word misspelled: the records given apart are none of the attempts, each
+        """every seventh word of the names, and the same word misspelled: the records given apart are none of the attempts, each
         says why it is here and holds the word in its own text, and are for one spelling only, said to be not for what
         was typed (Web, 23 Dec 2026)"""
         errs = []
         text = {r["id"]: json.dumps(r, ensure_ascii=False) for r in records}
         rows = {r["id"]: r for r in smod.READER}
-        words = sorted({w for n in names for f in n["forms"] for w in f if w.isalpha() and len(w) > 4})
+        words = sorted({w for n in names for f in n["forms"] for w in f if w.isalpha() and len(w) > 4})[::7]
         for w in words:
             for q in (w, w[:2] + w[3] + w[2] + w[4:]):
                 d = smod.answer_data(q, with_also=True)

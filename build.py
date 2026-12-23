@@ -1423,20 +1423,42 @@ SEARCH_START = "# --- look and index: written by build.py --function from render
 SEARCH_END = "# --- end of look and index ---"
 
 
+def _cuts(w: str, n: int) -> set:
+    """a word and what is left of it with up to n letters taken out: two words n slips apart share one"""
+    out = last = {w}
+    for _ in range(n):
+        last = {x[:i] + x[i + 1:] for x in last for i in range(len(x))}
+        out = out | last
+    return out
+
+
+_OTHER = {}
+
+
 def other_words(names: list) -> list:
     """the real words of medicine (static/other-words.txt, tools/other_words.py) that are no word of DeepFind's names and
     are spelled within two letters of one: never read as a misspelling of it (23 Dec 2026: hypotension, hypertension)"""
-    have = {w for n in names for f in n["forms"] for w in f}
+    have = frozenset(w for n in names for f in n["forms"] for w in f)
+    if have in _OTHER:
+        return _OTHER[have]
+    by_cut, starts = collections.defaultdict(set), collections.defaultdict(set)
+    for v in have:
+        for c in _cuts(v, 2):
+            by_cut[c].add(v)
+        for i in range(1, 6):
+            starts[v[:i]].add(v)
     out = []
     for w in (HERE / "static" / "other-words.txt").read_text(encoding="utf-8").split():
         if w in have or w in SEARCH.QUESTION_WORDS:
             continue
         limit = 1 if len(w) < 7 else 2
-        near = [v for v in have if (abs(len(v) - len(w)) <= limit and SEARCH._osa(w, v, limit) <= limit)
-                or (len(w) < 6 and v.startswith(w))]        # "SLE" is not the start of "sleep"
+        near = {v for c in _cuts(w, limit) for v in by_cut.get(c, ()) if SEARCH._osa(w, v, limit) <= limit}
+        if len(w) < 6:
+            near |= starts.get(w, set())                    # "SLE" is not the start of "sleep"
         # a plural is the same word (alzheimers, nerves)
         if near and not any(SEARCH._one(w) == SEARCH._one(v) for v in near):
             out.append(w)
+    _OTHER[have] = out
     return out
 
 
