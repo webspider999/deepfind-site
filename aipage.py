@@ -12,8 +12,8 @@ import html
 # the connector (api/mcp.py): /api and /llms.txt print these sentences as they are (build.py), so this page may too
 MCP = ["DeepFind's MCP server, for AI apps and agents: add https://deepfind.com/mcp as a connector (in Claude, a custom "
        "connector; in ChatGPT, an app; or any client that speaks MCP over HTTP). No key, no account; it only reads.",
-       "It has three tools: deepfind_search, which lists attempts by the name of a treatment, of a condition, or one "
-       "of each, as DeepFind's own search does (stopped trials only, so far); deepfind_get_record, which gives one issued record in full, with "
+       "It has three tools: deepfind_search, which lists records by the names in what it is given: a treatment, a "
+       "condition, or the words of an approach (stopped trials, and dead ends from the Null Registry, so far); deepfind_get_record, which gives one issued record in full, with "
        "any known problem, how far it holds, its source and how to cite it; and deepfind_check_answer, the hallucination "
        "checker, which checks an answer's IDs, quotations and claims against the records, by code.",
        "If your app still shows fewer tools or older text, it kept its first copy: refresh the connector's tool list in the "
