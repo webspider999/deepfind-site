@@ -642,3 +642,51 @@ def test_no_tracked_file_is_a_symbolic_link():
     out = subprocess.run(["git", "ls-files", "-s"], cwd=ROOT, capture_output=True, text=True).stdout
     links = [line.split("\t", 1)[1] for line in out.splitlines() if line.startswith("120000 ")]
     assert not links, links
+
+
+# ---- Web, 23 Dec 2026: four spellings of sorafenib, "diabetes" and "alzhiemers" showed no record -------------------------
+@pytest.mark.parametrize("typed", ["sorifeinb", "sorefenab", "sorifenib", "sorifenab", "sor"])
+def test_a_misspelling_shows_the_records_of_the_one_close_name_as_its_own(typed):
+    S = build.SEARCH
+    d = S.answer_data(typed, with_also=True)
+    a = d["also"]
+    assert not d["listed"] and not d["attempts"]                    # never listed as what was typed
+    assert a["spelled"] and a["question"] == "sorafenib" and "not for what was typed" in a["sentence"]
+    assert {x["id"] for x in a["attempts"]} == {x["id"] for x in S.reader_answer("sorafenib")["attempts"]}
+    p = S.page(d)
+    assert "Did you mean “sorafenib”?" in p and "/r/DF000000006209" in p and "No attempt is listed.</b>" not in p
+
+
+@pytest.mark.parametrize("typed,name", [("alzhiemers", "alzheimer"), ("diabtes", "diabetes"), ("metformn", "metformin")])
+def test_a_misspelled_part_of_a_name_finds_it(typed, name):
+    a = build.SEARCH.answer_data(typed, with_also=True)["also"]
+    assert a["spelled"] and a["question"] == name and a["attempts"]
+
+
+@pytest.mark.parametrize("typed", ["diabetes", "alzheimer", "sqlite nfs", "sorafenib breast cancer"])
+def test_a_word_of_names_shows_its_records_each_with_why(typed):
+    d = build.SEARCH.answer_data(typed, with_also=True)
+    assert not d["listed"] and not d["also"]["spelled"]
+    assert d["also"]["attempts"] and all(x["matched"] for x in d["also"]["attempts"])
+
+
+def test_another_drugs_records_are_never_shown_when_several_names_are_close():
+    # afatinib is a real drug, one letter from apatinib
+    d = build.SEARCH.answer_data("afatinib", with_also=True)
+    assert d["also"] is None and not d["listed"] and len(d["did_you_mean"]) > 1
+    assert "/r/DF" not in build.SEARCH.body(d)
+
+
+@pytest.mark.parametrize("typed", ["cisplatin dose", "phase 2 trial", "gefitinib", "words"])
+def test_a_word_not_read_gives_no_records_apart(typed):
+    assert build.SEARCH.answer_data(typed, with_also=True)["also"] is None
+
+
+@pytest.mark.parametrize("typed", ["hypotension", "hyperglycemia", "axitinib", "ceritinib", "golimumab", "nifedipine", "clozapine",
+                                   "prednisolone"])
+def test_a_real_word_is_never_read_as_another_misspelled(typed):
+    # 23 Dec 2026, found before release: "hypotension" was shown hypertension's records, "axitinib" apatinib's
+    S = build.SEARCH
+    d = S.answer_data(typed, with_also=True)
+    assert d["also"] is None and d["title"] == "No attempt is listed." and not S.close_names([typed])
+    assert "/r/DF" not in S.body(d)

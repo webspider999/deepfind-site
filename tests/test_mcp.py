@@ -311,3 +311,15 @@ def test_only_claude_code_is_told_the_plugins_current_version():
     r = MCP.rpc(ask, "claude-code/2.1.355 (cli)")[1]["result"]
     assert r["structuredContent"]["plugin_current"] == MCP.PLUGIN and MCP.PLUGIN in r["content"][0]["text"]
     assert "plugin_current" not in json.dumps(MCP.rpc(ask, "Claude-User")[1])
+
+
+def test_a_misspelling_is_pointed_out_and_lists_nothing():
+    """Web, 23 Dec 2026: "sorifeinb" listed nothing and the model was told nothing of sorafenib"""
+    for typed in ("sorifeinb", "sorefenab", "sorifenib", "sorifenab"):
+        res = MCP.call_tool("deepfind_search", {"names": typed})
+        sc, t = res["structuredContent"], res["content"][0]["text"]
+        assert not sc["listed"] and not sc["attempts"] and "DF0000" not in t
+        assert sc["close_names"] == [{"typed": typed, "close": ["sorafenib"]}]
+        assert "may be a misspelling of sorafenib" in t and "These are not results" in t
+    assert not MCP.call_tool("deepfind_search", {"names": "sorafenib"})["structuredContent"]["close_names"]
+    assert not MCP.call_tool("deepfind_search", {"names": "metformin has anyone tried"})["structuredContent"]["close_names"]

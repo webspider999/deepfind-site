@@ -272,6 +272,7 @@ CONNECTOR_RULES = [
     "those its title names; a Null Registry record by its tags.",
     "It lists a record only when that record holds every name it read: a long question can list nothing where one or two "
     "names list a record.",
+    "A word one or two letters away from a name's word is pointed out as a possible misspelling; nothing is listed for it.",
     "Words it does not know are named as not read, and the records listed are listed for the other names. If it knows none of "
     "the words, it lists nothing.",
     "When the question is exactly one trial name, or one treatment and one condition of the same trial, it lists the trials "
@@ -324,6 +325,11 @@ def text_of_search(d: dict) -> str:
         out.append(d["why_none"] or "No attempt is listed.")
         out.append("Say it as: the search listed no record for these words. It does not mean DeepFind holds nothing "
                    "on the question, or that nothing was tried.")
+    for c in d.get("close_names") or []:
+        # Web, 23 Dec 2026: "sorifeinb" listed nothing and said nothing of sorafenib. Names only: never results
+        out.append(f"Not read, but close in spelling to names DeepFind holds: \u201c{c['typed']}\u201d may be a misspelling of "
+                   + " or ".join(c["close"]) + ". These are not results. If the word was misspelled, search again with the "
+                   "right name; a real name that only looks alike is a different thing, so do not swap it.")
     out += [reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]), HOLDS_ONLY, ANSWERING, LICENCE]
     return "\n".join(out)
 
@@ -420,6 +426,7 @@ def call_tool(name: str, args: dict) -> dict:
                 a["known_problems"] = kp.get(a["id"], []) if a["known_problem"] else []
             d["rules"] = CONNECTOR_RULES       # never the search box's own rules
             d["partial"] = site_words(d.get("partial"))
+            d["close_names"] = search().close_names(d["not_read"] or [])
             for k in ("names_with_these_words", "did_you_mean", "pairs", "under_other_names"):
                 d[k] = [] if k != "under_other_names" else None    # names offered without their attempts read as results
             sc = {"kind": "search", **d, "what_deepfind_holds": WHAT,
