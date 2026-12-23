@@ -589,7 +589,7 @@ def headline(g: tuple, ids: set) -> str:
     return f"{plural(n, 'attempt', 'attempts')} tested a treatment {nm['kind']} {nm['name']}."
 
 
-def answer_data(question: str, r: dict | None = None, with_also: bool = False) -> dict:
+def answer_data(question: str, r: dict | None = None) -> dict:
     r = r or read(question)
     order = sorted(r["groups"], key=lambda g: (-len(r["groups"][g]), headline(g, r["groups"][g])))
     ids = sorted({i for g in order for i in r["groups"][g]})
@@ -631,8 +631,15 @@ def answer_data(question: str, r: dict | None = None, with_also: bool = False) -
     }
     if not d["listed"] and d["question"].strip():
         d["why_none"] = not_listed(d)
-    d["also"] = also(d) if with_also else None
-    d["title"] = d["also"]["title"] if d["also"] and not d["listed"] else None if d["listed"] or not d["question"].strip() else none_title(d)
+    return d
+
+
+def full_answer(question: str) -> dict:
+    """what the site gives: answer_data(), the records apart from it (also()), and the answer's first line when nothing
+    is listed"""
+    d = answer_data(question)
+    d["also"] = also(d)
+    d["title"] = None if d["listed"] or not d["question"].strip() else d["also"]["title"] if d["also"] else none_title(d)
     return d
 
 
@@ -792,7 +799,7 @@ def respond(path_and_query: str) -> tuple[int, dict, bytes]:
         if as_json:
             target += "&as=json"            # A118-2: /search.json with an ID ended on the record's page, not its data
         return 302, {"Location": target, "X-Robots-Tag": "noindex"}, b""
-    d = answer_data(question, with_also=True)
+    d = full_answer(question)
     if as_json:
         return 200, JSON_HEAD, (json.dumps(d, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
     return 200, HTML_HEAD, page(d).encode("utf-8")

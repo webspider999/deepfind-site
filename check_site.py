@@ -1055,7 +1055,7 @@ def rule_tests(smod, records: list) -> dict:
         words = sorted({w for n in names for f in n["forms"] for w in f if w.isalpha() and len(w) > 4})[::7]
         for w in words:
             for q in (w, w[:2] + w[3] + w[2] + w[4:]):
-                d = smod.answer_data(q, with_also=True)
+                d = smod.full_answer(q)
                 a = d["also"]
                 if not a:
                     continue

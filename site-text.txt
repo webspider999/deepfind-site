@@ -14114,6 +14114,7 @@ utf-8
 was
 were
 what
+what the site gives: answer_data(), the records apart from it (also()), and the answer's first line when nothing is listed
 what the tested treatment was
 which
 why nothing is listed, in the same words on the page and in the data
