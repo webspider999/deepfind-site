@@ -953,6 +953,48 @@ def rule_tests(smod, records: list) -> dict:
                         errs.append(f"search: {q!r}, a form of {w!r}, does not list its attempts")
         return errs
 
+    def t_plural():
+        """every condition and tested name, each long word with its last s taken off or put on and each possessive written
+        three ways, is the same name (24 Dec 2026, L-ar-1); a last s after s, u or i is left"""
+        errs = []
+        for n in names:
+            w, want = n["name"], frozenset(n["ids"])
+            tries = [w.replace("'s", x) for x in ("s", "", "\u2019s", "\u00b4s")] if re.search(r"(?<=[^\W\d_])'s\b", w) else []
+            m = re.search(r"[^\W\d_]{5,}$", w)
+            if m and m.group().casefold() not in smod.QUESTION_WORDS + smod.POPULATION_WORDS:
+                last = m.group().casefold()
+                tries += [w[:-1]] if last.endswith("s") and not last.endswith(("ss", "us", "is")) and len(last) > 5 else \
+                    [w + "s"] if last[-1] not in "sui" else []
+            for q in tries:
+                if not want <= {i for v in _ids(smod, q).values() for i in v}:
+                    errs.append(f"search: {q!r} does not list every attempt of {w!r}")
+        for q in ("sepsi", "protein deficiency"):
+            if _ids(smod, q):
+                errs.append(f"search: {q!r} lists attempts")
+        return errs
+
+    def t_mentions():
+        """a word of the records' own text that no name holds: the records given hold it, each says where, none is listed
+        as an attempt, and none that holds it in its claim is left out (24 Dec 2026, L-ar-2)"""
+        errs, by = [], {r["id"]: r for r in records}
+        for q in ("amyloid", "tau", "gamma secretase inhibitor", "anti-tau antibody", "overfitting", "zzqx"):
+            d = smod.full_answer(q)
+            a = d["also"]
+            if d["listed"] or not a or not a.get("mention"):
+                continue
+            if not a["sentence"].endswith(smod.MENTION_NOTE) or not all(x["matched"] for x in a["attempts"]):
+                errs.append(f"search: {q!r} gives mentions without saying what they are")
+            words = [w for w in smod.mentions(q)["words"]]
+            for x in a["attempts"]:
+                held = " ".join(smod._mention_words(json.dumps(by[x["id"]], ensure_ascii=False)))
+                if not all(w in held for w in words if len(w) > 1):
+                    errs.append(f"search: {q!r} gives {x['id']}, which does not hold its words")
+            got = {x["id"] for x in a["attempts"]}
+            for r in records:
+                if r.get("status", "active") == "active" and set(words) <= set(smod._mention_words(r["claim"])) and r["id"] not in got:
+                    errs.append(f"search: {q!r} leaves out {r['id']}, whose claim holds its words")
+        return errs
+
     def t_never():
         errs = []
         for q in [n["name"] for n in names[::11]] + ["has it been tried", "is it safe", "x"]:
@@ -1174,7 +1216,7 @@ def rule_tests(smod, records: list) -> dict:
         errs += [f"search: does not read {i}, an active ClinicalTrials.gov record" for i in sorted(trials - set(smod.ATTEMPTS))][:5]
         return errs
 
-    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
+    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms, "plural": t_plural, "mentions": t_mentions,
             "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
             "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs, "also": t_also}
 
@@ -2360,7 +2402,7 @@ def site_text(store: Path, out: Path) -> str:
         # /names.txt) are the store's words, held to it by check_search (Day 11)
         rel = str(f.relative_to(out))
         return bool(re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name) or re.fullmatch(r"r/DF\d{12}/.+", rel)
-                    or rel in ("names.json", "names.txt"))
+                    or rel in ("names.json", "names.txt") or rel.startswith("fields/"))
     # Kelp's frames and their timings, the icons and the share card are the front door's files (static/frontdoor, static/
     # root), held by check_frontdoor to their hashes; they hold no words
     built = sorted(f for f in out.rglob("*") if f.is_file() and not own(f)

@@ -664,7 +664,7 @@ def test_a_misspelling_shows_the_records_of_the_one_close_name_as_its_own(typed)
     assert "Did you mean “sorafenib”?" in p and "/r/DF000000006209" in p and "No attempt is listed.</b>" not in p
 
 
-@pytest.mark.parametrize("typed,name", [("alzhiemers", "alzheimer"), ("diabtes", "diabetes"), ("metformn", "metformin")])
+@pytest.mark.parametrize("typed,name", [("alzhiemers", "alzheimers"), ("diabtes", "diabetes"), ("metformn", "metformin")])
 def test_a_misspelled_part_of_a_name_finds_it(typed, name):
     a = build.SEARCH.full_answer(typed)["also"]
     assert a["spelled"] and a["question"] == name and a["attempts"]

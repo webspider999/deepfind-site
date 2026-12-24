@@ -83,8 +83,8 @@ def main() -> int:
                                   "clientInfo": {"name": "prepush", "version": "1"}})
         check("result" in init and init["result"].get("serverInfo", {}).get("name") == "deepfind", "/mcp: no handshake")
         tools = rpc("tools/list")["result"]["tools"]
-        check(sorted(t["name"] for t in tools) == ["deepfind_check_answer", "deepfind_get_record", "deepfind_search"],
-              "/mcp: not the three tools")   # 21 Dec 2026: the hallucination checker
+        check(sorted(t["name"] for t in tools) == ["deepfind_check_answer", "deepfind_get_record", "deepfind_read_field", "deepfind_search"],
+              "/mcp: not the four tools")   # 21 Dec 2026: the hallucination checker
         card = rpc("resources/read", {"uri": "ui://deepfind/card.html"})["result"]["contents"][0]
         check(card.get("mimeType", "").startswith("text/html") and len(card.get("text", "")) > 1000, "/mcp: no card")
 

@@ -769,6 +769,11 @@ def build(store: Path, out: Path) -> dict:
                                                    download_page(records, held, len(lines), digest), "/bulk",
                                                    canonical=render.SITE + "/bulk", css=BULK_CSS), encoding="utf-8")
 
+    # /fields/<name>.txt: every record of one field, a line each (24 Dec 2026)
+    (out / "fields").mkdir()
+    for f, name in FIELDS.items():
+        (out / "fields" / f"{f}.txt").write_text(field_list(records, name), encoding="utf-8")
+
     # /corrections and /withdrawn: how a record is corrected, and the withdrawn records (the design's, 10 Dec 2026)
     corrected = sorted(i for i, h in render.HISTORY.items() if len(h) > 1)
     gone = [(r["id"], r["summary"]) for r in records if r.get("status", "active") == "withdrawn"]
@@ -1255,6 +1260,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 - [Download everything]({site}/bulk): the page for the file: how to check your copy, read it and credit it
 - [Every record, one per line]({site}/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
+- [Every record naming Alzheimer's disease]({site}/fields/alzheimers-disease.txt): {FIELD_WHAT}
 - [The sitemap]({site}/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 
 ## For people and for AI assistants
@@ -1317,6 +1323,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             "credit it.</dd></div>"
             '<div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, '
             f"<code>application/jsonl</code>), the same data as each record's own address: {n:,} records, {size / 1e6:.1f} MB.</dd></div>"
+            f'<div><dt><a href="/fields/alzheimers-disease.txt"><code>/fields/alzheimers-disease.txt</code></a></dt><dd>{esc(FIELD_WHAT)}</dd></div>'
             f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
             '<div><dt><code>/sitemap.xml</code></dt><dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site\'s pages and each record\'s current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div>'
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
@@ -1354,7 +1361,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
                                        aipage.body(ex, n, size / 1e6, llms_cc,
                                                    guide.sentence_with(verdicts(records), "known-problems.json").replace("`", ""),
                                                    COVERAGE, dict(SEARCH.rules())["ids"],
-                                                   {"with_notes": WITH_NOTES, "claim": CLAIM_LINE.replace("`", ""),
+                                                   {"with_notes": WITH_NOTES, "field": FIELD_WHAT, "claim": CLAIM_LINE.replace("`", ""),
                                                     "tiers": tier_line(records).replace("`", ""),
                                                     "version": VERSION_LINE.replace("`", "")}),
                                        "/ai", canonical=site + "/ai", css=aipage.CSS), encoding="utf-8")
@@ -1468,6 +1475,46 @@ def front_facts(records: list) -> dict:
             "withdrawn": sum(1 for r in records if r.get("status", "active") == "withdrawn"), "recs": recs}
 
 
+FIELD_WHAT = ("Every record naming Alzheimer's disease, one line each, as plain text: its ID, what was tested, whether it "
+              "counts against its claim and its first line. One read for an AI starting work in that field.")
+FIELDS = {"alzheimers-disease": "Alzheimer's disease"}      # api/mcp.py's FIELDS names the same (tests/test_mcp.py)
+
+
+def field_records(records: list) -> list:
+    """the active trial records that name Alzheimer in a condition or in the trial's title: what the search gives for it"""
+    out = []
+    for r in records:
+        if r.get("status", "active") != "active" or r["source"]["name"] != "ClinicalTrials.gov":
+            continue
+        p = search_parts(r)
+        title = r["source"]["original_labels"]["briefTitle"] if r.get("extraction") else CLAIM_PARTS.match(r["claim"]).group(1)
+        if any(SEARCH.ALZ in SEARCH._norm(x) for x in [title, *p["conditions"]]):
+            out.append((p["phrase"], r))
+    return sorted(out, key=lambda x: (x[0].casefold(), x[1]["id"]))
+
+
+def field_list(records: list, name: str) -> str:
+    """/fields/<name>.txt: one read at the start of a research loop in place of many searches (24 Dec 2026, L-ar-2: an agent
+    asks by drug type, which no registry files a trial under; it knows the drugs of a type when it sees their names)"""
+    rows, sides = field_records(records), front_facts(records)["recs"]
+    side = {i: sides[i][4] for _, r in rows for i in [r["id"]]}
+    n = collections.Counter(side.values())
+    parts = [f"{n[k]:,} {w}" for k, w in (("yes", "count against the claim they tested"), ("no", "do not count against it"),
+                                          ("unclear", "are unclear")) if n[k]]
+    said = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    head = [f"# DeepFind: every record naming {name}",
+            f"{len(rows):,} records of trials from ClinicalTrials.gov that name it among their conditions or in their title: {said}. "
+            "It is what DeepFind has issued so far, not every attempt ever made: a drug missing here may have been tried.",
+            "Each line: ID | what was tested | does it count against the claim it tested | what happened. A record is one "
+            "attempt, as tested, not a verdict on a drug. DeepFind does not file drugs by type or target. Open a record "
+            "before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by "
+            "its ID and link.", ""]
+    for phrase, r in rows:
+        known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""
+        head.append(f"{r['id']} | {phrase} | {side[r['id']]}{known} | {r['summary']}")
+    return "\n".join(head) + "\n"
+
+
 def search_index(records: list) -> tuple[list, dict]:
     """NAMES and ATTEMPTS for api/search.py: every name the search reads, merged where only capitals or signs the search
     ignores differ, shown as most records write it; and every attempt's row as the library shows it, with what it tested
@@ -1533,13 +1580,26 @@ def reader_index(records: list, other: dict) -> list:
                      CLAIM_PARTS.match(r["claim"]).group(1))
             rows.append({"id": r["id"], "source": src, "treat": [list(x) for x in dict.fromkeys(map(tuple, treat))],
                          "cond": p["conditions"], "title": title, "tags": [],
-                         "tested": p["phrase"], "conditions": p["conditions"], "summary": r["summary"]})
+                         "tested": p["phrase"], "conditions": p["conditions"], "summary": r["summary"],
+                         **mention_text(r, title)})
         else:
             tags = [t.replace("-", " ") for t in r.get("tags") or []]
             rows.append({"id": r["id"], "source": src, "treat": [], "cond": [], "title": "", "tags": tags,
                          "tested": "an approach its author logged as failed", "conditions": tags, "summary": r["summary"],
-                         "row": row(r)})
+                         "row": row(r), **mention_text(r, "")})
     return rows
+
+
+def mention_text(r: dict, title: str) -> dict:
+    """the words of a record for SEARCH.mentions(): each once, as compared; what it says it tested, then the rest"""
+    said = SEARCH.mention_set(" ".join([r["summary"], r["claim"], title, *(t.replace("-", " ") for t in r.get("tags") or [])]))
+    rest = SEARCH.mention_set(" ".join([r["tested_on"]["description"], (r.get("method") or {}).get("description", ""),
+                                           (r.get("outcome") or {}).get("description", ""),
+                                           (r.get("transferability") or {}).get("does_not_apply_when") or "",
+                                           r["source"].get("original_labels", {}).get("officialTitle", "") or ""]))
+    drop = SEARCH.READER_STOP - {"failure"}
+    a = {w for w in said if w not in drop}
+    return {"said": " ".join(sorted(a)), "text": " ".join(sorted({w for w in rest if w not in drop} - a))}
 
 
 def other_names(store: Path) -> dict:
@@ -1567,7 +1627,7 @@ _OTHER = {}
 def other_words(names: list) -> list:
     """the real words of medicine (static/other-words.txt, tools/other_words.py) that are no word of DeepFind's names and
     are spelled within two letters of one: never read as a misspelling of it (23 Dec 2026: hypotension, hypertension)"""
-    have = frozenset(w for n in names for f in n["forms"] for w in f)
+    have = frozenset(t for n in names for w in n["written"] for t, _ in SEARCH.tokens(w))
     if have in _OTHER:
         return _OTHER[have]
     by_cut, starts = collections.defaultdict(set), collections.defaultdict(set)

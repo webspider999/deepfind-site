@@ -29,7 +29,7 @@ SITE = os.environ.get("DEEPFIND_SITE", "https://deepfind.com")       # where iss
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")               # MCP revisions this answers, newest first
 UI_URI = "ui://deepfind/card-2.html"         # a new address for a new card: apps keep the card they read under an address
 UI_OLD = "ui://deepfind/card.html"            # tool lists read before 22 Dec 2026 name it; it is answered with the same card
-PLUGIN = "0.2.3"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
+PLUGIN = "0.2.4"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
 UI_MIME = "text/html;profile=mcp-app"
 ID = re.compile(r"(?i)^\s*(df\d{12})\s*$")
 MAX_BODY = 64_000
@@ -143,12 +143,28 @@ def reading_for(sources) -> str:
 CARD_NOTE = ("One record is one attempt, not a verdict on what was tried. Records are CC BY 4.0: credit each by its "
              "DeepFind ID and link when you share it, link the licence and say if you changed it. Content taken from a "
              "source stays under that source's terms.")
+# 24 Dec 2026 (L-ar-3): every search answer carried all of the above, about 1,000 tokens, and a research loop searches
+# hundreds of times. The rules in full are in the instructions and in every record; a search answer gives them in short.
+SHORT = ("How to answer: under \"From DeepFind:\", only what a listed record states, each statement with its ID copied "
+         "exactly; under \"Read from DeepFind by this model (may be wrong):\", what you work out from the records; under "
+         "\"Not from DeepFind:\", everything else. Open a record with deepfind_get_record before you rely on it: this list "
+         "gives only its first line, and the record gives the rules in full and any known problem. A record is one "
+         "attempt, not a verdict. Say what a search listed, never what DeepFind has or has not got. No record listed does not mean "
+         "a treatment or an approach is safe, works, or was never tried. Records are CC BY 4.0: credit each by its ID and link.")
+FULL_LIST = 12          # up to this many records each in full; more, one line each
+MOST_LISTED = 40        # and never more than this in one answer: the rest are counted
+UNREAD_LISTED = 10      # when a word was not read, more records than this for the other names are counted, not listed
+FIELDS = {"alzheimers-disease": "Alzheimer's disease"}      # build.FIELDS: one file each at /fields/<name>.txt
+FIELD_HINT = ("Every record naming Alzheimer's disease is in one list: call deepfind_read_field once with "
+              "\"alzheimers-disease\" and look there for the drugs of a type or target you know; DeepFind does not file "
+              "drugs by type.")
 INSTRUCTIONS = ("DeepFind is a library of failed attempts: what was tried, on what, and what happened, each from its "
                 "source. " + WHEN + " " + WHAT + " " + WHY_STOPPED + " Call deepfind_search with the names in "
                 "question: a treatment, a condition, or for another field the approach's own words (\"sorafenib breast "
                 "cancer\", \"ancrod acute ischemic stroke\", \"SQLite NFS\"). It finds the names DeepFind holds in what "
                 "you give, says which words it did not read, and lists the records that hold every name it read, each "
-                "with how it matched. Say an attempt exists only when a search lists it with its ID, "
+                "with how it matched. For work on Alzheimer's disease, call deepfind_read_field once at the start: it lists every "
+                "record in that field, a line each. Say an attempt exists only when a search lists it with its ID, "
                 "and open it with deepfind_get_record before you rely on it. " + HOLDS_ONLY + " " + ANSWERING + " "
                 + CHECK + " "
                 + reading_for(READING_SOURCE) + " " + LICENCE)
@@ -203,7 +219,8 @@ TOOLS = [
                      "breast cancer\", \"ancrod acute ischemic stroke\", \"SQLite NFS\"). It finds the names DeepFind "
                      "holds in what you give, says which words it did not read, and lists the records that hold every "
                      "name it read, each with how it matched: as the treatment tested, as one given beside it, as a "
-                     "condition, or as a tag. Each also says any known problem with its record. No attempt listed does "
+                     "condition, or as a tag. Given a drug type or a target (\"anti-tau antibody\"), it gives apart the records "
+                     "whose own text mentions it. Each also says any known problem with its record. No attempt listed does "
                      "not mean safe, effective or never tried."),
      "inputSchema": {"type": "object", "properties": {"names": {"type": "string", "maxLength": 300,
                      "description": "Names: a treatment, a condition, or an approach's own words"}},
@@ -221,6 +238,17 @@ TOOLS = [
                      "required": ["id"], "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
      "_meta": UI_META},
+    {"name": "deepfind_read_field",
+     "title": "Every failed attempt in one field",
+     "description": ("Every issued DeepFind record in one field, a line each: its ID, what was tested, whether it counts "
+                     "against the claim it tested, and what happened. Read it once at the start of work in that field, "
+                     "before proposing experiments: it needs no search words, so a drug filed under a name you did not "
+                     "think of is still there. Fields so far: alzheimers-disease. It holds what DeepFind has issued, not "
+                     "every attempt ever made; open a record with deepfind_get_record before you rely on it."),
+     "inputSchema": {"type": "object", "properties": {"field": {"type": "string", "enum": list(FIELDS),
+                     "description": "The field"}},
+                     "required": ["field"], "additionalProperties": False},
+     "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True}},
     {"name": "deepfind_check_answer",
      "title": "Hallucination checker",
      "description": ("Before you give an answer that draws on DeepFind, send it here. DeepFind checks it by code against "
@@ -262,76 +290,141 @@ def site_words(t):
     return t
 
 
-# 23 Dec 2026 (Web's Windows run): the answer's data carried the website search box's rules, among them that it reads trial
-# records only and lists nothing on a word it does not know. Both are false here. The model believed them, said "the search
-# tool only reads trial records", and downloaded the whole library to look for what the search had already looked for.
-CONNECTOR_RULES = [
-    "This search looks in the records DeepFind has issued and not withdrawn, from both sources: stopped trials from ClinicalTrials.gov, and "
-    "software and machine-learning dead ends from the Null Registry.",
-    "It reads names, not prose: a trial by what it tested, what that was given or compared with, its conditions and "
-    "those its title names; a Null Registry record by its tags.",
-    "It lists a record only when that record holds every name it read: a long question can list nothing where one or two "
-    "names list a record.",
-    "A word one or two letters away from a name's word is pointed out as a possible misspelling; nothing is listed for it.",
-    "Words it does not know are named as not read, and the records listed are listed for the other names. If it knows none of "
-    "the words, it lists nothing.",
-    "When the question is exactly one trial name, or one treatment and one condition of the same trial, it lists the trials "
-    "that hold it.",
-    "Only the first 300 characters are read.",
-]
+def _q(xs) -> str:
+    return ", ".join(f"\u201c{x}\u201d" for x in xs)
 
 
 def reader_data(r: dict, strict: dict) -> dict:
     """the reader's answer in the shape the search's answer has, for the tool's text and its card"""
-    q = lambda xs: ", ".join(f"“{x}”" for x in xs)
     heads = []
     if r["read"]:
-        heads.append("Read as names DeepFind holds: " + q(r["read"]) + ".")
+        heads.append("Read as names DeepFind holds: " + _q(r["read"]) + ".")
     if r["ignored"]:
-        heads.append("Not read: " + q(r["ignored"]) + " (no record DeepFind holds names "
+        heads.append("Not read: " + _q(r["ignored"]) + " (no record DeepFind holds names "
                      + ("it" if len(r["ignored"]) == 1 else "them") + "); any record below is listed for the other "
                      "names only.")
-    why_none = None
-    if r["listed"]:
-        n = len(r["attempts"])
+    if r["general"]:
+        heads.append("Too general to look for alone, so not used: " + _q(r["general"]) + ".")
+    why_none, attempts = None, r["attempts"]
+    if r["listed"] and (r["ignored"] or r["general"]) and len(attempts) > UNREAD_LISTED:
+        # 24 Dec 2026 (L-ar-2): "semaglutide Alzheimer's disease" listed every Alzheimer's record, for the other name only
+        why_none = (" ".join(heads) + f" {len(attempts)} records name {_q(r['read'])}, without the "
+                    "words not used; they are too many to be an answer to this question and are not listed.")
+        attempts = []
+    elif r["listed"]:
+        n = len(attempts)
         heads.append(f"{n} record{'s' if n != 1 else ''} name{'' if n != 1 else 's'} every name read:")
-    elif r["read"]:
+    elif len(r["read"]) > 1 and not set.intersection(*(set(v) for v in r["each_ids"].values())):
         why_none = (" ".join(heads) + " No record names all of them together; records naming each: "
-                    + "; ".join(f"“{k}” {v}" for k, v in r["each"].items())
+                    + "; ".join(f"\u201c{k}\u201d {v}" for k, v in r["each"].items())
                     + ". Search each name alone to read those records.")
+    elif r["read"]:
+        # some name was read, but the records of it alone are not this question's (search_data)
+        why_none = " ".join(heads).replace("; any record below is listed for the other names only", "")
     else:
-        why_none = (" ".join(heads) + " " if heads else "") + (strict.get("why_none") or "Nothing in it was read as a name DeepFind holds.")
-    return {**strict, "listed": r["listed"], "attempts": r["attempts"], "headlines": heads if r["listed"] else [],
+        why_none = (" ".join(heads).replace("; any record below is listed for the other names only", "") + " " if heads else
+                    "Nothing in it was read as a name DeepFind holds. ") + "This says nothing about whether it was tried."
+    return {**strict, "listed": bool(attempts), "attempts": attempts, "headlines": heads if attempts else [],
             "why_none": why_none, "partial": None, "read": r["read"], "not_read": r["ignored"]}
 
 
-def text_of_search(d: dict) -> str:
+def _lines(attempts: list, brief: bool) -> list:
+    """the records of an answer, each in full, or one line each when there are many"""
     out = []
+    for a in attempts:
+        why = f" Matched (why it is listed): {a['matched']}." if isinstance(a.get("matched"), str) and a["matched"] else ""
+        if brief:
+            out.append(f"- {a['id']}: {a['summary']}" + why
+                       + (" It has a known problem: read the record." if a.get("known_problem") else ""))
+            continue
+        if a.get("source") and a["source"] != "ClinicalTrials.gov":
+            out.append(f"- {a['id']} ({a['url']}): {a['source']}, {a['tested']}; tags: "
+                       f"{', '.join(a['conditions'])}. {a['summary']}" + why)
+            continue
+        out.append(f"- {a['id']} ({a['url']}): tested {a['tested']}; studied "
+                   f"{', '.join(a['conditions']) or 'no condition listed'}. {a['summary']}" + why)
+        for k in a.get("known_problems") or []:
+            out.append(f"  Known problem with this record: {k}")
+    return out
+
+
+def text_of_search(d: dict) -> str:
+    out, m = [], d.get("mentions")
+    many = len(d["attempts"]) + len(m["attempts"] if m else []) > FULL_LIST
     if d["listed"]:
-        out += d["headlines"]
-        for a in d["attempts"]:
-            if a.get("source") and a["source"] != "ClinicalTrials.gov":
-                out.append(f"- {a['id']} ({a['url']}): {a['source']}, {a['tested']}; tags: "
-                           f"{', '.join(a['conditions'])}. {a['summary']}" + (f" Matched (why it is listed): {a['matched']}." if a.get("matched") else ""))
-                continue
-            out.append(f"- {a['id']} ({a['url']}): tested {a['tested']}; studied "
-                       f"{', '.join(a['conditions']) or 'no condition listed'}. {a['summary']}"
-                       + (f" Matched (why it is listed): {a['matched']}." if a.get("matched") else ""))
-            for k in a.get("known_problems") or []:
-                out.append(f"  Known problem with this record: {k}")
+        out += d["headlines"] + _lines(d["attempts"], many)
+        if d.get("not_shown"):
+            out.append(f"{d['not_shown']} more records are not shown here: add a treatment's name to narrow the search.")
         if d.get("partial"):
             out.append(site_words(d["partial"]))
     else:
         out.append(d["why_none"] or "No attempt is listed.")
-        out.append("Say it as: the search listed no record for these words. It does not mean DeepFind holds nothing "
-                   "on the question, or that nothing was tried.")
+        if not m:
+            out.append("Say it as: the search listed no record for these words. It does not mean DeepFind holds nothing "
+                       "on the question, or that nothing was tried.")
+    if m:
+        out.append(m["head"])
+        out += _lines(m["attempts"], many)
+        if m["not_shown"]:
+            out.append(f"{m['not_shown']} more are not shown here: add a word to narrow the search.")
     for c in d.get("close_names") or []:
         # Web, 23 Dec 2026: "sorifeinb" listed nothing and said nothing of sorafenib. Names only: never results
         out.append(f"Not read, but close in spelling to names DeepFind holds: \u201c{c['typed']}\u201d may be a misspelling of "
                    + " or ".join(c["close"]) + ". These are not results. If the word was misspelled, search again with the "
                    "right name; a real name that only looks alike is a different thing, so do not swap it.")
-    out += [reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]), HOLDS_ONLY, ANSWERING, LICENCE]
+    if d.get("field_hint"):
+        out.append(d["field_hint"])
+    if many:
+        out.append("A record's address is https://deepfind.com/r/<ID>.")
+    out.append(SHORT)
     return "\n".join(out)
+
+
+def search_data(q: str) -> dict:
+    """what deepfind_search answers: the attempts listed; apart from them, the records that also name every word, or, when
+    none is listed, those whose own text mentions every word"""
+    S = search()
+    d = S.answer_data(q)
+    r = S.reader_answer(q)
+    m = None
+    if d["listed"]:
+        have = {a["id"] for a in d["attempts"]}
+        # the site shows these below its list; the connector never said they were there (24 Dec 2026)
+        more = [a for a in r["attempts"] if a["id"] not in have] if not r["ignored"] and not r["general"] else []
+        if more:
+            m = {"kind": "named", "attempts": more, "head": f"{len(more)} more record{'s' if len(more) != 1 else ''} "
+                 f"name{'' if len(more) != 1 else 's'} {_q(r['read'])} another way; each says how:"}
+    else:
+        x = S.mentions_best(q, r)
+        if x and r["ignored"] and not {a["id"] for a in r["attempts"]} <= {a["id"] for a in x["attempts"]}:
+            # records that hold every word answer better than records of one name in it ("gamma" in "gamma secretase")
+            r = {**r, "attempts": [], "listed": False}
+        d = reader_data(r, d)
+        if not d["listed"] and x:
+            n = len(x["attempts"])
+            m = {"kind": "mention", "attempts": x["attempts"], "head": f"No attempt is listed under those words as a name. "
+                 f"{n} record{'s' if n != 1 else ''} mention{'' if n != 1 else 's'} {_q(x['typed'])} in "
+                 f"{'their' if n != 1 else 'its'} own text. "
+                 + (S.WITHOUT_NOTE.format(_q(x["without"])) if x["without"] else "") + S.MENTION_NOTE}
+    d["field_hint"] = FIELD_HINT if S.ALZ in S._norm(q) and len(d["attempts"]) + len(m["attempts"] if m else []) != 1 else None
+    d["not_shown"] = max(0, len(d["attempts"]) - MOST_LISTED)
+    d["attempts"] = d["attempts"][:MOST_LISTED]
+    if m:
+        room = max(MOST_LISTED - len(d["attempts"]), 5)
+        m["not_shown"] = max(0, len(m["attempts"]) - room)
+        m["attempts"] = m["attempts"][:room]
+    d["mentions"] = m
+    return d
+
+
+def read_field(field: str) -> str:
+    if field not in FIELDS:
+        raise ToolError("No such field. Fields so far: " + ", ".join(FIELDS) + ".")
+    try:
+        with urllib.request.urlopen(f"{SITE}/fields/{field}.txt", timeout=6) as f:
+            return f.read().decode("utf-8")
+    except (urllib.error.URLError, TimeoutError, UnicodeDecodeError):
+        raise ToolError("DeepFind could not be read just now; try again.")
 
 
 SCOPE = {"broad": "Not tied to one setup: expected to fail elsewhere too (the source's judgment, not DeepFind's).",
@@ -417,23 +510,27 @@ def call_tool(name: str, args: dict) -> dict:
             q = args.get("names", args.get("question"))
             if not isinstance(q, str) or not q.strip():
                 raise ToolError("Give the name of a treatment, of a condition, or one of each.")
-            d = search().answer_data(q[:300])
-            if not d["listed"]:
-                # release gate B1 to B4 (20 Dec 2026): the names inside a question, every source, other names
-                d = reader_data(search().reader_answer(q[:300]), d)
-            kp = known() if any(a["known_problem"] for a in d["attempts"]) else {}
-            for a in d["attempts"]:
+            d = search_data(q[:300])
+            shown = d["attempts"] + (d["mentions"]["attempts"] if d["mentions"] else [])
+            kp = known() if any(a["known_problem"] for a in shown) else {}
+            for a in shown:
                 a["known_problems"] = kp.get(a["id"], []) if a["known_problem"] else []
-            d["rules"] = CONNECTOR_RULES       # never the search box's own rules
             d["partial"] = site_words(d.get("partial"))
             d["close_names"] = search().close_names(d["not_read"] or [])
-            for k in ("names_with_these_words", "did_you_mean", "pairs", "under_other_names"):
-                d[k] = [] if k != "under_other_names" else None    # names offered without their attempts read as results
-            sc = {"kind": "search", **d, "what_deepfind_holds": WHAT,
-                  "how_to_read": reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]),
-                  "card_note": CARD_NOTE,
-                  "licence": LICENCE}
-            return {"content": [{"type": "text", "text": text_of_search(d)}], "structuredContent": sc}
+            text = text_of_search(d)
+            # the data repeats the text for a program: no rules in it (the search box's own are false here, 23 Dec 2026),
+            # and none of the names the box offers, which read as results without their attempts
+            keep = ("question", "listed", "read", "not_read", "headlines", "why_none", "partial", "close_names", "not_shown", "field_hint")
+            slim = lambda a: {k: a.get(k) for k in ("id", "url", "source", "tested", "conditions", "summary", "matched", "known_problem", "known_problems")
+                              if a.get(k) not in (None, [])} if len(shown) <= FULL_LIST else {k: a[k] for k in ("id", "url", "tested", "summary", "known_problem")}
+            m = d["mentions"]
+            sc = {"kind": "search", **{k: d.get(k) for k in keep}, "attempts": [slim(a) for a in d["attempts"]],
+                  "mentions": {**{k: v for k, v in m.items() if k != "attempts"}, "attempts": [slim(a) for a in m["attempts"]]} if m else None,
+                  "what_deepfind_holds": WHAT, "how_to_read": SHORT, "card_note": CARD_NOTE}
+            return {"content": [{"type": "text", "text": text}], "structuredContent": sc}
+        if name == "deepfind_read_field":
+            f = args.get("field")
+            return {"content": [{"type": "text", "text": read_field(f if isinstance(f, str) else "") + "\n" + SHORT}]}
         if name == "deepfind_get_record":
             d = get_record(args.get("id", ""))
             sc = {"kind": "record", **d, "holds_for": holds_for(d["record"]),
