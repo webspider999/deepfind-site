@@ -309,7 +309,7 @@ def row(r: dict) -> str:
 # What the library holds, said from the records themselves and nothing else (audit of 3 Dec: the home page listed kinds of
 # record the store did not hold). The unit is what a source's records are; the kind is the record's failure_type.
 UNIT = {"ClinicalTrials.gov": ("clinical trial", "clinical trials")}
-KIND = {"stopped_early": "stopped early", "null_result": "that found no effect", "opposite_result": "that had the opposite effect or did harm",
+KIND = {"stopped_early": "stopped early", "null_result": "that did not find the effect they tested for", "opposite_result": "that had the opposite effect or did harm",
         "failed_replication": "that did not replicate", "failed_reproduction": "that did not reproduce",
         "method_dead_end": "that hit a dead end", "abandoned": "dropped before a real test"}
 
@@ -344,7 +344,8 @@ LEDGER = {"runs": set(), "about": {}, "known": 0, "unclear": 0, "corrected": col
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
 STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects",
              "No Context": "a reason that does not say enough to judge", "Interim Analysis": "the result of an interim look",
-             "Another Study": "evidence from another trial"}
+             "Another Study": "evidence from another trial",
+             "Business or Administrative": "a business or administrative reason"}
 
 
 def holdings_blocks(records: list) -> list:
@@ -609,16 +610,22 @@ def verdicts(records: list) -> str:
         chosen = False
     stops = collections.Counter(tuple(r["stop_reasons"]) for r in records if r.get("stop_reasons"))
     stopped = [r for r in records if r.get("stop_reasons")]
-    if stops and sum(stops.values()) == len(stopped) == len([r for r in records if r["source"]["name"] == "ClinicalTrials.gov"]):
+    if stops and sum(stops.values()) == len([r for r in records if r["failure_type"] == "stopped_early"]):
         readers = {r["stop_reasons_by"].split(":")[0] for r in stopped}
         who = STOP_READER[next(iter(readers))] if len(readers) == 1 else "whoever each record's `stop_reasons_by` names"
         parts = [f"{n:,} {'were ' if i == 0 else ''}stopped for {' and '.join(STOP_NAME.get(s, s) for s in k)}"
                  for i, (k, n) in enumerate(sorted(stops.items(), key=lambda x: (-x[1], x[0])))]
         lead = ". Of the issued ones, " if chosen and about and about.get("selection") else ": " if chosen else " "
         if len(stopped) < len(records):             # step 3: the trials among records of several sources
-            lead = f". Of the {len(stopped):,} issued from ClinicalTrials.gov, "
+            ran = any(r["source"]["name"] == "ClinicalTrials.gov" and not r.get("stop_reasons") for r in records)
+            # 24 Dec 2026: beside trials that ran to a result, the stopped ones are named as stopped
+            lead = (f". Of the {len(stopped):,} "
+                    + ("trials from ClinicalTrials.gov that were stopped early, " if ran else "issued from ClinicalTrials.gov, "))
         out += lead + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + \
-            f", as {who} read each registry's stop reason. These counts are not a rate for stopped trials in general."
+            (f", as {who} read each registry's stop reason" if all("whyStopped" in r["source"].get("original_labels", {})
+                                                                  for r in stopped) else
+             f", as {who} read each trial's stop reason, from its registry entry or its published paper") + \
+            ". These counts are not a rate for stopped trials in general."
     elif chosen:
         out += "."
     return out
@@ -857,7 +864,9 @@ def judge_line(records: list) -> str:
     trials = [r for r in records if r["failure_type"] == "stopped_early"]
     # step 3 (20 Dec 2026): with records of another source the trial part is said of the trials, and the rest in a line
     rest = [r for r in records if r["failure_type"] != "stopped_early"]
-    mixed = bool(trials) and len(stopped) == len(trials) and {r["source"]["name"] for r in rest} == {"Null Registry"}
+    mixed = bool(trials) and len(stopped) == len(trials) and all(
+        r["source"]["name"] == "Null Registry" or r["source"]["name"] == "ClinicalTrials.gov" and r.get("extraction")
+        for r in rest)
     if records and ((len(stopped) == len(records) and {r["failure_type"] for r in records} == {"stopped_early"}) or mixed):
         kinds = {r["stop_reasons_by"].split(":")[0] for r in stopped}
         who = (JUDGE_NAME[next(iter(kinds))] if len(kinds) == 1 else
@@ -865,7 +874,15 @@ def judge_line(records: list) -> str:
         lead = ("In every record so far, each a trial stopped early, the answer" if not mixed else
                 f"In every trial stopped early so far (the {len(trials):,} from ClinicalTrials.gov), the answer")
         so_far = "in every record so far" if not mixed else "in every such record so far"
-        tail = ("" if not mixed else
+        # 24 Dec 2026: trials that ran to a result have no stop reason; the model that wrote the record judged the answer
+        ran = [r for r in rest if r["source"]["name"] == "ClinicalTrials.gov"]
+        judges = " and ".join(sorted({render.model_name(r["extraction"]["model"]) for r in ran}))
+        tail = ("" if not ran else
+                f" The other {len(ran):,} trials ran to a result and have no `stop_reasons`: the AI model that wrote the "
+                f"record ({judges}, named in `extraction`) judged the answer from that result, `yes` when the trial did not "
+                "bear out its claim and `unclear` when the trial does not settle it (a pilot, or too small, say), and each "
+                "passed the same check and blind read.")
+        tail += ("" if not any(r["source"]["name"] == "Null Registry" for r in rest) else
                 " A Null Registry record counts against its claim because its signed entry records the approach as "
                 "failed; it has no `stop_reasons`.")
         wrote = [r for r in stopped if r.get("extraction")]
@@ -873,13 +890,17 @@ def judge_line(records: list) -> str:
             len([r for r in wrote if r["counts_against_claim"] == "yes"])
         if wrote:                                       # 24 Dec 2026: the fifth issue, written by a model
             models = " and ".join(sorted({render.model_name(r["extraction"]["model"]) for r in wrote}))
+            # 24 Dec 2026: NCT01739348 (EPOCH) is Terminated with no reason in its entry; its paper gives the reason
+            none = len([r for r in wrote if "whyStopped" not in r["source"].get("original_labels", {})])
+            silent = ("" if not none else f", but for {none:,} whose registry entry leaves that place empty: "
+                      + ("its" if none == 1 else "their") + " `outcome` says where the reason comes from")
             return (f"{lead} is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop "
                     f"reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: {so_far}, {who}. "
                     f"In {len(wrote):,} of them that is the AI model that wrote the record ({models}, named in `extraction`); "
                     f"in the others it is a classifier, and for a `yes` ({by_rule:,}) DeepFind's fixed rules on the "
                     "registry's own words also had to agree with it. Before its ID was issued each such record passed "
                     "another model's check against the registry and a blind read. The trial registry's own words are kept in "
-                    "`source.original_labels.whyStopped`. The names in `stop_reasons` are the Open Targets classifier's "
+                    f"`source.original_labels.whyStopped`{silent}. The names in `stop_reasons` are the Open Targets classifier's "
                     "categories: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more; `No "
                     "Context`, `Interim Analysis` and `Another Study` leave the answer unclear." + tail)
         return (f"{lead} is worked out from the record's "
@@ -1350,25 +1371,52 @@ ENROL_NOTE = re.compile(r"\s*\(planned enrolment [^)]*\)")
 LISTED = "Conditions listed in the registry: "
 
 
-WRITTEN_ADDED = re.compile(r"^Adding .+? to (.+?) (?:improves|slows|delays) ")
+WRITTEN_VERB = (r"(?:improves?|slows?|delays?|reduces?|lowers?|raises?|lessens?|eases?|treats?|prevents?|keeps?|shortens?|lengthens?|"
+                r"increases?|decreases?|preserves?|protects?|lowering|works?|leads?|gives?|is|are|does|relieves?|helps?|changes?|"
+                r"maintains?|clears?|removes?|stabilis\w+|enhances?|cuts?)")
+WRITTEN_ADDED = re.compile(r"^Adding .+? to (.+?) " + WRITTEN_VERB + r" |\b(?:added to|on top of) (.+?),? " + WRITTEN_VERB + r"\b")
 
 
 def written_parts(r: dict) -> dict:
     """the same of a record an AI model wrote (24 Dec 2026), whose claim is a plain sentence: what was tested is what the
     record lists as its drug or device; its conditions are its tags up to the first that names what was tested, the
     registry's own list; and what a treatment was added to is the claim's own words"""
-    tested = [e["name"] for e in r.get("entities") or [] if e.get("type") in ("drug", "other") and e.get("name")]
+    tested = [e["name"] for e in r.get("entities") or [] if e.get("type") in ("drug", "other", "method") and e.get("name")]
     named = " ".join(tested).casefold()
     conditions = []
     for t in r.get("tags") or []:
         if t.casefold() in named:
             break
         conditions.append(t)
+    if not conditions or len(conditions) == len(r["tags"]):      # its tags name what was tested in other words (NCT01481558)
+        conditions = [e["name"] for e in r.get("entities") or [] if e.get("type") == "condition" and e.get("name")]
+        if tested and conditions:
+            return _written(r, tested, conditions)
     if not tested or not conditions or len(conditions) == len(r["tags"]):
         raise SystemExit(f"{r['id']}: a written record whose tags do not give its conditions, then what was tested")
-    added = WRITTEN_ADDED.match(r["claim"])
-    along = [("added to", re.sub(r"^an? ", "", added.group(1)))] if added else []
-    phrase = " and ".join(tested) + (f" added to {added.group(1)}" if added else "")
+    return _written(r, tested, conditions)
+
+
+def _names_in(name: str, text: str) -> bool:
+    words = [w for w in re.findall(r"[a-z0-9-]{4,}", name.casefold()) if w not in ("training", "programme", "acid", "acids", "stimulation", "group", "sessions", "care")] \
+        or re.findall(r"[a-z0-9-]+", name.casefold())
+    return any(w in text for w in words)
+
+
+def _written(r: dict, tested: list, conditions: list) -> dict:
+    """what was tested, never the drug it was added to or a drug it was only compared with, though the record lists both
+    (24 Dec 2026: "DHP1401 and donepezil added to donepezil", NCT03055741; the check drug donepezil in NCT00428090)"""
+    claim = re.sub(r"\s*\([^()]*\)", "", r["claim"])
+    m = WRITTEN_ADDED.search(claim)
+    base = (m.group(1) or m.group(2)) if m else None
+    whole = re.split(r"\b(?:more|better|faster|longer|further|less) than\b|\bcompared with\b|\bthan\b", r["claim"])[0].casefold()
+    if base:
+        whole = whole.replace(base.casefold(), " ")
+    own = [n for n in tested if _names_in(n, whole)]
+    tested = own or [n for n in tested if not base or not _names_in(n, base.casefold())] or tested
+    along = [("added to", re.sub(r"^(?:an?|the) ", "", base))] if base else []
+    either = len(tested) > 1 and (" or " in whole or " each " in whole) and not re.search(r"together|combin|given with", whole)
+    phrase = (" or " if either else " and ").join(tested) + (f" added to {base}" if base else "")
     return {"phrase": phrase, "tested": tested, "along": along, "conditions": conditions,
             "read": SEARCH.conditions_read(conditions)}
 

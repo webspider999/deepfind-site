@@ -52,7 +52,8 @@ SHOWN_TITLE_REASON = (("Safety and Side Effects", "safety or side effects"), ("N
 SHOWN_GLOSS = {"Negative": "Negative (lack of efficacy or futility)",
                "No Context": "No Context (the reason does not say enough to judge)",
                "Interim Analysis": "Interim Analysis (stopped after an interim look)",
-               "Another Study": "Another Study (rests on evidence from another trial)"}
+               "Another Study": "Another Study (rests on evidence from another trial)",
+               "Business or Administrative": "Business or Administrative (a business or administrative reason)"}
 SHOWN_TITLE_WORDS = {"Safety and Side Effects": "safety or side effects", "Negative": "lack of efficacy or futility"}
 SHOWN_SCOPE = {"broad": "Expected to", "setup_bound": "Not necessarily: tied to this setup",
                "sample_bound": "Not necessarily: tied to this sample", "unknown": "Not stated"}
@@ -237,6 +238,8 @@ def check(store: Path, out: Path) -> list[str]:
             for r in group:
                 groups[key(r)] = groups.get(key(r), 0) + 1
             allowed |= set(groups.values())
+    # trials that ran to a result, whichever way (build.judge_line, 24 Dec 2026)
+    allowed.add(len([r for r in recs if r["source"]["name"] == "ClinicalTrials.gov" and r["failure_type"] != "stopped_early"]))
     # a run that issued records may be described by its own figures, as the store's ledger/runs.json gives them (A-86);
     # only for runs that issued records here, and the sentence that states them must give them exactly
     runs_file = store / "ledger" / "runs.json"
@@ -470,6 +473,8 @@ def shown_meaning(r: dict, render) -> str:
     if v == "unclear" and reasons:         # 24 Dec 2026: the first records that say so
         return ("the stop rests on evidence from another trial, so this one does not settle it" if "Another Study" in reasons
                 else "the source does not say enough, or does not agree with itself, so this one does not settle it")
+    if v == "unclear" and r.get("extraction"):
+        return "the trial ran to a result, but does not settle it: its limits say why"
     if v != "yes":
         return render.COUNTS[v][1]
     # the check's own words, not render's (A-92: a change to render's wording could only be seen by the text approval)
@@ -1515,7 +1520,8 @@ def check_rows(r: dict, h: str, t: str, known: list, earlier: bool = False) -> l
     for e in r.get("entities", []):
         want_lines.append(f"Entity: {e['name']} ({e['type']}" + (f", {e['id']})" if e.get("id") else ")"))
     for k, u in (r.get("links") or {}).items():
-        want_lines.append(f"- {k.replace('_', ' ').capitalize()}: {u}")
+        # a trial's paper: the page and the text both say what the link is, not the field's name (24 Dec 2026)
+        want_lines.append(f"- {'Where this result is written up' if k == 'report' else k.replace('_', ' ').capitalize()}: {u}")
     for x in want_lines:
         if x not in lines:
             errs.append(f"{rid}: its text does not have the line {x[:70]!r} its data gives")
@@ -2233,7 +2239,8 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
                 keys[keys.index("counts_against_claim") - 1] != "stop_reasons_by":
             errs.append(f"{r['id']}: stop_reasons_by is not the field just before counts_against_claim, as the pages say")
             break
-        if "whyStopped" in line and r.get("stop_reasons") and "whyStopped" not in r["source"].get("original_labels", {}):
+        if "whyStopped" in line and r.get("stop_reasons") and "whyStopped" not in r["source"].get("original_labels", {}) \
+                and not re.search(r"^Terminated\. The entry (gives no reason|says:)", r["outcome"]["description"]):
             errs.append(f"{r['id']}: has no source.original_labels.whyStopped, which the pages say keeps the registry's words")
             break
     for f in ("llms.txt", "api.html", "bulk/index.html"):

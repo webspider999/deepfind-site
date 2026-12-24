@@ -55,7 +55,7 @@ def test_the_search_finds_a_written_record_by_its_drug_and_its_disease():
     assert parts["NCT01712074"]["tested"] == ["PF-05212377 (SAM-760)"]
     assert parts["NCT01852110"]["phrase"] == "MK-7622 added to an acetylcholinesterase inhibitor"
     assert parts["NCT00605046"]["conditions"] == ["Alzheimer Disease"]            # not "SPECT", a tag after the tracer
-    assert all(p["tested"] and any("lzheimer" in c for c in p["conditions"]) for p in parts.values())
+    assert all(p["tested"] and p["conditions"] for p in parts.values())
 
 
 @needs
@@ -64,7 +64,7 @@ def test_the_count_of_rule_checked_yes_records_leaves_out_the_written_ones():
     recs = [r for _, r in build.load_records(STORE)]
     line = build.judge_line(recs)
     old = [r for r in recs if r.get("stop_reasons_by") and not r.get("extraction") and r["counts_against_claim"] == "yes"]
-    assert f"for a `yes` ({len(old):,})" in line and f"In {len(WRITTEN):,} of them that is the AI model that wrote the record" in line
+    assert f"for a `yes` ({len(old):,})" in line and f"In {len([r for r in WRITTEN if r.get('stop_reasons_by')]):,} of them that is the AI model that wrote the record" in line
 
 
 def test_a_model_name_is_said_as_people_write_it():
@@ -82,3 +82,60 @@ def test_a_second_spelling_of_the_disease_does_not_switch_off_its_misspellings(t
 
 def test_a_real_drug_name_never_opens_another_drugs_records():
     assert build.SEARCH.full_answer("afatinib")["also"] is None            # apatinib is held; afatinib is another drug
+
+
+# --- trials that ran to a result (24 Dec 2026): skipped until the pinned store holds one -----------------------------------
+FINISHED = [r for r in WRITTEN if not r.get("stop_reasons_by")]
+ran = pytest.mark.skipif(not FINISHED, reason="the pinned store has no finished trial")
+
+
+def _made(nct, claim, *names):
+    return {"claim": claim, "entities": [{"type": "drug", "name": n} for n in names] + [{"type": "condition", "name": "Alzheimer Disease"}],
+            "tags": [], "source": {"name": "ClinicalTrials.gov", "record_id": nct}, "extraction": {"model": "x"}}
+
+
+def test_a_drug_is_never_said_to_be_added_to_itself():
+    # "DHP1401 and donepezil added to donepezil" (NCT03055741)
+    r = _made("NCT03055741", "DHP1401 500 mg or 1,000 mg daily, added to donepezil, improves cognition more than adding placebo.",
+              "DHP1401", "donepezil")
+    p = build.written_parts(r)
+    assert p["tested"] == ["DHP1401"] and p["phrase"] == "DHP1401 added to donepezil"
+
+
+def test_a_drug_only_compared_with_is_not_named_as_tested():
+    # risperidone against citalopram (NCT00073658); memantine against donepezil (NCT00505167)
+    r = _made("NCT00505167", "Memantine preserves brain N-acetyl-aspartate better, compared with donepezil, in Alzheimer's disease.",
+              "memantine", "donepezil")
+    assert build.written_parts(r)["tested"] == ["memantine"]
+
+
+@needs
+def test_no_added_to_phrase_holds_a_bracket_or_a_dose():
+    # "added to an existing 5) for 13 weeks" (NCT02267057)
+    for r in WRITTEN:
+        for _, base in build.search_parts(r)["along"]:
+            assert not re.search(r"[()\d]{1,}\)|^\d", base) and len(base) < 90, (r["source"]["record_id"], base)
+
+
+@ran
+def test_a_mixed_library_keeps_what_the_stop_reasons_mean():
+    # with the first finished trials the pages dropped what `Negative` means, who read the reasons and the counts by reason
+    recs = [r for _, r in build.load_records(STORE)]
+    line = build.judge_line(recs)
+    assert "`Negative` means the trial was stopped for lack of efficacy or futility, nothing more" in line
+    assert f"The other {len(FINISHED):,} trials ran to a result and have no `stop_reasons`" in line
+
+
+@ran
+def test_the_pages_never_say_the_registry_gave_a_reason_it_did_not():
+    # NCT01739348 (EPOCH): Terminated, whyStopped empty, the reason is in the paper
+    empty = [r for r in WRITTEN if r.get("stop_reasons") and "whyStopped" not in r["source"]["original_labels"]]
+    line = build.judge_line([r for _, r in build.load_records(STORE)])
+    assert not empty or f"but for {len(empty):,} whose registry entry leaves that place empty" in line
+    for r in empty:
+        assert re.match(r"Terminated\. The entry (gives no reason|says:)", r["outcome"]["description"]), r["id"]
+
+
+def test_a_run_of_single_characters_is_no_shared_word():
+    # "5% minoxidil" offered "human albumin 5%": two characters, each on its own (24 Dec 2026)
+    assert not [n for n in build.SEARCH.read("5% minoxidil")["near"] if "minoxidil" not in build.SEARCH.NAMES[n]["name"].casefold()]

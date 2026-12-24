@@ -381,8 +381,9 @@ def near(words: list, exclude: set = frozenset()) -> list[int]:
     while i < len(rest):
         for j in range(len(rest), i, -1):
             run = tuple(rest[i:j])
-            if len(run) == 1 and len(run[0]) == 1:
-                continue                       # any single character on its own, a sign too (A-109-17, A-111-1)
+            if all(len(w) == 1 for w in run):
+                continue                       # any single character on its own, a sign too (A-109-17, A-111-1), or a run
+                                               # of nothing else ("5% minoxidil" showed "human albumin 5%", 24 Dec 2026)
             cand = set.intersection(*(WORD_NAMES.get(w, set()) for w in run))
             hits = [n for n in cand if n not in exclude and n not in out
                     and any(f[k:k + len(run)] == run for f in map(tuple, NAMES[n]["forms"])

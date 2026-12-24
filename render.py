@@ -311,7 +311,8 @@ TITLE_REASON = {"Safety and Side Effects": "safety or side effects", "Negative":
 STOP_GLOSS = {"Negative": "lack of efficacy or futility",
               # 24 Dec 2026: the first records that say unclear; the model's check called the bare names unreadable
               "No Context": "the reason does not say enough to judge", "Interim Analysis": "stopped after an interim look",
-              "Another Study": "rests on evidence from another trial"}
+              "Another Study": "rests on evidence from another trial",
+              "Business or Administrative": "a business or administrative reason"}
 # Set by the builder from the record store and launch.json: the issued records with a known problem (the store's
 # known-problems.json; A-90: a reader of one record could not learn the store calls its answer wrong) and whether crawlers
 # are let in (every page's robots tag says the same as the header).
@@ -436,6 +437,8 @@ def counts_text(r: dict) -> tuple[str, str, str]:
         meaning = "the stop rests on evidence from another trial, so this one does not settle it"
     elif value == "unclear" and reasons:
         meaning = "the source does not say enough, or does not agree with itself, so this one does not settle it"
+    elif value == "unclear" and r.get("extraction"):       # 24 Dec 2026: "the source does not say enough to tell" was
+        meaning = "the trial ran to a result, but does not settle it: its limits say why"     # untrue of a small trial
     if value == "yes" and reasons:
         neg, safe = "Negative" in reasons, "Safety and Side Effects" in reasons
         if neg and safe:
@@ -451,7 +454,8 @@ def counts_text(r: dict) -> tuple[str, str, str]:
     elif r["origin"] in ("deposit", "agent_log"):
         how = "as the depositor reports it"
     else:
-        how = "from the source's own result"
+        # 24 Dec 2026: a written record's answer is the AI model's judgment of the result, so it says so
+        how = "as the AI model that wrote this record judged the source's result" if r.get("extraction") else "from the source's own result"
     return label, meaning, how
 
 
