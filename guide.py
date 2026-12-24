@@ -35,7 +35,7 @@ def sentence_with(text: str, needle: str) -> str:
 
 WHAT = [
     "DeepFind is a library of failed attempts: what was tried, what happened, and where the source records it. It starts "
-    "with clinical trials that were stopped early, and is built to hold every kind of failed attempt, in every field.",
+    "with clinical trials, and is built to hold every kind of failed attempt, in every field.",
     "Science keeps what worked and throws away what did not. A failed attempt is rarely written up, so the next person, and "
     "now the next AI agent, tries the same thing and pays for it again.",
     "DeepFind keeps each failure as one record on one shared form: what was claimed, what it was tested on, what happened, "

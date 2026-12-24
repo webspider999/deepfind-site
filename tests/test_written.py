@@ -157,3 +157,22 @@ def test_a_model_with_no_second_number_is_still_named_in_words():
     # a few of the finished trials were written by Claude Opus 5 (24 Dec 2026)
     import render
     assert render.model_name("claude-opus-5") == "Claude Opus 5" and render.model_name("claude-opus-5-6") == "Claude Opus 5.6"
+
+
+def test_a_lone_p_value_says_it_is_one_of_several_and_registry_text_shows_no_backslashes():
+    """24 Dec 2026: "p value 0.5836" on DF000000057037, whose result gives five; "\\[AD\\]" in the registry's own words"""
+    import render
+    o = {"description": "50 mg 5.71, p=0.5335; 100 mg 5.65, p=0.5836.", "p_value": 0.5836}
+    assert render.one_of_several(o) and not render.one_of_several({**o, "effect": {}} | {"effect": {"value": 1}})
+    assert not render.one_of_several({"description": "no difference, p=0.11", "p_value": 0.11})
+    assert render.plain_marks("Disease \\[AD\\] and 5\\*3") == "Disease [AD] and 5*3"
+
+
+def test_nothing_says_the_library_holds_only_stopped_trials():
+    """24 Dec 2026 (L-fin-8 again): the guide, the search's rules, /ai and what the connector tells an AI did"""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for f in ("guide.py", "aipage.py", "api/mcp.py"):
+        t = (root / f).read_text(encoding="utf-8")
+        assert "that were stopped or ended early" not in t and "(stopped trials, and dead ends" not in t and \
+            "trials that were stopped early, and is built" not in t, f

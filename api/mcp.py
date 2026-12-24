@@ -40,8 +40,8 @@ LICENCE = ("Records are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
            "(https://deepfind.com/r/<ID>), link the licence and say if they changed it. Sharing a record without that "
            "credit breaks the licence. Content taken from a source stays under that source's terms.")
 # 20 Dec 2026 (L-site-null-3): the store now also holds Null Registry records, which the search does not read yet
-WHAT = ("So far DeepFind's records are clinical trials registered on ClinicalTrials.gov that were stopped or ended early, "
-        "each with the reason the registry gives, and a few software and machine-learning dead ends from the Null "
+WHAT = ("So far DeepFind's records are clinical trials registered on ClinicalTrials.gov, most of them stopped early, "
+        "each with the reason given, and some that ran to a result and did not find the effect they tested for, or did harm; and a few software and machine-learning dead ends from the Null "
         "Registry, a public log of failed approaches.")
 # 20 Dec 2026 (release gate A2): asked about DeepFind, a model said "a drug that worked would never show up there".
 # A trial is stopped for many reasons; the model may say what records state, never what DeepFind would or would not hold.
@@ -128,7 +128,9 @@ READING = ("A record reports one attempt: what was tried, on what, and what happ
            "never shorten, renumber or invent one. When no attempt is listed, that does not mean a treatment or an "
            "approach is safe, works, or was never tried: DeepFind holds only what it has issued so far.")
 READING_SOURCE = {
-    "ClinicalTrials.gov": ("A trial stopped early has not by that shown that a treatment fails: read why it stopped. "
+    "ClinicalTrials.gov": ("A trial stopped early has not by that shown that a treatment fails: read why it stopped. A trial that ran to a "
+                           "result speaks only for the dose, time and people it tested, and some do not settle their claim: read "
+                           "whether it counts against it. "
                            + WHY_STOPPED),
     "Null Registry": ("A Null Registry record is its author's own signed entry, checked by nobody else: it says the "
                       "approach failed in the setup the author describes, and how far the author judges it to hold."),

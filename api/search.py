@@ -45,7 +45,7 @@ def rules() -> list[tuple[str, str]]:
     con = ", ".join(CONNECTORS[:-1]) + " or " + CONNECTORS[-1]
     return [
         # 20 Dec 2026 (L-site-null-1, -3): the first records outside medicine are not in the search's index
-        ("sources", "It lists as attempts the records of stopped trials (from ClinicalTrials.gov) only, so far: a record "
+        ("sources", "It lists as attempts the records of clinical trials (from ClinicalTrials.gov) only, so far: a record "
                     "from any other source is found by its tags, among the records given apart (below), in the library, in "
                     "the bulk file and at its own address."),
         ("names", "The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names "

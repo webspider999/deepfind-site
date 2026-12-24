@@ -231,6 +231,21 @@ def registered_basis(r: dict) -> str:
             "first submitted to the registry after the study started") + ", by the registry's dates"
 
 
+def plain_marks(t: str) -> str:
+    """the registry's text without the backslashes its data puts before a bracket or a star (\\[AD\\]); shown so on its own page"""
+    return re.sub(r"\\([\[\]*_<>~^])", r"\1", t)
+
+
+# 24 Dec 2026: 18 written records give one p value with no effect beside it, and their result text compares several doses
+# or outcomes: "p value 0.5836" read as the trial's one answer
+ONE_P = "for one of the comparisons in the result above, which says which"
+
+
+def one_of_several(o: dict) -> bool:
+    """a p value with no effect to say what it compares, in a result that gives more than one"""
+    return not o.get("effect") and len(set(re.findall(r"[pP] ?[=<>\u2264] ?(0?\.\d+)", o["description"]))) > 1
+
+
 def result_label(r: dict) -> tuple[str, str]:
     """(label, note) for dates.result: for ClinicalTrials.gov it is the registry's completion date (format SPEC)."""
     if r["source"]["name"] == "ClinicalTrials.gov":
@@ -830,7 +845,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     if o.get("original_effect"):
         outcome.append(("Original study's effect", esc(effect_text(o["original_effect"]))))
     if o.get("p_value") is not None:
-        outcome.append(("p value", esc(num(o["p_value"]))))
+        outcome.append(("p value", esc(num(o["p_value"])) + (f"<small>{esc(ONE_P)}</small>" if one_of_several(o) else "")))
     if r["dates"].get("result"):
         label, note = result_label(r)
         outcome.append((label, time_tag(r["dates"]["result"]) + (f"<small>{esc(note)}</small>" if note else "")))
@@ -880,7 +895,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     if isinstance(aim, str) and aim.strip():
         # loop run 1 (Web, 1 Dec 2026): the source's own account of what the study set out to do, for the reader and Kelp;
         # the aim as registered, never a finding
-        srows.append(("What it set out to do, in the source's words", f"<blockquote>{esc(aim.strip())}</blockquote>"
+        srows.append(("What it set out to do, in the source's words", f"<blockquote>{esc(plain_marks(aim.strip()))}</blockquote>"
                       "<small>The aim as the source registered it, not a result.</small>"))
         labels = {k: v for k, v in labels.items() if k != "briefSummary"}
     if labels:
@@ -1044,7 +1059,7 @@ def render_txt(r: dict, example: bool = False, draft: bool = False, current: dic
     if o.get("original_effect"):
         L.append(f"Original study's effect: {effect_text(o['original_effect'])}")
     if o.get("p_value") is not None:
-        L.append(f"p value: {num(o['p_value'])}")
+        L.append(f"p value: {num(o['p_value'])}" + (f" ({ONE_P})" if one_of_several(o) else ""))
     if r["dates"].get("result"):
         label, note = result_label(r)
         L.append(f"{label}: {r['dates']['result']}" + (f" ({note})" if note else ""))

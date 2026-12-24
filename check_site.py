@@ -1539,7 +1539,7 @@ def check_rows(r: dict, h: str, t: str, known: list, earlier: bool = False) -> l
     aim = (src.get("original_labels") or {}).get("briefSummary")
     if aim:
         q = re.search(r"<dt>What it set out to do, in the source&#x27;s words</dt><dd><blockquote>(.*?)</blockquote>", h, re.S)
-        if not q or html.unescape(q.group(1)) != aim:
+        if not q or html.unescape(q.group(1)) != re.sub(r"\\([\[\]*_<>~^])", r"\1", aim):
             errs.append(f"{rid}: its page does not give the source's aim in the source's words")
     want("Version", version_row(r, HISTORY_LINES.get(rid, [])))
     if r["content_hash"] not in rows.get("Content hash", ""):
