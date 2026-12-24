@@ -1100,8 +1100,8 @@ TYPE_WORDS = {"inhibitor", "antagonist", "agonist", "antibody", "modulator", "bl
 KIND_ALONE = {"vaccine", "statin", "antipsychotic", "antiviral", "immunotherapy"}         # a kind in one word
 SAME_WORD = {"inhibition": "inhibitor", "antagonism": "antagonist", "agonism": "agonist", "modulation": "modulator",
              "blockade": "blocker", "antibodie": "antibody", "mab": "antibody"}
-TYPE_NOTE = ("The tag is the record's own word for the kind of drug it tested. Many records give no kind, so this may not be "
-             "all of them.")
+TYPE_NOTE = ("The tag is the record's own word for the kind of drug it tested. A record that gives the kind in other words, or "
+             "not at all, is not here, so this may not be all.")
 
 
 def type_words(s: str) -> list:
@@ -1154,6 +1154,18 @@ def of_type(question: str) -> list:
                         "matched": f"its tag says \u201c{tag}\u201d",
                         "known_problem": bool(ATTEMPTS.get(r["id"], {}).get("known"))})
     return out
+
+
+def type_inside(question: str) -> tuple | None:
+    """(the kind of drug, how many records are tagged with it) for a kind named inside a longer question none of them fits
+    ("OGA inhibitor Parkinson disease"): said, never listed, and in place of the records of the other names (24 Dec 2026)"""
+    ws = _words(question[:MAX_CHARS])
+    for j, w in enumerate(ws):
+        if SAME_WORD.get(_one(w), _one(w)) in TYPE_WORDS:
+            for i in range(max(0, j - 4), j + 1):
+                if n := len(of_type(" ".join(ws[i:j + 1]))):
+                    return " ".join(ws[i:j + 1]), n
+    return None
 
 
 def _types_also(d: dict) -> dict | None:

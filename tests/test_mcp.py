@@ -96,7 +96,7 @@ def test_a_question_lists_whole_attempts_with_how_each_matched_never_bare_names(
     sc, t = r["structuredContent"], r["content"][0]["text"]
     assert not {"names_with_these_words", "did_you_mean", "pairs", "under_other_names"} & set(sc)
     assert sc["listed"] and sc["read"] == ["ketamine"] and sc["not_read"] == ["safe"]
-    assert "Not read: “safe” (not a name the search lists records under)" in t
+    assert "Not read: “safe” (not a treatment or condition name here, nor a software record's tag)" in t
     assert all("Matched (why it is listed): “ketamine” as the treatment tested." in line
                for line in t.split("\n") if line.startswith("- DF"))
 
@@ -361,11 +361,15 @@ def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
     assert got("anti-tau antibody Alzheimer's disease") == {"DF000000052284"}      # not the six others whose text holds the words
     sc, t = ask("5-HT6 antagonist Alzheimer's disease")
     assert not sc["listed"] and not sc["attempts"] and sc["not_read"] == ["5-HT6"] and len(sc["apart"]["attempts"]) == 4
-    assert "its tag says \u201c5-HT6 receptor antagonist\u201d" in t and "Many records give no kind" in t
+    assert "its tag says \u201c5-HT6 receptor antagonist\u201d" in t and "in other words, or not at all, is not here" in t
     assert "the search listed no record for these words" not in t
     for q in ("BACE inhibitor Parkinson disease", "tau PET", "liver safety", "inhibitor", "features",
               "inoperable cervical cancer", "stage III sepsis", "EGFR inhibitor lung cancer"):
         assert not got(q) or ask(q)[0]["apart"]["kind"] == "named", q
+    # a kind inside a longer question: its records are counted and pointed to, and the other name's are not listed in their place
+    for q, kind, n in (("OGA inhibitor Parkinson disease", "OGA inhibitor", 1), ("BACE1 inhibition slows cognitive decline", "BACE1 inhibition", 6)):
+        sc, t = ask(q)
+        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"tagged \u201c{kind}\u201d" in t and "search the kind alone" in t, q
     assert "Counts against the claim it tested: unclear." in ask("bapineuzumab")[1]
 
 

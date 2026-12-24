@@ -300,8 +300,8 @@ def reader_data(r: dict, strict: dict) -> dict:
     if r["read"]:
         heads.append("Read as names DeepFind holds: " + _q(r["read"]) + ".")
     if r["ignored"]:
-        heads.append("Not read: " + _q(r["ignored"]) + " (not a name the search lists "
-                     "records under); any record below is listed for the other "
+        heads.append("Not read: " + _q(r["ignored"]) + " (not a treatment or condition name "
+                     "here, nor a software record's tag); any record below is listed for the other "
                      "names only.")
     if r["general"]:
         heads.append("Too general to look for alone: " + _q(r["general"]) + ".")
@@ -313,8 +313,8 @@ def reader_data(r: dict, strict: dict) -> dict:
         attempts = []
     elif r["listed"]:
         n = len(attempts)
-        heads.append(f"{n} record{'s' if n != 1 else ''} name{'' if n != 1 else 's'} every name read (one that writes a name "
-                     "another way is not here, so this may not be all):")
+        heads.append(f"{n} record{'s' if n != 1 else ''} name{'' if n != 1 else 's'} every name read (one that has a name only "
+                     "in its title or text, or writes it another way, may not be here, so this may not be all):")
     elif len(r["read"]) > 1 and not set.intersection(*(set(v) for v in r["each_ids"].values())):
         why_none = (" ".join(heads) + " No record names all of them together; records naming each: "
                     + "; ".join(f"\u201c{k}\u201d {v}" for k, v in r["each"].items())
@@ -402,7 +402,15 @@ def search_data(q: str) -> dict:
         x = S.of_type(q)
         if x:
             r = {**r, "attempts": [], "listed": False}        # records of that kind of drug answer it, not those of one name in it
+        # BACE1 with a condition listed trials of the condition alone and said nothing of the BACE1 records (blind read)
+        inside = None if x or not (r["ignored"] or r["general"]) else S.type_inside(q)
+        if inside:
+            r = {**r, "attempts": [], "listed": False}
         d = reader_data(r, d)
+        if inside:
+            d["why_none"] += (f" {inside[1]} record{'s are' if inside[1] != 1 else ' is'} tagged “{inside[0]}” or the same kind "
+                              "in other words, and none was matched to the rest of the question: search the kind alone to read "
+                              + ("them." if inside[1] != 1 else "it."))
         if x:
             n = len(x)
             m = {"kind": "type", "attempts": x, "head": f"No attempt is listed under those words as a name. {n} record"
