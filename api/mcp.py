@@ -156,8 +156,8 @@ MOST_LISTED = 40        # and never more than this in one answer: the rest are c
 UNREAD_LISTED = 10      # when a word was not read, more records than this for the other names are counted, not listed
 FIELDS = {"alzheimers-disease": "Alzheimer's disease"}      # build.FIELDS: one file each at /fields/<name>.txt
 FIELD_HINT = ("Every record naming Alzheimer's disease is in one list: call deepfind_read_field once with "
-              "\"alzheimers-disease\" and look there for the drugs of a type or target you know; many records do not say "
-              "it.")
+              "\"alzheimers-disease\" and look there for the drugs of a kind you know; many records do not say "
+              "the kind.")
 INSTRUCTIONS = ("DeepFind is a library of failed attempts: what was tried, on what, and what happened, each from its "
                 "source. " + WHEN + " " + WHAT + " " + WHY_STOPPED + " Call deepfind_search with the names in "
                 "question: a treatment, a condition, or for another field the approach's own words (\"sorafenib breast "
@@ -220,7 +220,7 @@ TOOLS = [
                      "holds in what you give, says which words it did not read, and lists the records that hold every "
                      "name it read, each with how it matched: as the treatment tested, as one given beside it, as a "
                      "condition, or as a tag. Given a drug type or a target (\"anti-tau antibody\"), it gives apart the records "
-                     "whose own text mentions it. Each also says any known problem with its record. No attempt listed does "
+                     "tagged with it, so give the drug type alone. Each also says any known problem with its record. No attempt listed does "
                      "not mean safe, effective or never tried."),
      "inputSchema": {"type": "object", "properties": {"names": {"type": "string", "maxLength": 300,
                      "description": "Names: a treatment, a condition, or an approach's own words"}},
@@ -353,7 +353,7 @@ def _lines(attempts: list, brief: bool) -> list:
 
 
 def text_of_search(d: dict) -> str:
-    out, m = [], d.get("mentions")
+    out, m = [], d.get("apart")
     many = len(d["attempts"]) + len(m["attempts"] if m else []) > FULL_LIST
     if d["listed"]:
         out += d["headlines"] + _lines(d["attempts"], many)
@@ -386,7 +386,7 @@ def text_of_search(d: dict) -> str:
 
 def search_data(q: str) -> dict:
     """what deepfind_search answers: the attempts listed; apart from them, the records that also name every word, or, when
-    none is listed, those whose own text mentions every word"""
+    none is listed, those tagged with the kind of drug asked for"""
     S = search()
     d = S.answer_data(q)
     r = S.reader_answer(q)
@@ -399,17 +399,14 @@ def search_data(q: str) -> dict:
             m = {"kind": "named", "attempts": more, "head": f"{len(more)} more record{'s' if len(more) != 1 else ''} "
                  f"name{'' if len(more) != 1 else 's'} {_q(r['read'])} in other words; there may be more:"}
     else:
-        x = S.mentions_best(q, r)
-        if x and r["ignored"] and not {a["id"] for a in r["attempts"]} <= {a["id"] for a in x["attempts"]}:
-            # records that hold every word answer better than records of one name in it ("gamma" in "gamma secretase")
-            r = {**r, "attempts": [], "listed": False}
+        x = S.of_type(q)
+        if x:
+            r = {**r, "attempts": [], "listed": False}        # records of that kind of drug answer it, not those of one name in it
         d = reader_data(r, d)
-        if not d["listed"] and x:
-            n = len(x["attempts"])
-            m = {"kind": "mention", "attempts": x["attempts"], "head": f"No attempt is listed under those words as a name. "
-                 f"{n} record{'s' if n != 1 else ''} mention{'' if n != 1 else 's'} {_q(x['typed'])} in "
-                 f"{'their' if n != 1 else 'its'} own text. "
-                 + (S.WITHOUT_NOTE.format(_q(x["without"])) if x["without"] else "") + S.MENTION_NOTE}
+        if x:
+            n = len(x)
+            m = {"kind": "type", "attempts": x, "head": f"No attempt is listed under those words as a name. {n} record"
+                 f"{'s are' if n != 1 else ' is'} tagged with that kind of drug. " + S.TYPE_NOTE}
     # a record's own answer, unclear where a known problem may change it, as the library sorts it
     side = {x["id"]: x["side"] for x in S.READER}
     for a in d["attempts"]:
@@ -422,7 +419,7 @@ def search_data(q: str) -> dict:
         room = max(MOST_LISTED - len(d["attempts"]), 5)
         m["not_shown"] = max(0, len(m["attempts"]) - room)
         m["attempts"] = m["attempts"][:room]
-    d["mentions"] = m
+    d["apart"] = m
     return d
 
 
@@ -520,7 +517,7 @@ def call_tool(name: str, args: dict) -> dict:
             if not isinstance(q, str) or not q.strip():
                 raise ToolError("Give the name of a treatment, of a condition, or one of each.")
             d = search_data(q[:300])
-            shown = d["attempts"] + (d["mentions"]["attempts"] if d["mentions"] else [])
+            shown = d["attempts"] + (d["apart"]["attempts"] if d["apart"] else [])
             kp = known() if any(a["known_problem"] for a in shown) else {}
             for a in shown:
                 a["known_problems"] = kp.get(a["id"], []) if a["known_problem"] else []
@@ -532,9 +529,9 @@ def call_tool(name: str, args: dict) -> dict:
             keep = ("question", "listed", "read", "not_read", "headlines", "why_none", "partial", "close_names", "not_shown", "field_hint")
             slim = lambda a: {k: a.get(k) for k in ("id", "url", "source", "tested", "conditions", "summary", "side", "matched", "known_problem", "known_problems")
                               if a.get(k) not in (None, [])} if len(shown) <= FULL_LIST else {k: a[k] for k in ("id", "url", "tested", "summary", "side", "known_problem")}
-            m = d["mentions"]
+            m = d["apart"]
             sc = {"kind": "search", **{k: d.get(k) for k in keep}, "attempts": [slim(a) for a in d["attempts"]],
-                  "mentions": {**{k: v for k, v in m.items() if k != "attempts"}, "attempts": [slim(a) for a in m["attempts"]]} if m else None,
+                  "apart": {**{k: v for k, v in m.items() if k != "attempts"}, "attempts": [slim(a) for a in m["attempts"]]} if m else None,
                   "what_deepfind_holds": WHAT, "how_to_read": SHORT, "card_note": CARD_NOTE}
             return {"content": [{"type": "text", "text": text}], "structuredContent": sc}
         if name == "deepfind_read_field":

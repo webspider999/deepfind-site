@@ -350,38 +350,32 @@ def test_one_condition_however_it_is_spelled():
         assert SEARCH.key(a) != SEARCH.key(b)
 
 
-def test_a_drug_type_or_target_finds_the_records_that_mention_it_never_as_attempts_listed():
-    """24 Dec 2026 (L-ar-2): an agent asks by target ("anti-tau antibody"); "BACE inhibitor" listed trials of other inhibitors"""
-    by = {r["id"]: r for r in SEARCH.READER}
-    for q, word in (("gamma secretase inhibitor", "secretase"), ("\u03b3-secretase", "secretase"), ("BACE inhibitor early Alzheimer's disease", "bace1"),
-                    ("anti-tau antibody Alzheimer's disease", "tau"), ("amyloid", "amyloid")):
-        sc, t = ask(q)
-        m = sc["mentions"]
-        assert not sc["listed"] and not sc["attempts"] and m and m["kind"] == "mention", q
-        assert "A mention is not a test of it" in t and "No attempt is listed under those words as a name." in t
-        assert "the search listed no record for these words" not in t
-        for a in m["attempts"]:
-            r = by[a["id"]]
-            assert word in (r["said"] + " " + r["text"]).split() or word == "bace1", (q, a["id"])
-    sc, t = ask("OGA inhibitor Parkinson disease")            # no record holds it all: the words no name holds, said so
-    assert [x["tested"] for x in sc["mentions"]["attempts"]] == ["ceperognastat"]
-    assert "No record holds these words and \u201cParkinson disease\u201d too." in t
-    sc = ask("BACE inhibitor Alzheimer's disease")[0]
-    # blind read, 24 Dec 2026: "BACE-1" is BACE1; a record's own tag for the drug's type comes first; each gives its answer
-    assert {"DF000000055970", "DF000000056067", "DF000000056455"} <= {a["id"] for a in sc["mentions"]["attempts"]}
-    assert {"DF000000056552", "DF000000055873"} <= {a["id"] for a in sc["mentions"]["attempts"]}       # tagged beta-secretase inhibitor
-    assert "DF000000056067" in [a["id"] for a in ask("beta-secretase inhibitor")[0]["mentions"]["attempts"]]
-    assert "DF000000056552" not in [a["id"] for a in ask("gamma secretase inhibitor")[0]["mentions"]["attempts"]]
-    m = ask("anti-tau antibody Alzheimer's disease")[0]["mentions"]["attempts"]
-    assert m[0]["matched"] == "one of its tags is \u201canti-tau monoclonal antibody\u201d" and m[0]["id"] == "DF000000052284"
-    t = ask("bapineuzumab")[1]
-    assert "Counts against the claim it tested: unclear." in t
-    assert ask("5-HT6 antagonist Alzheimer's disease")[0]["not_read"] == ["5-HT6"]
-    for q in ("inoperable cervical cancer", "stage III sepsis", "is ketamine safe"):       # a word left over is no question of its own
-        assert ask(q)[0]["mentions"] is None, q
-    for x in (ask("vitamin E Alzheimer")[0]["mentions"] or {"attempts": []})["attempts"]:    # an e by itself is not vitamin E
-        assert "vitamin~e" in (by[x["id"]]["said"] + " " + by[x["id"]]["text"]).split()
-    assert ask("features")[0]["mentions"] is None                   # a general word alone finds nothing
+def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
+    """24 Dec 2026 (L-ar-2): an agent asks by drug type; "BACE inhibitor" listed trials of other inhibitors. Records whose text
+    merely holds the words are not given: that listing was cut on 7 Dec (L-search-54), built again and cut again on 24 Dec"""
+    got = lambda q: {a["id"] for a in ((ask(q)[0]["apart"] or {}).get("attempts") or [])}
+    bace = {"DF000000055873", "DF000000055970", "DF000000056067", "DF000000056358", "DF000000056455", "DF000000056552"}
+    for q in ("BACE inhibitor", "BACE-1 inhibitor", "BACE1 inhibition", "beta-secretase inhibitor", "BACE inhibitor early Alzheimer's disease"):
+        assert got(q) == bace, q
+    assert got("gamma secretase inhibitor") == got("\u03b3-secretase inhibitor") == {"DF000000048307", "DF000000048792"}
+    assert got("anti-tau antibody Alzheimer's disease") == {"DF000000052284"}      # not the six others whose text holds the words
+    sc, t = ask("5-HT6 antagonist Alzheimer's disease")
+    assert not sc["listed"] and not sc["attempts"] and sc["not_read"] == ["5-HT6"] and len(sc["apart"]["attempts"]) == 4
+    assert "its tag says \u201c5-HT6 receptor antagonist\u201d" in t and "Many records give no kind" in t
+    assert "the search listed no record for these words" not in t
+    for q in ("BACE inhibitor Parkinson disease", "tau PET", "liver safety", "inhibitor", "features",
+              "inoperable cervical cancer", "stage III sepsis", "EGFR inhibitor lung cancer"):
+        assert not got(q) or ask(q)[0]["apart"]["kind"] == "named", q
+    assert "Counts against the claim it tested: unclear." in ask("bapineuzumab")[1]
+
+
+def test_part_of_a_name_with_its_head_word_is_one_name_held_or_not():
+    """L-search-55 (7 Dec 2026: "breast infection" gave breast cancer trials) was live again in the connector until 24 Dec:
+    "oral cancer" listed trials of oral tablets"""
+    for q in ("oral cancer", "breast infection", "brain stem cell therapy", "sinus infection"):
+        sc, _ = ask(q)
+        assert not sc["attempts"] and not sc["apart"] and any(w.split()[-1] in SEARCH.HEADS for w in sc["not_read"]), q
+    assert ask("lung cancer")[0]["listed"] and ask("ancrod stroke disease")[0]["listed"]
 
 
 def test_a_word_not_read_never_lists_the_whole_field():

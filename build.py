@@ -1505,15 +1505,14 @@ def field_list(records: list, name: str) -> str:
     head = [f"# DeepFind: every record naming {name}",
             f"{len(rows):,} records of trials from ClinicalTrials.gov that name it among their conditions or in their title: {said}. "
             "It is what DeepFind has issued so far, not every attempt ever made: a drug missing here may have been tried.",
-            "Each line: ID | what was tested [the record's other tags, for many the drug's type] | does it count against the claim it "
+            "Each line: ID | what was tested [the kind of drug, where the record says it] | does it count against the claim it "
             "tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a "
-            "finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. A line without a drug's type "
-            "does not say it has none. Some trials enrolled people without the disease: each record says who. Open a record "
+            "finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. Some trials enrolled people without the disease: each record says who. Open a record "
             "before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by "
             "its ID and link.", ""]
     for phrase, r in rows:
         known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""
-        kinds = kind_tags(r)
+        kinds = type_tags(r)
         head.append(f"{r['id']} | {phrase}{' [' + ', '.join(kinds) + ']' if kinds else ''} | {side[r['id']]}{known} | {r['summary']}")
     return "\n".join(head) + "\n"
 
@@ -1550,14 +1549,14 @@ def search_index(records: list) -> tuple[list, dict]:
     return names, attempts
 
 
-def kind_tags(r: dict) -> list:
-    """a record's tags that are not a condition it lists, what it tested or what that was given with: often the drug's type
-    ("anti-tau monoclonal antibody"), which passed the gate with the record"""
-    if r["source"]["name"] != "ClinicalTrials.gov":
-        return [t.replace("-", " ") for t in r.get("tags") or []]
+def type_tags(r: dict) -> list:
+    """a written record's own tags that say what kind of drug it tested ("anti-tau monoclonal antibody"); they passed the
+    gate with the record. A registry's keywords are not read as a kind"""
+    if not r.get("extraction") or r["source"]["name"] != "ClinicalTrials.gov":
+        return []
     p = search_parts(r)
     have = {x.casefold() for x in [*p["conditions"], *p["tested"], *(a for _, a in p["along"])]}
-    return [t for t in r.get("tags") or [] if t.casefold() not in have]
+    return [t for t in r.get("tags") or [] if t.casefold() not in have and SEARCH.is_type(t)]
 
 
 def reader_index(records: list, other: dict) -> list:
@@ -1594,25 +1593,13 @@ def reader_index(records: list, other: dict) -> list:
             rows.append({"id": r["id"], "source": src, "treat": [list(x) for x in dict.fromkeys(map(tuple, treat))],
                          "cond": p["conditions"], "title": title, "tags": [],
                          "tested": p["phrase"], "conditions": p["conditions"], "summary": r["summary"],
-                         "side": sides[r["id"]][4], "kinds": kind_tags(r), **mention_text(r, title)})
+                         "side": sides[r["id"]][4], "types": type_tags(r)})
         else:
             tags = [t.replace("-", " ") for t in r.get("tags") or []]
             rows.append({"id": r["id"], "source": src, "treat": [], "cond": [], "title": "", "tags": tags,
                          "tested": "an approach its author logged as failed", "conditions": tags, "summary": r["summary"],
-                         "row": row(r), "side": sides[r["id"]][4], "kinds": kind_tags(r), **mention_text(r, "")})
+                         "row": row(r), "side": sides[r["id"]][4], "types": []})
     return rows
-
-
-def mention_text(r: dict, title: str) -> dict:
-    """the words of a record for SEARCH.mentions(): each once, as compared; what it says it tested, then the rest"""
-    said = SEARCH.mention_set(" ".join([r["summary"], r["claim"], title, *(t.replace("-", " ") for t in r.get("tags") or [])]))
-    rest = SEARCH.mention_set(" ".join([r["tested_on"]["description"], (r.get("method") or {}).get("description", ""),
-                                           (r.get("outcome") or {}).get("description", ""),
-                                           (r.get("transferability") or {}).get("does_not_apply_when") or "",
-                                           r["source"].get("original_labels", {}).get("officialTitle", "") or ""]))
-    drop = SEARCH.READER_STOP - {"failure"}
-    a = {w for w in said if w not in drop}
-    return {"said": " ".join(sorted(a)), "text": " ".join(sorted({w for w in rest if w not in drop} - a))}
 
 
 def other_names(store: Path) -> dict:

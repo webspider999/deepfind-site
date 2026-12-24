@@ -973,26 +973,30 @@ def rule_tests(smod, records: list) -> dict:
                 errs.append(f"search: {q!r} lists attempts")
         return errs
 
-    def t_mentions():
-        """a word of the records' own text that no name holds: the records given hold it, each says where, none is listed
-        as an attempt, and none that holds it in its claim is left out (24 Dec 2026, L-ar-2)"""
+    def t_types():
+        """every kind of drug any record is tagged with: asked for, it gives exactly the records whose own tag holds every
+        word of it, each saying which tag, and lists none of them as an attempt (24 Dec 2026, L-ar-2); words that are in no
+        such tag give none, though records' text holds them (L-search-54)"""
         errs, by = [], {r["id"]: r for r in records}
-        for q in ("amyloid", "tau", "gamma secretase inhibitor", "anti-tau antibody", "overfitting", "zzqx"):
-            d = smod.full_answer(q)
-            a = d["also"]
-            if d["listed"] or not a or not a.get("mention"):
-                continue
-            if not a["sentence"].endswith(smod.MENTION_NOTE) or not all(x["matched"] for x in a["attempts"]):
-                errs.append(f"search: {q!r} gives mentions without saying what they are")
-            words = [w for w in smod.mentions(q)["words"]]
-            for x in a["attempts"]:
-                held = " ".join(smod._mention_words(json.dumps(by[x["id"]], ensure_ascii=False)))
-                if not all(w in held for w in words if len(w) > 1):
-                    errs.append(f"search: {q!r} gives {x['id']}, which does not hold its words")
-            got = {x["id"] for x in a["attempts"]}
-            for r in records:
-                if r.get("status", "active") == "active" and set(words) <= set(smod._mention_words(r["claim"])) and r["id"] not in got:
-                    errs.append(f"search: {q!r} leaves out {r['id']}, whose claim holds its words")
+        kinds = sorted({t for r in smod.READER for t in r["types"]})
+        if not kinds and any("inhibitor" in " ".join(r.get("tags") or []) for r in records if r.get("extraction")):
+            errs.append("search: no record's kind of drug is read, though records are tagged with one")
+        for k in kinds:
+            want = {r["id"] for r in smod.READER if any(all(any(w == x or x[:-1] == w and x[-1].isdigit() for x in smod.type_words(t))
+                                                           for w in smod.type_words(k)) for t in r["types"])}
+            got = smod.of_type(k)
+            if {x["id"] for x in got} != want:
+                errs.append(f"search: the kind {k!r} gives {len(got)} records, not the {len(want)} tagged so")
+            for x in got:
+                tag = x["matched"].split("\u201c")[1].rstrip("\u201d")
+                if tag not in (by[x["id"]].get("tags") or []):
+                    errs.append(f"search: {k!r} gives {x['id']} for the tag {tag!r}, which it does not carry")
+            d = smod.full_answer(k)
+            if d["also"] and d["also"].get("by_type") and (d["listed"] or d["also"]["sentence"] != smod.TYPE_NOTE):
+                errs.append(f"search: {k!r} gives records by their tag without saying so")
+        for q in ("oral cancer", "stem cell", "Ewing sarcoma", "tau PET", "liver safety", "amyloid beta", "inhibitor", "zzqx inhibitor"):
+            if smod.of_type(q):
+                errs.append(f"search: {q!r} gives records by a tag, though no kind of drug is named so")
         return errs
 
     def t_never():
@@ -1216,7 +1220,7 @@ def rule_tests(smod, records: list) -> dict:
         errs += [f"search: does not read {i}, an active ClinicalTrials.gov record" for i in sorted(trials - set(smod.ATTEMPTS))][:5]
         return errs
 
-    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms, "plural": t_plural, "mentions": t_mentions,
+    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms, "plural": t_plural, "types": t_types,
             "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
             "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs, "also": t_also}
 

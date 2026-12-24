@@ -1598,7 +1598,7 @@ table.reasons td.sts{padding-top:.2rem}
 </li>
 <li>Apart from the attempts it lists, it gives the records that name every word typed (each name of three letters or more, and the question words left out), wherever that is: a treatment in the trial&#x27;s registry entry, a listed condition, a condition in the trial&#x27;s title, or a tag. Each says why it is here. When nothing names a word typed, only one spelling is close and the word is plainly that name with a slip or cut short (letters only, the same first letter, five letters or more unless cut short) and not a real word of medicine it knows (hypotension is not hypertension misspelled), it gives the records for that spelling, says so, and says that they are not for what was typed. In the data these are under “also”, never under “attempts”.
 </li>
-<li>When it lists nothing and no name holds the words, it gives in the same place the records whose own text holds every word typed, the question words left out, those with every word in the first line, claim, title or tags first. Words for one action are one (inhibition, inhibitor), a Greek letter is its name, and a family&#x27;s name is also its numbered members (BACE, BACE1); BACE1 and beta-secretase are one. It says: “A mention is not a test of it: the words may stand in what was measured, who took part or the limits, and the record may be about something else. Each says where the words are; a record tagged with them comes first. Many records do not say a drug&#x27;s type or target, so this may not be all.”
+<li>When it lists nothing and the question names a kind of drug that records carry as a tag of their own (“anti-tau antibody”), it gives those records in the same place: every word of the kind must stand in one such tag, a word for the action counts as its agent (inhibition, inhibitor), a family&#x27;s name also finds its numbered members (BACE, BACE1), and BACE1 and beta-secretase are one. Alzheimer&#x27;s disease may stand beside it when it is the record&#x27;s own condition. It says: “The tag is the record&#x27;s own word for the kind of drug it tested. Many records give no kind, so this may not be all of them.”
 </li>
 <li>When other names DeepFind holds (every name is at /names) hold every word typed, apart from the question words listed above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed.
 </li>
@@ -3478,7 +3478,7 @@ main{overflow-wrap:anywhere}
 </li>
 <li>Apart from the attempts it lists, it gives the records that name every word typed (each name of three letters or more, and the question words left out), wherever that is: a treatment in the trial&#x27;s registry entry, a listed condition, a condition in the trial&#x27;s title, or a tag. Each says why it is here. When nothing names a word typed, only one spelling is close and the word is plainly that name with a slip or cut short (letters only, the same first letter, five letters or more unless cut short) and not a real word of medicine it knows (hypotension is not hypertension misspelled), it gives the records for that spelling, says so, and says that they are not for what was typed. In the data these are under “also”, never under “attempts”.
 </li>
-<li>When it lists nothing and no name holds the words, it gives in the same place the records whose own text holds every word typed, the question words left out, those with every word in the first line, claim, title or tags first. Words for one action are one (inhibition, inhibitor), a Greek letter is its name, and a family&#x27;s name is also its numbered members (BACE, BACE1); BACE1 and beta-secretase are one. It says: “A mention is not a test of it: the words may stand in what was measured, who took part or the limits, and the record may be about something else. Each says where the words are; a record tagged with them comes first. Many records do not say a drug&#x27;s type or target, so this may not be all.”
+<li>When it lists nothing and the question names a kind of drug that records carry as a tag of their own (“anti-tau antibody”), it gives those records in the same place: every word of the kind must stand in one such tag, a word for the action counts as its agent (inhibition, inhibitor), a family&#x27;s name also finds its numbered members (BACE, BACE1), and BACE1 and beta-secretase are one. Alzheimer&#x27;s disease may stand beside it when it is the record&#x27;s own condition. It says: “The tag is the record&#x27;s own word for the kind of drug it tested. Many records give no kind, so this may not be all of them.”
 </li>
 <li>When other names DeepFind holds (every name is at /names) hold every word typed, apart from the question words listed above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed.
 </li>
@@ -6010,7 +6010,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <N> were issued, each with a permanent ID."], ["h", "Since they were issued"], ["p", "
 <N> have been corrected. Each correction is a new version, made by DeepFind's ClinicalTrials.gov mapper in a later run, which passed the same checks: 66 by mapper 0.13.1, then 18 by mapper 0.13.3 (7 of them a second time), then 4 by mapper 0.7; each earlier version stays at its own address."], ["p", "Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5."], ["p", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]]]
 ["Why failures matter", [["p", "The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of failed attempts, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new."], ["stats", [["31.6% to 47.4%", "Tasks passed on a science coding benchmark of 38 tasks: a plain attempt, against a retry given one record distilled from three failed rounds. Three rounds of raw self-debugging reached 44.7%."], ["0 of 3 to 3 of 3", "Maths-physics test tasks solved, three tests of one nonlinear equation. With no bank, none. With a bank of what had worked, one. With the bank of what had failed, all three."], ["28% less", "Memory handed to the next attempt after three failed rounds: one record distilled from them took 795 tokens, the raw notes 1,109. A record from a single round took 296. That is the memory handed over, not the whole cost of a run."], ["0 of 4 to 2 of 4", "A bank built on one problem helped on a different one, though on one of the four tasks it misled."]]], ["p", "What DeepFind takes from it:"], ["dl", [["A dead end is paid for once", "Once it is on record, a failed route is a known limit. The next attempt is steered to ground nobody has covered."], ["Worth little to one, a lot to all", "A failed route is of small use to whoever hit it and of great use to everyone who would have hit it next. That is why it has to be shared to matter."], ["Failures say what successes cannot", "In the study a bank holding only what had worked solved one test in three. The failures were what made the difference: as the study puts it, negative records “warn where the transfer breaks”."], ["Small to keep, cheap to reuse", "A bounded record on a fixed form carries the lesson in less space than the raw logs."], ["Written by someone other than whoever failed", "A separate curator wrote each record, which keeps an attempt from marking its own work. DeepFind says on every record who judged what."]]], ["p", "The study's bank belonged to one project at a time. DeepFind is the same idea made public: every field, failures from people as well as from agents, permanent and citable. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named."], ["p", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned."], ["src", "Read the study", "https://arxiv.org/abs/2606.21024", "arXiv:2606.21024, ICML 2026 AI4Research Workshop"]]]
-["How to search", [["p", "Type what was tried, a condition, or both: for example “has ancrod been tried” or “ancrod in patients with stroke”. The search lists every attempt whose record names it, as the rules below say, and never answers yes or no. If a word is misspelled or cut short, it offers what you may have meant."], ["p", "Kelp brings up one sheet with every attempt on record for what the search read. Its top line says how many were found."], ["dl", [["Show", "Pick which kinds of failure are listed, among the attempts that count against the claim."], ["Do not count, or unclear", "Attempts that ended for a reason that does not bear on the claim, such as money or recruitment, and attempts where the source does not say enough to tell. They are kept apart, not hidden: a trial stopped for money may still have posted results. A record that reviews since found may not count against its claim is listed here too, and says why."], ["Search within", "Narrow the attempts already on the sheet by typing more words."], ["Sorted by", "Best match first. Press it for highest confidence first, then lowest."], ["The home key", "The small house at the left of the search box. It lays the library out on the sheet: every field, kind of failure, confidence tier and source, with how many records each holds. Press one to list its records."]]], ["p", "Press any attempt to open its full record. The round key at the top right of the sheet puts the sheet away."], ["h", "How the search reads a question"], ["p", "It lists as attempts the records of stopped trials (from ClinicalTrials.gov) only, so far: a record from any other source is found by its tags, among the records given apart (below), in the library, in the bulk file and at its own address."], ["p", "The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied."], ["p", "A condition is not read for an attempt whose registry entry also lists the same condition with “Positive” in place of “Negative” (or the reverse), nor when it names a harm or the safety of what was tested: Colchicine Adverse Reaction, Ketamine Adverse Reaction, Safety Issues, Toxicity."], ["p", "It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order."], ["p", "Around the names it reads only these words: a, an, any, anybody, anyone, anything, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, something, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition."], ["p", "If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not read as one name, nor as one pair of names of the same attempt."], ["p", "Capital letters, accents, invisible formatting characters (Unicode's Cf) and the marks ™, ® and © are ignored. Spaces, brackets and the marks , . ; : ' \" ‘ ’ “ ” ? ! end a word. So does any of - ‐ ‑ ‒ – — / between two letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too."], ["p", "An apostrophe before a last s is dropped, and a word of five letters or more is the same word with and without an s at its end (but not after s, u or i): Alzheimer's, Alzheimers and Alzheimer are read as one word, and names that differ only so are one name."], ["p", "A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Osteoarthritis, Knee” is also “knee osteoarthritis”)."], ["p", "An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.”"], ["p", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names."], ["p", "Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above and any single character on its own (a letter, a digit or a sign): from the left, for each stretch of those words, the other names holding the longest run of them, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed."], ["p", "A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data."], ["p", "When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts (or, when the words so spelled are only part of names, the pairs or the names that hold them all) under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed."], ["p", "Apart from the attempts it lists, it gives the records that name every word typed (each name of three letters or more, and the question words left out), wherever that is: a treatment in the trial's registry entry, a listed condition, a condition in the trial's title, or a tag. Each says why it is here. When nothing names a word typed, only one spelling is close and the word is plainly that name with a slip or cut short (letters only, the same first letter, five letters or more unless cut short) and not a real word of medicine it knows (hypotension is not hypertension misspelled), it gives the records for that spelling, says so, and says that they are not for what was typed. In the data these are under “also”, never under “attempts”."], ["p", "When it lists nothing and no name holds the words, it gives in the same place the records whose own text holds every word typed, the question words left out, those with every word in the first line, claim, title or tags first. Words for one action are one (inhibition, inhibitor), a Greek letter is its name, and a family's name is also its numbered members (BACE, BACE1); BACE1 and beta-secretase are one. It says: “A mention is not a test of it: the words may stand in what was measured, who took part or the limits, and the record may be about something else. Each says where the words are; a record tagged with them comes first. Many records do not say a drug's type or target, so this may not be all.”"], ["p", "When other names DeepFind holds (every name is at /names) hold every word typed, apart from the question words listed above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed."], ["p", "When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list, how many different attempts they list in all, and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed."], ["p", "Only the first 300 characters of a question are read."], ["p", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."]]]
+["How to search", [["p", "Type what was tried, a condition, or both: for example “has ancrod been tried” or “ancrod in patients with stroke”. The search lists every attempt whose record names it, as the rules below say, and never answers yes or no. If a word is misspelled or cut short, it offers what you may have meant."], ["p", "Kelp brings up one sheet with every attempt on record for what the search read. Its top line says how many were found."], ["dl", [["Show", "Pick which kinds of failure are listed, among the attempts that count against the claim."], ["Do not count, or unclear", "Attempts that ended for a reason that does not bear on the claim, such as money or recruitment, and attempts where the source does not say enough to tell. They are kept apart, not hidden: a trial stopped for money may still have posted results. A record that reviews since found may not count against its claim is listed here too, and says why."], ["Search within", "Narrow the attempts already on the sheet by typing more words."], ["Sorted by", "Best match first. Press it for highest confidence first, then lowest."], ["The home key", "The small house at the left of the search box. It lays the library out on the sheet: every field, kind of failure, confidence tier and source, with how many records each holds. Press one to list its records."]]], ["p", "Press any attempt to open its full record. The round key at the top right of the sheet puts the sheet away."], ["h", "How the search reads a question"], ["p", "It lists as attempts the records of stopped trials (from ClinicalTrials.gov) only, so far: a record from any other source is found by its tags, among the records given apart (below), in the library, in the bulk file and at its own address."], ["p", "The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied."], ["p", "A condition is not read for an attempt whose registry entry also lists the same condition with “Positive” in place of “Negative” (or the reverse), nor when it names a harm or the safety of what was tested: Colchicine Adverse Reaction, Ketamine Adverse Reaction, Safety Issues, Toxicity."], ["p", "It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order."], ["p", "Around the names it reads only these words: a, an, any, anybody, anyone, anything, are, attempt, attempted, attempts, been, did, do, does, ever, for, had, has, have, in, is, of, on, somebody, someone, something, studied, studies, study, tested, the, trial, trials, tried, try, was, were, what, which; and “participants with”, “patients with”, “people with”, “subjects with” just before a condition."], ["p", "If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not read as one name, nor as one pair of names of the same attempt."], ["p", "Capital letters, accents, invisible formatting characters (Unicode's Cf) and the marks ™, ® and © are ignored. Spaces, brackets and the marks , . ; : ' \" ‘ ’ “ ” ? ! end a word. So does any of - ‐ ‑ ‒ – — / between two letters or digits: TAK-875 is read as TAK 875, not as TAK875. Characters Unicode counts as the same (its NFKC form), such as full-width letters, are read as the plain ones. Any other sign, such as + or a hyphen on its own, is read as a word, so the name must hold it too."], ["p", "An apostrophe before a last s is dropped, and a word of five letters or more is the same word with and without an s at its end (but not after s, u or i): Alzheimer's, Alzheimers and Alzheimer are read as one word, and names that differ only so are one name."], ["p", "A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Osteoarthritis, Knee” is also “knee osteoarthritis”)."], ["p", "An answer that lists attempts says: “This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.”"], ["p", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names."], ["p", "Below each answer it shows other names in DeepFind's records that hold the words typed, apart from the words in the list above and any single character on its own (a letter, a digit or a sign): from the left, for each stretch of those words, the other names holding the longest run of them, each in full, with what kind of name it is and how many attempts hold it. They are not what was typed."], ["p", "A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data."], ["p", "When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts (or, when the words so spelled are only part of names, the pairs or the names that hold them all) under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed."], ["p", "Apart from the attempts it lists, it gives the records that name every word typed (each name of three letters or more, and the question words left out), wherever that is: a treatment in the trial's registry entry, a listed condition, a condition in the trial's title, or a tag. Each says why it is here. When nothing names a word typed, only one spelling is close and the word is plainly that name with a slip or cut short (letters only, the same first letter, five letters or more unless cut short) and not a real word of medicine it knows (hypotension is not hypertension misspelled), it gives the records for that spelling, says so, and says that they are not for what was typed. In the data these are under “also”, never under “attempts”."], ["p", "When it lists nothing and the question names a kind of drug that records carry as a tag of their own (“anti-tau antibody”), it gives those records in the same place: every word of the kind must stand in one such tag, a word for the action counts as its agent (inhibition, inhibitor), a family's name also finds its numbered members (BACE, BACE1), and BACE1 and beta-secretase are one. Alzheimer's disease may stand beside it when it is the record's own condition. It says: “The tag is the record's own word for the kind of drug it tested. Many records give no kind, so this may not be all of them.”"], ["p", "When other names DeepFind holds (every name is at /names) hold every word typed, apart from the question words listed above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed."], ["p", "When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list, how many different attempts they list in all, and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed."], ["p", "Only the first 300 characters of a question are read."], ["p", "Every name the search reads is listed at /names, and as data at /names.json and /names.txt."]]]
 ["Reading an attempt", [["p", "Each attempt on the sheet is one sentence saying what was tested, on what and what happened. Under it are its source and its DeepFind ID. With it are three tags."], ["dl", [["Kind of failure", "How it failed. The seven kinds are explained in the next part."], ["Confidence", "Who stands behind the record, from 1 to 5."], ["Field", "The area of research."]]], ["p", "A record's own page answers three questions first."], ["dl", [["Does it count against the claim?", "Yes: the claim was tested and did not hold, or what was tested did harm. No: it ended for a reason that does not bear on the claim, such as money or recruitment. Or unclear: the source does not say enough to tell. Under the answer it says how that was worked out."], ["Kind of failure", "The same tag as on the sheet. For a stopped study, the reason it stopped and who assigned that reason: the source, a person at DeepFind, or a named AI model or classifier."], ["Would it fail elsewhere too?", "Whether the failure is likely to carry over, or is tied to the setup or the sample it was run on, as the source or the depositor judges it. It is a judgment, not a check: confidence says how far a record has been checked."]]], ["p", "Below those come the claim, what it was tested on, the method, what happened, and where the record came from."], ["p", "Read the whole record, not only its first line."], ["p", "Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question."]]]
 ["Kinds of failure", [["dl", [["No effect found", "Looked for an effect and found none."], ["Had the opposite effect or did harm", "The effect went the other way from the claim, or what was tested did harm."], ["Did not replicate", "An earlier finding did not hold when the study was repeated with new data."], ["Did not reproduce", "Running the original data or code again gave a different answer."], ["Stopped early", "The study ended before it could finish. Most stopped studies did not stop because the idea failed, so each one says whether it counts against the claim."], ["Method dead end", "The technique or approach did not work."], ["Dropped before a real test", "A line of work was dropped before any real test."]]], ["p", "So far DeepFind has issued records of 4 of the seven kinds: no effect found (82), had the opposite effect or did harm (4), stopped early (458), method dead end (24)."], ["p", "One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea."]]]
 ["Confidence, 1 to 5", [["p", "Confidence says who stands behind a record. It is shown as a word and as stars out of five."], ["tiers", [["Deposited", "One identified person or agent reports it; nobody else has checked."], ["Co-signed", "A second identified researcher puts their name to it."], ["Registry", "On file in an official registry or a curated database."], ["Published", "Written up in a peer-reviewed paper."], ["Reproduced", "The same failure was found again by an independent team."]]], ["p", "Confidence is not the strength of the evidence. For that, look at what it was tested on and how many."]]]
@@ -7420,7 +7420,7 @@ How DeepFind's search reads a question:
 - A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data.
 - When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts (or, when the words so spelled are only part of names, the pairs or the names that hold them all) under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed.
 - Apart from the attempts it lists, it gives the records that name every word typed (each name of three letters or more, and the question words left out), wherever that is: a treatment in the trial's registry entry, a listed condition, a condition in the trial's title, or a tag. Each says why it is here. When nothing names a word typed, only one spelling is close and the word is plainly that name with a slip or cut short (letters only, the same first letter, five letters or more unless cut short) and not a real word of medicine it knows (hypotension is not hypertension misspelled), it gives the records for that spelling, says so, and says that they are not for what was typed. In the data these are under “also”, never under “attempts”.
-- When it lists nothing and no name holds the words, it gives in the same place the records whose own text holds every word typed, the question words left out, those with every word in the first line, claim, title or tags first. Words for one action are one (inhibition, inhibitor), a Greek letter is its name, and a family's name is also its numbered members (BACE, BACE1); BACE1 and beta-secretase are one. It says: “A mention is not a test of it: the words may stand in what was measured, who took part or the limits, and the record may be about something else. Each says where the words are; a record tagged with them comes first. Many records do not say a drug's type or target, so this may not be all.”
+- When it lists nothing and the question names a kind of drug that records carry as a tag of their own (“anti-tau antibody”), it gives those records in the same place: every word of the kind must stand in one such tag, a word for the action counts as its agent (inhibition, inhibitor), a family's name also finds its numbered members (BACE, BACE1), and BACE1 and beta-secretase are one. Alzheimer's disease may stand beside it when it is the record's own condition. It says: “The tag is the record's own word for the kind of drug it tested. Many records give no kind, so this may not be all of them.”
 - When other names DeepFind holds (every name is at /names) hold every word typed, apart from the question words listed above, the answer says beside its count how many attempts it does not list are under them, and names them, at most 5 by name; when it lists attempts, it counts the same way the attempts under a tested name and a condition of the same attempt, among the names read and those below, that hold every word typed between them. They are not what was typed.
 - When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most 5, with what each would list, how many different attempts they list in all, and this note: “No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.” It lists nothing for the question as typed.
 - Only the first 300 characters of a question are read.
@@ -14639,7 +14639,6 @@ end a word. So does any of
 every word typed:
 in all
 just before a condition.
-mention
 more
 name
 nearest of each word's spellings, and offers each question that then lists attempts (or, when the words so spelled are only part of names, the pairs or the names that hold them all) under “Did you mean”, at most
@@ -14648,6 +14647,7 @@ or “
 questions list
 record
 studied
+tagged with that kind of drug.
 tested
 tested a treatment
 to see its attempts.
@@ -14732,7 +14732,6 @@ words were not read, it tries each of them against the words of the names: for a
 <ul class="hits">
 ?
 A condition is not read for an attempt whose registry entry also lists the same condition with “Positive” in place of “Negative” (or the reverse), nor when it names a harm or the safety of what was tested:
-A mention is not a test of it: the words may stand in what was measured, who took part or the limits, and the record may be about something else. Each says where the words are; a record tagged with them comes first. Many records do not say a drug's type or target, so this may not be all.
 A name with one bracketed part that is a single word of two or more letters, and not one of the words above, is also read as that word alone and as the name without it (“Bacille Calmette Guerin (BCG)” is also “BCG”). A name with commas is also read with its parts in reverse order (“Osteoarthritis, Knee” is also “knee osteoarthritis”).
 A question holding, as typed, DF followed by ten or more of the digits 0 to 9, with at most one space or dash before each, or NCT followed directly by eight of them, goes to the ID lookup as it was typed, and the lookup answers it as the page for programs (/api) describes. An ID written any other way (in full-width or other digits, with an invisible character, or with two spaces or dashes in a row) is not sent, and the answer says which words were not read. Asked at /search.json, it asks the lookup for data.
 A123-2: five offers of one attempt read as five: say how many different attempts the offers list in all
@@ -14765,13 +14764,13 @@ No attempt is listed under that name.
 No attempt is listed.
 No name here is spelled
 No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.
-No record holds these words and {} too.
 Only the first
 Safety Issues
 Search | DeepFind, the library of failed attempts
 The question is not read as one name, nor as one pair of names of the same attempt.
 The search did not read:
 The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was
+The tag is the record's own word for the kind of drug it tested. Many records give no kind, so this may not be all of them.
 These
 This lists only the attempts whose records write the name as read; other attempts may write it another way. Every name is at /names.
 This says nothing about whether it was tried.
@@ -14779,11 +14778,12 @@ Toxicity
 Web, 23 Dec 2026: "diabetes", "sorifeinb" and "sqlite nfs" listed nothing while records of each are held. The records that name every word typed (reader_answer), or every word of the one spelling close to it, apart from those already listed: each with why it is here, under a sentence saying what it is for. Never part of "attempts", and never given when a word was not read or more than one spelling is close (afatinib is not apatinib)
 What the search makes of a question: the names read, the attempts listed, the words not read, the names near.
 When it lists nothing and at most
-When it lists nothing and no name holds the words, it gives in the same place the records whose own text holds every word typed, the question words left out, those with every word in the first line, claim, title or tags first. Words for one action are one (inhibition, inhibitor), a Greek letter is its name, and a family's name is also its numbered members (BACE, BACE1); BACE1 and beta-secretase are one. It says: “
+When it lists nothing and the question names a kind of drug that records carry as a tag of their own (“anti-tau antibody”), it gives those records in the same place: every word of the kind must stand in one such tag, a word for the action counts as its agent (inhibition, inhibitor), a family's name also finds its numbered members (BACE, BACE1), and BACE1 and beta-secretase are one. Alzheimer's disease may stand beside it when it is the record's own condition. It says: “
 When it lists nothing and the words typed, apart from the words in the list above, are all held by one name of what an attempt tested and one condition of the same attempt, among the names that hold the words typed, it offers each such pair as a question, at most
 When other names DeepFind holds (every name is at /names) hold every word typed, apart from the question words listed above, the answer says beside its count how many attempts it does not list are under them, and names them, at most
 X-Robots-Tag
 [A-Za-z0-9]+(?:'[sS](?![A-Za-z0-9]))?
+[the records tagged with the drug type the question names]: every word is in one type tag of the record, but for the question words and Alzheimer's disease, which must then be the record's own condition
 \s*\(([^()]*)\)
 ](?=[sS](?![^\W_]))
 _cond
@@ -14794,6 +14794,7 @@ a
 a about after again against all also am an and any anybody anyone anything are as at be because been before being both but by can could did do does doing done during each either ever fail failed failing fails failure failures few for from further had has have having he her here his how i if in into is it its just know known like look looking many may me might more most my negative no nor not now of off on once only or other our out over own plan planning results result same she should so some still such than that the their them then there these they this those through tried trial trials try trying to too under until up us very was we were what when where whether which while who why will with would yet you your stopped stop early ended attempt attempts attempted any been tested testing study studies dead end ends anyone already check checking before next experiment queue loop autoresearch deepfind give gave work worked works working effect effects efficacy slow slows slowing slowed improve improves improving improved reduce reduces reducing reduced delay delays delaying prevent prevents preventing lower lowers lowering help helps benefit benefits
 a condition its registry entry lists
 a condition named in its trial's title
+a drug type's words: one word for an action and its agent, a letter or digit joined to the word before it, or else after it (BACE-1, 5-HT6), "anti" left out, and beta-secretase as BACE1, which is the same enzyme
 a name
 a name or a pair
 a name the registry gives one of the trial's interventions, which is not the treatment tested (a comparison or a drug given to everyone)
@@ -14807,7 +14808,9 @@ alpha
 also
 alzheimer
 an
+anaemia
 and
+anemia
 another name that holds
 another pair of a tested name and a condition that holds
 antagonism
@@ -14815,6 +14818,8 @@ antagonist
 anti
 antibodie
 antibody
+antipsychotic
+antiviral
 any
 anybody
 anyone
@@ -14828,16 +14833,15 @@ attempted
 attempts
 attempts_not_listed
 bace1
-based
 been
 beta
-biopsie
-biopsy
+beta secretase
 blockade
 blocker
-blocking
-bone
-cardiac
+by_type
+cancer
+carcinoma
+cell
 close
 compared with
 cond
@@ -14851,20 +14855,19 @@ did
 did_you_mean
 did_you_mean_note
 different attempts
-directed
 disease
 disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours patients patient people adult adults child children elderly infection infections pain failure injury condition conditions treatment treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic feature features method methods approach approaches model models data dataset datasets analysis analyses sample samples control controls system systems software level levels group groups technique techniques weight weights standard deep posterior quality assessment combination dose management care device imaging light cell cells protein gene genes reaction inhibitor inhibitors inhibition antagonist antagonists agonist agonists modulator modulators modulation blocker blockers blockade activator activators stimulator stimulators receptor receptors antibody antibodies monoclonal anti pathway target targets targeting enzyme mild moderate prodromal preclinical surface solution metric metrics accuracy performance prevention preventive training program programme intervention interventions education support sessions
+disorder
 do
 does
 due
 each
 each word changed is plainly a slip or the start of the other: letters only, the same first letter, and five letters or more unless it is the start (the question battery, 23 Dec 2026: EGFR is not VEGFR, nor amoxapine loxapine)
 each_ids
-early
+edema
 epsilon
 ever
 every name of one record, whole
-every word, or a form of it, is in its first line, claim, title or tags
 every_name
 failure
 for
@@ -14878,8 +14881,6 @@ had
 has
 have
 headlines
-heart
-hepatic
 how each record holds a span: as a treatment, a condition (its listed conditions or, for a condition name, its title), or a tag
 https://deepfind.com
 https://deepfind.com/known-problems.json
@@ -14890,38 +14891,29 @@ https://deepfind.com/search?q=
 id
 ids
 ignored
-immunisation
-immunization
+immunotherapy
 in
-in_claim
 index
-inhibit
-inhibiting
+infection
 inhibition
 inhibitor
-inhibitory
+injury
 is
 it is
+its tag says “
 kappa
-kidney
 kind
-kinds
 known
 known_problem
 known_problems
 lambda
 letters left out, added, changed or two neighbours swapped (optimal string alignment); limit + 1 if more
+leukaemia
+leukemia
 listed
 lists
-liver
 mab
 matched
-mediated
-mention
-mentions
-mentions() of the question, or, when no record holds every word, of the words no name holds alone (r: the reader's answer): "BACE1 inhibition slows cognitive decline" gives the records that mention BACE1 inhibitors, and says so
-mentions_best() in the shape of also(), for an answer that lists nothing
-modulating
 modulation
 modulator
 more attempt
@@ -14936,18 +14928,18 @@ noindex
 noindex, follow
 noindex, nofollow
 not_read
+oedema
 of
+of_type() in the shape of also(), for an answer that lists nothing
 omega
 on
-one of its tags is “
 one of the record's tags
-only its method, outcome, participants or limits hold
-organ
 other
 other names that hold
 other names that hold the typed words (rules(), "near"); A-110 cut the names-read runs and the attempts' other names: they showed names that hold no typed word
 other names, or pairs of a tested name and a condition, that hold
 others
+pain
 pairs
 pairs_in_all
 pairs_note
@@ -14957,6 +14949,7 @@ patients
 people
 plural
 positive
+potentiator
 public, max-age=0, must-revalidate
 q
 question
@@ -14964,17 +14957,12 @@ questions near the one typed that list attempts: each word not read tried as eac
 read
 read_first_characters
 registry
-renal
-respiratory
 row
 rules
 rules() "others": names near that hold every content word, with the attempts under each not listed (A122-1: a model told its user DeepFind holds three sorafenib attempts; it holds six, under three names); and, when the answer lists attempts, pairs of a tested name and a condition, among the names read and near, that hold every content word between them and share attempts not listed (A123-1: "Cisplatin Lung Cancer" lists one and said nothing of <ID>, cisplatin in small cell lung cancer). An entry is (name number, ids) or ((tested, condition), ids).
 rules() "pairs": a tested name and a condition among the names near, sharing attempts, that hold every content word between them (A122-6: "sorafenib breast cancer" listed nothing; "Sorafenib Metastatic Breast Cancer" lists one)
 s
-safe safety tolerable tolerability effective effectiveness risk risks cause causes side adverse outcome outcomes long term short low high new old good bad best better worse first second week weeks month months year years day days patient placebo standard clinical research evidence literature problem problems following without post pre untreated treated refractory resistant relapsed recurrent newly diagnosed unresectable resectable stage grade one two three four five part phase class line pediatric paediatric adult children infant young age aged male female women woman men man healthy normal failed possible particular general common rare daily weekly oral tablet injection infusion use used using user call called time number size score change increase increased decrease decreased level start end add added page answer question name say said see show shown find found get make made need want word words entry registry reason reasons given report reported source text note notes main other another same different
-said
 search
-secretase
 senile
 sentence
 set the index (build.py calls this with the store's names to make the docs' examples and /names)
@@ -14989,18 +14977,17 @@ sources
 spelled
 spelling
 ss
+statin
 stimulator
 studied
 studies
 study
 subjects
 summary
-tagged
+syndrome
 tags
-targeting
 tau
 tested
-text
 text/html; charset=utf-8
 that
 the
@@ -15010,17 +14997,14 @@ the end of a stretch of words from i that names Alzheimer's disease and nothing 
 the first line of an answer that lists nothing (the front door's fillSheet writes the same)
 the forms of a name the search reads (rules(), "forms"): as written; one bracketed word of two or more letters alone, and the name without it; a name with commas in reverse order
 the question as rules() "signs" says it is read: the marks and Unicode's Cf characters dropped, then NFKC; every test on a question runs on this (A115-1: the ID test ran on the raw question)
-the records given apart: _also_named(), or, when nothing is listed or named, those that mention every word typed
+the records given apart: _also_named(), or, when nothing is listed or named, those tagged with the kind of drug asked for
 the records of also(), each with why it is here
 the registry's conditions the search reads for one attempt (rules() "conditions")
 the sentence beside the count (rules() "others"), the same on the page and in the data
 the treatment tested
 the words of a text as written, signs dropped; Alzheimer's is one word, and a Greek letter is its name
-the words of a text for mentions(): as the reader's, with one word for an action and its agent, and Alzheimer for Alzheimer's disease however it is written
 the words of the names and the question words a word not read may be (rules() "spelling"), nearest first
 the words typed apart from the question words and " <population word> with" (rules() "words")
-therapie
-therapy
 they are
 title
 to
@@ -15030,20 +15014,20 @@ trial
 trials
 tried
 try
+tumor
+tumour
 type
 typed
+types
 under_other_names
 unread
 url
 us
 utf-8
-vaccination
 vaccine
-ventricular
 was
 were
 what
-what one text holds for mentions(): its words, and each single letter or digit with the word beside it (vitamin~e, 5~ht6), since on its own it says nothing
 what the site gives: answer_data(), the records apart from it (also()), and the answer's first line when nothing is listed
 what the tested treatment was
 which
@@ -15051,13 +15035,10 @@ why nothing is listed, in the same words on the page and in the data
 why_none
 with
 with or without
-without
 words
 written
-{"question", "words", "attempts": [{id, ..., "matched"}]}: the records whose claim, first line, title or tags, or else the rest of their text, hold every word typed that is not a question word; None when no word is left
 {"read": [names read], "ignored": [words no name holds], "general": [words too general to read alone], "attempts": [...], "listed": bool}
 |
-~
 α
 β
 γ
@@ -16218,7 +16199,7 @@ Disallow: /r/
 Download everything | DeepFind
 EXAMPLE_ID =
 Each line is the record's first sentence; open it for the whole record, its source and how to cite it.
-Each line: ID | what was tested [the record's other tags, for many the drug's type] | does it count against the claim it tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. A line without a drug's type does not say it has none. Some trials enrolled people without the disease: each record says who. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
+Each line: ID | what was tested [the kind of drug, where the record says it] | does it count against the claim it tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. Some trials enrolled people without the disease: each record says who. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
 Each record as it is now. Every record is still at its first version
 Each record as it is now; an earlier version keeps its own address, <code>/r/&lt;ID&gt;/v&lt;N&gt;</code>.
 Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text.
@@ -16350,8 +16331,8 @@ a model
 a model, named with its version, which can misread a stop reason
 a person at DeepFind
 a reason that does not say enough to judge
-a record's tags that are not a condition it lists, what it tested or what that was given with: often the drug's type ("anti-tau monoclonal antibody"), which passed the gate with the record
 a word and what is left of it with up to n letters taken out: two words n slips apart share one
+a written record's own tags that say what kind of drug it tested ("anti-tau monoclonal antibody"); they passed the gate with the record. A registry's keywords are not read as a kind
 abandoned
 about
 acid
@@ -16425,7 +16406,6 @@ deepfind_search
 deposited
 description
 do not count against it
-does_not_apply_when
 draft ID -> the ID it was issued as, from the ledger (A-86: the draft answer pointed to the ledger without naming it).
 draft_id
 dropped before a real test
@@ -16441,7 +16421,6 @@ extraction
 failed_replication
 failed_reproduction
 fails_check_digits
-failure
 failure_type
 field
 fields
@@ -16543,7 +16522,6 @@ not_served
 not_trials
 null_result
 number
-officialTitle
 one of DeepFind's
 open
 open: every page may be read, and the pages DeepFind doubts (earlier versions, records listed with a known problem) say noindex themselves, which a crawler can see only if it may fetch them (A-96); the files with no such mark may not be fetched: each earlier version's data and text, each listed record's data, text and version list, and the bulk file while any record is listed (Web, 6 Dec 2026: keep all listed records out of search indexes until each is clean). Only Disallow lines, each a plain path, no Allow and no wildcard, so every reading of robots.txt agrees: the longest match of RFC 9309 and Google, the matched length of Python's parser, and the first match of the 1994 draft (A-97: Allow: /r/*/versions.json won over a listed record's own line in Python's reading). earlier: (ID, N) for each earlier version. Closed: every crawler asked to stay out.
@@ -16554,7 +16532,6 @@ other
 other-words.txt
 other_names
 other_words
-outcome
 p
 page
 phrase
@@ -16591,7 +16568,6 @@ runs
 runs.json
 s
 safety or side effects
-said
 says
 scan, exact
 scan, to be read
@@ -16646,7 +16622,6 @@ the same of a record an AI model wrote (24 Dec 2026), whose claim is a plain sen
 the site's own sentences, from where build.py writes them, for guide.parts() (check_site holds each to a page)
 the source itself
 the source's own ID (a ClinicalTrials.gov number) -> the issued record of it (A-91: an NCT number got not_an_id though the site holds the mapping); one attempt, one record
-the words of a record for SEARCH.mentions(): each once, as compared; what it says it tested, then the rest
 their
 third
 this_version
@@ -16654,7 +16629,6 @@ tiers
 title
 together|combin|given with
 training
-transferability
 treat
 trials
 trials from ClinicalTrials.gov that were stopped early,
@@ -16662,6 +16636,7 @@ trials_read
 two_ids
 two_versions
 type
+types
 unclear
 under /r/
 unknown_form
