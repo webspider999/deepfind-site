@@ -1377,6 +1377,10 @@ WRITTEN_VERB = (r"(?:improves?|slows?|delays?|reduces?|lowers?|raises?|lessens?|
 WRITTEN_ADDED = re.compile(r"^Adding .+? to (.+?) " + WRITTEN_VERB + r" |\b(?:added to|on top of) (.+?),? " + WRITTEN_VERB + r"\b")
 
 
+WRITTEN_CONDITION = re.compile(r"(?i)alzheimer|dementia|cogniti|memory|agitat|psychosis|psychotic|depress|apath|sleep|delirium|"
+                               r"disease|disorder|syndrome|impairment|schizo|carcinoma|cancer")
+
+
 def written_parts(r: dict) -> dict:
     """the same of a record an AI model wrote (24 Dec 2026), whose claim is a plain sentence: what was tested is what the
     record lists as its drug or device; its conditions are its tags up to the first that names what was tested, the
@@ -1388,6 +1392,8 @@ def written_parts(r: dict) -> dict:
         if t.casefold() in named:
             break
         conditions.append(t)
+    # a drug's code or the kind of approach before the tested name is no condition ("AZD0530", NCT02167256; "carer education")
+    conditions = [t for t in conditions if len(conditions) < 2 or WRITTEN_CONDITION.search(t) and not t.endswith("clinic")] or conditions
     if not conditions or len(conditions) == len(r["tags"]):      # its tags name what was tested in other words (NCT01481558)
         conditions = [e["name"] for e in r.get("entities") or [] if e.get("type") == "condition" and e.get("name")]
         if tested and conditions:

@@ -853,7 +853,8 @@ treatments therapy therapies drug drugs agent agents chronic acute advanced seve
 feature features method methods approach approaches model models data dataset datasets
 analysis analyses sample samples control controls system systems software level levels group groups technique techniques
 weight weights standard deep posterior quality assessment combination dose management care device imaging light cell cells
-protein gene genes reaction surface solution metric metrics accuracy performance""".split())
+protein gene genes reaction surface solution metric metrics accuracy performance
+prevention preventive training program programme intervention interventions education support sessions""".split())
 # 21 Dec 2026 (the plugin's first run): "feature normalization" was read as "feature" and listed trials of "psychotic
 # features" and "HPI Software Feature"; a word that names no attempt on its own is read only beside another name.
 # 22 Dec 2026 (the plugin on the web): "linear discriminant analysis projection" was read as "analysis" and listed a

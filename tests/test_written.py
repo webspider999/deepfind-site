@@ -139,3 +139,15 @@ def test_the_pages_never_say_the_registry_gave_a_reason_it_did_not():
 def test_a_run_of_single_characters_is_no_shared_word():
     # "5% minoxidil" offered "human albumin 5%": two characters, each on its own (24 Dec 2026)
     assert not [n for n in build.SEARCH.read("5% minoxidil")["near"] if "minoxidil" not in build.SEARCH.NAMES[n]["name"].casefold()]
+
+
+def test_a_drugs_code_is_not_listed_as_a_condition():
+    # "AZD0530" (NCT02167256), "AGB101" (NCT03486938): the code stood before the tested name in the record's keywords
+    r = _made("NCT02167256", "Saracatinib 100 or 125 mg daily slows the fall in brain glucose use more than placebo in Alzheimer's disease.", "saracatinib")
+    r["tags"] = ["Alzheimer's disease", "AZD0530", "saracatinib"]
+    assert build.written_parts(r)["conditions"] == ["Alzheimer's disease"]
+
+
+def test_an_ordinary_word_inside_a_treatments_name_is_no_name():
+    # "aspirin colorectal cancer prevention" read "prevention" through "Aggression Prevention Training" (NCT02380703)
+    assert {"prevention", "training", "care"} <= build.SEARCH.READER_GENERIC
