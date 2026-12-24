@@ -1505,13 +1505,15 @@ def field_list(records: list, name: str) -> str:
     head = [f"# DeepFind: every record naming {name}",
             f"{len(rows):,} records of trials from ClinicalTrials.gov that name it among their conditions or in their title: {said}. "
             "It is what DeepFind has issued so far, not every attempt ever made: a drug missing here may have been tried.",
-            "Each line: ID | what was tested | does it count against the claim it tested | what happened. A record is one "
-            "attempt, as tested, not a verdict on a drug. DeepFind does not file drugs by type or target. Open a record "
+            "Each line: ID | what was tested [the record's other tags, for many the drug's type] | does it count against the claim it "
+            "tested | what happened. A record is one attempt, as tested, not a verdict on a drug. A line without a drug's type "
+            "does not say it has none. Some trials enrolled people without the disease: each record says who. Open a record "
             "before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by "
             "its ID and link.", ""]
     for phrase, r in rows:
         known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""
-        head.append(f"{r['id']} | {phrase} | {side[r['id']]}{known} | {r['summary']}")
+        kinds = kind_tags(r)
+        head.append(f"{r['id']} | {phrase}{' [' + ', '.join(kinds) + ']' if kinds else ''} | {side[r['id']]}{known} | {r['summary']}")
     return "\n".join(head) + "\n"
 
 
@@ -1547,6 +1549,16 @@ def search_index(records: list) -> tuple[list, dict]:
     return names, attempts
 
 
+def kind_tags(r: dict) -> list:
+    """a record's tags that are not a condition it lists, what it tested or what that was given with: often the drug's type
+    ("anti-tau monoclonal antibody"), which passed the gate with the record"""
+    if r["source"]["name"] != "ClinicalTrials.gov":
+        return [t.replace("-", " ") for t in r.get("tags") or []]
+    p = search_parts(r)
+    have = {x.casefold() for x in [*p["conditions"], *p["tested"], *(a for _, a in p["along"])]}
+    return [t for t in r.get("tags") or [] if t.casefold() not in have]
+
+
 def reader_index(records: list, other: dict) -> list:
     """READER for api/search.py (release gate of 21 Dec 2026, B1 to B4): every issued record, of every source, with
     the names the connector's reader matches a question against, each by what it is:
@@ -1556,7 +1568,7 @@ def reader_index(records: list, other: dict) -> list:
       tags    a record of another source (the Null Registry): its tags, the record's own words for its approach
     L-search-41: an attempt counts only by what it tested or studied, never by its prose; a title is read for a
     condition, never for a treatment."""
-    rows = []
+    rows, sides = [], front_facts(records)["recs"]
     for r in records:
         if r.get("status", "active") != "active":
             continue
@@ -1581,12 +1593,12 @@ def reader_index(records: list, other: dict) -> list:
             rows.append({"id": r["id"], "source": src, "treat": [list(x) for x in dict.fromkeys(map(tuple, treat))],
                          "cond": p["conditions"], "title": title, "tags": [],
                          "tested": p["phrase"], "conditions": p["conditions"], "summary": r["summary"],
-                         **mention_text(r, title)})
+                         "side": sides[r["id"]][4], "kinds": kind_tags(r), **mention_text(r, title)})
         else:
             tags = [t.replace("-", " ") for t in r.get("tags") or []]
             rows.append({"id": r["id"], "source": src, "treat": [], "cond": [], "title": "", "tags": tags,
                          "tested": "an approach its author logged as failed", "conditions": tags, "summary": r["summary"],
-                         "row": row(r), **mention_text(r, "")})
+                         "row": row(r), "side": sides[r["id"]][4], "kinds": kind_tags(r), **mention_text(r, "")})
     return rows
 
 

@@ -96,7 +96,7 @@ def test_a_question_lists_whole_attempts_with_how_each_matched_never_bare_names(
     sc, t = r["structuredContent"], r["content"][0]["text"]
     assert not {"names_with_these_words", "did_you_mean", "pairs", "under_other_names"} & set(sc)
     assert sc["listed"] and sc["read"] == ["ketamine"] and sc["not_read"] == ["safe"]
-    assert "Not read: “safe” (no record DeepFind holds names it)" in t
+    assert "Not read: “safe” (not a name the search lists records under)" in t
     assert all("Matched (why it is listed): “ketamine” as the treatment tested." in line
                for line in t.split("\n") if line.startswith("- DF"))
 
@@ -363,9 +363,17 @@ def test_a_drug_type_or_target_finds_the_records_that_mention_it_never_as_attemp
         for a in m["attempts"]:
             r = by[a["id"]]
             assert word in (r["said"] + " " + r["text"]).split() or word == "bace1", (q, a["id"])
-    sc, t = ask("BACE1 inhibition slows cognitive decline")         # no record holds it all: the words no name holds, said so
-    assert "DF000000048889" in [a["id"] for a in sc["mentions"]["attempts"]] or sc["mentions"]["attempts"]
-    assert "None of them holds \u201ccognitive decline\u201d as well" in t
+    sc, t = ask("OGA inhibitor Parkinson disease")            # no record holds it all: the words no name holds, said so
+    assert [x["tested"] for x in sc["mentions"]["attempts"]] == ["ceperognastat"]
+    assert "No record holds these words and \u201cParkinson disease\u201d too." in t
+    sc = ask("BACE inhibitor Alzheimer's disease")[0]
+    # blind read, 24 Dec 2026: "BACE-1" is BACE1; a record's own tag for the drug's type comes first; each gives its answer
+    assert {"DF000000055970", "DF000000056067", "DF000000056455"} <= {a["id"] for a in sc["mentions"]["attempts"]}
+    m = ask("anti-tau antibody Alzheimer's disease")[0]["mentions"]["attempts"]
+    assert m[0]["matched"] == "one of its tags is \u201canti-tau monoclonal antibody\u201d" and m[0]["id"] == "DF000000052284"
+    t = ask("bapineuzumab")[1]
+    assert "Counts against the claim it tested: unclear." in t
+    assert ask("5-HT6 antagonist Alzheimer's disease")[0]["not_read"] == ["5-HT6"]
     for q in ("inoperable cervical cancer", "stage III sepsis", "is ketamine safe"):       # a word left over is no question of its own
         assert ask(q)[0]["mentions"] is None, q
     for x in (ask("vitamin E Alzheimer")[0]["mentions"] or {"attempts": []})["attempts"]:    # an e by itself is not vitamin E
