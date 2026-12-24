@@ -342,7 +342,9 @@ def holdings(records: list) -> str:
 LEDGER = {"runs": set(), "about": {}, "known": 0, "unclear": 0, "corrected": collections.Counter(),
           "corrected_records": 0, "again": collections.Counter()}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
-STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
+STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects",
+             "No Context": "a reason that does not say enough to judge", "Interim Analysis": "the result of an interim look",
+             "Another Study": "evidence from another trial"}
 
 
 def holdings_blocks(records: list) -> list:
@@ -352,14 +354,18 @@ def holdings_blocks(records: list) -> list:
     held, n = holdings(records), len(records)
     c = collections.Counter(r["counts_against_claim"] for r in records)
     out = [("p", f"So far it holds {held}." + (" Each was issued counting against the claim it tested."
-                                                if set(c) == {"yes"} else ""))]
+                                                if set(c) == {"yes"} else " " + answers(records)))]
     runs = LEDGER["runs"]
     issues = LEDGER.get("issues") or []
 
     def chosen_steps(about: dict) -> list:
         src = about.get("source") or records[0]["source"]["name"]
         unit = "trials" if src == "ClinicalTrials.gov" else "entries"
-        mapper = about["mapper"].rsplit(" ", 1)[-1]
+        mapper, writer = about["mapper"].rsplit(" ", 1)[-1], written_run(about)
+        if writer:
+            steps = [(about["trials_read"], f"{unit.capitalize()} whose whole entry on {src} an AI model ({writer}) read, posted results included")]
+            return steps + [(s["records"], re.sub(r"^then ", "", s["step"])[0].upper() + re.sub(r"^then ", "", s["step"])[1:])
+                            for s in about["selection"] if s["step"] != "issued"]
         steps = [(about["trials_read"], f"{unit.capitalize()} read by one run of DeepFind's {src} mapper ({mapper})"),
                  (about["records"], "Records it made from them")]
         for s in about["selection"]:
@@ -373,7 +379,7 @@ def holdings_blocks(records: list) -> list:
     if about and about.get("selection") and set(c) == {"yes"}:
         out += [("h", f"How the {n:,} were chosen"), ("steps", chosen_steps(about)),
                 ("p", f"Those {n:,} were issued, each with a permanent ID.")]
-    elif len(issues) > 1 and set(c) == {"yes"} and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues):
+    elif len(issues) > 1 and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues):
         # one part per issue, in order (Day 19, L-day19-1)
         for k, run in enumerate(issues):
             m = LEDGER["issued_in"][run]
@@ -433,6 +439,26 @@ def blocks_html(blocks: list, h: str = "h2") -> str:
             out.append('<ol class="steps">' + "".join(f"<li><b>{k:,}</b><span>{esc(s)}</span></li>" for k, s in x)
                        + "</ol>")
     return "".join(out)
+
+
+def written_run(about: dict) -> str | None:
+    """the model that wrote a run's records one by one (24 Dec 2026, the fifth issue), or None for a mapper's run"""
+    m = re.match(r"written by (\S+) for DeepFind", about.get("mapper") or "")
+    return render.model_name(m.group(1)) if m else None
+
+
+def answers(records: list) -> str:
+    """how the issued records answer "does it count against the claim?", counted from them (24 Dec 2026: the first that
+    say unclear)"""
+    c = collections.Counter(r["counts_against_claim"] for r in records)
+    said = [f"{c['yes']:,} count against the claim they tested"]
+    if c["unclear"]:
+        said.append(f"{c['unclear']:,} say unclear: the attempt does not settle it, so " +
+                    ("none of them is" if c["unclear"] > 1 else "it is not") + " evidence that what was tried does not work")
+    if c["no"]:
+        said.append(f"{c['no']:,} do not count against it")
+    return f"Of the {len(records):,}, " + ("; ".join(said[:-1]) + "; and " if len(said) > 2 else said[0] + ", and "
+                                          if len(said) == 2 else "") + said[-1] + "."
 
 
 RUN_UNIT = {"ClinicalTrials.gov": "trials"}  # what a run of each source reads; any other source reads "entries"
@@ -514,15 +540,14 @@ def verdicts(records: list) -> str:
         # "was issued": reviews since have found that for some the answer is or may be unclear (A114-2), said below
         out = "Every record so far was issued counting against its claim; none that does not, or cannot say, has been issued yet."
     else:
-        out = (f"{c['yes']:,} count against their claim, {c['no']:,} do not and {c['unclear']:,} cannot say "
-               "(the field `counts_against_claim`).")
+        out = answers(records) + " The field is `counts_against_claim`."
     # how they were chosen (third blind read, 5 Dec 2026: the split read as a rate for stopped trials)
     runs = LEDGER["runs"]
     mappers = {m.group(1) for r in records
                for m in [re.search(r"DeepFind .+? mapper ([0-9][0-9.]*[0-9])", r["source"].get("changes") or "")] if m}
     sources = {r["source"]["name"] for r in records}
     issues = LEDGER.get("issues") or []
-    multi = (len(issues) > 1 and set(c) == {"yes"}
+    multi = (len(issues) > 1
              and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues))
     if multi:
         about = LEDGER["about"][issues[0]]
@@ -530,6 +555,14 @@ def verdicts(records: list) -> str:
         parts = []
         for k, run in enumerate(issues):
             a = LEDGER["about"][run]
+            writer = written_run(a)
+            if writer:
+                parts.append(f"the {ORDINAL[k]} issued {LEDGER['issued_in'][run]:,} on {day(LEDGER['issued_on'][run])}, "
+                             f"written one by one by an AI model ({writer}) from {a['trials_read']:,} "
+                             f"{RUN_UNIT.get(a['source'], 'entries')} on {a['source']}, read whole; how they were chosen, with "
+                             "the number left after each step: "
+                             + "; ".join(f"{x['step']}, {x['records']:,}" for x in a["selection"]))
+                continue
             shown = a["selection"][1:]
             steps = "; ".join(f"{re.sub(r'^then ', '', x['step']) if i == 0 else x['step']}, {x['records']:,}"
                               for i, x in enumerate(shown))
@@ -539,8 +572,10 @@ def verdicts(records: list) -> str:
                          f"from a run of {which}, which read {a['trials_read']:,} {RUN_UNIT.get(a['source'], 'entries')} and "
                          f"made {a['records']:,} records, {a['counts_against_claim']['yes']:,} of them counting against "
                          f"their claim; how these were chosen from those, with the number left after each step: {steps}")
-        out += (f" They come from {len(issues)} issues, each from one run of DeepFind's "
-                + (f"{next(iter(sources))} mapper: " if len(sources) == 1 else "mappers: ")
+        out += (f" They come from {len(issues)} issues, each from one run of "
+                + ("DeepFind's " if not any(written_run(LEDGER["about"][r]) for r in issues) else "one of DeepFind's ")
+                + (f"{next(iter(sources))} mapper" if len(sources) == 1 else "mappers")
+                + (" or written by an AI model: " if any(written_run(LEDGER["about"][r]) for r in issues) else ": ")
                 + ". Then ".join(parts))
         out += since_issued(sources, unit, "each issue", len(records))
         chosen = True
@@ -833,6 +868,20 @@ def judge_line(records: list) -> str:
         tail = ("" if not mixed else
                 " A Null Registry record counts against its claim because its signed entry records the approach as "
                 "failed; it has no `stop_reasons`.")
+        wrote = [r for r in stopped if r.get("extraction")]
+        by_rule = len([r for r in stopped if r["counts_against_claim"] == "yes"]) - \
+            len([r for r in wrote if r["counts_against_claim"] == "yes"])
+        if wrote:                                       # 24 Dec 2026: the fifth issue, written by a model
+            models = " and ".join(sorted({render.model_name(r["extraction"]["model"]) for r in wrote}))
+            return (f"{lead} is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop "
+                    f"reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: {so_far}, {who}. "
+                    f"In {len(wrote):,} of them that is the AI model that wrote the record ({models}, named in `extraction`); "
+                    f"in the others it is a classifier, and for a `yes` ({by_rule:,}) DeepFind's fixed rules on the "
+                    "registry's own words also had to agree with it. Before its ID was issued each such record passed "
+                    "another model's check against the registry and a blind read. The trial registry's own words are kept in "
+                    "`source.original_labels.whyStopped`. The names in `stop_reasons` are the Open Targets classifier's "
+                    "categories: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more; `No "
+                    "Context`, `Interim Analysis` and `Another Study` leave the answer unclear." + tail)
         return (f"{lead} is worked out from the record's "
                 "`stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field "
                 f"just before `counts_against_claim`: {so_far}, {who}. For {"a" if not mixed else "such a"} `yes`, DeepFind's fixed rules "
@@ -1301,8 +1350,33 @@ ENROL_NOTE = re.compile(r"\s*\(planned enrolment [^)]*\)")
 LISTED = "Conditions listed in the registry: "
 
 
+WRITTEN_ADDED = re.compile(r"^Adding .+? to (.+?) (?:improves|slows|delays) ")
+
+
+def written_parts(r: dict) -> dict:
+    """the same of a record an AI model wrote (24 Dec 2026), whose claim is a plain sentence: what was tested is what the
+    record lists as its drug or device; its conditions are its tags up to the first that names what was tested, the
+    registry's own list; and what a treatment was added to is the claim's own words"""
+    tested = [e["name"] for e in r.get("entities") or [] if e.get("type") in ("drug", "other") and e.get("name")]
+    named = " ".join(tested).casefold()
+    conditions = []
+    for t in r.get("tags") or []:
+        if t.casefold() in named:
+            break
+        conditions.append(t)
+    if not tested or not conditions or len(conditions) == len(r["tags"]):
+        raise SystemExit(f"{r['id']}: a written record whose tags do not give its conditions, then what was tested")
+    added = WRITTEN_ADDED.match(r["claim"])
+    along = [("added to", re.sub(r"^an? ", "", added.group(1)))] if added else []
+    phrase = " and ".join(tested) + (f" added to {added.group(1)}" if added else "")
+    return {"phrase": phrase, "tested": tested, "along": along, "conditions": conditions,
+            "read": SEARCH.conditions_read(conditions)}
+
+
 def search_parts(r: dict) -> dict:
     """what the search reads of one record: tested names, (connector, name) pairs, conditions, and the claim's phrase"""
+    if r.get("extraction") and r["origin"] == "import":
+        return written_parts(r)
     m = CLAIM_PARTS.match(r["claim"])
     if not m:
         raise SystemExit(f"{r['id']}: a claim in a form the search does not know: {r['claim'][:90]!r}")
@@ -1401,7 +1475,8 @@ def reader_index(records: list, other: dict) -> list:
                 return "registry"
             treat += [[alias, kind_of(iv["intervention"])] for iv in o.get("interventions", []) for alias in iv["other_names"]]
             treat += [[m["term"], kind_of(m["term"])] for m in o.get("intervention_mesh", [])]
-            title = CLAIM_PARTS.match(r["claim"]).group(1)
+            title = (r["source"]["original_labels"]["briefTitle"] if r.get("extraction") else
+                     CLAIM_PARTS.match(r["claim"]).group(1))
             rows.append({"id": r["id"], "source": src, "treat": [list(x) for x in dict.fromkeys(map(tuple, treat))],
                          "cond": p["conditions"], "title": title, "tags": [],
                          "tested": p["phrase"], "conditions": p["conditions"], "summary": r["summary"]})

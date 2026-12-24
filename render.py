@@ -111,6 +111,8 @@ TIERS = [
     ("published", "Published", "written up in a peer-reviewed paper"),
     ("reproduced", "Reproduced", "the same failure was found again by an independent team"),
 ]
+WRITTEN_CHECKS = ("code, for every quoted phrase and number; a different AI model, against the source; and a separate AI "
+                  "reviewer. No person has checked it against the source.")
 ORIGIN = {
     "import": "Imported from a structured source",
     "mined": "Pulled out of a paper by a model",
@@ -306,7 +308,10 @@ def label_value(v) -> str:
 # In the classifier's own full words, as read, not as fact (sixth blind read, A-90: "for lack of efficacy" narrowed "lack of
 # efficacy or futility" and stated a model's reading as what happened)
 TITLE_REASON = {"Safety and Side Effects": "safety or side effects", "Negative": "lack of efficacy or futility"}
-STOP_GLOSS = {"Negative": "lack of efficacy or futility"}
+STOP_GLOSS = {"Negative": "lack of efficacy or futility",
+              # 24 Dec 2026: the first records that say unclear; the model's check called the bare names unreadable
+              "No Context": "the reason does not say enough to judge", "Interim Analysis": "stopped after an interim look",
+              "Another Study": "rests on evidence from another trial"}
 # Set by the builder from the record store and launch.json: the issued records with a known problem (the store's
 # known-problems.json; A-90: a reader of one record could not learn the store calls its answer wrong) and whether crawlers
 # are let in (every page's robots tag says the same as the header).
@@ -396,6 +401,20 @@ def given_by_text(by: str) -> str:
     return f"a model, {model_text(by)}"
 
 
+def limits_label(r: dict) -> str:
+    """what introduces transferability.does_not_apply_when, and whose words it is in (24 Dec 2026: a written record's limits
+    are the model's words, and say what the result covers as well as what it does not)"""
+    if r.get("extraction") and r["origin"] == "import":
+        return "Limits of this result, in the words of the AI model that wrote the record"
+    return f"Where it does not apply, {WHOSE[r['origin']]}"
+
+
+def model_name(model: str) -> str:
+    """"Claude Opus 5.6" from the name an extraction gives ("claude-opus-5-6")"""
+    m = re.fullmatch(r"claude-([a-z]+)-(\d+)-(\d+)", model or "")
+    return f"Claude {m[1].capitalize()} {m[2]}.{m[3]}" if m else model
+
+
 def stop_reasons_by_text(by: str) -> str:
     if by == "source":
         return "the source"
@@ -403,6 +422,8 @@ def stop_reasons_by_text(by: str) -> str:
         return "a person at DeepFind, from the source's text"
     if by.startswith("rules:"):          # format 0.1 (Day 7): fixed rules that replace a classifier's misreading, named
         return f"DeepFind's fixed rules, {model_text(by)}, from the source's text"
+    if by.startswith("model:anthropic/"):   # 24 Dec 2026: the model that wrote the record, not a classifier
+        return f"the AI model that wrote this record, {model_text(by)}, from the source's text"
     return f"a classifier, {model_text(by)}, from the source's text"
 
 
@@ -411,6 +432,10 @@ def counts_text(r: dict) -> tuple[str, str, str]:
     value = r["counts_against_claim"]
     label, meaning = COUNTS[value]
     reasons = r.get("stop_reasons") or []
+    if value == "unclear" and "Another Study" in reasons:
+        meaning = "the stop rests on evidence from another trial, so this one does not settle it"
+    elif value == "unclear" and reasons:
+        meaning = "the source does not say enough, or does not agree with itself, so this one does not settle it"
     if value == "yes" and reasons:
         neg, safe = "Negative" in reasons, "Safety and Side Effects" in reasons
         if neg and safe:
@@ -704,7 +729,9 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
         '<dl class="trust" aria-label="Who stands behind this record">'
         f'<div><dt>Confidence</dt><dd>{esc(t_label)}<span class="scale" aria-hidden="true">{scale}</span>'
         f'<small>tier {t_no} of 5: {esc(t_meaning)}</small></dd></div>'
-        f"<div><dt>Source</dt><dd>{source_bits}<small>{esc(src['licence'])}</small></dd></div>"
+        f"<div><dt>Source</dt><dd>{source_bits}<small>{esc(src['licence'])}</small>"
+        + (f"<small>written from it by an AI model, {esc(model_name(r['extraction']['model']))}</small>"
+           if r.get("extraction") and r["origin"] == "import" else "") + "</dd></div>"
         f"<div><dt>Added</dt><dd>{time_tag(r['dates']['added'])}"
         + (f"<small>updated {time_tag(r['dates']['updated'])}</small>" if r["dates"].get("updated") else "")
         + "</dd></div>"
@@ -740,7 +767,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
     if r["transferability"].get("does_not_apply_when"):
         # where the failure does not apply, in the source's or the depositor's words, as a strip across the foot of the
         # tiles: inside a tile a long answer stretched all of them to its height (design request 18)
-        key = key[:-len("</dl>")] + (f'<div class="wide"><dt>Where it does not apply, {esc(WHOSE[r["origin"]])}</dt>'
+        key = key[:-len("</dl>")] + (f'<div class="wide"><dt>{esc(limits_label(r))}</dt>'
                                      f'<dd>{esc(r["transferability"]["does_not_apply_when"])}</dd></div></dl>')
 
     parts = [f"<h1>{esc(r['summary'])}</h1>"]
@@ -868,7 +895,14 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
                  ("Where in the paper", esc(ex["evidence_location"]))]
         if ex.get("evidence_quote"):
             xrows.append(("Passage", f"<blockquote>{esc(ex['evidence_quote'])}</blockquote>"))
-        parts.append("<h2>How it was pulled out of the paper</h2>" + rows(xrows))
+        if r["origin"] == "import":            # 24 Dec 2026: written from a registry entry, not pulled out of a paper
+            xrows = [("Written by", esc(f"an AI model, {model_name(ex['model'])} ({ex['model']})")),
+                     ("Its instructions", esc(ex["prompt_version"])),
+                     ("Written from", maybe_link(ex["evidence_location"]) if "://" not in ex["evidence_location"] else
+                      esc(ex["evidence_location"])),
+                     ("Checked by", esc(WRITTEN_CHECKS))]
+        parts.append(("<h2>How it was written</h2>" if r["origin"] == "import" else
+                      "<h2>How it was pulled out of the paper</h2>") + rows(xrows))
 
     if r.get("related"):
         rel = [(RELATION[x["relation"]], a(f"{SITE}/r/{x['id']}", x["id"])) for x in r["related"]]
@@ -1018,7 +1052,7 @@ def render_txt(r: dict, example: bool = False, draft: bool = False, current: dic
           f"Would it fail elsewhere too: {r['transferability']['scope']} ({scope_words(r)[1]}"
           + (f", {scope_judge(r)})" if scope_judge(r) else ")")]
     if r["transferability"].get("does_not_apply_when"):
-        L.append(f"Where it does not apply, {WHOSE[r['origin']]}: {r['transferability']['does_not_apply_when']}")
+        L.append(f"{limits_label(r)}: {r['transferability']['does_not_apply_when']}")
     if r.get("failure_degree"):
         L.append(f"How bad was the failure: {r['failure_degree']} ({DEGREE[r['failure_degree']].split(': ', 1)[1]}; "
                  f"judged by {r['failure_degree_by']})")
@@ -1061,9 +1095,13 @@ def render_txt(r: dict, example: bool = False, draft: bool = False, current: dic
           f"Deposited by: {depositor_text(r)}" + (f", {r['depositor']['id']}" if r["depositor"].get("id") else "")]
     ex = r.get("extraction")
     if ex:
-        L += [f"Extraction model: {ex['model']}", f"Prompt version: {ex['prompt_version']}",
-              f"Where in the paper: {ex['evidence_location']}"]
-        if ex.get("evidence_quote"):
+        if r["origin"] == "import":
+            L += [f"Written by: an AI model, {model_name(ex['model'])} ({ex['model']}), instructions {ex['prompt_version']}",
+                  f"Written from: {ex['evidence_location']}", f"Checked by: {WRITTEN_CHECKS}"]
+        else:
+            L += [f"Extraction model: {ex['model']}", f"Prompt version: {ex['prompt_version']}",
+                  f"Where in the paper: {ex['evidence_location']}"]
+        if ex.get("evidence_quote") and r["origin"] != "import":
             L.append(f"Passage: {ex['evidence_quote']}")
     for x in r.get("related") or []:
         L.append(f"Related ({x['relation']}): {SITE}/r/{x['id']}")

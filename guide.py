@@ -115,7 +115,7 @@ READING = [
                                                  "or recruitment. Or unclear: the source does not say enough to tell. Under "
                                                  "the answer it says how that was worked out."],
             ["Kind of failure", "The same tag as on the sheet. For a stopped study, the reason it stopped and who assigned "
-                                "that reason: the source, a person at DeepFind, or a named classifier."],
+                                "that reason: the source, a person at DeepFind, or a named AI model or classifier."],
             ["Would it fail elsewhere too?", "Whether the failure is likely to carry over, or is tied to the setup or the "
                                              "sample it was run on, as the source or the depositor judges it. It is a "
                                              "judgment, not a check: confidence says how far a record has been checked."]]),

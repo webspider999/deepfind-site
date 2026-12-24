@@ -49,7 +49,10 @@ SHOWN_KIND = {"null_result": "No effect found", "opposite_result": "Had the oppo
               "stopped_early": "Stopped early", "method_dead_end": "Method dead end", "abandoned": "Dropped before a real test"}
 SHOWN_COUNTS = {"yes": "Yes", "no": "No", "unclear": "Unclear"}
 SHOWN_TITLE_REASON = (("Safety and Side Effects", "safety or side effects"), ("Negative", "lack of efficacy or futility"))
-SHOWN_GLOSS = {"Negative": "Negative (lack of efficacy or futility)"}
+SHOWN_GLOSS = {"Negative": "Negative (lack of efficacy or futility)",
+               "No Context": "No Context (the reason does not say enough to judge)",
+               "Interim Analysis": "Interim Analysis (stopped after an interim look)",
+               "Another Study": "Another Study (rests on evidence from another trial)"}
 SHOWN_TITLE_WORDS = {"Safety and Side Effects": "safety or side effects", "Negative": "lack of efficacy or futility"}
 SHOWN_SCOPE = {"broad": "Expected to", "setup_bound": "Not necessarily: tied to this setup",
                "sample_bound": "Not necessarily: tied to this sample", "unknown": "Not stated"}
@@ -464,6 +467,9 @@ SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", 
 def shown_meaning(r: dict, render) -> str:
     """The meaning under the answer, chosen here by the check's own rule from render's approved words."""
     v, reasons = r["counts_against_claim"], r.get("stop_reasons") or []
+    if v == "unclear" and reasons:         # 24 Dec 2026: the first records that say so
+        return ("the stop rests on evidence from another trial, so this one does not settle it" if "Another Study" in reasons
+                else "the source does not say enough, or does not agree with itself, so this one does not settle it")
     if v != "yes":
         return render.COUNTS[v][1]
     # the check's own words, not render's (A-92: a change to render's wording could only be seen by the text approval)
@@ -1062,7 +1068,8 @@ def rule_tests(smod, records: list) -> dict:
                 if {x["id"] for x in a["attempts"]} & {x["id"] for x in d["attempts"]}:
                     errs.append(f"search: {q!r} gives a listed attempt again")
                 if a["spelled"] and (d["listed"] or "not for what was typed" not in a["sentence"]
-                                     or len({s["spelling"] for s in d["did_you_mean"]}) != 1):
+                                     or len({" ".join(re.sub(r"(?<=\w{4})s$", "", x) for x in s["spelling"].split())
+                                             for s in d["did_you_mean"]}) != 1):   # one word and its plural are one spelling
                     errs.append(f"search: {q!r} gives another spelling's records without saying so")
                 for x in a["attempts"]:
                     held = smod._norm(text[x["id"]] + " " + json.dumps(rows[x["id"]], ensure_ascii=False))
@@ -1190,6 +1197,8 @@ def check_search(store: Path, out: Path, smod=None) -> list[str]:
         for rid in n["ids"]:
             r = by_id.get(rid)
             hay = (r["claim"] + " " + r["tested_on"]["description"]) if r else ""
+            if r and r.get("extraction"):        # a written record lists what was tested and the conditions as its own fields
+                hay += " " + " ; ".join([e["name"] for e in r.get("entities") or []] + (r.get("tags") or []))
             if not any(w in hay for w in n["written"]):
                 errs.append(f"api/search.py: {n['name']!r} is listed for {rid}, whose claim and conditions do not write it")
     # every condition with a word of harm is classified: not read (HARM_CONDITIONS) or read (HARM_READ), reviewed

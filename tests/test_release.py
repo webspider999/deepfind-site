@@ -219,7 +219,14 @@ def test_the_holdings_say_what_the_record_pages_say(site):
     # while two records' pages say their answer is unclear; and the outside-evidence reason given for every class
     t = (site / "llms.txt").read_text(encoding="utf-8")
     assert "Every record so far counts against its claim" not in t
-    assert "Every record so far was issued counting against its claim" in t
+    # 24 Dec 2026, the fifth issue: the first records that say unclear, so the counts are said instead, from the records
+    import collections as _c
+    got = _c.Counter(json.loads(p.read_text())["counts_against_claim"] for p in (STORE / "records").rglob("*.json"))
+    if got["unclear"]:
+        assert "Every record so far was issued counting against its claim" not in t
+        assert f"{got['yes']:,} count against the claim they tested" in t and f"{got['unclear']:,} say unclear" in t
+    else:
+        assert "Every record so far was issued counting against its claim" in t
     # the counts come from the store (11 Dec 2026: 10 of them, 5 and 5); check_site holds them to known-problems.json
     import re as _re
     assert _re.search(r"for \d+ of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their "
