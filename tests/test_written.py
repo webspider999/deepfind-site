@@ -151,3 +151,9 @@ def test_a_drugs_code_is_not_listed_as_a_condition():
 def test_an_ordinary_word_inside_a_treatments_name_is_no_name():
     # "aspirin colorectal cancer prevention" read "prevention" through "Aggression Prevention Training" (NCT02380703)
     assert {"prevention", "training", "care"} <= build.SEARCH.READER_GENERIC
+
+
+def test_a_model_with_no_second_number_is_still_named_in_words():
+    # a few of the finished trials were written by Claude Opus 5 (24 Dec 2026)
+    import render
+    assert render.model_name("claude-opus-5") == "Claude Opus 5" and render.model_name("claude-opus-5-6") == "Claude Opus 5.6"

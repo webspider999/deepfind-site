@@ -412,8 +412,8 @@ def limits_label(r: dict) -> str:
 
 def model_name(model: str) -> str:
     """"Claude Opus 5.6" from the name an extraction gives ("claude-opus-5-6")"""
-    m = re.fullmatch(r"claude-([a-z]+)-(\d+)-(\d+)", model or "")
-    return f"Claude {m[1].capitalize()} {m[2]}.{m[3]}" if m else model
+    m = re.fullmatch(r"claude-([a-z]+)-(\d+)(?:-(\d+))?", model or "")
+    return f"Claude {m[1].capitalize()} {m[2]}" + (f".{m[3]}" if m[3] else "") if m else model
 
 
 def stop_reasons_by_text(by: str) -> str:
