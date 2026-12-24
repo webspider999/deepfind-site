@@ -27,6 +27,19 @@ LIVE_CSS = """
 
 html.js body{font-size:16px;line-height:normal}
 #foot:empty{display:none}
+.sug{position:fixed;z-index:60;box-sizing:border-box;overflow-y:auto;background:#fff;color:var(--ink);border:1px solid rgba(23,21,31,.14);border-radius:22px;box-shadow:0 10px 34px rgba(23,21,31,.18);padding:8px}
+.sug[hidden],.sugnote[hidden]{display:none}
+.sug ul{list-style:none;margin:0;padding:0}
+.sug li{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:14px;cursor:pointer;line-height:1.3}
+.sug li:hover,.sug li[aria-selected=true]{background:#e9eefc}
+.sug li[aria-selected=true]{outline:2px solid var(--navy);outline-offset:-2px}
+.sug .sn{font-size:16px;min-width:0;overflow-wrap:anywhere}
+.sug .sc{font-size:13.5px;color:#4b546b;flex:none;max-width:45%;text-align:right}
+.sugnote{margin:4px 14px 6px;font-size:13.5px;line-height:1.4;color:#4b546b}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#list li.swapped{margin-top:14px}
+#list .why{display:block;margin-top:6px}
+html.js #sheet#sheet #list .o,html.js #sheet#sheet #sh{color:#5d6781}
 html.js .plainhome{display:none}
 html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display:none!important}
 #list li.ghead{list-style:none;margin:16px 0 4px;padding:0 26px;font-size:12px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;font-weight:650;color:#5d6781}

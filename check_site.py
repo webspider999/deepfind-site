@@ -1045,6 +1045,31 @@ def rule_tests(smod, records: list) -> dict:
                         errs.append(f"search: {rid} is read as studying {w!r}, though its registry also lists {opp!r}")
         return errs
 
+    def t_also():
+        """every seventh word of the names, and the same word misspelled: the records given apart are none of the attempts, each
+        says why it is here and holds the word in its own text, and are for one spelling only, said to be not for what
+        was typed (Web, 23 Dec 2026)"""
+        errs = []
+        text = {r["id"]: json.dumps(r, ensure_ascii=False) for r in records}
+        rows = {r["id"]: r for r in smod.READER}
+        words = sorted({w for n in names for f in n["forms"] for w in f if w.isalpha() and len(w) > 4})[::7]
+        for w in words:
+            for q in (w, w[:2] + w[3] + w[2] + w[4:]):
+                d = smod.full_answer(q)
+                a = d["also"]
+                if not a:
+                    continue
+                if {x["id"] for x in a["attempts"]} & {x["id"] for x in d["attempts"]}:
+                    errs.append(f"search: {q!r} gives a listed attempt again")
+                if a["spelled"] and (d["listed"] or "not for what was typed" not in a["sentence"]
+                                     or len({s["spelling"] for s in d["did_you_mean"]}) != 1):
+                    errs.append(f"search: {q!r} gives another spelling's records without saying so")
+                for x in a["attempts"]:
+                    held = smod._norm(text[x["id"]] + " " + json.dumps(rows[x["id"]], ensure_ascii=False))
+                    if not x["matched"] or not all(t in held for t in smod._norm(a["question"]) if t not in smod.READER_STOP):
+                        errs.append(f"search: {q!r} gives {x['id']}, which does not hold {a['question']!r}")
+        return errs
+
     def t_spelling():
         """every tested name of one word of seven letters or more, misspelled by one letter changed or two neighbours
         swapped, lists nothing as typed and offers the name among at most five questions, each listing what it says;
@@ -1139,7 +1164,7 @@ def rule_tests(smod, records: list) -> dict:
 
     return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
             "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
-            "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs}
+            "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs, "also": t_also}
 
 
 def check_search(store: Path, out: Path, smod=None) -> list[str]:
