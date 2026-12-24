@@ -28,7 +28,7 @@ def test_it_answers_the_handshake_lists_three_read_only_tools_and_serves_the_car
     tools = call("tools/list")[1]["result"]["tools"]
     assert [t["name"] for t in tools] == ["deepfind_search", "deepfind_get_record", "deepfind_check_answer"]
     assert all(t["annotations"]["readOnlyHint"] for t in tools)
-    assert all(t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools[:2]) and tools[2]["title"] == "Hallucination checker"
+    assert all(t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools) and tools[2]["title"] == "Hallucination checker"
     card = call("resources/read", {"uri": MCP.UI_URI})[1]["result"]["contents"][0]
     assert card["mimeType"] == "text/html;profile=mcp-app" and "ui/initialize" in card["text"]
     assert MCP.rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) == (202, None)
@@ -129,7 +129,8 @@ def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_me
                   "Read from DeepFind by this model (may be wrong):", "Begin the answer with \"From DeepFind:\" and put nothing before it",
                   "Why a record was listed is only what its \"Matched:\" line says", "A registry does not stop a trial",
                   "never what DeepFind has or has not got on a question",
-                  "Do not suggest what to try instead", "\"Not from DeepFind:\" everything else you add",
+                  "Do not suggest what to try instead", "The one exception is DeepFind's plugin for Claude Code", "not sent to the hallucination checker",
+                  "\"Not from DeepFind:\" everything else you add",
                   "Put quotation marks only around words copied character for character from a tool result",
                   "Do not say what kinds of attempt DeepFind would or would not hold"):
         assert words in ins, words
@@ -189,6 +190,15 @@ def test_a_trial_record_says_it_names_no_arms_and_an_empty_search_is_not_an_empt
     d["record"]["source"] = {"name": "Null Registry"}
     assert "Arms" not in MCP.text_of_record(d)
     assert "say that the search listed nothing for those words, not that DeepFind has nothing" in MCP.HOLDS_ONLY
+
+
+def test_the_answer_never_carries_the_search_boxs_rules():
+    """23 Dec 2026 (Windows run): told "stopped trials only", the model went round the search. Listed or not, both sources"""
+    for q in ("L2 normalization", "test set overfitting", "sorafenib breast cancer", "ancrod"):
+        d = call("tools/call", {"name": "deepfind_search", "arguments": {"names": q}})[1]["result"]["structuredContent"]
+        assert d["rules"] == MCP.CONNECTOR_RULES
+        assert "is not listed by it" not in json.dumps(d) and "it lists no attempt" not in json.dumps(d)
+    assert "Null Registry" in MCP.CONNECTOR_RULES[0]
 
 
 def test_the_reader_finds_names_inside_questions_other_names_and_every_source():
@@ -276,5 +286,40 @@ def test_many_first_calls_at_once_all_get_the_finished_search_and_checker(monkey
 def test_a_word_that_names_no_attempt_alone_lists_nothing():
     # the plugin's first run, 21 Dec 2026: "feature normalization" listed DF000000028228 (psychotic features) and
     # DF000000041420 (HPI Software Feature), read from "feature" alone
-    for q in ("feature normalization", "features", "model", "data"):
+    for q in ("feature normalization", "features", "model", "data", "linear discriminant analysis projection", "deep learning system", "weights", "sample group", "Fisher discriminant metric learning nearest neighbour", "accuracy"):   # and the first run on the web, 22 Dec 2026
         assert not MCP.call_tool("deepfind_search", {"names": q})["structuredContent"]["listed"], q
+
+
+def test_the_privacy_page_says_what_the_checker_is_sent():
+    # plugin review, 21 Dec 2026: the connector gained deepfind_check_answer, which is sent a whole answer, while /privacy
+    # still said an app sends only "the names it searches"
+    import privacy
+    assert any(t["name"] == "deepfind_check_answer" for t in MCP.TOOLS)
+    assert "it also sends the text of the answer being checked" in " ".join(privacy.PARAS)
+
+
+def test_an_app_that_kept_the_old_tool_list_still_gets_the_card():
+    # 22 Dec 2026: an app may keep the first tool list it read, which names the card's old address
+    for uri in (MCP.UI_URI, MCP.UI_OLD):
+        c = call("resources/read", {"uri": uri})[1]["result"]["contents"][0]
+        assert c["uri"] == uri and "function checkView" in c["text"]
+    assert call("resources/read", {"uri": "ui://deepfind/other.html"})[1]["error"]["code"] == -32002
+
+
+def test_only_claude_code_is_told_the_plugins_current_version():
+    ask = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "deepfind_search", "arguments": {"names": "zzqx"}}}
+    r = MCP.rpc(ask, "claude-code/2.1.355 (cli)")[1]["result"]
+    assert r["structuredContent"]["plugin_current"] == MCP.PLUGIN and MCP.PLUGIN in r["content"][0]["text"]
+    assert "plugin_current" not in json.dumps(MCP.rpc(ask, "Claude-User")[1])
+
+
+def test_a_misspelling_is_pointed_out_and_lists_nothing():
+    """Web, 23 Dec 2026: "sorifeinb" listed nothing and the model was told nothing of sorafenib"""
+    for typed in ("sorifeinb", "sorefenab", "sorifenib", "sorifenab"):
+        res = MCP.call_tool("deepfind_search", {"names": typed})
+        sc, t = res["structuredContent"], res["content"][0]["text"]
+        assert not sc["listed"] and not sc["attempts"] and "DF0000" not in t
+        assert sc["close_names"] == [{"typed": typed, "close": ["sorafenib"]}]
+        assert "may be a misspelling of sorafenib" in t and "These are not results" in t
+    assert not MCP.call_tool("deepfind_search", {"names": "sorafenib"})["structuredContent"]["close_names"]
+    assert not MCP.call_tool("deepfind_search", {"names": "metformin has anyone tried"})["structuredContent"]["close_names"]

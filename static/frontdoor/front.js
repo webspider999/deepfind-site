@@ -223,12 +223,17 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     lastData = d;
     var na = (d.attempts || []).length;      // best match first is the search's own order
     lastHits = (d.attempts || []).map(function (a, i) { return withFacts({ n: i + 1, score: na - i, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], known: !!a.known_problem }); });
-    fillWithin(lastHits.length, 'attempts');
+    // Web, 23 Dec 2026: the records that name every word typed, or the one spelling close to it, after the attempts listed
+    // and each with why it is here (api/search.py also(): never part of the attempts)
+    var al = d.also || null;
+    if (al) al.attempts.forEach(function (a, i) { lastHits.push(withFacts({ n: na + i + 1, score: -1 - i, id: a.id, summary: a.summary, tested: a.tested || '', conditions: a.conditions || [], known: !!a.known_problem, why: a.matched, source: a.source })); });
+    fillWithin(lastHits.length, al ? 'records' : 'attempts');
     var cut = d.read_first_characters ? 'Only the first ' + d.read_first_characters + ' characters were read. ' : '';
     // beside the count, the attempts under other names holding every word typed (A122-1: a model read the count as all)
     var oth = d.under_other_names && d.under_other_names.sentence ? ' ' + d.under_other_names.sentence : '';
-    if (d.listed) { $('ah').textContent = d.headlines.join(' '); namesLink($('ap'), cut + (d.partial || '') + oth); }
-    else { $('ah').textContent = d.question.trim() ? 'No attempt is listed.' : ''; namesLink($('ap'), cut + (d.why_none || '') + oth); }
+    if (d.listed) { $('ah').textContent = d.headlines.join(' '); namesLink($('ap'), cut + (d.partial || '') + (al ? ' ' + al.title + ' They are below, after these.' : oth)); }
+    else if (al) { $('ah').textContent = al.title; namesLink($('ap'), cut + al.sentence); }
+    else { $('ah').textContent = d.title || ''; namesLink($('ap'), cut + (d.why_none || '') + oth); }
     answerBefore = null; fromId = false;
     pick = {}; other = {}; noFail = false; noOther = false; open = ''; drawList();
   }
@@ -292,19 +297,30 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     var list = $('list'), anyK = Object.keys(pick).length > 0, anyO = Object.keys(other).length > 0, narrowed = anyK || anyO || noFail || noOther; list.textContent = ''; list.scrollTop = 0;
     var hits = lastHits.filter(function (r) { var sd = sideOf(r); return sd === 'yes' ? !noFail && (!anyK || pick[r.failure_type]) : !noOther && (!anyO || other[sd]); });
     var words = within.toLowerCase().split(/\s+/).filter(Boolean);
-    if (words.length) hits = hits.filter(function (r) { var hay = [r.summary, r.tested, (r.conditions || []).join(' '), r.field, KIND[r.failure_type], TIER[r.confidence_tier], src(r), r.id].join(' ').toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
+    var hayOf = function (r) { return [r.summary, r.tested, (r.conditions || []).join(' '), r.field, KIND[r.failure_type], TIER[r.confidence_tier], src(r), r.id].join(' ').toLowerCase(); }, swaps = [];
+    if (words.length) {
+      var hays = lastHits.map(hayOf);
+      words = words.map(function (w) {
+        if (w.length < 4 || hays.some(function (h) { return h.indexOf(w) >= 0; })) return w;
+        var near = closest(w, wordsOf(hays)); if (near) swaps.push([w, near]); return near || w;
+      });
+      hits = hits.filter(function (r) { var hay = hayOf(r); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
+    }
     hits.sort(function (a, b) { var t = (RANK[b.confidence_tier] || 0) - (RANK[a.confidence_tier] || 0); return order === 'match' ? (b.score - a.score) || t || a.n - b.n : (order === 'low' ? -t : t) || (b.score - a.score) || a.n - b.n; });
     shown = hits.slice(); shownBtn = [];
+    if (swaps.length && hits.length) list.appendChild(el('li', 'gnote swapped', swaps.map(function (x) { return 'Nothing here is spelled \u201c' + x[0] + '\u201d. These hold \u201c' + x[1] + '\u201d, the closest spelling.'; }).join(' ')));
+    var also = listFrom === 'search' && lastData && lastData.listed && lastData.also, headed = false;
     hits.forEach(function (r) {
+      if (also && r.why && !headed && order === 'match') { headed = true; list.appendChild(el('li', 'ghead', also.title.replace(/\.$/, ''))); list.appendChild(el('li', 'gnote', also.sentence)); }
       var li = el('li'), b = el('button'); b.type = 'button'; shownBtn.push(b);
-      var l = el('span'); l.appendChild(el('span', 'c', r.summary)); l.appendChild(el('span', 'o', [src(r), r.id].filter(Boolean).join(' · '))); b.appendChild(l);
+      var l = el('span'); l.appendChild(el('span', 'c', r.summary)); l.appendChild(el('span', 'o', [src(r), r.id].filter(Boolean).join(' · '))); if (r.why) l.appendChild(el('span', 'o why', 'Why it is here: ' + r.why)); b.appendChild(l);
       var m = el('span', 'r'); if (r.failure_type) m.appendChild(el('span', 'k', KIND[r.failure_type])); if (r.confidence_tier) m.appendChild(el('span', '', TIER[r.confidence_tier])); if (r.field) m.appendChild(el('span', '', r.field));
       if (sideOf(r) !== 'yes') l.appendChild(el('span', 'flag', FLAG[r.review ? 'review' : sideOf(r)]));
       if (r.known && !r.review) l.appendChild(el('span', 'flag', 'Known problem: open the record for what a reader may get wrong'));
       b.appendChild(m); b.addEventListener('click', function () { openRecord(r, b); }); li.appendChild(b); list.appendChild(li);
     });
     if (!hits.length && lastHits.length) list.appendChild(el('li', 'none', words.length && narrowed ? 'Nothing matches "' + within.trim() + '" with what is chosen above.' : words.length ? 'None of these ' + lastHits.length + (listFrom === 'browse' ? ' records ' : ' attempts ') + (lastHits.length === 1 ? 'mentions' : 'mention') + ' "' + within.trim() + '".' : 'Nothing is chosen to show. Pick something in either list.'));
-    var dym = (listFrom === 'search' && lastData && lastData.did_you_mean) || [];
+    var dym = (listFrom === 'search' && lastData && !lastData.also && lastData.did_you_mean) || [];
     if (dym.length) {
       list.appendChild(el('li', 'ghead', 'Did you mean'));
       if (lastData.did_you_mean_note) list.appendChild(el('li', 'gnote', lastData.did_you_mean_note));
@@ -314,7 +330,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
         b.addEventListener('click', function () { $('q').value = s.question; fetchFor(s.question); }); li.appendChild(b); list.appendChild(li);
       });
     }
-    var prs = (listFrom === 'search' && lastData && lastData.pairs) || [];      // A122-6
+    var prs = (listFrom === 'search' && lastData && !lastData.also && lastData.pairs) || [];      // A122-6
     if (prs.length) {
       list.appendChild(el('li', 'ghead', 'Pairs of these names'));
       if (lastData.pairs_note) list.appendChild(el('li', 'gnote', lastData.pairs_note + (lastData.pairs_in_all ? ' ' + lastData.pairs_in_all : '')));
@@ -861,6 +877,119 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     } }); }).then(function () { place(null); set('float', false); frameView(true); say('Ask whether something has been tried.'); play('float', { loop: true, fade: true }); delete PIN['push:0']; delete PIN['push:1']; PIN['pull:0'] = PIN['pull:1'] = 1; ready('pull'); }, function () { place(null); set('float', false); frameView(true); say('Ask whether something has been tried.'); play('float', { loop: true }); });
   }
   $('shx').addEventListener('click', putAway);
+  // Web, 23 Dec 2026: the box answers while it is typed in, as the search within a list does. The names come from
+  // /names.json, read once when a box is first used, and are matched here: what is typed is not sent until it is asked
+  function osa(a, b, limit) {      // letters left out, added, changed, or two neighbours swapped (api/search.py _osa)
+    if (Math.abs(a.length - b.length) > limit) return limit + 1;
+    var p2 = null, p = [], c, i, j; for (j = 0; j <= b.length; j++) p.push(j);
+    for (i = 1; i <= a.length; i++) {
+      c = [i]; var low = i;
+      for (j = 1; j <= b.length; j++) {
+        var x = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) x = Math.min(x, p2[j - 2] + 1);
+        c.push(x); if (x < low) low = x;
+      }
+      if (low > limit) return limit + 1; p2 = p; p = c;
+    }
+    return p[b.length];
+  }
+  function plainWords(t) { return t.normalize('NFKD').replace(/[\u0300-\u036f'\u2019]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); }
+  // the words of some texts, each with how often it is there
+  function wordsOf(texts) { var m = Object.create(null); texts.forEach(function (t) { plainWords(t).forEach(function (w) { if (w.length > 3) m[w] = (m[w] || 0) + 1; }); }); return m; }
+  // the word nearest to the one typed, or whose start is, with the first letter the same; '' when none is near
+  function closest(w, vocab) {
+    var limit = w.length < 7 ? 1 : 2, best = '', bd = limit + 0.9, bn = 0;
+    if (w.length < 4 || REAL.some(function (x) { return x.indexOf(w) === 0; })) return '';
+    for (var v in vocab) {
+      if (v[0] !== w[0]) continue;
+      var d = osa(w, v, limit);
+      if (w.length > 4 && v.length > w.length) { var h = osa(w, v.slice(0, w.length), limit); if (h <= limit) d = Math.min(d, h + 0.5); }
+      if (d < bd || (d === bd && best && vocab[v] > bn)) { bd = d; best = v; bn = vocab[v]; }
+    }
+    return best;
+  }
+  $('within').addEventListener('focus', function () { loadNames(); });
+  var REAL = [];      // real words close in spelling to a name (names.json): hypotension is not hypertension misspelled
+  var NAMELIST = null, KW = { tested: 'tested', condition: 'studied' };
+  function loadNames() {
+    if (NAMELIST) return NAMELIST;
+    NAMELIST = fetch('/names.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      var by = Object.create(null), out = [], vocab = Object.create(null);
+      d.names.forEach(function (n) {
+        var ws = plainWords(n.name), k = ws.join(' '), o = by[k]; if (!k) return;
+        if (!o) { o = by[k] = { name: n.name, key: k, words: ws, kinds: [], ids: {} }; out.push(o); ws.forEach(function (w) { if (w.length > 3) vocab[w] = (vocab[w] || 0) + n.attempts.length; }); }
+        var kw = KW[n.kind] || n.kind; if (o.kinds.indexOf(kw) < 0) o.kinds.push(kw); n.attempts.forEach(function (i) { o.ids[i] = 1; });
+      });
+      out.forEach(function (o) { o.n = Object.keys(o.ids).length; });
+      REAL = d.other_words || [];
+      return { names: out, vocab: vocab };
+    }).catch(function () { NAMELIST = null; return null; });
+    return NAMELIST;
+  }
+  function suggest(L, typed) {
+    var ws = plainWords(typed), from = '';
+    if (!ws.length || ws.join('').length < 2) return { rows: [], from: '' };
+    function find(q) {
+      var k = q.join(' ');
+      return L.names.filter(function (o) { return q.every(function (w) { return o.words.some(function (x) { return x.indexOf(w) === 0; }); }); })
+        .sort(function (a, b) { return (b.key.indexOf(k) === 0) - (a.key.indexOf(k) === 0) || b.n - a.n || a.name.length - b.name.length || (a.name < b.name ? -1 : 1); });
+    }
+    var rows = find(ws);
+    if (!rows.length) {
+      var fixed = ws.map(function (w) { if (L.names.some(function (o) { return o.words.some(function (x) { return x.indexOf(w) === 0; }); })) return w; return closest(w, L.vocab) || w; });
+      if (fixed.join(' ') !== ws.join(' ')) { rows = find(fixed); if (rows.length) from = fixed.join(' '); }
+    }
+    return { rows: rows.slice(0, phone() ? 5 : 7), from: from };
+  }
+  function suggestOn(input, form, id, go) {
+    var box = el('div', 'sug'), note = el('p', 'sugnote'), ul = el('ul'), live = el('p', 'sr'), at = -1, rows = [], turn = 0;
+    box.id = id + 'box'; ul.id = id; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', 'Names in DeepFind'); live.setAttribute('role', 'status'); box.hidden = true;
+    box.appendChild(note); box.appendChild(ul); document.body.appendChild(box); document.body.appendChild(live);
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', id); input.setAttribute('aria-expanded', 'false');
+    function close() { turn++; at = -1; if (box.hidden) return; box.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); live.textContent = ''; }
+    function put() {
+      var r = form.getBoundingClientRect(), top = r.top - 12, below = innerHeight - r.bottom - 12, up = top > below;
+      box.style.left = r.left + 'px'; box.style.width = r.width + 'px'; box.style.maxHeight = Math.max(120, Math.min(up ? top : below, 440)) + 'px';
+      box.style.top = up ? 'auto' : r.bottom + 8 + 'px'; box.style.bottom = up ? innerHeight - r.top + 8 + 'px' : 'auto';
+    }
+    function mark(i) {
+      at = i; Array.prototype.forEach.call(ul.children, function (li, k) { li.setAttribute('aria-selected', k === i ? 'true' : 'false'); if (k === i) li.scrollIntoView({ block: 'nearest' }); });
+      if (i < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', id + i);
+    }
+    function pickRow(i) { var o = rows[i]; close(); input.value = o.name; go(o.name); }
+    function draw() {
+      var typed = input.value.trim(), t = ++turn;
+      if (typed.length < 2 || /^\s*(df|nct)\s*\d/i.test(typed)) { close(); return; }
+      loadNames().then(function (L) {
+        if (t !== turn || !L || document.activeElement !== input) return;
+        var s = suggest(L, typed); rows = s.rows; ul.textContent = '';
+        if (!rows.length) { close(); return; }
+        note.hidden = !s.from; note.textContent = s.from ? 'No name here is spelled \u201c' + typed + '\u201d. Close to it:' : '';
+        rows.forEach(function (o, i) {
+          var li = el('li'); li.id = id + i; li.setAttribute('role', 'option');
+          li.appendChild(el('span', 'sn', o.name)); li.appendChild(el('span', 'sc', o.kinds.join(', ') + ' \u00b7 ' + o.n + (o.n === 1 ? ' attempt' : ' attempts')));
+          li.addEventListener('mousedown', function (e) { e.preventDefault(); }); li.addEventListener('click', function () { pickRow(i); }); ul.appendChild(li);
+        });
+        put(); box.hidden = false; box.scrollTop = 0; input.setAttribute('aria-expanded', 'true'); mark(-1);
+        live.textContent = (note.textContent ? note.textContent + ' ' : '') + rows.length + (rows.length === 1 ? ' name' : ' names') + '. Use the arrow keys to choose.';
+      });
+    }
+    input.addEventListener('focus', function () { loadNames(); });
+    input.addEventListener('input', draw);
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', function (e) {
+      if (e.isComposing) return;
+      if (box.hidden) { if (e.key === 'ArrowDown' && input.value.trim()) { e.preventDefault(); draw(); } return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); mark(at + 1 >= rows.length ? -1 : at + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); mark(at < 0 ? rows.length - 1 : at - 1); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); pickRow(at); }
+    });
+    form.addEventListener('submit', close, true);
+    addEventListener('resize', function () { if (!box.hidden) put(); });
+  }
+  suggestOn($('q'), $('ask'), 'sugq', function (t) { fetchFor(t); });
+  suggestOn($('pq'), $('psearch'), 'sugp', function (t) { $('pq').value = ''; leave('back'); $('q').value = t; fetchFor(t); });
   $('ask').addEventListener('submit', function (e) {
     e.preventDefault(); var q = $('q').value.trim(); if (!q) return;
     fetchFor(q);

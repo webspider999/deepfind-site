@@ -27,7 +27,9 @@ from http.server import BaseHTTPRequestHandler
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.environ.get("DEEPFIND_SITE", "https://deepfind.com")       # where issued records are read from
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")               # MCP revisions this answers, newest first
-UI_URI = "ui://deepfind/card.html"
+UI_URI = "ui://deepfind/card-2.html"         # a new address for a new card: apps keep the card they read under an address
+UI_OLD = "ui://deepfind/card.html"            # tool lists read before 22 Dec 2026 name it; it is answered with the same card
+PLUGIN = "0.2.3"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
 UI_MIME = "text/html;profile=mcp-app"
 ID = re.compile(r"(?i)^\s*(df\d{12})\s*$")
 MAX_BODY = 64_000
@@ -70,6 +72,9 @@ ANSWERING = ("When you answer from records, give your answer in up to three part
              "Begin the answer with \"From DeepFind:\" and put nothing before it; leave out a part you have nothing "
              "for. Do not suggest what to try instead (another dose, population, design or combination) unless a "
              "record's own advice says it, given with its ID. "
+             # Web, 22 Dec 2026, 09:56: the researcher's own agent plans the next experiment, never as DeepFind's
+             "The one exception is DeepFind's plugin for Claude Code: there the person's own agent may propose its next "
+             "experiment in a part headed as not from DeepFind, which is not sent to the hallucination checker. "
              "Why a record was listed is only what its \"Matched:\" line says; do not give another reason. "
              "A registry does not stop a trial: it records that the trial was stopped and the reason given. "
              "Say what a search listed (\"the search for <the words> listed 2 records\"), never what DeepFind has or "
@@ -226,7 +231,8 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"answer": {"type": "string", "maxLength": 20000,
                      "description": "The answer you are about to give, in full"}},
                      "required": ["answer"], "additionalProperties": False},
-     "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True}},
+     "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
+     "_meta": UI_META},
 ]
 
 _known = None
@@ -254,6 +260,25 @@ def site_words(t):
     for a, b in SITE_WORDS:
         t = t.replace(a, b) if isinstance(t, str) else t
     return t
+
+
+# 23 Dec 2026 (Web's Windows run): the answer's data carried the website search box's rules, among them that it reads trial
+# records only and lists nothing on a word it does not know. Both are false here. The model believed them, said "the search
+# tool only reads trial records", and downloaded the whole library to look for what the search had already looked for.
+CONNECTOR_RULES = [
+    "This search looks in the records DeepFind has issued and not withdrawn, from both sources: stopped trials from ClinicalTrials.gov, and "
+    "software and machine-learning dead ends from the Null Registry.",
+    "It reads names, not prose: a trial by what it tested, what that was given or compared with, its conditions and "
+    "those its title names; a Null Registry record by its tags.",
+    "It lists a record only when that record holds every name it read: a long question can list nothing where one or two "
+    "names list a record.",
+    "A word one or two letters away from a name's word is pointed out as a possible misspelling; nothing is listed for it.",
+    "Words it does not know are named as not read, and the records listed are listed for the other names. If it knows none of "
+    "the words, it lists nothing.",
+    "When the question is exactly one trial name, or one treatment and one condition of the same trial, it lists the trials "
+    "that hold it.",
+    "Only the first 300 characters are read.",
+]
 
 
 def reader_data(r: dict, strict: dict) -> dict:
@@ -300,6 +325,11 @@ def text_of_search(d: dict) -> str:
         out.append(d["why_none"] or "No attempt is listed.")
         out.append("Say it as: the search listed no record for these words. It does not mean DeepFind holds nothing "
                    "on the question, or that nothing was tried.")
+    for c in d.get("close_names") or []:
+        # Web, 23 Dec 2026: "sorifeinb" listed nothing and said nothing of sorafenib. Names only: never results
+        out.append(f"Not read, but close in spelling to names DeepFind holds: \u201c{c['typed']}\u201d may be a misspelling of "
+                   + " or ".join(c["close"]) + ". These are not results. If the word was misspelled, search again with the "
+                   "right name; a real name that only looks alike is a different thing, so do not swap it.")
     out += [reading_for(a.get("source") or "ClinicalTrials.gov" for a in d["attempts"]), HOLDS_ONLY, ANSWERING, LICENCE]
     return "\n".join(out)
 
@@ -394,7 +424,9 @@ def call_tool(name: str, args: dict) -> dict:
             kp = known() if any(a["known_problem"] for a in d["attempts"]) else {}
             for a in d["attempts"]:
                 a["known_problems"] = kp.get(a["id"], []) if a["known_problem"] else []
+            d["rules"] = CONNECTOR_RULES       # never the search box's own rules
             d["partial"] = site_words(d.get("partial"))
+            d["close_names"] = search().close_names(d["not_read"] or [])
             for k in ("names_with_these_words", "did_you_mean", "pairs", "under_other_names"):
                 d[k] = [] if k != "under_other_names" else None    # names offered without their attempts read as results
             sc = {"kind": "search", **d, "what_deepfind_holds": WHAT,
@@ -425,7 +457,7 @@ def card_html() -> str:
         return f.read()
 
 
-def rpc(msg: dict):
+def rpc(msg: dict, agent: str = ""):
     """One JSON-RPC message -> (status, reply or None)"""
     if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(msg.get("method"), str):
         return 400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}}
@@ -453,7 +485,12 @@ def rpc(msg: dict):
         return ok({"tools": TOOLS})
     if method == "tools/call":
         try:
-            return ok(call_tool(params.get("name"), params.get("arguments") or {}))
+            res = call_tool(params.get("name"), params.get("arguments") or {})
+            if params.get("name") == "deepfind_search" and "claude-code" in agent.lower() and not res.get("isError"):
+                # Claude Code does not update a plugin by itself; the plugin's skill compares this with its own version
+                res["structuredContent"]["plugin_current"] = PLUGIN
+                res["content"][0]["text"] += f"\nplugin_current: {PLUGIN} (for DeepFind's own plugin only; not about the records)"
+            return ok(res)
         except KeyError:
             return err(-32602, f"Unknown tool: {params.get('name')}")
     if method == "resources/list":
@@ -462,9 +499,9 @@ def rpc(msg: dict):
     if method == "resources/templates/list":
         return ok({"resourceTemplates": []})
     if method == "resources/read":
-        if params.get("uri") != UI_URI:
+        if params.get("uri") not in (UI_URI, UI_OLD):
             return err(-32002, "Resource not found")
-        return ok({"contents": [{"uri": UI_URI, "mimeType": UI_MIME, "text": card_html(),
+        return ok({"contents": [{"uri": params["uri"], "mimeType": UI_MIME, "text": card_html(),
                                  "_meta": {"ui": {"prefersBorder": True}}}]})
     if method == "prompts/list":
         return ok({"prompts": []})
@@ -510,5 +547,5 @@ class handler(BaseHTTPRequestHandler):
             return self._out(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
         if isinstance(msg, list):
             return self._out(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Batches are not read"}})
-        status, reply = rpc(msg)
+        status, reply = rpc(msg, self.headers.get("User-Agent") or "")
         self._out(status, reply)
