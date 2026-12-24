@@ -218,7 +218,7 @@ def test_the_reader_finds_names_inside_questions_other_names_and_every_source():
     t = ask("metformin type 2 diabetes")["content"][0]["text"]
     assert "“metformin” as what the tested treatment was added to" in t      # never a metformin attempt
     none = ask("aspirin colorectal cancer prevention")["content"][0]["text"]
-    assert "Not read: “aspirin”" in none and "Too general to look for alone, so not used: “prevention”" in none and "listed for the other names only" in none
+    assert "Not read: “aspirin”" in none and "Too general to look for alone: “prevention”" in none and "listed for the other names only" in none
     empty = ask("zzqx nothing at all")["content"][0]["text"]
     assert "Say it as: the search listed no record for these words." in empty
 
@@ -369,6 +369,9 @@ def test_a_drug_type_or_target_finds_the_records_that_mention_it_never_as_attemp
     sc = ask("BACE inhibitor Alzheimer's disease")[0]
     # blind read, 24 Dec 2026: "BACE-1" is BACE1; a record's own tag for the drug's type comes first; each gives its answer
     assert {"DF000000055970", "DF000000056067", "DF000000056455"} <= {a["id"] for a in sc["mentions"]["attempts"]}
+    assert {"DF000000056552", "DF000000055873"} <= {a["id"] for a in sc["mentions"]["attempts"]}       # tagged beta-secretase inhibitor
+    assert "DF000000056067" in [a["id"] for a in ask("beta-secretase inhibitor")[0]["mentions"]["attempts"]]
+    assert "DF000000056552" not in [a["id"] for a in ask("gamma secretase inhibitor")[0]["mentions"]["attempts"]]
     m = ask("anti-tau antibody Alzheimer's disease")[0]["mentions"]["attempts"]
     assert m[0]["matched"] == "one of its tags is \u201canti-tau monoclonal antibody\u201d" and m[0]["id"] == "DF000000052284"
     t = ask("bapineuzumab")[1]

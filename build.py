@@ -1506,7 +1506,8 @@ def field_list(records: list, name: str) -> str:
             f"{len(rows):,} records of trials from ClinicalTrials.gov that name it among their conditions or in their title: {said}. "
             "It is what DeepFind has issued so far, not every attempt ever made: a drug missing here may have been tried.",
             "Each line: ID | what was tested [the record's other tags, for many the drug's type] | does it count against the claim it "
-            "tested | what happened. A record is one attempt, as tested, not a verdict on a drug. A line without a drug's type "
+            "tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a "
+            "finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. A line without a drug's type "
             "does not say it has none. Some trials enrolled people without the disease: each record says who. Open a record "
             "before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by "
             "its ID and link.", ""]

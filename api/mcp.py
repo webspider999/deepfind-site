@@ -304,12 +304,12 @@ def reader_data(r: dict, strict: dict) -> dict:
                      "records under); any record below is listed for the other "
                      "names only.")
     if r["general"]:
-        heads.append("Too general to look for alone, so not used: " + _q(r["general"]) + ".")
+        heads.append("Too general to look for alone: " + _q(r["general"]) + ".")
     why_none, attempts = None, r["attempts"]
     if r["listed"] and (r["ignored"] or r["general"]) and len(attempts) > UNREAD_LISTED:
         # 24 Dec 2026 (L-ar-2): "semaglutide Alzheimer's disease" listed every Alzheimer's record, for the other name only
-        why_none = (" ".join(heads) + f" {len(attempts)} records name {_q(r['read'])}, without the "
-                    "words not used; they are too many to be an answer to this question and are not listed.")
+        why_none = (" ".join(heads) + f" {len(attempts)} records name {_q(r['read'])}, and none was matched to the "
+                    "rest of the question; they are too many to be an answer to it and are not listed.")
         attempts = []
     elif r["listed"]:
         n = len(attempts)
@@ -397,7 +397,7 @@ def search_data(q: str) -> dict:
         more = [a for a in r["attempts"] if a["id"] not in have] if not r["ignored"] and not r["general"] else []
         if more:
             m = {"kind": "named", "attempts": more, "head": f"{len(more)} more record{'s' if len(more) != 1 else ''} "
-                 f"name{'' if len(more) != 1 else 's'} {_q(r['read'])} another way; each says how, and there may be more:"}
+                 f"name{'' if len(more) != 1 else 's'} {_q(r['read'])} in other words; there may be more:"}
     else:
         x = S.mentions_best(q, r)
         if x and r["ignored"] and not {a["id"] for a in r["attempts"]} <= {a["id"] for a in x["attempts"]}:
