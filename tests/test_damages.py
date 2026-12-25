@@ -345,8 +345,9 @@ OUT = [
         "<p>It also holds null results from psychology.</p></main>"), "differs from site-text.txt"),
     ("S02", "L-page-20", lambda d: edit(d / "public" / "api.html", "CC BY 4.0", "CC BY 2.0"), "differs from site-text.txt"),
     # the holdings are laid out in parts now (L-10dec-4): the line that every record counts against its claim is gone
-    ("S03", "L-page-29", lambda d: edit(d / "public" / "index.html", " Each was issued counting against the claim it tested.",
-        ""), "build.verdicts"),
+    ("S03", "L-page-29", lambda d: edit(d / "public" / "index.html",
+        r" Each was issued counting against the claim it tested\.| Of the \d[\d,]*, [^.<]*count against the claim[^.<]*\.", "",
+        regex=True), "build.verdicts"),
     # A-122 (Day 13): a listed record's notes dropped from the copy programs may read past robots.txt; the count of the
     # attempts under other names left out of the answer
     ("T01", "L-day13-2", lambda d: edit(d / "public" / "r" / KNOWN_ONE / "with-notes.json", r'(?s)"known_problems": \[.*?\n \],',
@@ -364,8 +365,9 @@ OUT = [
         '"how_to_read": "",', regex=True), "does not say what claim and confidence_tier mean"),
     ("T06", "A125-3", lambda d: edit(d / "public" / "r" / KNOWN_ONE / "versions.json", r'(?m)^   "this_version": "[^"]*",\n',
         '', regex=True), "versions.json is not its ledger lines"),
-    ("S04", "L-check-20", lambda d: edit(d / "public" / "bulk" / "index.html", r'class="hash">[0-9a-f]',
-        'class="hash">0', regex=True), "which is not the bulk file's SHA-256"),
+    ("S04", "L-check-20", lambda d: edit(d / "public" / "bulk" / "index.html", r'class="hash">([0-9a-f])',
+        # never the digit already there: a hash that began with 0 was left as it was, and the damage did not apply
+        lambda m: 'class="hash">' + ("1" if m.group(1) == "0" else "0"), regex=True), "which is not the bulk file's SHA-256"),
     ("S05", "L-check-20", lambda d: (d / "public" / "robots.txt").write_text(
         (d / "public" / "robots.txt").read_text() + "  Disallow: /r/\n"), "robots.txt"),
     ("S06", "L-check-20", lambda d: edit(page(LATE)(d), f"Credit: DeepFind record {LATE}",

@@ -52,15 +52,17 @@ const nameOf = w => typeof w === 'string' ? w : (w || {}).name;      // a one-na
 
 function searchView(d) {
   const words = `<div class="words">${chips('Read', (d.read || []).map(nameOf), true)}${chips('Not read', (d.not_read || []).map(nameOf), false)}</div>`;
-  if (!d.listed) return body('Search results', `<h1>No attempt listed for these words</h1>${words}<p class="m">This says nothing about whether the idea was tried, works or is safe.</p><details><summary>What DeepFind holds so far</summary><p class="m">${e(d.what_deepfind_holds)}</p>${a('https://deepfind.com/r', 'Browse the library')}</details>`);
+  // records given apart (24 Dec 2026): tagged with the kind of drug asked for, or naming the words another way; never counted as listed
+  const M = d.apart, apart = !M ? '' : `<h2>${M.kind === 'type' ? plural(M.attempts.length + (M.not_shown || 0), 'record is', 'records are') + ' tagged with this kind of drug' : plural(M.attempts.length + (M.not_shown || 0), 'more record', 'more records')}</h2><p class="m">${M.kind === 'type' ? 'A record that gives the kind in other words, or not at all, is not here, so this may not be all. ' : ''}${M.not_shown ? 'The first ' + M.attempts.length + ' are here.' : ''}</p><div>` + M.attempts.map(x => `<div class="a"><p class="s">${e(x.summary)}</p><div class="r"><span class="m">${x.matched ? 'Why it is here: ' + e(x.matched) : ''}${x.known_problem ? ' It has a known problem: open it and read that first.' : ''}</span>${a(x.url, 'Read ' + x.id)}</div></div>`).join('') + '</div>';
+  if (!d.listed) return body('Search results', `<h1>No attempt listed for these words</h1>${words}${apart}<p class="m">This says nothing about whether the idea was tried, works or is safe.</p><details><summary>What DeepFind holds so far</summary><p class="m">${e(d.what_deepfind_holds)}</p>${a('https://deepfind.com/r', 'Browse the library')}</details>`);
   const L = d.attempts, one = L.length === 1, by = (d.read || []).map(w => `“${nameOf(w)}”`).join(' and '),
     own = /^\d+ attempts? /.test((d.headlines || [])[0] || '') ? d.headlines.join(' ') : '';      // the search's own count, when it gives one
-  body('Search results', `<h1>${own ? e(own.replace(/\.$/, '')) : plural(L.length, 'attempt', 'attempts') + ' listed' + (by ? ' for ' + e(by) : '')}</h1>${words}<div>` + L.map(x => {
+  body('Search results', `<h1>${own ? e(own.replace(/\.$/, '')) : plural(L.length + (d.not_shown || 0), 'attempt', 'attempts') + ' listed' + (by ? ' for ' + e(by) : '')}</h1>${words}<div>` + L.map(x => {
     const why = reason(x), known = x.known_problems || [];
     return `<div class="a${one ? ' one' : ''}">${why && !one ? `<p class="q">Stopped: “${e(why)}”</p>` : `<p class="s">${e(x.summary)}</p>`}
       ${x.known_problem || known.length ? `<span class="kp">${known.length ? plural(known.length, 'known problem', 'known problems') : 'A known problem'} with this record: open it and read that first</span>` : ''}
       ${why && !one ? `<p class="m">Tested ${e(x.tested)}${x.conditions && x.conditions.length ? ' in ' + e(x.conditions.join(', ')) : ''}</p>` : `${x.source ? `<p class="m">${e(x.source)}</p>` : ''}`}
-      <div class="r"><span class="m">${typeof x.matched === 'string' ? 'Listed because it holds ' + e(x.matched) : e((x.matched || []).filter(t => !(d.headlines || []).includes(t)).join(' '))}</span>${a(x.url, 'Read ' + x.id)}</div></div>`; }).join('') + `</div>${d.partial ? `<p class="m">${e(d.partial)}</p>` : ''}`,
+      <div class="r"><span class="m">${typeof x.matched === 'string' ? 'Listed because it holds ' + e(x.matched) : e((x.matched || []).filter(t => !(d.headlines || []).includes(t)).join(' '))}</span>${a(x.url, 'Read ' + x.id)}</div></div>`; }).join('') + `</div>${d.not_shown ? `<p class="m">${d.not_shown} more are not shown here.</p>` : ''}${d.partial ? `<p class="m">${e(d.partial)}</p>` : ''}${apart}`,
     (d.not_read && d.not_read.length ? 'A word that was not read says nothing about whether it was tried. ' : '') + (d.card_note || ''));
 }
 

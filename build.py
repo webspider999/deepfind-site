@@ -43,6 +43,7 @@ import render  # noqa: E402
 import sitenav  # noqa: E402
 import publish  # noqa: E402
 import corrections  # noqa: E402
+import film  # noqa: E402
 import privacy  # noqa: E402
 import guide  # noqa: E402
 import aipage  # noqa: E402
@@ -309,7 +310,7 @@ def row(r: dict) -> str:
 # What the library holds, said from the records themselves and nothing else (audit of 3 Dec: the home page listed kinds of
 # record the store did not hold). The unit is what a source's records are; the kind is the record's failure_type.
 UNIT = {"ClinicalTrials.gov": ("clinical trial", "clinical trials")}
-KIND = {"stopped_early": "stopped early", "null_result": "that found no effect", "opposite_result": "that had the opposite effect or did harm",
+KIND = {"stopped_early": "stopped early", "null_result": "that did not find the effect they tested for", "opposite_result": "that had the opposite effect or did harm",
         "failed_replication": "that did not replicate", "failed_reproduction": "that did not reproduce",
         "method_dead_end": "that hit a dead end", "abandoned": "dropped before a real test"}
 
@@ -342,7 +343,10 @@ def holdings(records: list) -> str:
 LEDGER = {"runs": set(), "about": {}, "known": 0, "unclear": 0, "corrected": collections.Counter(),
           "corrected_records": 0, "again": collections.Counter()}   # the runs the issued records came from: set from the store's ledger by build() and check_site.py
 STOP_READER = {"model": "a model", "rules": "DeepFind's rules", "curated": "a person at DeepFind", "source": "the registry itself"}
-STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects"}
+STOP_NAME = {"Negative": "lack of efficacy or futility", "Safety and Side Effects": "safety or side effects",
+             "No Context": "a reason that does not say enough to judge", "Interim Analysis": "the result of an interim look",
+             "Another Study": "evidence from another trial",
+             "Business or Administrative": "a business or administrative reason"}
 
 
 def holdings_blocks(records: list) -> list:
@@ -352,14 +356,18 @@ def holdings_blocks(records: list) -> list:
     held, n = holdings(records), len(records)
     c = collections.Counter(r["counts_against_claim"] for r in records)
     out = [("p", f"So far it holds {held}." + (" Each was issued counting against the claim it tested."
-                                                if set(c) == {"yes"} else ""))]
+                                                if set(c) == {"yes"} else " " + answers(records)))]
     runs = LEDGER["runs"]
     issues = LEDGER.get("issues") or []
 
     def chosen_steps(about: dict) -> list:
         src = about.get("source") or records[0]["source"]["name"]
         unit = "trials" if src == "ClinicalTrials.gov" else "entries"
-        mapper = about["mapper"].rsplit(" ", 1)[-1]
+        mapper, writer = about["mapper"].rsplit(" ", 1)[-1], written_run(about)
+        if writer:
+            steps = [(about["trials_read"], f"{unit.capitalize()} whose whole entry on {src} an AI model ({writer}) read, posted results included")]
+            return steps + [(s["records"], re.sub(r"^then ", "", s["step"])[0].upper() + re.sub(r"^then ", "", s["step"])[1:])
+                            for s in about["selection"] if s["step"] != "issued"]
         steps = [(about["trials_read"], f"{unit.capitalize()} read by one run of DeepFind's {src} mapper ({mapper})"),
                  (about["records"], "Records it made from them")]
         for s in about["selection"]:
@@ -373,7 +381,7 @@ def holdings_blocks(records: list) -> list:
     if about and about.get("selection") and set(c) == {"yes"}:
         out += [("h", f"How the {n:,} were chosen"), ("steps", chosen_steps(about)),
                 ("p", f"Those {n:,} were issued, each with a permanent ID.")]
-    elif len(issues) > 1 and set(c) == {"yes"} and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues):
+    elif len(issues) > 1 and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues):
         # one part per issue, in order (Day 19, L-day19-1)
         for k, run in enumerate(issues):
             m = LEDGER["issued_in"][run]
@@ -433,6 +441,26 @@ def blocks_html(blocks: list, h: str = "h2") -> str:
             out.append('<ol class="steps">' + "".join(f"<li><b>{k:,}</b><span>{esc(s)}</span></li>" for k, s in x)
                        + "</ol>")
     return "".join(out)
+
+
+def written_run(about: dict) -> str | None:
+    """the model that wrote a run's records one by one (24 Dec 2026, the fifth issue), or None for a mapper's run"""
+    m = re.match(r"written by (\S+) for DeepFind", about.get("mapper") or "")
+    return render.model_name(m.group(1)) if m else None
+
+
+def answers(records: list) -> str:
+    """how the issued records answer "does it count against the claim?", counted from them (24 Dec 2026: the first that
+    say unclear)"""
+    c = collections.Counter(r["counts_against_claim"] for r in records)
+    said = [f"{c['yes']:,} count against the claim they tested"]
+    if c["unclear"]:
+        said.append(f"{c['unclear']:,} say unclear: the attempt does not settle it, so " +
+                    ("none of them is" if c["unclear"] > 1 else "it is not") + " evidence that what was tried does not work")
+    if c["no"]:
+        said.append(f"{c['no']:,} do not count against it")
+    return f"Of the {len(records):,}, " + ("; ".join(said[:-1]) + "; and " if len(said) > 2 else said[0] + ", and "
+                                          if len(said) == 2 else "") + said[-1] + "."
 
 
 RUN_UNIT = {"ClinicalTrials.gov": "trials"}  # what a run of each source reads; any other source reads "entries"
@@ -514,15 +542,14 @@ def verdicts(records: list) -> str:
         # "was issued": reviews since have found that for some the answer is or may be unclear (A114-2), said below
         out = "Every record so far was issued counting against its claim; none that does not, or cannot say, has been issued yet."
     else:
-        out = (f"{c['yes']:,} count against their claim, {c['no']:,} do not and {c['unclear']:,} cannot say "
-               "(the field `counts_against_claim`).")
+        out = answers(records) + " The field is `counts_against_claim`."
     # how they were chosen (third blind read, 5 Dec 2026: the split read as a rate for stopped trials)
     runs = LEDGER["runs"]
     mappers = {m.group(1) for r in records
                for m in [re.search(r"DeepFind .+? mapper ([0-9][0-9.]*[0-9])", r["source"].get("changes") or "")] if m}
     sources = {r["source"]["name"] for r in records}
     issues = LEDGER.get("issues") or []
-    multi = (len(issues) > 1 and set(c) == {"yes"}
+    multi = (len(issues) > 1
              and all((LEDGER["about"].get(r) or {}).get("selection") for r in issues))
     if multi:
         about = LEDGER["about"][issues[0]]
@@ -530,6 +557,14 @@ def verdicts(records: list) -> str:
         parts = []
         for k, run in enumerate(issues):
             a = LEDGER["about"][run]
+            writer = written_run(a)
+            if writer:
+                parts.append(f"the {ORDINAL[k]} issued {LEDGER['issued_in'][run]:,} on {day(LEDGER['issued_on'][run])}, "
+                             f"written one by one by an AI model ({writer}) from {a['trials_read']:,} "
+                             f"{RUN_UNIT.get(a['source'], 'entries')} on {a['source']}, read whole; how they were chosen, with "
+                             "the number left after each step: "
+                             + "; ".join(f"{x['step']}, {x['records']:,}" for x in a["selection"]))
+                continue
             shown = a["selection"][1:]
             steps = "; ".join(f"{re.sub(r'^then ', '', x['step']) if i == 0 else x['step']}, {x['records']:,}"
                               for i, x in enumerate(shown))
@@ -539,8 +574,10 @@ def verdicts(records: list) -> str:
                          f"from a run of {which}, which read {a['trials_read']:,} {RUN_UNIT.get(a['source'], 'entries')} and "
                          f"made {a['records']:,} records, {a['counts_against_claim']['yes']:,} of them counting against "
                          f"their claim; how these were chosen from those, with the number left after each step: {steps}")
-        out += (f" They come from {len(issues)} issues, each from one run of DeepFind's "
-                + (f"{next(iter(sources))} mapper: " if len(sources) == 1 else "mappers: ")
+        out += (f" They come from {len(issues)} issues, each from one run of "
+                + ("DeepFind's " if not any(written_run(LEDGER["about"][r]) for r in issues) else "one of DeepFind's ")
+                + (f"{next(iter(sources))} mapper" if len(sources) == 1 else "mappers")
+                + (" or written by an AI model: " if any(written_run(LEDGER["about"][r]) for r in issues) else ": ")
                 + ". Then ".join(parts))
         out += since_issued(sources, unit, "each issue", len(records))
         chosen = True
@@ -574,16 +611,22 @@ def verdicts(records: list) -> str:
         chosen = False
     stops = collections.Counter(tuple(r["stop_reasons"]) for r in records if r.get("stop_reasons"))
     stopped = [r for r in records if r.get("stop_reasons")]
-    if stops and sum(stops.values()) == len(stopped) == len([r for r in records if r["source"]["name"] == "ClinicalTrials.gov"]):
+    if stops and sum(stops.values()) == len([r for r in records if r["failure_type"] == "stopped_early"]):
         readers = {r["stop_reasons_by"].split(":")[0] for r in stopped}
         who = STOP_READER[next(iter(readers))] if len(readers) == 1 else "whoever each record's `stop_reasons_by` names"
         parts = [f"{n:,} {'were ' if i == 0 else ''}stopped for {' and '.join(STOP_NAME.get(s, s) for s in k)}"
                  for i, (k, n) in enumerate(sorted(stops.items(), key=lambda x: (-x[1], x[0])))]
         lead = ". Of the issued ones, " if chosen and about and about.get("selection") else ": " if chosen else " "
         if len(stopped) < len(records):             # step 3: the trials among records of several sources
-            lead = f". Of the {len(stopped):,} issued from ClinicalTrials.gov, "
+            ran = any(r["source"]["name"] == "ClinicalTrials.gov" and not r.get("stop_reasons") for r in records)
+            # 24 Dec 2026: beside trials that ran to a result, the stopped ones are named as stopped
+            lead = (f". Of the {len(stopped):,} "
+                    + ("trials from ClinicalTrials.gov that were stopped early, " if ran else "issued from ClinicalTrials.gov, "))
         out += lead + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + \
-            f", as {who} read each registry's stop reason. These counts are not a rate for stopped trials in general."
+            (f", as {who} read each registry's stop reason" if all("whyStopped" in r["source"].get("original_labels", {})
+                                                                  for r in stopped) else
+             f", as {who} read each trial's stop reason, from its registry entry or its published paper") + \
+            ". These counts are not a rate for stopped trials in general."
     elif chosen:
         out += "."
     return out
@@ -695,14 +738,14 @@ def build(store: Path, out: Path) -> dict:
     gparts = guide.parts(guide_sources(records, held))
     (out / "guide.html").write_text(shell("How DeepFind works | DeepFind, the library of failed attempts",
                                           "What DeepFind holds, how its search reads a question, and how to read, cite and reuse a record.",
-                                          guide.page_body(gparts), "/guide", canonical=render.SITE + "/guide", css=guide.CSS),
+                                          guide.page_body(gparts) + film.box(), "/guide", canonical=render.SITE + "/guide", css=guide.CSS),
                                     encoding="utf-8")
 
     # /: the front door (Kelp, the ocean, the sheet) drawn over the plain home page, whose words stay in its HTML (D4)
     (out / "index.html").write_text(frontdoor.page(plain_home, guide.sheet(gparts),
                                                    guide.kelp_items(gparts, [k for k, _ in SEARCH.rules()]),
                                                    [q for q in SEARCH_EXAMPLES if SEARCH.answer_data(q)["listed"]],
-                                                   [i for i, _, _ in gparts], front_facts(records)), encoding="utf-8")
+                                                   guide.sheet_ids(gparts), front_facts(records)), encoding="utf-8")
     if os.environ.get("DEEPFIND_LIGHT") != "1":               # Kelp's frames and their timings (the prototype's files),
         for d in ("s", "clips"):                              # 15 MB: the tests build hundreds of sites without them
             shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
@@ -727,6 +770,11 @@ def build(store: Path, out: Path) -> dict:
                                                    download_page(records, held, len(lines), digest), "/bulk",
                                                    canonical=render.SITE + "/bulk", css=BULK_CSS), encoding="utf-8")
 
+    # /fields/<name>.txt: every record of one field, a line each (24 Dec 2026)
+    (out / "fields").mkdir()
+    for f, name in FIELDS.items():
+        (out / "fields" / f"{f}.txt").write_text(field_list(records, name), encoding="utf-8")
+
     # /corrections and /withdrawn: how a record is corrected, and the withdrawn records (the design's, 10 Dec 2026)
     corrected = sorted(i for i, h in render.HISTORY.items() if len(h) > 1)
     gone = [(r["id"], r["summary"]) for r in records if r.get("status", "active") == "withdrawn"]
@@ -739,6 +787,16 @@ def build(store: Path, out: Path) -> dict:
     # /privacy (release gate E2, 20 Dec 2026; privacy.py)
     (out / "privacy.html").write_text(shell(privacy.TITLE, privacy.DESC, privacy.body(), "/privacy",
                                             canonical=render.SITE + "/privacy", css=privacy.CSS), encoding="utf-8")
+    # /film: the short film, with what happens in it in words (Web, 25 Dec 2026; film.py)
+    (out / "film.html").write_text(shell(f"{film.NAME} | DeepFind, the library of failed attempts", film.DESC, film.body(), "/film",
+                                         canonical=render.SITE + "/film", css=film.PAGE_CSS)
+                                   .replace("</head>", film.og(render.SITE + "/film") + "\n</head>", 1), encoding="utf-8")
+    if os.environ.get("DEEPFIND_LIGHT") != "1":
+        shutil.copytree(HERE / "static" / "media", out / "media")
+    else:                                                     # 31 MB: the tests build hundreds of sites with empty files
+        (out / "media").mkdir()                               # in its place, so the addresses its pages give are served
+        for rel in film.FILES:
+            (out / rel).touch()
     # /where-to-publish: journals and other places that publish failed attempts, by field (request 47; publish.py)
     (out / "where-to-publish.html").write_text(shell(publish.TITLE, publish.DESC, publish.body(), "/where-to-publish",
                                                      canonical=render.SITE + "/where-to-publish", css=publish.CSS),
@@ -822,7 +880,9 @@ def judge_line(records: list) -> str:
     trials = [r for r in records if r["failure_type"] == "stopped_early"]
     # step 3 (20 Dec 2026): with records of another source the trial part is said of the trials, and the rest in a line
     rest = [r for r in records if r["failure_type"] != "stopped_early"]
-    mixed = bool(trials) and len(stopped) == len(trials) and {r["source"]["name"] for r in rest} == {"Null Registry"}
+    mixed = bool(trials) and len(stopped) == len(trials) and all(
+        r["source"]["name"] == "Null Registry" or r["source"]["name"] == "ClinicalTrials.gov" and r.get("extraction")
+        for r in rest)
     if records and ((len(stopped) == len(records) and {r["failure_type"] for r in records} == {"stopped_early"}) or mixed):
         kinds = {r["stop_reasons_by"].split(":")[0] for r in stopped}
         who = (JUDGE_NAME[next(iter(kinds))] if len(kinds) == 1 else
@@ -830,9 +890,35 @@ def judge_line(records: list) -> str:
         lead = ("In every record so far, each a trial stopped early, the answer" if not mixed else
                 f"In every trial stopped early so far (the {len(trials):,} from ClinicalTrials.gov), the answer")
         so_far = "in every record so far" if not mixed else "in every such record so far"
-        tail = ("" if not mixed else
+        # 24 Dec 2026: trials that ran to a result have no stop reason; the model that wrote the record judged the answer
+        ran = [r for r in rest if r["source"]["name"] == "ClinicalTrials.gov"]
+        judges = " and ".join(sorted({render.model_name(r["extraction"]["model"]) for r in ran}))
+        tail = ("" if not ran else
+                f" The other {len(ran):,} trials ran to a result and have no `stop_reasons`: the AI model that wrote the "
+                f"record ({judges}, named in `extraction`) judged the answer from that result, `yes` when the trial did not "
+                "bear out its claim and `unclear` when the trial does not settle it (a pilot, or too small, say), and each "
+                "passed the same check and blind read.")
+        tail += ("" if not any(r["source"]["name"] == "Null Registry" for r in rest) else
                 " A Null Registry record counts against its claim because its signed entry records the approach as "
                 "failed; it has no `stop_reasons`.")
+        wrote = [r for r in stopped if r.get("extraction")]
+        by_rule = len([r for r in stopped if r["counts_against_claim"] == "yes"]) - \
+            len([r for r in wrote if r["counts_against_claim"] == "yes"])
+        if wrote:                                       # 24 Dec 2026: the fifth issue, written by a model
+            models = " and ".join(sorted({render.model_name(r["extraction"]["model"]) for r in wrote}))
+            # 24 Dec 2026: NCT01739348 (EPOCH) is Terminated with no reason in its entry; its paper gives the reason
+            none = len([r for r in wrote if "whyStopped" not in r["source"].get("original_labels", {})])
+            silent = ("" if not none else f", but for {none:,} whose registry entry leaves that place empty: "
+                      + ("its" if none == 1 else "their") + " `outcome` says where the reason comes from")
+            return (f"{lead} is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop "
+                    f"reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: {so_far}, {who}. "
+                    f"In {len(wrote):,} of them that is the AI model that wrote the record ({models}, named in `extraction`); "
+                    f"in the others it is a classifier, and for a `yes` ({by_rule:,}) DeepFind's fixed rules on the "
+                    "registry's own words also had to agree with it. Before its ID was issued each such record passed "
+                    "another model's check against the registry and a blind read. The trial registry's own words are kept in "
+                    f"`source.original_labels.whyStopped`{silent}. The names in `stop_reasons` are the Open Targets classifier's "
+                    "categories: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more; `No "
+                    "Context`, `Interim Analysis` and `Another Study` leave the answer unclear." + tail)
         return (f"{lead} is worked out from the record's "
                 "`stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field "
                 f"just before `counts_against_claim`: {so_far}, {who}. For {"a" if not mixed else "such a"} `yes`, DeepFind's fixed rules "
@@ -998,7 +1084,7 @@ BULK_CSS = """
 """
 
 
-SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy")   # the site's own pages, first in the sitemap (check_site.py)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy", "/film")   # the site's own pages, first in the sitemap (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
@@ -1185,11 +1271,13 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 - [Download everything]({site}/bulk): the page for the file: how to check your copy, read it and credit it
 - [Every record, one per line]({site}/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
+- [Every record naming Alzheimer's disease]({site}/fields/alzheimers-disease.txt): {FIELD_WHAT}
 - [The sitemap]({site}/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 
 ## For people and for AI assistants
 
 - [How DeepFind works]({site}/guide): the guide, for people: what DeepFind holds, how its search reads a question, and how to read, cite and reuse a record
+- [Sabbatical, a short film]({site}/film): {film.DESC} The research in it is invented
 - [Add DeepFind to your AI]({site}/ai): what an AI assistant or agent can read on DeepFind, and how to use what it finds
 
 ## The format and the record store
@@ -1247,6 +1335,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             "credit it.</dd></div>"
             '<div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, '
             f"<code>application/jsonl</code>), the same data as each record's own address: {n:,} records, {size / 1e6:.1f} MB.</dd></div>"
+            f'<div><dt><a href="/fields/alzheimers-disease.txt"><code>/fields/alzheimers-disease.txt</code></a></dt><dd>{esc(FIELD_WHAT)}</dd></div>'
             f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
             '<div><dt><code>/sitemap.xml</code></dt><dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site\'s pages and each record\'s current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div>'
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
@@ -1284,7 +1373,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
                                        aipage.body(ex, n, size / 1e6, llms_cc,
                                                    guide.sentence_with(verdicts(records), "known-problems.json").replace("`", ""),
                                                    COVERAGE, dict(SEARCH.rules())["ids"],
-                                                   {"with_notes": WITH_NOTES, "claim": CLAIM_LINE.replace("`", ""),
+                                                   {"with_notes": WITH_NOTES, "field": FIELD_WHAT, "claim": CLAIM_LINE.replace("`", ""),
                                                     "tiers": tier_line(records).replace("`", ""),
                                                     "version": VERSION_LINE.replace("`", "")}),
                                        "/ai", canonical=site + "/ai", css=aipage.CSS), encoding="utf-8")
@@ -1301,8 +1390,66 @@ ENROL_NOTE = re.compile(r"\s*\(planned enrolment [^)]*\)")
 LISTED = "Conditions listed in the registry: "
 
 
+WRITTEN_VERB = (r"(?:improves?|slows?|delays?|reduces?|lowers?|raises?|lessens?|eases?|treats?|prevents?|keeps?|shortens?|lengthens?|"
+                r"increases?|decreases?|preserves?|protects?|lowering|works?|leads?|gives?|is|are|does|relieves?|helps?|changes?|"
+                r"maintains?|clears?|removes?|stabilis\w+|enhances?|cuts?)")
+WRITTEN_ADDED = re.compile(r"^Adding .+? to (.+?) " + WRITTEN_VERB + r" |\b(?:added to|on top of) (.+?),? " + WRITTEN_VERB + r"\b")
+
+
+WRITTEN_CONDITION = re.compile(r"(?i)alzheimer|dementia|cogniti|memory|agitat|psychosis|psychotic|depress|apath|sleep|delirium|"
+                               r"disease|disorder|syndrome|impairment|schizo|carcinoma|cancer")
+
+
+def written_parts(r: dict) -> dict:
+    """the same of a record an AI model wrote (24 Dec 2026), whose claim is a plain sentence: what was tested is what the
+    record lists as its drug or device; its conditions are its tags up to the first that names what was tested, the
+    registry's own list; and what a treatment was added to is the claim's own words"""
+    tested = [e["name"] for e in r.get("entities") or [] if e.get("type") in ("drug", "other", "method") and e.get("name")]
+    named = " ".join(tested).casefold()
+    conditions = []
+    for t in r.get("tags") or []:
+        if t.casefold() in named:
+            break
+        conditions.append(t)
+    # a drug's code or the kind of approach before the tested name is no condition ("AZD0530", NCT02167256; "carer education")
+    conditions = [t for t in conditions if len(conditions) < 2 or WRITTEN_CONDITION.search(t) and not t.endswith("clinic")] or conditions
+    if not conditions or len(conditions) == len(r["tags"]):      # its tags name what was tested in other words (NCT01481558)
+        conditions = [e["name"] for e in r.get("entities") or [] if e.get("type") == "condition" and e.get("name")]
+        if tested and conditions:
+            return _written(r, tested, conditions)
+    if not tested or not conditions or len(conditions) == len(r["tags"]):
+        raise SystemExit(f"{r['id']}: a written record whose tags do not give its conditions, then what was tested")
+    return _written(r, tested, conditions)
+
+
+def _names_in(name: str, text: str) -> bool:
+    words = [w for w in re.findall(r"[a-z0-9-]{4,}", name.casefold()) if w not in ("training", "programme", "acid", "acids", "stimulation", "group", "sessions", "care")] \
+        or re.findall(r"[a-z0-9-]+", name.casefold())
+    return any(w in text for w in words)
+
+
+def _written(r: dict, tested: list, conditions: list) -> dict:
+    """what was tested, never the drug it was added to or a drug it was only compared with, though the record lists both
+    (24 Dec 2026: "DHP1401 and donepezil added to donepezil", NCT03055741; the check drug donepezil in NCT00428090)"""
+    claim = re.sub(r"\s*\([^()]*\)", "", r["claim"])
+    m = WRITTEN_ADDED.search(claim)
+    base = (m.group(1) or m.group(2)) if m else None
+    whole = re.split(r"\b(?:more|better|faster|longer|further|less) than\b|\bcompared with\b|\bthan\b", r["claim"])[0].casefold()
+    if base:
+        whole = whole.replace(base.casefold(), " ")
+    own = [n for n in tested if _names_in(n, whole)]
+    tested = own or [n for n in tested if not base or not _names_in(n, base.casefold())] or tested
+    along = [("added to", re.sub(r"^(?:an?|the) ", "", base))] if base else []
+    either = len(tested) > 1 and (" or " in whole or " each " in whole) and not re.search(r"together|combin|given with", whole)
+    phrase = (" or " if either else " and ").join(tested) + (f" added to {base}" if base else "")
+    return {"phrase": phrase, "tested": tested, "along": along, "conditions": conditions,
+            "read": SEARCH.conditions_read(conditions)}
+
+
 def search_parts(r: dict) -> dict:
     """what the search reads of one record: tested names, (connector, name) pairs, conditions, and the claim's phrase"""
+    if r.get("extraction") and r["origin"] == "import":
+        return written_parts(r)
     m = CLAIM_PARTS.match(r["claim"])
     if not m:
         raise SystemExit(f"{r['id']}: a claim in a form the search does not know: {r['claim'][:90]!r}")
@@ -1340,6 +1487,48 @@ def front_facts(records: list) -> dict:
             "withdrawn": sum(1 for r in records if r.get("status", "active") == "withdrawn"), "recs": recs}
 
 
+FIELD_WHAT = ("Every record naming Alzheimer's disease, one line each, as plain text: its ID, what was tested, whether it "
+              "counts against its claim and its first line. One read for an AI starting work in that field.")
+FIELDS = {"alzheimers-disease": "Alzheimer's disease"}      # api/mcp.py's FIELDS names the same (tests/test_mcp.py)
+
+
+def field_records(records: list) -> list:
+    """the active trial records that name Alzheimer in a condition or in the trial's title: what the search gives for it"""
+    out = []
+    for r in records:
+        if r.get("status", "active") != "active" or r["source"]["name"] != "ClinicalTrials.gov":
+            continue
+        p = search_parts(r)
+        title = r["source"]["original_labels"]["briefTitle"] if r.get("extraction") else CLAIM_PARTS.match(r["claim"]).group(1)
+        if any(SEARCH.ALZ in SEARCH._norm(x) for x in [title, *p["conditions"]]):
+            out.append((p["phrase"], r))
+    return sorted(out, key=lambda x: (x[0].casefold(), x[1]["id"]))
+
+
+def field_list(records: list, name: str) -> str:
+    """/fields/<name>.txt: one read at the start of a research loop in place of many searches (24 Dec 2026, L-ar-2: an agent
+    asks by drug type, which no registry files a trial under; it knows the drugs of a type when it sees their names)"""
+    rows, sides = field_records(records), front_facts(records)["recs"]
+    side = {i: sides[i][4] for _, r in rows for i in [r["id"]]}
+    n = collections.Counter(side.values())
+    parts = [f"{n[k]:,} {w}" for k, w in (("yes", "count against the claim they tested"), ("no", "do not count against it"),
+                                          ("unclear", "are unclear")) if n[k]]
+    said = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    head = [f"# DeepFind: every record naming {name}",
+            f"{len(rows):,} records of trials from ClinicalTrials.gov that name it among their conditions or in their title: {said}. "
+            "It is what DeepFind has issued so far, not every attempt ever made: a drug missing here may have been tried.",
+            "Each line: ID | what was tested [the kind of drug, where the record says it] | does it count against the claim it "
+            "tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a "
+            "finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. Some trials enrolled people without the disease: each record says who. Open a record "
+            "before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by "
+            "its ID and link.", ""]
+    for phrase, r in rows:
+        known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""
+        kinds = type_tags(r)
+        head.append(f"{r['id']} | {phrase}{' [' + ', '.join(kinds) + ']' if kinds else ''} | {side[r['id']]}{known} | {r['summary']}")
+    return "\n".join(head) + "\n"
+
+
 def search_index(records: list) -> tuple[list, dict]:
     """NAMES and ATTEMPTS for api/search.py: every name the search reads, merged where only capitals or signs the search
     ignores differ, shown as most records write it; and every attempt's row as the library shows it, with what it tested
@@ -1372,6 +1561,16 @@ def search_index(records: list) -> tuple[list, dict]:
     return names, attempts
 
 
+def type_tags(r: dict) -> list:
+    """a written record's own tags that say what kind of drug it tested ("anti-tau monoclonal antibody"); they passed the
+    gate with the record. A registry's keywords are not read as a kind"""
+    if not r.get("extraction") or r["source"]["name"] != "ClinicalTrials.gov":
+        return []
+    p = search_parts(r)
+    have = {x.casefold() for x in [*p["conditions"], *p["tested"], *(a for _, a in p["along"])]}
+    return [t for t in r.get("tags") or [] if t.casefold() not in have and SEARCH.is_type(t)]
+
+
 def reader_index(records: list, other: dict) -> list:
     """READER for api/search.py (release gate of 21 Dec 2026, B1 to B4): every issued record, of every source, with
     the names the connector's reader matches a question against, each by what it is:
@@ -1381,7 +1580,7 @@ def reader_index(records: list, other: dict) -> list:
       tags    a record of another source (the Null Registry): its tags, the record's own words for its approach
     L-search-41: an attempt counts only by what it tested or studied, never by its prose; a title is read for a
     condition, never for a treatment."""
-    rows = []
+    rows, sides = [], front_facts(records)["recs"]
     for r in records:
         if r.get("status", "active") != "active":
             continue
@@ -1401,15 +1600,17 @@ def reader_index(records: list, other: dict) -> list:
                 return "registry"
             treat += [[alias, kind_of(iv["intervention"])] for iv in o.get("interventions", []) for alias in iv["other_names"]]
             treat += [[m["term"], kind_of(m["term"])] for m in o.get("intervention_mesh", [])]
-            title = CLAIM_PARTS.match(r["claim"]).group(1)
+            title = (r["source"]["original_labels"]["briefTitle"] if r.get("extraction") else
+                     CLAIM_PARTS.match(r["claim"]).group(1))
             rows.append({"id": r["id"], "source": src, "treat": [list(x) for x in dict.fromkeys(map(tuple, treat))],
                          "cond": p["conditions"], "title": title, "tags": [],
-                         "tested": p["phrase"], "conditions": p["conditions"], "summary": r["summary"]})
+                         "tested": p["phrase"], "conditions": p["conditions"], "summary": r["summary"],
+                         "side": sides[r["id"]][4], "types": type_tags(r)})
         else:
             tags = [t.replace("-", " ") for t in r.get("tags") or []]
             rows.append({"id": r["id"], "source": src, "treat": [], "cond": [], "title": "", "tags": tags,
                          "tested": "an approach its author logged as failed", "conditions": tags, "summary": r["summary"],
-                         "row": row(r)})
+                         "row": row(r), "side": sides[r["id"]][4], "types": []})
     return rows
 
 
@@ -1438,7 +1639,7 @@ _OTHER = {}
 def other_words(names: list) -> list:
     """the real words of medicine (static/other-words.txt, tools/other_words.py) that are no word of DeepFind's names and
     are spelled within two letters of one: never read as a misspelling of it (23 Dec 2026: hypotension, hypertension)"""
-    have = frozenset(w for n in names for f in n["forms"] for w in f)
+    have = frozenset(t for n in names for w in n["written"] for t, _ in SEARCH.tokens(w))
     if have in _OTHER:
         return _OTHER[have]
     by_cut, starts = collections.defaultdict(set), collections.defaultdict(set)

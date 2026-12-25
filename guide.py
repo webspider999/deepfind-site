@@ -10,6 +10,7 @@ site-text.txt, and check_site.py holds the facts to the store.
 parts(src) -> [(id, title, [paragraph or [list items]])]; page_body(), kelp_items() and sheet() lay the same parts out
 for the page, Kelp's answers and the guide on Kelp's sheet.
 """
+import film
 import html
 import json
 import re
@@ -35,7 +36,7 @@ def sentence_with(text: str, needle: str) -> str:
 
 WHAT = [
     "DeepFind is a library of failed attempts: what was tried, what happened, and where the source records it. It starts "
-    "with clinical trials that were stopped early, and is built to hold every kind of failed attempt, in every field.",
+    "with clinical trials, and is built to hold every kind of failed attempt, in every field.",
     "Science keeps what worked and throws away what did not. A failed attempt is rarely written up, so the next person, and "
     "now the next AI agent, tries the same thing and pays for it again.",
     "DeepFind keeps each failure as one record on one shared form: what was claimed, what it was tested on, what happened, "
@@ -115,7 +116,7 @@ READING = [
                                                  "or recruitment. Or unclear: the source does not say enough to tell. Under "
                                                  "the answer it says how that was worked out."],
             ["Kind of failure", "The same tag as on the sheet. For a stopped study, the reason it stopped and who assigned "
-                                "that reason: the source, a person at DeepFind, or a named classifier."],
+                                "that reason: the source, a person at DeepFind, or a named AI model or classifier."],
             ["Would it fail elsewhere too?", "Whether the failure is likely to carry over, or is tied to the setup or the "
                                              "sample it was run on, as the source or the depositor judges it. It is a "
                                              "judgment, not a check: confidence says how far a record has been checked."]]),
@@ -147,7 +148,13 @@ def own_text() -> list:
     out += [f"{render.FAILURE_TYPE[k]}: {m}" for k, m in KINDS.items()]
     out += list(KINDS.values()) + [render.FAILURE_TYPE[k] for k in KINDS] + [KINDS_END, TIERS_LEAD, TIERS_END]
     out += [f"{i} of 5: {n}: {d[0].upper() + d[1:]}." for i, (_, n, d) in enumerate(render.TIERS, 1)]
-    return out
+    return out + [film.LINE, film.note(), film.WORDS]
+
+
+def render_tiers() -> list:
+    """the format's five tiers, (id, name, meaning), for check_site"""
+    import render
+    return render.TIERS
 
 
 def parts(src: dict) -> list:
@@ -160,7 +167,7 @@ def parts(src: dict) -> list:
     # the design's order (v170 GUIDE): what, why, how to search, reading, kinds, confidence, Kelp, citing; then the
     # live site's own parts (the ID lookup, the library, known problems, programs)
     return [
-        ("what", "What DeepFind is", WHAT + hb),
+        ("what", "What DeepFind is", WHAT[:1] + [("film",)] + WHAT[1:] + hb),      # the film under the first line (film.py)
         ("why", "Why failures matter", WHY),
         ("search", "How to search", [src["search_lead"]] + SEARCH_SHEET + [("h", "How the search reads a question"),
                                                                            [r[k] for k in r]]),
@@ -182,6 +189,8 @@ def _p(x) -> str:
         return '<ul class="plain">' + "".join(f"<li>{e(s)}</li>" for s in x) + "</ul>"
     if isinstance(x, tuple):
         k = x[0]
+        if k == "film":
+            return film.block()
         if k == "h":
             return f"<h3>{e(x[1])}</h3>"
         if k == "steps":
@@ -210,7 +219,9 @@ def page_body(ps: list) -> str:
             + toc + secs + "</div>")
 
 
-CSS = """
+CSS = film.CSS + """
+.guide .filml{font-weight:650;margin-top:.8rem}
+.guide .filmn{font-size:.93rem;color:var(--muted)}
 .guide section{margin-top:2.2rem;scroll-margin-top:5.5rem}
 .guide h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .45rem}
 .guide p{margin:.45rem 0 0}
@@ -244,7 +255,9 @@ def _flat(body: list) -> list:
         if isinstance(x, list):
             out += x
         elif isinstance(x, tuple):
-            if x[0] == "steps":
+            if x[0] == "film":
+                out += [film.LINE, film.note()]
+            elif x[0] == "steps":
                 out += [f"{n:,}: {s}." for n, s in x[1]]
             elif x[0] in ("stats", "dl"):
                 out += [f"{a}: {b}" for a, b in x[1]]
@@ -265,7 +278,19 @@ def sheet(ps: list) -> list:
                 return [["stats", [[f"{n:,}", s] for n, s in x[1]]]]
             return [list(x)]
         return [["p", x]]
-    return [[t, [b for x in body for b in blk(x)]] for _, t, body in ps]
+    out = [[t, [b for x in body if x != ("film",) for b in blk(x)]] for _, t, body in ps]
+    out.insert(FILM_AT, [film.PART, [["film", film.poster('popovertarget="filmbox"')], ["h", film.LINE], ["p", film.note()], ["link", film.WORDS, "/film"]]])
+    return out
+
+
+FILM_AT = 1      # on Kelp's sheet the film is a part of its own, after What DeepFind is (Web, 25 Dec 2026, 08:51)
+
+
+def sheet_ids(ps: list) -> list:
+    """the ids of sheet()'s parts, in its order"""
+    out = [i for i, _, _ in ps]
+    out.insert(FILM_AT, "film")
+    return out
 
 
 # Kelp's questions: the question and the words that bring it are the front door's (UI); every answer is guide sentences.
@@ -274,6 +299,8 @@ QUESTIONS = [
     # front door, A112-3): no word here may be one a question about a treatment would use (work, safe, effective, help)
     ("what", "What is DeepFind?", ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts", "about",
                                     "me", "is", "what"], "what", ["DeepFind is a library", "DeepFind keeps", "It is for"]),
+    ("film", "Is there a short film about DeepFind?", ["film", "movie", "video", "watch", "trailer", "sabbatical", "play", "show", "see", "me"],
+     "what", [film.LINE, film.NOTE[0]]),
     ("why", "Why do failures matter?", ["why", "failures", "failure", "matter", "matters", "point", "study", "wang",
                                         "evidence", "important", "useful"], "why", [0, "The study's bank", "The study is"]),
     ("holds", "What does DeepFind hold?", ["deepfind", "hold", "holds", "many", "trials", "records", "much", "contain",
@@ -334,6 +361,8 @@ def kelp_items(ps: list, rule_ids: list) -> list:
             a = flat if pick is None else [flat[k] if isinstance(k, int) else next(s for s in flat if s.startswith(k))
                                            for k in pick]
         out.append({"id": qid, "q": q, "keys": keys, "from": f"From DeepFind's guide: {title}", "a": a})
+        if qid in ("what", "film"):                    # his answer carries the button that opens the film
+            out[-1]["film"] = f"{film.TITLE} (4 minutes)"
     return out
 
 

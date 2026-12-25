@@ -21,14 +21,14 @@ def call(method, params=None, mid=1):
     return MCP.rpc({"jsonrpc": "2.0", "id": mid, "method": method, "params": params or {}})
 
 
-def test_it_answers_the_handshake_lists_three_read_only_tools_and_serves_the_card():
+def test_it_answers_the_handshake_lists_four_read_only_tools_and_serves_the_card():
     st, r = call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}})
     assert st == 200 and r["result"]["protocolVersion"] == "2025-06-18"
     assert "CC BY 4.0" in r["result"]["instructions"] and "never shorten, renumber or invent" in r["result"]["instructions"]
     tools = call("tools/list")[1]["result"]["tools"]
-    assert [t["name"] for t in tools] == ["deepfind_search", "deepfind_get_record", "deepfind_check_answer"]
+    assert [t["name"] for t in tools] == ["deepfind_search", "deepfind_get_record", "deepfind_read_field", "deepfind_check_answer"]
     assert all(t["annotations"]["readOnlyHint"] for t in tools)
-    assert all(t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools) and tools[2]["title"] == "Hallucination checker"
+    assert all(t["_meta"]["ui"]["resourceUri"] == MCP.UI_URI for t in tools if t["name"] != "deepfind_read_field") and tools[3]["title"] == "Hallucination checker"
     card = call("resources/read", {"uri": MCP.UI_URI})[1]["result"]["contents"][0]
     assert card["mimeType"] == "text/html;profile=mcp-app" and "ui/initialize" in card["text"]
     assert MCP.rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) == (202, None)
@@ -94,9 +94,9 @@ def test_a_question_lists_whole_attempts_with_how_each_matched_never_bare_names(
     # release gate B2 (20 Dec): the reader lists the attempt itself, says how it matched, and which words it did not read
     r = call("tools/call", {"name": "deepfind_search", "arguments": {"names": "is ketamine safe"}})[1]["result"]
     sc, t = r["structuredContent"], r["content"][0]["text"]
-    assert not sc["names_with_these_words"] and not sc["did_you_mean"] and not sc["pairs"]
+    assert not {"names_with_these_words", "did_you_mean", "pairs", "under_other_names"} & set(sc)
     assert sc["listed"] and sc["read"] == ["ketamine"] and sc["not_read"] == ["safe"]
-    assert "Not read: “safe” (no record DeepFind holds names it)" in t
+    assert "Not read: “safe” (not a treatment or condition name here, nor a software record's tag)" in t
     assert all("Matched (why it is listed): “ketamine” as the treatment tested." in line
                for line in t.split("\n") if line.startswith("- DF"))
 
@@ -171,8 +171,12 @@ def test_a_corrected_record_lists_each_version_with_why(monkeypatch):
 
 def test_search_and_record_texts_carry_the_answering_rules():
     """20 Dec 2026 (pipeline run 50676887900): the rules sit in the tool results too, where a model reads them beside
-    the record"""
-    assert MCP.ANSWERING in MCP.text_of_search({"listed": False, "why_none": "", "attempts": []})
+    the record; 24 Dec 2026 (L-ar-3): in full with a record, in short with a search, which a loop runs hundreds of times"""
+    t = MCP.text_of_search({"listed": False, "why_none": "", "attempts": []})
+    assert MCP.SHORT in t and MCP.ANSWERING not in t and len(MCP.SHORT) < 1100
+    assert MCP.ANSWERING in MCP.INSTRUCTIONS
+    for part in ("From DeepFind:", "Read from DeepFind by this model (may be wrong):", "Not from DeepFind:", "copied "):
+        assert part in MCP.SHORT
     d = {"record": {"id": "DF000000000001", "url": "u", "version": 1, "status": "active", "summary": "s", "claim": "c",
                     "counts_against_claim": "yes", "source": {"name": "ClinicalTrials.gov"}}, "current_version": 1}
     assert MCP.ANSWERING in MCP.text_of_record(d)
@@ -196,9 +200,9 @@ def test_the_answer_never_carries_the_search_boxs_rules():
     """23 Dec 2026 (Windows run): told "stopped trials only", the model went round the search. Listed or not, both sources"""
     for q in ("L2 normalization", "test set overfitting", "sorafenib breast cancer", "ancrod"):
         d = call("tools/call", {"name": "deepfind_search", "arguments": {"names": q}})[1]["result"]["structuredContent"]
-        assert d["rules"] == MCP.CONNECTOR_RULES
+        assert "rules" not in d
         assert "is not listed by it" not in json.dumps(d) and "it lists no attempt" not in json.dumps(d)
-    assert "Null Registry" in MCP.CONNECTOR_RULES[0]
+    assert "Null Registry" in MCP.WHAT
 
 
 def test_the_reader_finds_names_inside_questions_other_names_and_every_source():
@@ -214,7 +218,7 @@ def test_the_reader_finds_names_inside_questions_other_names_and_every_source():
     t = ask("metformin type 2 diabetes")["content"][0]["text"]
     assert "“metformin” as what the tested treatment was added to" in t      # never a metformin attempt
     none = ask("aspirin colorectal cancer prevention")["content"][0]["text"]
-    assert "Not read: “aspirin”, “prevention”" in none and "listed for the other names only" in none
+    assert "Not read: “aspirin”" in none and "Too general to look for alone: “prevention”" in none and "listed for the other names only" in none
     empty = ask("zzqx nothing at all")["content"][0]["text"]
     assert "Say it as: the search listed no record for these words." in empty
 
@@ -323,3 +327,100 @@ def test_a_misspelling_is_pointed_out_and_lists_nothing():
         assert "may be a misspelling of sorafenib" in t and "These are not results" in t
     assert not MCP.call_tool("deepfind_search", {"names": "sorafenib"})["structuredContent"]["close_names"]
     assert not MCP.call_tool("deepfind_search", {"names": "metformin has anyone tried"})["structuredContent"]["close_names"]
+
+
+def ask(q):
+    r = MCP.call_tool("deepfind_search", {"names": q})
+    return r["structuredContent"], r["content"][0]["text"]
+
+
+def test_one_condition_however_it_is_spelled():
+    """24 Dec 2026 (L-ar-1): "Alzheimer's disease" listed 115 records, "Alzheimer Disease" 3, "Alzheimers disease" 1, and
+    "solanezumab Alzheimer Disease" none, though four such trials are held"""
+    lists = [[a["id"] for a in SEARCH.answer_data(q)["attempts"]] for q in
+             ("Alzheimer's disease", "Alzheimer Disease", "Alzheimers disease", "Alzheimer\u2019s Disease", "Alzheimer\u00b4s Disease")]
+    assert lists[0] and all(x == lists[0] for x in lists)
+    for q in ("solanezumab Alzheimer Disease", "solanezumab Alzheimer's disease", "solanezumab Alzheimer dementia",
+              "solanezumab dementia of the Alzheimer type"):
+        assert "DF000000032981" in [a["id"] for a in ask(q)[0]["attempts"]], q
+    for a, b in (("Parkinson Disease", "Parkinson's Disease"), ("Crohn Disease", "Crohn's disease"), ("solid tumor", "solid tumors")):
+        assert SEARCH.key(a) == SEARCH.key(b)
+    # a last s that is part of the word, or of a short one, stays; an S of its own is a name
+    for a, b in (("sepsis", "sepsi"), ("lupus", "lupu"), ("aids", "aid"), ("protein S deficiency", "protein deficiency")):
+        assert SEARCH.key(a) != SEARCH.key(b)
+
+
+def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
+    """24 Dec 2026 (L-ar-2): an agent asks by drug type; "BACE inhibitor" listed trials of other inhibitors. Records whose text
+    merely holds the words are not given: that listing was cut on 7 Dec (L-search-54), built again and cut again on 24 Dec"""
+    got = lambda q: {a["id"] for a in ((ask(q)[0]["apart"] or {}).get("attempts") or [])}
+    bace = {"DF000000055873", "DF000000055970", "DF000000056067", "DF000000056358", "DF000000056455", "DF000000056552"}
+    for q in ("BACE inhibitor", "BACE-1 inhibitor", "BACE1 inhibition", "beta-secretase inhibitor", "BACE inhibitor early Alzheimer's disease"):
+        assert got(q) == bace, q
+    assert got("gamma secretase inhibitor") == got("\u03b3-secretase inhibitor") == {"DF000000048307", "DF000000048792"}
+    assert got("anti-tau antibody Alzheimer's disease") == {"DF000000052284"}      # not the six others whose text holds the words
+    sc, t = ask("5-HT6 antagonist Alzheimer's disease")
+    assert not sc["listed"] and not sc["attempts"] and sc["not_read"] == ["5-HT6"] and len(sc["apart"]["attempts"]) == 4
+    assert "its tag says \u201c5-HT6 receptor antagonist\u201d" in t and "in other words, or not at all, is not here" in t
+    assert "the search listed no record for these words" not in t
+    for q in ("BACE inhibitor Parkinson disease", "tau PET", "liver safety", "inhibitor", "features",
+              "inoperable cervical cancer", "stage III sepsis", "EGFR inhibitor lung cancer"):
+        assert not got(q) or ask(q)[0]["apart"]["kind"] == "named", q
+    # a kind inside a longer question: its records are counted and pointed to, and the other name's are not listed in their place
+    for q, kind, n in (("OGA inhibitor Parkinson disease", "OGA inhibitor", 1), ("BACE1 inhibition slows cognitive decline", "BACE1 inhibition", 6)):
+        sc, t = ask(q)
+        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"tagged \u201c{kind}\u201d" in t and "search the kind alone" in t, q
+    assert "Counts against the claim it tested: unclear." in ask("bapineuzumab")[1]
+
+
+def test_part_of_a_name_with_its_head_word_is_one_name_held_or_not():
+    """L-search-55 (7 Dec 2026: "breast infection" gave breast cancer trials) was live again in the connector until 24 Dec:
+    "oral cancer" listed trials of oral tablets"""
+    for q in ("oral cancer", "breast infection", "brain stem cell therapy", "sinus infection"):
+        sc, _ = ask(q)
+        assert not sc["attempts"] and not sc["apart"] and any(w.split()[-1] in SEARCH.HEADS for w in sc["not_read"]), q
+    assert ask("lung cancer")[0]["listed"] and ask("ancrod stroke disease")[0]["listed"]
+
+
+def test_a_word_not_read_never_lists_the_whole_field():
+    """24 Dec 2026: "semaglutide Alzheimer's disease" listed every Alzheimer's record, for the other name only"""
+    sc, t = ask("semaglutide Alzheimer's disease")
+    assert not sc["listed"] and not sc["attempts"] and "Not read: \u201csemaglutide\u201d" in t and "- DF" not in t
+    assert "too many to be an answer" in t and "deepfind_read_field" in t
+    # a letter or digit on its own names nothing, and what it follows is not that name without it
+    assert ask("PD-1 antibody")[0]["read"] == [] and "vitamin" not in ask("vitamin E Alzheimer")[0]["read"]
+
+
+def test_a_long_answer_is_a_line_each_and_says_what_it_leaves_out():
+    sc, t = ask("Alzheimer's disease")
+    lines = [x for x in t.split("\n") if x.startswith("- DF")]
+    n = len(SEARCH.answer_data("Alzheimer's disease")["attempts"])
+    assert n > MCP.MOST_LISTED and len(sc["attempts"]) == MCP.MOST_LISTED and sc["not_shown"] == n - MCP.MOST_LISTED
+    assert f"{sc['not_shown']} more records are not shown here" in t and len(lines) <= MCP.MOST_LISTED + 5
+    assert len(ask("solanezumab")[1]) < 4500
+
+
+def test_the_alzheimers_list_holds_every_record_the_search_finds(monkeypatch):
+    """24 Dec 2026: one read at the start of a loop; the tool gives the site's own file"""
+    import build
+    assert MCP.FIELDS == build.FIELDS
+    f = ROOT / "public" / "fields" / "alzheimers-disease.txt"
+    if not f.is_file():
+        import pytest
+        pytest.skip("no built site here")
+    text = f.read_text(encoding="utf-8")
+    rows = {x.split(" | ")[0]: x for x in text.split("\n") if x.startswith("DF")}
+    assert set(rows) == {a["id"] for a in SEARCH.reader_answer("Alzheimer's disease")["attempts"]}
+    for i, line in rows.items():
+        assert SEARCH.ATTEMPTS[i]["summary"] in line and line.split(" | ")[2].split(" (")[0] in ("yes", "no", "unclear")
+        assert ("known problem" in line.split(" | ")[2]) == SEARCH.ATTEMPTS[i]["known"]
+    assert "a drug missing here may have been tried" in text
+
+    class R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return text.encode()
+    monkeypatch.setattr(MCP.urllib.request, "urlopen", lambda url, timeout: R())
+    out = MCP.call_tool("deepfind_read_field", {"field": "alzheimers-disease"})["content"][0]["text"]
+    assert out.startswith("# DeepFind: every record naming Alzheimer's disease") and MCP.SHORT in out
+    assert MCP.call_tool("deepfind_read_field", {"field": "cancer"})["isError"]

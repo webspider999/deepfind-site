@@ -29,7 +29,7 @@ const KelpAnswers = (() => {
     return s;
   }
   function answerHTML(e){
-    return e.a.map(p => Array.isArray(p) ? `<ul>${p.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p style="margin:0 0 .35rem">${esc(p)}</p>`).join("") + `<span class="from">${esc(e.from)}</span>`;
+    return (e.film ? `<button type="button" class="filmgo" popovertarget="filmbox">${esc(e.film)}</button>` : "") + e.a.map(p => Array.isArray(p) ? `<ul>${p.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p style="margin:0 0 .35rem">${esc(p)}</p>`).join("") + `<span class="from">${esc(e.from)}</span>`;
   }
   const inScope = (e, scope) => !e.only || e.only.includes(scope);
 
@@ -743,6 +743,8 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     GUIDE[i][1].forEach(function (blk) {
       if (blk[0] === 'p') body.appendChild(el('p', '', blk[1].replace('{topics}', listTopics())));
       else if (blk[0] === 'h') body.appendChild(el('h3', '', blk[1]));
+      else if (blk[0] === 'film') { var fd = el('div'); fd.innerHTML = blk[1]; body.appendChild(fd); }
+      else if (blk[0] === 'link') { var lp = el('p', 'gsrc'), la = el('a', '', blk[1]); la.href = blk[2]; la.addEventListener('click', function (e) { e.preventDefault(); route('page:' + blk[2]); }); lp.appendChild(la); body.appendChild(lp); }
       else if (blk[0] === 'dl') { var dl = el('dl'); blk[1].forEach(function (r) { var d = el('div'); d.appendChild(el('dt', '', r[0])); d.appendChild(el('dd', '', r[1])); dl.appendChild(d); }); body.appendChild(dl); }
       else if (blk[0] === 'stats') { var sg = el('div', 'gstats'); blk[1].forEach(function (r) { var d = el('div'); d.appendChild(el('b', '', r[0])); d.appendChild(el('span', '', r[1])); sg.appendChild(d); }); body.appendChild(sg); }
       else if (blk[0] === 'src') { var sp = el('p', 'gsrc'), sa = el('a', '', blk[1]); sa.href = blk[2]; sa.target = '_blank'; sa.rel = 'noopener noreferrer'; sp.appendChild(sa); sp.appendChild(document.createTextNode(' (' + blk[3] + ')')); body.appendChild(sp); }
@@ -1369,6 +1371,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     openStatic(path, 'page', [], curStatic(), here ? 'link' : 'open');
     if (frag) setTimeout(function () { var s = $('sp').shadowRoot, t = s && s.getElementById(frag); if (t) t.scrollIntoView({ block: 'start' }); }, 700);
   }
+  window.addEventListener('keydown', function (e) { var fb = $('filmbox'); if (e.key === 'Escape' && fb && fb.showPopover && fb.matches(':popover-open')) e.stopPropagation(); }, true);
   function guideIndex(id) { var ids = GUIDE_IDS; var k = ids.indexOf(id); return k < 0 ? 0 : k; }
   function whenFront(fn) {
     if (KC.ctx) fchat(false, true);
@@ -1380,6 +1383,7 @@ if (typeof module !== "undefined") module.exports = KelpAnswers;
     if (to === 'guide') { whenFront(openGuide); return; }
     if (to === 'kelp') { whenFront(function () { fchat(true); }); return; }
     if (to === 'library') { openBrowse(); return; }
+    if (to === 'film') { var fb = $('filmbox'); if (fb && fb.showPopover) fb.showPopover(); else openPage('/film'); return; }
     if (to.indexOf('page:') === 0) { openPage(to.slice(5)); return; }
     if (to.indexOf('guide:') === 0) { var gi = guideIndex(to.slice(6)); whenFront(function () { if (state === 'hold') showGuide(gi); else if (!busy) pullSheet(function () { showGuide(gi); say(''); }, function () { $('gbody').focus({ preventScroll: true }); }); }); return; }
     if (KC.ctx) fchat(false, true);

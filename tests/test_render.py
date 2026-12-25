@@ -175,7 +175,7 @@ def test_no_scripts_no_outside_resources(out):
     # 1.5 KB more, and the Guide and Add DeepFind to your AI in the Menu and the footer (the release of 8 Dec 2026) about
     # 150 bytes: held to 9.5 KB together
     shared = len((sitenav.CSS + sitenav.BOX + sitenav.menu() + sitenav.footer_nav()).encode())
-    assert len(out["html"].encode()) - shared < 20_000 and shared < 9_500
+    assert len(out["html"].encode()) - shared < 20_000 and shared < 9_600
 
 
 # Rule 5: trust visible at a glance: tier, source, date, depositor
@@ -489,7 +489,8 @@ def test_the_menu_and_the_footer_list_only_live_pages_and_nothing_from_the_proto
                               ("Share a failed attempt", [("Where to publish a failed attempt", "/where-to-publish")]),
                               ("For programs and AI", [("Download everything", "/bulk"), ("API", "/api"),
                                                        ("Add DeepFind to your AI", "/ai")]),
-                              ("About", [("What DeepFind is", "/guide#what"), ("How records are corrected", "/corrections"),
+                              ("About", [("What DeepFind is", "/guide#what"), ("Watch the film", "/film"),
+                                         ("How records are corrected", "/corrections"),
                                          ("Privacy", "/privacy")])]   # 20 Dec 2026: the privacy page, approved by Web
     assert sitenav.BOX in sitenav.bar(render.LOGO) and "<form" not in sitenav.bar(render.LOGO, sitenav.HOME_BACK, False)
     assert [sitenav.has_box(p) for p in ("/", "/search", "/search?q=x", "/404", "/r/DF000000000389", "/names")] == \

@@ -49,7 +49,11 @@ SHOWN_KIND = {"null_result": "No effect found", "opposite_result": "Had the oppo
               "stopped_early": "Stopped early", "method_dead_end": "Method dead end", "abandoned": "Dropped before a real test"}
 SHOWN_COUNTS = {"yes": "Yes", "no": "No", "unclear": "Unclear"}
 SHOWN_TITLE_REASON = (("Safety and Side Effects", "safety or side effects"), ("Negative", "lack of efficacy or futility"))
-SHOWN_GLOSS = {"Negative": "Negative (lack of efficacy or futility)"}
+SHOWN_GLOSS = {"Negative": "Negative (lack of efficacy or futility)",
+               "No Context": "No Context (the reason does not say enough to judge)",
+               "Interim Analysis": "Interim Analysis (stopped after an interim look)",
+               "Another Study": "Another Study (rests on evidence from another trial)",
+               "Business or Administrative": "Business or Administrative (a business or administrative reason)"}
 SHOWN_TITLE_WORDS = {"Safety and Side Effects": "safety or side effects", "Negative": "lack of efficacy or futility"}
 SHOWN_SCOPE = {"broad": "Expected to", "setup_bound": "Not necessarily: tied to this setup",
                "sample_bound": "Not necessarily: tied to this sample", "unknown": "Not stated"}
@@ -234,6 +238,8 @@ def check(store: Path, out: Path) -> list[str]:
             for r in group:
                 groups[key(r)] = groups.get(key(r), 0) + 1
             allowed |= set(groups.values())
+    # trials that ran to a result, whichever way (build.judge_line, 24 Dec 2026)
+    allowed.add(len([r for r in recs if r["source"]["name"] == "ClinicalTrials.gov" and r["failure_type"] != "stopped_early"]))
     # a run that issued records may be described by its own figures, as the store's ledger/runs.json gives them (A-86);
     # only for runs that issued records here, and the sentence that states them must give them exactly
     runs_file = store / "ledger" / "runs.json"
@@ -292,6 +298,10 @@ def check(store: Path, out: Path) -> list[str]:
         import guide as _g                            # and the guide's parts about the format, as Kelp's sheet carries them
         for t in _g.own_text():
             texts["/index.html"] = texts["/index.html"].replace(t, " ").replace(json.dumps(t)[1:-1], " ")
+        # and its table of tiers, a row a tier (25 Dec 2026: these rows were always there; a "<" earlier in the script had
+        # hidden them from this check, until the film's button closed it)
+        for _, tn, td in _g.render_tiers():
+            texts["/index.html"] = texts["/index.html"].replace(json.dumps([tn, f"{td[0].upper()}{td[1:]}."], ensure_ascii=False), " ")
     # the tier scale programs read (A122-4) names every tier the format has, as the record pages' stars do
     sys.path.insert(0, str(HERE))
     try:
@@ -432,6 +442,7 @@ def check(store: Path, out: Path) -> list[str]:
     errs += check_pasted(out)
     errs += check_taken(out, load_search())
     errs += check_frontdoor(out)
+    errs += check_film(out)
     kp_src, kp_out = store / "known-problems.json", out / "known-problems.json"
     if kp_src.is_file() and (not kp_out.is_file() or kp_out.read_bytes() != kp_src.read_bytes()):
         errs.append("/known-problems.json: not the store's file byte for byte (A-91: programs could not find it on the site)")
@@ -458,12 +469,17 @@ def check(store: Path, out: Path) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ the machine files (Day 10)
-SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy", "/film")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
 
 
 def shown_meaning(r: dict, render) -> str:
     """The meaning under the answer, chosen here by the check's own rule from render's approved words."""
     v, reasons = r["counts_against_claim"], r.get("stop_reasons") or []
+    if v == "unclear" and reasons:         # 24 Dec 2026: the first records that say so
+        return ("the stop rests on evidence from another trial, so this one does not settle it" if "Another Study" in reasons
+                else "the source does not say enough, or does not agree with itself, so this one does not settle it")
+    if v == "unclear" and r.get("extraction"):
+        return "the trial ran to a result, but does not settle it: its limits say why"
     if v != "yes":
         return render.COUNTS[v][1]
     # the check's own words, not render's (A-92: a change to render's wording could only be seen by the text approval)
@@ -706,6 +722,37 @@ def check_frontdoor(out: Path) -> list[str]:
     return errs
 
 
+def check_film(out: Path) -> list[str]:
+    """The short film (film.py, 25 Dec 2026): its files are the approved ones; wherever it is offered (/film, /guide, the front
+    door) its note stands with it, saying the research is invented and that signing in and submitting are not open yet;
+    /film says in words what happens in it, and the records it names are issued ones."""
+    import film
+    errs = []
+    if os.environ.get("DEEPFIND_LIGHT") != "1":
+        for rel, h in film.FILES.items():
+            p = out / rel
+            if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
+                errs.append(f"{rel}: not the film's approved file")
+    for name in ("film.html", "guide.html", "index.html"):
+        f = out / name
+        s = f.read_text(encoding="utf-8") if f.is_file() else ""
+        if "/media/sabbatical.mp4" not in s:
+            errs.append(f"{name}: does not offer the film")
+        if film.LINE not in html.unescape(s):
+            errs.append(f"{name}: offers the film without its line")
+        if film.note() not in re.sub(r"\s+", " ", html.unescape(s)):
+            errs.append(f"{name}: offers the film without its note")
+        if name != "film.html" and s.count('id="filmbox"') != 1:
+            errs.append(f"{name}: has not one box for the film")
+    page = text_of((out / "film.html").read_text(encoding="utf-8")) if (out / "film.html").is_file() else ""
+    errs += [f"film.html: does not say {x[:60]!r}" for x in film.SCENES if x not in page]
+    light = os.environ.get("DEEPFIND_LIGHT") == "1"      # a test build, of a few records
+    for i in sorted(set(re.findall(r"DF\d{12}", " ".join(film.SCENES)))):
+        if not light and not (out / "r" / f"{i}.html").is_file():
+            errs.append(f"film.html: names {i}, which is not an issued record")
+    return errs
+
+
 def check_bar(out: Path, mod=None, smod=None) -> list[str]:
     """Every page has the bar (the logo to /, the search box but on the pages with their own, its way back, the Menu), the
     Menu's panel and the footer's list, and the Menu and the footer list exactly sitenav.GROUPS, every one an address this
@@ -942,6 +989,52 @@ def rule_tests(smod, records: list) -> dict:
                         errs.append(f"search: {q!r}, a form of {w!r}, does not list its attempts")
         return errs
 
+    def t_plural():
+        """every condition and tested name, each long word with its last s taken off or put on and each possessive written
+        three ways, is the same name (24 Dec 2026, L-ar-1); a last s after s, u or i is left"""
+        errs = []
+        for n in names:
+            w, want = n["name"], frozenset(n["ids"])
+            tries = [w.replace("'s", x) for x in ("s", "", "\u2019s", "\u00b4s")] if re.search(r"(?<=[^\W\d_])'s\b", w) else []
+            m = re.search(r"[^\W\d_]{5,}$", w)
+            if m and m.group().casefold() not in smod.QUESTION_WORDS + smod.POPULATION_WORDS:
+                last = m.group().casefold()
+                tries += [w[:-1]] if last.endswith("s") and not last.endswith(("ss", "us", "is")) and len(last) > 5 else \
+                    [w + "s"] if last[-1] not in "sui" else []
+            for q in tries:
+                if not want <= {i for v in _ids(smod, q).values() for i in v}:
+                    errs.append(f"search: {q!r} does not list every attempt of {w!r}")
+        for q in ("sepsi", "protein deficiency"):
+            if _ids(smod, q):
+                errs.append(f"search: {q!r} lists attempts")
+        return errs
+
+    def t_types():
+        """every kind of drug any record is tagged with: asked for, it gives exactly the records whose own tag holds every
+        word of it, each saying which tag, and lists none of them as an attempt (24 Dec 2026, L-ar-2); words that are in no
+        such tag give none, though records' text holds them (L-search-54)"""
+        errs, by = [], {r["id"]: r for r in records}
+        kinds = sorted({t for r in smod.READER for t in r["types"]})
+        if not kinds and any("inhibitor" in " ".join(r.get("tags") or []) for r in records if r.get("extraction")):
+            errs.append("search: no record's kind of drug is read, though records are tagged with one")
+        for k in kinds:
+            want = {r["id"] for r in smod.READER if any(all(any(w == x or x[:-1] == w and x[-1].isdigit() for x in smod.type_words(t))
+                                                           for w in smod.type_words(k)) for t in r["types"])}
+            got = smod.of_type(k)
+            if {x["id"] for x in got} != want:
+                errs.append(f"search: the kind {k!r} gives {len(got)} records, not the {len(want)} tagged so")
+            for x in got:
+                tag = x["matched"].split("\u201c")[1].rstrip("\u201d")
+                if tag not in (by[x["id"]].get("tags") or []):
+                    errs.append(f"search: {k!r} gives {x['id']} for the tag {tag!r}, which it does not carry")
+            d = smod.full_answer(k)
+            if d["also"] and d["also"].get("by_type") and (d["listed"] or d["also"]["sentence"] != smod.TYPE_NOTE):
+                errs.append(f"search: {k!r} gives records by their tag without saying so")
+        for q in ("oral cancer", "stem cell", "Ewing sarcoma", "tau PET", "liver safety", "amyloid beta", "inhibitor", "zzqx inhibitor"):
+            if smod.of_type(q):
+                errs.append(f"search: {q!r} gives records by a tag, though no kind of drug is named so")
+        return errs
+
     def t_never():
         errs = []
         for q in [n["name"] for n in names[::11]] + ["has it been tried", "is it safe", "x"]:
@@ -1062,7 +1155,8 @@ def rule_tests(smod, records: list) -> dict:
                 if {x["id"] for x in a["attempts"]} & {x["id"] for x in d["attempts"]}:
                     errs.append(f"search: {q!r} gives a listed attempt again")
                 if a["spelled"] and (d["listed"] or "not for what was typed" not in a["sentence"]
-                                     or len({s["spelling"] for s in d["did_you_mean"]}) != 1):
+                                     or len({" ".join(re.sub(r"(?<=\w{4})s$", "", x) for x in s["spelling"].split())
+                                             for s in d["did_you_mean"]}) != 1):   # one word and its plural are one spelling
                     errs.append(f"search: {q!r} gives another spelling's records without saying so")
                 for x in a["attempts"]:
                     held = smod._norm(text[x["id"]] + " " + json.dumps(rows[x["id"]], ensure_ascii=False))
@@ -1162,7 +1256,7 @@ def rule_tests(smod, records: list) -> dict:
         errs += [f"search: does not read {i}, an active ClinicalTrials.gov record" for i in sorted(trials - set(smod.ATTEMPTS))][:5]
         return errs
 
-    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms,
+    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms, "plural": t_plural, "types": t_types,
             "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
             "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs, "also": t_also}
 
@@ -1190,6 +1284,8 @@ def check_search(store: Path, out: Path, smod=None) -> list[str]:
         for rid in n["ids"]:
             r = by_id.get(rid)
             hay = (r["claim"] + " " + r["tested_on"]["description"]) if r else ""
+            if r and r.get("extraction"):        # a written record lists what was tested and the conditions as its own fields
+                hay += " " + " ; ".join([e["name"] for e in r.get("entities") or []] + (r.get("tags") or []))
             if not any(w in hay for w in n["written"]):
                 errs.append(f"api/search.py: {n['name']!r} is listed for {rid}, whose claim and conditions do not write it")
     # every condition with a word of harm is classified: not read (HARM_CONDITIONS) or read (HARM_READ), reviewed
@@ -1479,7 +1575,7 @@ def check_rows(r: dict, h: str, t: str, known: list, earlier: bool = False) -> l
     aim = (src.get("original_labels") or {}).get("briefSummary")
     if aim:
         q = re.search(r"<dt>What it set out to do, in the source&#x27;s words</dt><dd><blockquote>(.*?)</blockquote>", h, re.S)
-        if not q or html.unescape(q.group(1)) != aim:
+        if not q or html.unescape(q.group(1)) != re.sub(r"\\([\[\]*_<>~^])", r"\1", aim):
             errs.append(f"{rid}: its page does not give the source's aim in the source's words")
     want("Version", version_row(r, HISTORY_LINES.get(rid, [])))
     if r["content_hash"] not in rows.get("Content hash", ""):
@@ -1506,7 +1602,8 @@ def check_rows(r: dict, h: str, t: str, known: list, earlier: bool = False) -> l
     for e in r.get("entities", []):
         want_lines.append(f"Entity: {e['name']} ({e['type']}" + (f", {e['id']})" if e.get("id") else ")"))
     for k, u in (r.get("links") or {}).items():
-        want_lines.append(f"- {k.replace('_', ' ').capitalize()}: {u}")
+        # a trial's paper: the page and the text both say what the link is, not the field's name (24 Dec 2026)
+        want_lines.append(f"- {'Where this result is written up' if k == 'report' else k.replace('_', ' ').capitalize()}: {u}")
     for x in want_lines:
         if x not in lines:
             errs.append(f"{rid}: its text does not have the line {x[:70]!r} its data gives")
@@ -2224,7 +2321,8 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
                 keys[keys.index("counts_against_claim") - 1] != "stop_reasons_by":
             errs.append(f"{r['id']}: stop_reasons_by is not the field just before counts_against_claim, as the pages say")
             break
-        if "whyStopped" in line and r.get("stop_reasons") and "whyStopped" not in r["source"].get("original_labels", {}):
+        if "whyStopped" in line and r.get("stop_reasons") and "whyStopped" not in r["source"].get("original_labels", {}) \
+                and not re.search(r"^Terminated\. The entry (gives no reason|says:)", r["outcome"]["description"]):
             errs.append(f"{r['id']}: has no source.original_labels.whyStopped, which the pages say keeps the registry's words")
             break
     for f in ("llms.txt", "api.html", "bulk/index.html"):
@@ -2344,11 +2442,11 @@ def site_text(store: Path, out: Path) -> str:
         # /names.txt) are the store's words, held to it by check_search (Day 11)
         rel = str(f.relative_to(out))
         return bool(re.fullmatch(r"DF\d{12}\.(html|json|txt)", f.name) or re.fullmatch(r"r/DF\d{12}/.+", rel)
-                    or rel in ("names.json", "names.txt"))
+                    or rel in ("names.json", "names.txt") or rel.startswith("fields/"))
     # Kelp's frames and their timings, the icons and the share card are the front door's files (static/frontdoor, static/
     # root), held by check_frontdoor to their hashes; they hold no words
     built = sorted(f for f in out.rglob("*") if f.is_file() and not own(f)
-                   and f.suffix not in (".woff2", ".jsonl", ".avif", ".webp", ".png", ".ico")
+                   and f.suffix not in (".woff2", ".jsonl", ".avif", ".webp", ".png", ".ico", ".mp4", ".jpg")
                    and not str(f.relative_to(out)).startswith(("clips/", "s/")))
     parts.append("## files\n" + "\n".join(sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file()
                                                     and not own(f) and not FRAME.match(str(f.relative_to(out))))))
@@ -2391,7 +2489,7 @@ def site_text(store: Path, out: Path) -> str:
 
 
 FRONTDOOR = Path(__file__).resolve().parent / "static" / "frontdoor"   # the front door's committed sources
-FRAME = re.compile(r"(s|clips)/")      # Kelp's frames and timings: held by check_frontdoor to the manifest, not listed
+FRAME = re.compile(r"(s|clips|media)/")      # Kelp's frames and timings (check_frontdoor) and the film (check_film): held to their hashes, not listed
 
 
 def front_marked(t: str) -> str:
