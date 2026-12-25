@@ -43,6 +43,7 @@ import render  # noqa: E402
 import sitenav  # noqa: E402
 import publish  # noqa: E402
 import corrections  # noqa: E402
+import film  # noqa: E402
 import privacy  # noqa: E402
 import guide  # noqa: E402
 import aipage  # noqa: E402
@@ -737,14 +738,14 @@ def build(store: Path, out: Path) -> dict:
     gparts = guide.parts(guide_sources(records, held))
     (out / "guide.html").write_text(shell("How DeepFind works | DeepFind, the library of failed attempts",
                                           "What DeepFind holds, how its search reads a question, and how to read, cite and reuse a record.",
-                                          guide.page_body(gparts), "/guide", canonical=render.SITE + "/guide", css=guide.CSS),
+                                          guide.page_body(gparts) + film.box(), "/guide", canonical=render.SITE + "/guide", css=guide.CSS),
                                     encoding="utf-8")
 
     # /: the front door (Kelp, the ocean, the sheet) drawn over the plain home page, whose words stay in its HTML (D4)
     (out / "index.html").write_text(frontdoor.page(plain_home, guide.sheet(gparts),
                                                    guide.kelp_items(gparts, [k for k, _ in SEARCH.rules()]),
                                                    [q for q in SEARCH_EXAMPLES if SEARCH.answer_data(q)["listed"]],
-                                                   [i for i, _, _ in gparts], front_facts(records)), encoding="utf-8")
+                                                   guide.sheet_ids(gparts), front_facts(records)), encoding="utf-8")
     if os.environ.get("DEEPFIND_LIGHT") != "1":               # Kelp's frames and their timings (the prototype's files),
         for d in ("s", "clips"):                              # 15 MB: the tests build hundreds of sites without them
             shutil.copytree(HERE / "static" / "frontdoor" / "assets" / d, out / d)
@@ -786,6 +787,12 @@ def build(store: Path, out: Path) -> dict:
     # /privacy (release gate E2, 20 Dec 2026; privacy.py)
     (out / "privacy.html").write_text(shell(privacy.TITLE, privacy.DESC, privacy.body(), "/privacy",
                                             canonical=render.SITE + "/privacy", css=privacy.CSS), encoding="utf-8")
+    # /film: the short film, with what happens in it in words (Web, 25 Dec 2026; film.py)
+    (out / "film.html").write_text(shell(f"{film.NAME} | DeepFind, the library of failed attempts", film.DESC, film.body(), "/film",
+                                         canonical=render.SITE + "/film", css=film.PAGE_CSS)
+                                   .replace("</head>", film.og(render.SITE + "/film") + "\n</head>", 1), encoding="utf-8")
+    if os.environ.get("DEEPFIND_LIGHT") != "1":               # 31 MB: the tests build hundreds of sites without it
+        shutil.copytree(HERE / "static" / "media", out / "media")
     # /where-to-publish: journals and other places that publish failed attempts, by field (request 47; publish.py)
     (out / "where-to-publish.html").write_text(shell(publish.TITLE, publish.DESC, publish.body(), "/where-to-publish",
                                                      canonical=render.SITE + "/where-to-publish", css=publish.CSS),
@@ -1073,7 +1080,7 @@ BULK_CSS = """
 """
 
 
-SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy")   # the site's own pages, first in the sitemap (check_site.py)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy", "/film")   # the site's own pages, first in the sitemap (check_site.py)
 
 
 # Every answer the lookup gives, as its JSON calls it (api/lookup.py): what a program reads in "reason", with the HTTP status
@@ -1266,6 +1273,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 ## For people and for AI assistants
 
 - [How DeepFind works]({site}/guide): the guide, for people: what DeepFind holds, how its search reads a question, and how to read, cite and reuse a record
+- [Sabbatical, a short film]({site}/film): {film.DESC} The research in it is invented
 - [Add DeepFind to your AI]({site}/ai): what an AI assistant or agent can read on DeepFind, and how to use what it finds
 
 ## The format and the record store

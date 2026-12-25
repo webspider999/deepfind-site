@@ -15,6 +15,7 @@ its half-size AVIF frames (the AVIF ones are its own).
 import re
 from pathlib import Path
 
+import film
 from guide import as_js
 
 HERE = Path(__file__).resolve().parent / "static" / "frontdoor"
@@ -48,8 +49,12 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 #foot a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
 #ah{text-transform:none;letter-spacing:0}
 #list button > span:first-child .flag{display:inline-block;margin-top:8px;font-size:12.5px;line-height:1.3;font-weight:600;color:#2441a8;background:#e9eefc;padding:4px 10px;border-radius:12px}
+#plog .m.k .filmgo,#khLog .filmgo{display:block;margin:2px 0 10px;min-height:42px;padding:9px 18px;border:0;border-radius:999px;background:#3558d6;color:#fff;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+#plog .m.k .filmgo:hover{background:#2947b8}
+#plog .m.k .filmgo:focus-visible{outline:2px solid #3558d6;outline-offset:2px}
+#gbody .film{max-width:min(62ch,max(300px,56vh))}
 #gbody h3{margin:22px 0 8px;font-size:18px;line-height:1.3;font-weight:600;color:var(--ink)}
-"""
+""" + film.CSS + "\n"
 
 OG = """<meta property="og:type" content="website">
 <meta property="og:site_name" content="DeepFind">
@@ -113,6 +118,7 @@ def page(plain: str, guide_sheet: list, kelp_items: list, chips: list, guide_ids
     menu = _one(menu, '<a href="/guide">Guide</a>', '<a href="/guide" data-open="guide">Guide</a>')
     menu = _one(menu, '<a href="/guide#what">What DeepFind is</a>', '<a href="/guide#what" data-open="guide">What DeepFind is</a>')
     # every other place opens in the front door too: the library on Kelp's sheet, each page in the white card (L-10dec-3)
+    menu = _one(menu, '<a href="/film">Watch the film</a>', '<a href="/film" data-open="film">Watch the film</a>')
     menu = _one(menu, '<a href="/r">Library</a>', '<a href="/r" data-open="library">Library</a>')
     menu = re.sub(r'<a href="(/[a-z][a-z-]*)">', lambda m: f'<a href="{m.group(1)}" data-open="page:{m.group(1)}">', menu)
     js = (HERE / "front.js").read_text(encoding="utf-8")
@@ -126,4 +132,4 @@ def page(plain: str, guide_sheet: list, kelp_items: list, chips: list, guide_ids
             # A118-3: the front door's own markup in a template, which the script makes before anything else, so a
             # reader with no script (or no CSS) reads the plain home page and the Menu, not "Loading." and Kelp's labels
             + '<template id="fdt">' + (HERE / "body.html").read_text(encoding="utf-8") + "</template>\n"
-            + menu.strip() + "\n<script>" + MAKE + js + "</script>\n</body>\n</html>\n")
+            + menu.strip() + "\n" + film.box() + "\n<script>" + MAKE + js + "</script>\n</body>\n</html>\n")

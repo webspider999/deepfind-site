@@ -298,6 +298,10 @@ def check(store: Path, out: Path) -> list[str]:
         import guide as _g                            # and the guide's parts about the format, as Kelp's sheet carries them
         for t in _g.own_text():
             texts["/index.html"] = texts["/index.html"].replace(t, " ").replace(json.dumps(t)[1:-1], " ")
+        # and its table of tiers, a row a tier (25 Dec 2026: these rows were always there; a "<" earlier in the script had
+        # hidden them from this check, until the film's button closed it)
+        for _, tn, td in _g.render_tiers():
+            texts["/index.html"] = texts["/index.html"].replace(json.dumps([tn, f"{td[0].upper()}{td[1:]}."], ensure_ascii=False), " ")
     # the tier scale programs read (A122-4) names every tier the format has, as the record pages' stars do
     sys.path.insert(0, str(HERE))
     try:
@@ -438,6 +442,7 @@ def check(store: Path, out: Path) -> list[str]:
     errs += check_pasted(out)
     errs += check_taken(out, load_search())
     errs += check_frontdoor(out)
+    errs += check_film(out)
     kp_src, kp_out = store / "known-problems.json", out / "known-problems.json"
     if kp_src.is_file() and (not kp_out.is_file() or kp_out.read_bytes() != kp_src.read_bytes()):
         errs.append("/known-problems.json: not the store's file byte for byte (A-91: programs could not find it on the site)")
@@ -464,7 +469,7 @@ def check(store: Path, out: Path) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ the machine files (Day 10)
-SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
+SITE_PAGES = ("/", "/r", "/names", "/guide", "/bulk", "/api", "/ai", "/lookup", "/where-to-publish", "/corrections", "/withdrawn", "/privacy", "/film")   # as build.SITE_PAGES (A-84: the lookup's page was left out)
 
 
 def shown_meaning(r: dict, render) -> str:
@@ -714,6 +719,35 @@ def check_frontdoor(out: Path) -> list[str]:
         p = out / rel
         if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
             errs.append(f"{rel}: not the front door's file its manifest names")
+    return errs
+
+
+def check_film(out: Path) -> list[str]:
+    """The short film (film.py, 25 Dec 2026): its files are the approved ones; wherever it is offered (/film, /guide, the front
+    door) its note stands with it, saying the research is invented and that signing in and submitting are not open yet;
+    /film says in words what happens in it, and the records it names are issued ones."""
+    import film
+    errs = []
+    if os.environ.get("DEEPFIND_LIGHT") != "1":
+        for rel, h in film.FILES.items():
+            p = out / rel
+            if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
+                errs.append(f"{rel}: not the film's approved file")
+    for name in ("film.html", "guide.html", "index.html"):
+        f = out / name
+        s = f.read_text(encoding="utf-8") if f.is_file() else ""
+        if "/media/sabbatical.mp4" not in s:
+            errs.append(f"{name}: does not offer the film")
+        if film.note() not in re.sub(r"\s+", " ", html.unescape(s)):
+            errs.append(f"{name}: offers the film without its note")
+        if name != "film.html" and s.count('id="filmbox"') != 1:
+            errs.append(f"{name}: has not one box for the film")
+    page = text_of((out / "film.html").read_text(encoding="utf-8")) if (out / "film.html").is_file() else ""
+    errs += [f"film.html: does not say {x[:60]!r}" for x in film.SCENES if x not in page]
+    light = os.environ.get("DEEPFIND_LIGHT") == "1"      # a test build, of a few records
+    for i in sorted(set(re.findall(r"DF\d{12}", " ".join(film.SCENES)))):
+        if not light and not (out / "r" / f"{i}.html").is_file():
+            errs.append(f"film.html: names {i}, which is not an issued record")
     return errs
 
 
@@ -2410,7 +2444,7 @@ def site_text(store: Path, out: Path) -> str:
     # Kelp's frames and their timings, the icons and the share card are the front door's files (static/frontdoor, static/
     # root), held by check_frontdoor to their hashes; they hold no words
     built = sorted(f for f in out.rglob("*") if f.is_file() and not own(f)
-                   and f.suffix not in (".woff2", ".jsonl", ".avif", ".webp", ".png", ".ico")
+                   and f.suffix not in (".woff2", ".jsonl", ".avif", ".webp", ".png", ".ico", ".mp4", ".jpg")
                    and not str(f.relative_to(out)).startswith(("clips/", "s/")))
     parts.append("## files\n" + "\n".join(sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file()
                                                     and not own(f) and not FRAME.match(str(f.relative_to(out))))))
@@ -2453,7 +2487,7 @@ def site_text(store: Path, out: Path) -> str:
 
 
 FRONTDOOR = Path(__file__).resolve().parent / "static" / "frontdoor"   # the front door's committed sources
-FRAME = re.compile(r"(s|clips)/")      # Kelp's frames and timings: held by check_frontdoor to the manifest, not listed
+FRAME = re.compile(r"(s|clips|media)/")      # Kelp's frames and timings (check_frontdoor) and the film (check_film): held to their hashes, not listed
 
 
 def front_marked(t: str) -> str:

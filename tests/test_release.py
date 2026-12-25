@@ -697,3 +697,28 @@ def test_a_real_word_is_never_read_as_another_misspelled(typed):
     d = S.full_answer(typed)
     assert not (d["also"] or {}).get("spelled") and not S.close_names([typed])
     assert d["also"] or "/r/DF" not in S.body(d)
+
+
+def test_the_film_is_offered_with_its_note_and_opens_over_the_page(site, tmp_path):
+    """Web, 25 Dec 2026: on /guide under the first line; on Kelp's sheet its own part, second; in the Menu; on Kelp's answer"""
+    import json as _json
+    import shutil as _sh
+    import film
+    import guide
+    assert check_site.check_film(site) == []
+    g = (site / "guide.html").read_text(encoding="utf-8")
+    first = g.index(guide.WHAT[0][:40])
+    assert first < g.index('class="film"') < g.index("The film in words") < g.index(guide.WHAT[1][:40].replace("'", "&#x27;"))
+    s = (site / "index.html").read_text(encoding="utf-8")
+    parts = _json.loads(re.search(r"GUIDE = (\[.*?\]);\n", s).group(1).replace("<\\/", "</"))
+    ids = _json.loads(re.search(r"GUIDE_IDS = (\[.*?\]);\n", s).group(1))
+    assert [p[0] for p in parts][:3] == ["What DeepFind is", film.PART, "Why failures matter"] and ids[:3] == ["what", "film", "why"]
+    assert len(parts) == len(ids) and not any(b[0] == "film" for b in parts[0][1])      # not inside What DeepFind is there
+    kelp = {k["id"]: k for k in _json.loads(re.search(r"const E = (\[.*?\]);\n", s, re.S).group(1).replace("<\\/", "</"))}
+    assert [k for k, v in kelp.items() if "film" in v] == ["what", "film"] and film.TITLE in kelp["what"]["film"]
+    assert '<a href="/film" data-open="film">Watch the film</a>' in s
+    out = tmp_path / "bad"
+    _sh.copytree(site, out)
+    f = out / "guide.html"
+    f.write_text(f.read_text(encoding="utf-8").replace(film.NOTE[1], ""), encoding="utf-8")
+    assert any("without its note" in e for e in check_site.check_film(out))
