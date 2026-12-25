@@ -738,6 +738,8 @@ def check_film(out: Path) -> list[str]:
         s = f.read_text(encoding="utf-8") if f.is_file() else ""
         if "/media/sabbatical.mp4" not in s:
             errs.append(f"{name}: does not offer the film")
+        if film.LINE not in html.unescape(s):
+            errs.append(f"{name}: offers the film without its line")
         if film.note() not in re.sub(r"\s+", " ", html.unescape(s)):
             errs.append(f"{name}: offers the film without its note")
         if name != "film.html" and s.count('id="filmbox"') != 1:

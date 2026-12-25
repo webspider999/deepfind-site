@@ -13,7 +13,8 @@ NAME = "Sabbatical, a short film"
 TITLE = "Watch the short film"
 SUB = "4 minutes, with sound"
 PART = "The short film"
-NOTE = ["A story about one researcher and his AI.", "The research in it is invented.",
+LINE = "Help yourself and the world with DeepFind."      # Web, 25 Dec 2026, 09:13, in place of "A story about ..."
+NOTE = ["The research in the film is invented.",
         "For now DeepFind is focused on Alzheimer's research: signing in with ORCID and submitting failed attempts are "
         "planned and not open yet."]
 WORDS = "The film in words"
@@ -52,7 +53,7 @@ CSS = """
 .film .fp{position:absolute;left:18px;right:14px;bottom:16px;display:flex;align-items:center;gap:13px;font-size:1.08rem;line-height:1.25;font-weight:600}
 .film .fp i{flex:none;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:#3558d6}
 .film .fp svg{width:22px;height:22px;fill:#fff}
-.film .fp small{display:block;font-size:.88rem;font-weight:400}
+.film .fp small{display:block;color:#fff;font-size:.88rem;font-weight:400}
 .film:hover .fp i{background:#2947b8}
 .film:focus-visible{outline:3px solid #3558d6;outline-offset:3px}
 .filmbox{position:fixed;inset:0;z-index:2147483001;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:64px 16px 16px;border:0;box-sizing:border-box;background:rgba(8,12,20,.92);color:#fff;overflow:auto}
@@ -63,6 +64,7 @@ CSS = """
 """.strip()
 PAGE_CSS = CSS + """
 .filmp video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:14px;margin:1.2rem 0 .7rem}
+.filmp .filmn{font-size:.93rem;color:var(--muted)}
 .filmp ol{padding-left:1.3rem}.filmp li{margin:.6rem 0}
 .filmp p{max-width:68ch}
 """
@@ -81,7 +83,7 @@ def poster(attrs: str) -> str:
 
 def block() -> str:
     """on /guide: the still, the note and the way to the film in words"""
-    return (poster('popovertarget="filmbox"') + f'<p class="filmn">{e(note())}</p>'
+    return (poster('popovertarget="filmbox"') + f'<p class="filml">{e(LINE)}</p><p class="filmn">{e(note())}</p>'
             f'<p class="filmn"><a href="/film">{e(WORDS)}</a></p>')
 
 
@@ -93,7 +95,7 @@ def box() -> str:
 
 
 def body() -> str:
-    return ('<div class="filmp"><h1 class="big">Sabbatical</h1>' + f'<p class="lede">{e(note())}</p>' + VIDEO
+    return ('<div class="filmp"><h1 class="big">Sabbatical</h1>' + f'<p class="lede">{e(LINE)}</p>' + VIDEO + f'<p class="filmn">{e(note())}</p>'
             + f"<h2>{e(WORDS)}</h2><ol>" + "".join(f"<li>{e(s)}</li>" for s in SCENES) + "</ol>"
             '<p><a href="/guide">How DeepFind works</a></p></div>')
 

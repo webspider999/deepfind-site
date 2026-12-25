@@ -720,5 +720,5 @@ def test_the_film_is_offered_with_its_note_and_opens_over_the_page(site, tmp_pat
     out = tmp_path / "bad"
     _sh.copytree(site, out)
     f = out / "guide.html"
-    f.write_text(f.read_text(encoding="utf-8").replace(film.NOTE[1], ""), encoding="utf-8")
+    f.write_text(f.read_text(encoding="utf-8").replace(film.NOTE[0], ""), encoding="utf-8")
     assert any("without its note" in e for e in check_site.check_film(out))

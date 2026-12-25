@@ -148,7 +148,7 @@ def own_text() -> list:
     out += [f"{render.FAILURE_TYPE[k]}: {m}" for k, m in KINDS.items()]
     out += list(KINDS.values()) + [render.FAILURE_TYPE[k] for k in KINDS] + [KINDS_END, TIERS_LEAD, TIERS_END]
     out += [f"{i} of 5: {n}: {d[0].upper() + d[1:]}." for i, (_, n, d) in enumerate(render.TIERS, 1)]
-    return out + [film.note(), film.WORDS]
+    return out + [film.LINE, film.note(), film.WORDS]
 
 
 def render_tiers() -> list:
@@ -220,6 +220,7 @@ def page_body(ps: list) -> str:
 
 
 CSS = film.CSS + """
+.guide .filml{font-weight:650;margin-top:.8rem}
 .guide .filmn{font-size:.93rem;color:var(--muted)}
 .guide section{margin-top:2.2rem;scroll-margin-top:5.5rem}
 .guide h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .45rem}
@@ -255,7 +256,7 @@ def _flat(body: list) -> list:
             out += x
         elif isinstance(x, tuple):
             if x[0] == "film":
-                out.append(film.note())
+                out += [film.LINE, film.note()]
             elif x[0] == "steps":
                 out += [f"{n:,}: {s}." for n, s in x[1]]
             elif x[0] in ("stats", "dl"):
@@ -278,7 +279,7 @@ def sheet(ps: list) -> list:
             return [list(x)]
         return [["p", x]]
     out = [[t, [b for x in body if x != ("film",) for b in blk(x)]] for _, t, body in ps]
-    out.insert(FILM_AT, [film.PART, [["film", film.poster('popovertarget="filmbox"')], ["p", film.note()], ["link", film.WORDS, "/film"]]])
+    out.insert(FILM_AT, [film.PART, [["film", film.poster('popovertarget="filmbox"')], ["h", film.LINE], ["p", film.note()], ["link", film.WORDS, "/film"]]])
     return out
 
 
@@ -299,7 +300,7 @@ QUESTIONS = [
     ("what", "What is DeepFind?", ["deepfind", "library", "site", "purpose", "tell", "explain", "failed", "attempts", "about",
                                     "me", "is", "what"], "what", ["DeepFind is a library", "DeepFind keeps", "It is for"]),
     ("film", "Is there a short film about DeepFind?", ["film", "movie", "video", "watch", "trailer", "sabbatical", "play", "show", "see", "me"],
-     "what", [film.NOTE[0]]),
+     "what", [film.LINE, film.NOTE[0]]),
     ("why", "Why do failures matter?", ["why", "failures", "failure", "matter", "matters", "point", "study", "wang",
                                         "evidence", "important", "useful"], "why", [0, "The study's bank", "The study is"]),
     ("holds", "What does DeepFind hold?", ["deepfind", "hold", "holds", "many", "trials", "records", "much", "contain",
