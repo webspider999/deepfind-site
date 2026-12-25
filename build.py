@@ -791,8 +791,12 @@ def build(store: Path, out: Path) -> dict:
     (out / "film.html").write_text(shell(f"{film.NAME} | DeepFind, the library of failed attempts", film.DESC, film.body(), "/film",
                                          canonical=render.SITE + "/film", css=film.PAGE_CSS)
                                    .replace("</head>", film.og(render.SITE + "/film") + "\n</head>", 1), encoding="utf-8")
-    if os.environ.get("DEEPFIND_LIGHT") != "1":               # 31 MB: the tests build hundreds of sites without it
+    if os.environ.get("DEEPFIND_LIGHT") != "1":
         shutil.copytree(HERE / "static" / "media", out / "media")
+    else:                                                     # 31 MB: the tests build hundreds of sites with empty files
+        (out / "media").mkdir()                               # in its place, so the addresses its pages give are served
+        for rel in film.FILES:
+            (out / rel).touch()
     # /where-to-publish: journals and other places that publish failed attempts, by field (request 47; publish.py)
     (out / "where-to-publish.html").write_text(shell(publish.TITLE, publish.DESC, publish.body(), "/where-to-publish",
                                                      canonical=render.SITE + "/where-to-publish", css=publish.CSS),
