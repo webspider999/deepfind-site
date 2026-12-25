@@ -5,7 +5,8 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "fulltest: commit first, so the pass names a tree"; exit 1; }
 tree=$(git rev-parse "HEAD^{tree}")
-export PYTHONPATH="$PWD/_pydeps"
+# the caller's path is kept behind it: CI runs the script in a folder with no _pydeps (24 Dec 2026)
+export PYTHONPATH="$PWD/_pydeps${PYTHONPATH:+:$PYTHONPATH}"
 [ $# -gt 0 ] || set -- tests/test_*.py
 mkdir -p ".tested/$tree"
 for t in "$@"; do
