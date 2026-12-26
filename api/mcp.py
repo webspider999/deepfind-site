@@ -29,7 +29,7 @@ SITE = os.environ.get("DEEPFIND_SITE", "https://deepfind.com")       # where iss
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")               # MCP revisions this answers, newest first
 UI_URI = "ui://deepfind/card-2.html"         # a new address for a new card: apps keep the card they read under an address
 UI_OLD = "ui://deepfind/card.html"            # tool lists read before 22 Dec 2026 name it; it is answered with the same card
-PLUGIN = "0.2.6"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
+PLUGIN = "0.2.7"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
 UI_MIME = "text/html;profile=mcp-app"
 ID = re.compile(r"(?i)^\s*(df\d{12})\s*$")
 MAX_BODY = 64_000
