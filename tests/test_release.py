@@ -598,9 +598,11 @@ def test_a126_notes_say_what_an_empty_list_means_and_what_a_confirmed_answer_bri
     clean = _j.loads((site / "r" / "DF000000000389" / "with-notes.json").read_text(encoding="utf-8"))
     assert clean["known_problems"] == [] and clean["known_problems_note"].startswith("No known problem is listed")
     assert "read answer_note before counts_against_claim" in clean["how_to_read"]
-    listed = _j.loads((site / "r" / "DF000000012223" / "with-notes.json").read_text(encoding="utf-8"))
+    # 26 Dec 2026: named DF000000012223 until its listing was withdrawn; read from the store (L-page-19)
+    rid = _j.loads((STORE / "known-problems.json").read_text(encoding="utf-8"))["classes"]["stop_points_to_the_drugs_development_ended"]["ids"][0]
+    listed = _j.loads((site / "r" / rid / "with-notes.json").read_text(encoding="utf-8"))
     assert listed["known_problems_note"] is None and "answer is `unclear`" in listed["answer_note"]
-    page = (site / "r" / "DF000000012223.html").read_text(encoding="utf-8")
+    page = (site / "r" / f"{rid}.html").read_text(encoding="utf-8")
     assert "Once a version that says &quot;Unclear&quot;, with this reason, passes every check, the record gets version 2" in page
 
 

@@ -424,3 +424,24 @@ def test_the_alzheimers_list_holds_every_record_the_search_finds(monkeypatch):
     out = MCP.call_tool("deepfind_read_field", {"field": "alzheimers-disease"})["content"][0]["text"]
     assert out.startswith("# DeepFind: every record naming Alzheimer's disease") and MCP.SHORT in out
     assert MCP.call_tool("deepfind_read_field", {"field": "cancer"})["isError"]
+    # 26 Dec 2026: too long for one answer in a live run of the plugin, so it comes in parts that lose no record
+    n = int(out.split("Part 1 of ")[1].split(" ")[0])
+    parts = [MCP.call_tool("deepfind_read_field", {"field": "alzheimers-disease", "part": k})["content"][0]["text"] for k in range(1, n + 1)]
+    assert n > 1 and parts[0] == out and all(len(p) < MCP.PART + 4000 for p in parts)
+    assert [x for p in parts for x in p.split("\n") if x.startswith("DF")] == [x for x in text.split("\n") if x.startswith("DF")]
+    assert all(f"again with part {k + 1}" in parts[k - 1] for k in range(1, n)) and "This is the last part" in parts[-1]
+    for bad in (0, n + 1, "2", True, None):
+        assert MCP.call_tool("deepfind_read_field", {"field": "alzheimers-disease", "part": bad})["isError"], bad
+
+
+def test_a_second_record_gives_the_rules_in_short_and_loses_nothing_of_the_record(monkeypatch):
+    """26 Dec 2026, a live run of the plugin: every record opened repeated the same long rules"""
+    d = {"record": {"id": "DF000000000389", "url": "https://deepfind.com/r/DF000000000389", "version": 1, "status": "active", "summary": "S.",
+                    "claim": "C.", "counts_against_claim": "yes", "source": {"name": "ClinicalTrials.gov"}}, "current_version": 1,
+         "known_problems": [{"says": "A problem."}], "answer_note": "A note.", "cite_this_version": "Cite me."}
+    monkeypatch.setattr(MCP, "get_record", lambda i: d)
+    said = lambda **k: MCP.call_tool("deepfind_get_record", {"id": "DF000000000389", **k})["content"][0]["text"]
+    full, short = said(), said(rules_given=True)
+    assert MCP.ANSWERING in full and full == said(rules_given="yes") and MCP.ANSWERING not in short
+    assert short.endswith(MCP.RECORD_SHORT) and full.startswith(short[:-len(MCP.RECORD_SHORT)]) and "Cite me." in short
+    assert "A problem." in short and "A note." in short and len(MCP.RECORD_SHORT) < len(full) / 4

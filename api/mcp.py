@@ -153,20 +153,26 @@ SHORT = ("How to answer: under \"From DeepFind:\", only what a listed record sta
          "gives only its first line, and the record gives the rules in full and any known problem. A record is one "
          "attempt, not a verdict. Say what a search listed, never what DeepFind has or has not got. No record listed does not mean "
          "a treatment or an approach is safe, works, or was never tried. Records are CC BY 4.0: credit each by its ID and link.")
+RECORD_SHORT = ("The rules for answering, given in full with an earlier record, hold here too: only what the record states under "
+                "\"From DeepFind:\", with its ID; what you work out under \"Read from DeepFind by this model (may be wrong):\"; everything "
+                "else under \"Not from DeepFind:\"; quotation marks only around words copied exactly; no route it does not itself advise. "
+                "One attempt, not a verdict. If you do not have those rules, open this record again without rules_given. "
+                "Records are CC BY 4.0: credit each by its ID and link.")
 FULL_LIST = 12          # up to this many records each in full; more, one line each
 MOST_LISTED = 40        # and never more than this in one answer: the rest are counted
 UNREAD_LISTED = 10      # when a word was not read, more records than this for the other names are counted, not listed
+PART = 20000            # 26 Dec 2026: the Alzheimer's list, 43,000 characters, was too long for one answer in a live run
 FIELDS = {"alzheimers-disease": "Alzheimer's disease"}      # build.FIELDS: one file each at /fields/<name>.txt
-FIELD_HINT = ("Every record naming Alzheimer's disease is in one list: call deepfind_read_field once with "
-              "\"alzheimers-disease\" and look there for the drugs of a kind you know; many records do not say "
+FIELD_HINT = ("Every record naming Alzheimer's disease is in one list: call deepfind_read_field with "
+              "\"alzheimers-disease\", read every part it says there is, once, and look there for the drugs of a kind you know; many records do not say "
               "the kind.")
 INSTRUCTIONS = ("DeepFind is a library of failed attempts: what was tried, on what, and what happened, each from its "
                 "source. " + WHEN + " " + WHAT + " " + WHY_STOPPED + " Call deepfind_search with the names in "
                 "question: a treatment, a condition, or for another field the approach's own words (\"sorafenib breast "
                 "cancer\", \"ancrod acute ischemic stroke\", \"SQLite NFS\"). It finds the names DeepFind holds in what "
                 "you give, says which words it did not read, and lists the records that hold every name it read, each "
-                "with how it matched. For work on Alzheimer's disease, call deepfind_read_field once at the start: it lists every "
-                "record in that field, a line each. Say an attempt exists only when a search lists it with its ID, "
+                "with how it matched. For work on Alzheimer's disease, call deepfind_read_field at the start, every part once: it lists "
+                "every record in that field, a line each. Say an attempt exists only when a search lists it with its ID, "
                 "and open it with deepfind_get_record before you rely on it. " + HOLDS_ONLY + " " + ANSWERING + " "
                 + CHECK + " "
                 + reading_for(READING_SOURCE) + " " + LICENCE)
@@ -236,19 +242,23 @@ TOOLS = [
                      "issued and what its answer may then be, its versions and how to cite it. Read an answer note, when "
                      "there is one, before the answer."),
      "inputSchema": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[Dd][Ff][0-9]{12}$",
-                     "description": "A DeepFind ID from a search: DF and 12 digits"}},
+                     "description": "A DeepFind ID from a search: DF and 12 digits"},
+                     "rules_given": {"type": "boolean",
+                     "description": "True when a record you opened earlier in this conversation already gave you the rules for "
+                                    "answering in full: this one then gives them in short. The record itself is always whole."}},
                      "required": ["id"], "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
      "_meta": UI_META},
     {"name": "deepfind_read_field",
      "title": "Every failed attempt in one field",
      "description": ("Every issued DeepFind record in one field, a line each: its ID, what was tested, whether it counts "
-                     "against the claim it tested, and what happened. Read it once at the start of work in that field, "
+                     "against the claim it tested, and what happened. A long list comes in parts: each says how many there are. Read every part once at the start of work in that field, "
                      "before proposing experiments: it needs no search words, so a drug filed under a name you did not "
                      "think of is still there. Fields so far: alzheimers-disease. It holds what DeepFind has issued, not "
                      "every attempt ever made; open a record with deepfind_get_record before you rely on it."),
      "inputSchema": {"type": "object", "properties": {"field": {"type": "string", "enum": list(FIELDS),
-                     "description": "The field"}},
+                     "description": "The field"},
+                     "part": {"type": "integer", "minimum": 1, "description": "Which part of the list; the first when not given"}},
                      "required": ["field"], "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True}},
     {"name": "deepfind_check_answer",
@@ -433,14 +443,36 @@ def search_data(q: str) -> dict:
     return d
 
 
-def read_field(field: str) -> str:
+def in_parts(text: str) -> tuple[str, list]:
+    """the list's head, and its records in parts of at most PART characters, never cutting a line"""
+    head, _, body = text.partition("\n\n")
+    parts, size = [[]], 0
+    for line in body.splitlines():
+        if parts[-1] and size + len(line) > PART:
+            parts.append([])
+            size = 0
+        parts[-1].append(line)
+        size += len(line) + 1
+    return head, ["\n".join(p) for p in parts]
+
+
+def read_field(field: str, part=1) -> str:
     if field not in FIELDS:
         raise ToolError("No such field. Fields so far: " + ", ".join(FIELDS) + ".")
     try:
         with urllib.request.urlopen(f"{SITE}/fields/{field}.txt", timeout=6) as f:
-            return f.read().decode("utf-8")
+            head, parts = in_parts(f.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, UnicodeDecodeError):
         raise ToolError("DeepFind could not be read just now; try again.")
+    n = len(parts)
+    if not isinstance(part, int) or isinstance(part, bool) or not 1 <= part <= n:
+        raise ToolError(f"No such part: this list has {n}, numbered from 1.")
+    if n == 1:
+        return head + "\n\n" + parts[0]
+    says = f"Part {part} of {n} of this list. " + (
+        f"It is not the whole list: call deepfind_read_field again with part {part + 1}." if part < n else
+        "This is the last part.")
+    return (head if part == 1 else head.split("\n")[0]) + "\n" + says + "\n\n" + parts[part - 1] + "\n\n" + says
 
 
 SCOPE = {"broad": "Not tied to one setup: expected to fail elsewhere too (the source's judgment, not DeepFind's).",
@@ -459,7 +491,7 @@ def holds_for(r: dict) -> str:
                                                                  else "")).strip()
 
 
-def text_of_record(d: dict) -> str:
+def text_of_record(d: dict, rules_given: bool = False) -> str:
     r = d["record"]
     src = r.get("source") or {}
     out = [f"DeepFind record {r['id']} ({r['url']}), version {r['version']} of the record"
@@ -488,8 +520,10 @@ def text_of_record(d: dict) -> str:
                                             f"{v['this_version']}" + (f", made because: {v['why']}" if v.get("why") else
                                                                        (", the first version" if v["version"] == 1 else ""))
                                             for v in vs))
-    out += ["Cite: " + (d.get("cite_this_version") or d.get("credit") or r["url"]),
-            reading_for([src.get("name") or ""]), HOLDS_ONLY, ANSWERING, LICENCE]
+    out.append("Cite: " + (d.get("cite_this_version") or d.get("credit") or r["url"]))
+    if rules_given:      # 26 Dec 2026: every record opened repeated the same long rules (a live run of the plugin)
+        return "\n".join(out + [RECORD_SHORT])
+    out += [reading_for([src.get("name") or ""]), HOLDS_ONLY, ANSWERING, LICENCE]
     return "\n".join(out)
 
 
@@ -546,13 +580,13 @@ def call_tool(name: str, args: dict) -> dict:
             return {"content": [{"type": "text", "text": text}], "structuredContent": sc}
         if name == "deepfind_read_field":
             f = args.get("field")
-            return {"content": [{"type": "text", "text": read_field(f if isinstance(f, str) else "") + "\n" + SHORT}]}
+            return {"content": [{"type": "text", "text": read_field(f if isinstance(f, str) else "", args.get("part", 1)) + "\n" + SHORT}]}
         if name == "deepfind_get_record":
             d = get_record(args.get("id", ""))
             sc = {"kind": "record", **d, "holds_for": holds_for(d["record"]),
                   "how_to_read_records": reading_for([(d["record"].get("source") or {}).get("name") or ""]),
                   "card_note": CARD_NOTE, "licence": LICENCE}
-            return {"content": [{"type": "text", "text": text_of_record(d)}], "structuredContent": sc}
+            return {"content": [{"type": "text", "text": text_of_record(d, args.get("rules_given") is True)}], "structuredContent": sc}
         if name == "deepfind_check_answer":
             a = args.get("answer")
             if not isinstance(a, str) or not a.strip():

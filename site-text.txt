@@ -807,7 +807,7 @@ main{overflow-wrap:anywhere}
 </li>
 <li>These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
 </li>
-<li>Reviews since each issue found a problem in 217 of the 544 from ClinicalTrials.gov, each listed by class, with what a reader may get wrong, in known-problems.json (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 10 of them the answer is or may be unclear, not the yes they carry, for the reason their class gives: it is for 5 and may be for 5; the classes are checks on ClinicalTrials.gov records, so the
+<li>Reviews since each issue found a problem in 217 of the 544 from ClinicalTrials.gov, each listed by class, with what a reader may get wrong, in known-problems.json (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 8 of them the answer is or may be unclear, not the yes they carry, for the reason their class gives: it is for 4 and may be for 4; the classes are checks on ClinicalTrials.gov records, so the
 <N> records from the Null Registry are checked by none of them, and their not being listed says nothing about them.
 </li>
 <li>Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example &quot;DeepFind record
@@ -1679,7 +1679,7 @@ table.reasons td.sts{padding-top:.2rem}
 <N> records, 1,760 of them counting against their claim); then 18 by the ClinicalTrials.gov mapper 0.13.3 in a later run (which read
 <N> trials and made
 <N> records, 1,759 of them counting against their claim), 7 of them a second time; then 4 by the Null Registry mapper 0.7 in a later run (which read 31 entries and made
-<N> records, 31 of them counting against their claim); each earlier version stays at its own address. Reviews since each issue found a problem in 217 of the 544 from ClinicalTrials.gov, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 10 of them the answer is or may be <code>unclear</code>, not the <code>yes</code> they carry, for the reason their class gives: it is for 5 and may be for 5; the classes are checks on ClinicalTrials.gov records, so the
+<N> records, 31 of them counting against their claim); each earlier version stays at its own address. Reviews since each issue found a problem in 217 of the 544 from ClinicalTrials.gov, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 8 of them the answer is or may be <code>unclear</code>, not the <code>yes</code> they carry, for the reason their class gives: it is for 4 and may be for 4; the classes are checks on ClinicalTrials.gov records, so the
 <N> records from the Null Registry are checked by none of them, and their not being listed says nothing about them. Of the
 <N> trials from ClinicalTrials.gov that were stopped early,
 <N> were stopped for lack of efficacy or futility, 146 stopped for safety or side effects, 5 stopped for evidence from another trial, 3 stopped for a reason that does not say enough to judge, 1 stopped for evidence from another trial and a business or administrative reason, 1 stopped for the result of an interim look, 1 stopped for lack of efficacy or futility and the result of an interim look, 1 stopped for lack of efficacy or futility and safety or side effects and 1 stopped for safety or side effects and the result of an interim look, as a model read each trial&#x27;s stop reason, from its registry entry or its published paper. These counts are not a rate for stopped trials in general.
@@ -2147,7 +2147,7 @@ main{overflow-wrap:anywhere}
 <N> records, 1,760 of them counting against their claim); then 18 by the ClinicalTrials.gov mapper 0.13.3 in a later run (which read
 <N> trials and made
 <N> records, 1,759 of them counting against their claim), 7 of them a second time; then 4 by the Null Registry mapper 0.7 in a later run (which read 31 entries and made
-<N> records, 31 of them counting against their claim); each earlier version stays at its own address. Reviews since each issue found a problem in 217 of the 544 from ClinicalTrials.gov, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 10 of them the answer is or may be <code>unclear</code>, not the <code>yes</code> they carry, for the reason their class gives: it is for 5 and may be for 5; the classes are checks on ClinicalTrials.gov records, so the
+<N> records, 31 of them counting against their claim); each earlier version stays at its own address. Reviews since each issue found a problem in 217 of the 544 from ClinicalTrials.gov, each listed by class, with what a reader may get wrong, in <code>known-problems.json</code> (https://deepfind.com/known-problems.json, and in the record store); each one&#x27;s page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/&lt;ID&gt;/with-notes.json, which carries them; for 8 of them the answer is or may be <code>unclear</code>, not the <code>yes</code> they carry, for the reason their class gives: it is for 4 and may be for 4; the classes are checks on ClinicalTrials.gov records, so the
 <N> records from the Null Registry are checked by none of them, and their not being listed says nothing about them. Of the
 <N> trials from ClinicalTrials.gov that were stopped early,
 <N> were stopped for lack of efficacy or futility, 146 stopped for safety or side effects, 5 stopped for evidence from another trial, 3 stopped for a reason that does not say enough to judge, 1 stopped for evidence from another trial and a business or administrative reason, 1 stopped for the result of an interim look, 1 stopped for lack of efficacy or futility and the result of an interim look, 1 stopped for lack of efficacy or futility and safety or side effects and 1 stopped for safety or side effects and the result of an interim look, as a model read each trial&#x27;s stop reason, from its registry entry or its published paper. These counts are not a rate for stopped trials in general.
@@ -3843,7 +3843,7 @@ main{overflow-wrap:anywhere}
 <p>
 <N> have been corrected. Each correction is a new version, made by DeepFind&#x27;s ClinicalTrials.gov mapper in a later run, which passed the same checks: 66 by mapper 0.13.1, then 18 by mapper 0.13.3 (7 of them a second time), then 4 by mapper 0.7; each earlier version stays at its own address.
 </p>
-<p>Reviews since have found a problem in 217 of the 569. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5.
+<p>Reviews since have found a problem in 217 of the 569. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 8 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 4 and may be for 4.
 </p>
 <p>These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
 </p>
@@ -4155,7 +4155,7 @@ main{overflow-wrap:anywhere}
 <section id="known">
 <h2>Known problems
 </h2>
-<p>Reviews since have found a problem in 217 of the 569. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5.
+<p>Reviews since have found a problem in 217 of the 569. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 8 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 4 and may be for 4.
 </p>
 </section>
 <section id="programs">
@@ -4785,7 +4785,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <p>
 <N> have been corrected. Each correction is a new version, made by DeepFind&#x27;s ClinicalTrials.gov mapper in a later run, which passed the same checks: 66 by mapper 0.13.1, then 18 by mapper 0.13.3 (7 of them a second time), then 4 by mapper 0.7; each earlier version stays at its own address.
 </p>
-<p>Reviews since have found a problem in 217 of the 569. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5.
+<p>Reviews since have found a problem in 217 of the 569. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 8 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 4 and may be for 4.
 </p>
 <p>These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
 </p>
@@ -5363,7 +5363,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 {"id": "film", "q": "Is there a short film about DeepFind?", "keys": ["film", "movie", "video", "watch", "trailer", "sabbatical", "play", "show", "see", "me"], "from": "From DeepFind's guide: What DeepFind is", "a": ["Help yourself and the world with DeepFind.", "The research in the film is invented. For now DeepFind is focused on Alzheimer's research: signing in with ORCID and submitting failed attempts are planned and not open yet."], "film": "Watch the short film (4 minutes)"}
 {"id": "why", "q": "Why do failures matter?", "keys": ["why", "failures", "failure", "matter", "matters", "point", "study", "wang", "evidence", "important", "useful"], "from": "From DeepFind's guide: Why failures matter", "a": ["The clearest evidence so far is a 2026 study by Hanchun Wang of the University of Cambridge, “Negative Knowledge as Failure-aware Shared Memory for AutoResearch”. It gave AI research agents a shared bank of records of failed attempts, each written on a fixed form, and made every agent read the bank and take or reject each relevant record before trying anything new.", "The study's bank belonged to one project at a time. DeepFind is the same idea made public: every field, failures from people as well as from agents, permanent and citable. From the study it took two things onto its own form: how bad a failure was, and advice kept apart with whoever gave it named.", "The study is a pilot, as its author says: small samples and a few models. What DeepFind itself changes for the people and agents who use it has not been measured yet; the same with-and-without test is planned."]}
 {"id": "holds", "q": "What does DeepFind hold?", "keys": ["deepfind", "hold", "holds", "many", "trials", "records", "much", "contain", "contains", "number", "size", "have", "has", "chosen", "choose"], "from": "From DeepFind's guide: What DeepFind is", "a": ["So far it holds
-<HOLDINGS>. Of the 569, 541 count against the claim they tested, and 28 say unclear: the attempt does not settle it, so none of them is evidence that what was tried does not work.", "Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5.", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]}
+<HOLDINGS>. Of the 569, 541 count against the claim they tested, and 28 say unclear: the attempt does not settle it, so none of them is evidence that what was tried does not work.", "Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 8 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 4 and may be for 4.", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]}
 {"id": "notall", "q": "Is this every failed attempt?", "keys": ["every", "all", "complete", "everything", "missing", "never", "exhaustive", "failed", "attempt", "attempts", "tried", "nothing", "listed", "mean", "does", "that", "was", "it", "if", "is"], "from": "From DeepFind's guide: What DeepFind is", "a": ["These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]}
 {"id": "search", "q": "How does the search read a question?", "keys": ["search", "read", "reads", "question", "questions", "type", "words", "find", "searching"], "from": "From DeepFind's guide: How to search", "a": ["The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names it (not the further interventions a claim counts as “and N more”); what that was “compared with”, “added to”, “given with” or “with or without”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied.", "It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.", "When it lists nothing and at most 3 words were not read, it tries each of them against the words of the names: for a word of four to six letters, a word one letter away; for seven or more, two (a letter left out, added or changed, or two neighbouring letters swapped); and for three letters or more, the start of a longer word. A word of five letters or more may also be one of the words in the list above with a letter changed or two neighbours swapped. It tries the 4 nearest of each word's spellings, and offers each question that then lists attempts (or, when the words so spelled are only part of names, the pairs or the names that hold them all) under “Did you mean”, at most 5, with what each would list and this note: “DeepFind's records hold no name spelled as typed. These questions use other names, close in spelling, which may not be what was meant.” It lists nothing for the question as typed."]}
 {"id": "none", "q": "Why is nothing listed?", "keys": ["nothing", "none", "listed", "empty", "results", "result", "zero", "missing", "found", "find", "no", "list", "why"], "from": "From DeepFind's guide: How to search", "a": ["If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not read as one name, nor as one pair of names of the same attempt.", "It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names."]}
@@ -5379,7 +5379,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 {"id": "narrow", "q": "How do I narrow or sort an answer?", "keys": ["sort", "sorted", "order", "within", "narrow", "filter", "best", "match", "lowest", "highest"], "from": "From DeepFind's guide: How to search", "a": ["Search within: Narrow the attempts already on the sheet by typing more words.", "Sorted by: Best match first. Press it for highest confidence first, then lowest."]}
 {"id": "kinds", "q": "What kinds of failure are there?", "keys": ["kinds", "kind", "failure", "failures", "types", "type", "failed", "stopped", "early"], "from": "From DeepFind's guide: Kinds of failure", "a": ["No effect found: Looked for an effect and found none.", "Had the opposite effect or did harm: The effect went the other way from the claim, or what was tested did harm.", "Did not replicate: An earlier finding did not hold when the study was repeated with new data.", "Did not reproduce: Running the original data or code again gave a different answer.", "Stopped early: The study ended before it could finish. Most stopped studies did not stop because the idea failed, so each one says whether it counts against the claim.", "Method dead end: The technique or approach did not work.", "Dropped before a real test: A line of work was dropped before any real test.", "So far DeepFind has issued records of 4 of the seven kinds: no effect found (82), had the opposite effect or did harm (4), stopped early (458), method dead end (24).", "One failed attempt does not settle a question. DeepFind reports what happened; it does not give a verdict on the idea."]}
 {"id": "tiers", "q": "What does confidence 1 to 5 mean?", "keys": ["confidence", "tier", "tiers", "stars", "star", "trust", "five", "deposited", "registry", "published"], "from": "From DeepFind's guide: Confidence, 1 to 5", "a": ["Confidence says who stands behind a record. It is shown as a word and as stars out of five.", "1 of 5: Deposited: One identified person or agent reports it; nobody else has checked.", "2 of 5: Co-signed: A second identified researcher puts their name to it.", "3 of 5: Registry: On file in an official registry or a curated database.", "4 of 5: Published: Written up in a peer-reviewed paper.", "5 of 5: Reproduced: The same failure was found again by an independent team.", "Confidence is not the strength of the evidence. For that, look at what it was tested on and how many."]}
-{"id": "known", "q": "What is a known problem?", "keys": ["known", "problem", "problems", "wrong", "error", "errors", "mistake", "flag", "flagged", "review", "reviews", "issue", "issues"], "from": "From DeepFind's guide: Known problems", "a": ["Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5."]}
+{"id": "known", "q": "What is a known problem?", "keys": ["known", "problem", "problems", "wrong", "error", "errors", "mistake", "flag", "flagged", "review", "reviews", "issue", "issues"], "from": "From DeepFind's guide: Known problems", "a": ["Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 8 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 4 and may be for 4."]}
 {"id": "cite", "q": "How do I cite a record?", "keys": ["cite", "citation", "credit", "reference", "citing", "record", "records", "id"], "from": "From DeepFind's guide: Citing and reuse", "a": ["Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms.", "Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued."]}
 {"id": "licence", "q": "Can I reuse the records?", "keys": ["reuse", "licence", "license", "copy", "train", "training", "ccby", "free", "commercial", "use", "records", "allowed"], "from": "From DeepFind's guide: Citing and reuse", "a": ["Records are CC BY 4.0: reuse them freely, including for training AI models, and credit each by its ID and link. Content taken from a source stays under that source's terms."]}
 {"id": "programs", "q": "Can a program or an AI model read DeepFind?", "keys": ["program", "programs", "api", "json", "ai", "model", "models", "agent", "data", "llms", "bulk", "download", "deepfind", "read"], "from": "From DeepFind's guide: For programs and AI models", "a": ["Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text.", "For programs: every record as data at /r/
@@ -5597,8 +5597,6 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 ["recs", "
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
 ["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
-["recs", "
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
 ["recs", "
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
@@ -5616,12 +5614,6 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
 ["recs", "
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
-["recs", "
-<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
 ["recs", "
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
 ["recs", "
@@ -5630,6 +5622,14 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
 ["recs", "
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
+["recs", "
+<ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "yes", ""]]
 ["recs", "
 <ID>", ["stopped_early", "registry", "Medicine", "ClinicalTrials.gov", "unclear", "review"]]
 ["recs", "
@@ -6547,7 +6547,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <N> were issued, each with a permanent ID."], ["h", "How the seventh
 <N> were chosen (24 December 2026)"], ["stats", [["139", "Trials whose whole entry on ClinicalTrials.gov an AI model (Claude Opus 5.6) read, posted results included"], ["139", "Records it wrote from them, one at a time"], ["23", "Kept only the trials whose results are posted in the registry; the others, whose results are only in a published paper, wait"], ["22", "Held back 1 whose published paper has a correction DeepFind has not read yet"], ["22", "Passed another language model's check (Claude Opus 5.5) of each record, as issued, against its registry entry and paper abstract"], ["22", "Read as ok, as issued, by separate AI reviewers, with known-bad records mixed in that they had to catch (they caught all of them)"]]], ["p", "Those
 <N> were issued, each with a permanent ID."], ["h", "Since they were issued"], ["p", "
-<N> have been corrected. Each correction is a new version, made by DeepFind's ClinicalTrials.gov mapper in a later run, which passed the same checks: 66 by mapper 0.13.1, then 18 by mapper 0.13.3 (7 of them a second time), then 4 by mapper 0.7; each earlier version stays at its own address."], ["p", "Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5."], ["p", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]]]
+<N> have been corrected. Each correction is a new version, made by DeepFind's ClinicalTrials.gov mapper in a later run, which passed the same checks: 66 by mapper 0.13.1, then 18 by mapper 0.13.3 (7 of them a second time), then 4 by mapper 0.7; each earlier version stays at its own address."], ["p", "Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 8 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 4 and may be for 4."], ["p", "These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried."]]]
 ["The short film", [["film", "
 <button type=\"button\" class=\"film\" popovertarget=\"filmbox\">
 <img src=\"/media/sabbatical.jpg\" alt=\"\" width=\"1280\" height=\"720\" loading=\"lazy\"><span class=\"fs\"></span><span class=\"fp\"><i>
@@ -6566,7 +6566,7 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 <ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it."]]]
 ["The library", [["p", "Every record DeepFind has issued:
 <HOLDINGS>."], ["p", "Each line is the record's first sentence; open it for the whole record, its source and how to cite it."], ["p", "The stars are the record's confidence tier, from 1 (one depositor, a person or an AI agent, reports it; nobody else has checked) to 5 (an independent team found the same failure again): how far the record is backed, not how well anything tested worked."]]]
-["Known problems", [["p", "Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5."]]]
+["Known problems", [["p", "Reviews since have found a problem in 217 of the 569. Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 8 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 4 and may be for 4."]]]
 ["For programs and AI models", [["p", "Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text."], ["p", "For programs: every record as data at /r/
 <ID>.json and as plain text at /r/
 <ID>.txt; every record at once at /bulk; every address a program uses at /api and, for language models, at /llms.txt."]]]
@@ -6619,8 +6619,6 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 "found_by": "scan, to be read",
 "says": "Counts an efficacy stop against a trial that registered no outcome about whether the drug works, primary or secondary (only safety or drug levels): nothing it was registered to measure could show it, so the judgment behind its stop may rest on another study (an extension's parent study, the programme) or on what its own investigators saw. The format says evidence from outside a trial never counts against its claim, so if the stop rests on another study the record's answer is unclear, not yes.",
 "ids": [
-"
-<ID>",
 "
 <ID>",
 "
@@ -7438,8 +7436,6 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 "
 <ID>",
 "
-<ID>",
-"
 <ID>"
 ],
 "answer_if_confirmed": "unclear"
@@ -7685,6 +7681,26 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 "reason": "
 <ID> names one treatment, the registry's own name with commas in it, in quotation marks (\"Vicryl-plus, monocryl-plus, PDS-plus (Triclosan-coated Sutures)\");
 <ID> says the two were given \"(each in arms of its own)\". Neither can be read as one combined treatment. The class no longer lists a quoted name or a claim that says how the arms gave them."
+},
+{
+"class": "stop_points_to_the_drugs_development_ended",
+"ids": [
+"
+<ID>"
+],
+"date": "2026-12-26",
+"found_by": "read by DeepFind's build",
+"reason": "The trial's own paper (https://doi.org/10.2337/dc18-0755) reports this trial's own liver results, ALT or AST at least 3 times the upper limit of normal in 2.1% on fasiglifam against 0.5% on placebo, and says the trial was terminated for liver safety. The stop rests on this trial's data too, so the record's answer, yes, stands. Its two fasiglifam siblings stay listed: no results of their own have been read for them."
+},
+{
+"class": "efficacy_claim_on_a_safety_only_trial",
+"ids": [
+"
+<ID>"
+],
+"date": "2026-12-26",
+"found_by": "read by DeepFind's build",
+"reason": "The class reads the registry entry alone, and the trial's own paper settles it: the paper (https://doi.org/10.1634/theoncologist.2016-0071) reports that none of its 5 patients had a tumour response (the best confirmed response was progressive disease), that the combination was poorly tolerated and showed no clinical activity, and that the study closed early over toxicity. The judgment rests on this trial's own patients, so the record's answer, yes, stands."
 }
 ],
 "left_with_a_new_version": [
@@ -7937,7 +7953,7 @@ These are the records DeepFind has issued so far, each after passing every check
 <N> trials and made
 <N> records, 1,759 of them counting against their claim), 7 of them a second time; then 4 by the Null Registry mapper 0.7 in a later run (which read 31 entries and made
 <N> records, 31 of them counting against their claim); each earlier version stays at its own address. Reviews since each issue found a problem in 217 of the 544 from ClinicalTrials.gov, each listed by class, with what a reader may get wrong, in `known-problems.json` (https://deepfind.com/known-problems.json, and in the record store); each one's page, text and description say so, and its JSON does not, so a program reading records should read that file too, or read each record at /r/
-<ID>/with-notes.json, which carries them; for 10 of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their class gives: it is for 5 and may be for 5; the classes are checks on ClinicalTrials.gov records, so the
+<ID>/with-notes.json, which carries them; for 8 of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their class gives: it is for 4 and may be for 4; the classes are checks on ClinicalTrials.gov records, so the
 <N> records from the Null Registry are checked by none of them, and their not being listed says nothing about them. Of the
 <N> trials from ClinicalTrials.gov that were stopped early,
 <N> were stopped for lack of efficacy or futility, 146 stopped for safety or side effects, 5 stopped for evidence from another trial, 3 stopped for a reason that does not say enough to judge, 1 stopped for evidence from another trial and a business or administrative reason, 1 stopped for the result of an interim look, 1 stopped for lack of efficacy or futility and the result of an interim look, 1 stopped for lack of efficacy or futility and safety or side effects and 1 stopped for safety or side effects and the result of an interim look, as a model read each trial's stop reason, from its registry entry or its published paper. These counts are not a rate for stopped trials in general.
@@ -9266,7 +9282,7 @@ main{overflow-wrap:anywhere}
 <p>
 <N> have been corrected. Each correction is a new version, made by DeepFind&#x27;s ClinicalTrials.gov mapper in a later run, which passed the same checks: 66 by mapper 0.13.1, then 18 by mapper 0.13.3 (7 of them a second time), then 4 by mapper 0.7; each earlier version stays at its own address.
 </p>
-<p>Reviews since have found a problem in 217 of the 569. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 10 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 5 and may be for 5.
+<p>Reviews since have found a problem in 217 of the 569. Each one&#x27;s page says so, and every one is listed, with what a reader may get wrong, in known-problems.json. For 8 of them the answer to “Does it count against the claim?” is or may be unclear, not yes: it is for 4 and may be for 4.
 </p>
 <p>These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried.
 </p>
