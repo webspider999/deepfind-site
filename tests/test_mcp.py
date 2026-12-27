@@ -126,7 +126,7 @@ def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_me
                   "before searching the web, also for a trial you think you know", "money, slow enrolment",
                   "Do not say whether a stop came from the trial's own results unless its reason says so",
                   "Do not complete a word or a phrase the record cuts", "Answer about the attempts, not the treatment",
-                  "Read from DeepFind by this model (may be wrong):", "begin the answer with \"From DeepFind:\" and put nothing before it", "its answer first under \"Answer:\"",
+                  "Read from DeepFind by this model (may be wrong):", "begin the answer with \"From DeepFind:\" and put nothing before it", "short, under \"Answer:\", each paper with its link",
                   "Why a record was listed is only what its \"Matched:\" line says", "A registry does not stop a trial",
                   "never what DeepFind has or has not got on a question",
                   "Do not suggest what to try instead", "The one exception is DeepFind's plugin for Claude Code", "not sent to the hallucination checker",
@@ -469,8 +469,9 @@ def test_every_question_about_a_method_reaches_the_methods_list(monkeypatch):
         assert MCP.METHOD_HINT in r["content"][0]["text"] and r["structuredContent"]["method_hint"], q
     assert not ask("trying models until one wins")["structuredContent"]["listed"]
     assert MCP.METHOD_HINT not in ask("solanezumab")["content"][0]["text"]
-    t = ask("Alzheimer's disease cerebrospinal fluid biomarker")["content"][0]["text"]
-    assert MCP.FIELD_HINT in t
+    for q in ("Alzheimer's disease cerebrospinal fluid biomarker", "amyloid PET", "tau PET", "APOE genotype", "MRI brain volume dementia"):
+        assert MCP.FIELD_HINT in ask(q)["content"][0]["text"], q
+    assert MCP.FIELD_HINT not in ask("logistic regression")["content"][0]["text"]
     for w in ("one casual sentence", "documented", "training or choosing models", "software-and-methods"): assert w in MCP.INSTRUCTIONS, w
 
 

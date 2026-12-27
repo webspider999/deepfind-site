@@ -69,8 +69,8 @@ ANSWERING = ("When you answer from records, give your answer in up to three part
              "class, mechanism or other names, what a stop reason usually means, what a paper found, what a registry or "
              "its posted results may hold beyond the record. Anything from outside DeepFind goes there even when you use "
              "it in your own reading. "
-             "When the person asked for work of your own (a run, an analysis, a plan), give its answer first under \"Answer:\", with "
-             "nothing in that part taken from DeepFind. Otherwise begin the answer with \"From DeepFind:\" and put nothing before it. Leave out a part you have nothing "
+             "When there is more to the answer than the records (published papers, or a run, an analysis or a plan of yours), give it first, "
+             "short, under \"Answer:\", each paper with its link and nothing in that part taken from DeepFind. Otherwise begin the answer with \"From DeepFind:\" and put nothing before it. Leave out a part you have nothing "
              "for. Do not suggest what to try instead (another dose, population, design or combination) unless a "
              "record's own advice says it, given with its ID. "
              # Web, 22 Dec 2026, 09:56: the researcher's own agent plans the next experiment, never as DeepFind's
@@ -170,6 +170,10 @@ FIELDS = {"alzheimers-disease": "Alzheimer's disease",
 FIELD_HINT = ("Every record naming Alzheimer's disease is in one list: call deepfind_read_field with "
               "\"alzheimers-disease\", read every part it says there is, once, and look there for the drugs of a kind you know; many records do not say "
               "the kind.")
+# words of the field that name no treatment or condition: with one, a search that lists nothing points to the field's list (27 Dec
+# 2026: "amyloid PET", "tau PET", "SPECT" and "APOE" listed nothing and said nothing of the list that holds two tracer trials)
+ALZ_WORDS = set("alzheimer alzheimers dementia amyloid abeta tau ptau apoe tangles plaques florbetapir florbetaben flutemetamol flortaucipir pib "
+                "hippocampal hippocampus mmse adni oasis cognitive memory cerebrospinal csf spect pet".split())
 METHOD_HINT = ("The words for a method are often not a record's tags: every record on software, data analysis and machine learning is "
                "in one short list. For a question about a way of analysing data, training or choosing a model, or building software, "
                "call deepfind_read_field with \"software-and-methods\" before you say a search listed nothing.")
@@ -447,7 +451,7 @@ def search_data(q: str) -> dict:
     for a in d["attempts"]:
         a["side"] = side.get(a["id"])
     field = {a["id"] for a in S.reader_answer("Alzheimer's disease")["attempts"]}
-    d["field_hint"] = FIELD_HINT if S.ALZ in S._norm(q) or any(a["id"] in field for a in (m["attempts"] if m else [])) else None
+    d["field_hint"] = FIELD_HINT if S.ALZ in S._norm(q) or not d["listed"] and ALZ_WORDS & set(re.findall(r"[a-z]+", q.lower())) or any(a["id"] in field for a in (m["attempts"] if m else [])) else None
     if not d["listed"] and not m or any(a.get("source") not in (None, "ClinicalTrials.gov") for a in d["attempts"]):
         d["method_hint"] = METHOD_HINT
     d["not_shown"] = max(0, len(d["attempts"]) - MOST_LISTED)
