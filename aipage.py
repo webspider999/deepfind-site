@@ -53,6 +53,7 @@ def rows(ex: str, n: int, size: float, licence: str, known: str, coverage: str, 
          f"Every issued record, one per line (JSON Lines, application/jsonl), the same data as each record's own address: "
          f"{n:,} records, {size:.1f} MB."),
         ("/fields/alzheimers-disease.txt", "/fields/alzheimers-disease.txt", extra["field"]),
+        ("/fields/software-and-methods.txt", "/fields/software-and-methods.txt", extra["methods"]),
     ], [coverage, known, licence, extra["claim"], extra["tiers"], extra["version"]]
 
 

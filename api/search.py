@@ -888,7 +888,7 @@ deepfind give gave work worked works working effect effects efficacy
 slow slows slowing slowed improve improves improving improved reduce reduces reducing reduced delay delays delaying
 prevent prevents preventing lower lowers lowering help helps benefit benefits""".split())
 # words a question may use that name no condition by themselves (a condition is read from at least one more word)
-READER_GENERIC = set("""disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours
+READER_GENERIC = set("""one disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours
 patients patient people adult adults child children elderly infection infections pain failure injury condition conditions treatment
 treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic
 feature features method methods approach approaches model models data dataset datasets

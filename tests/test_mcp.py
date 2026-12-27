@@ -126,7 +126,7 @@ def test_the_connector_says_when_to_use_it_first_and_what_a_stopped_trial_may_me
                   "before searching the web, also for a trial you think you know", "money, slow enrolment",
                   "Do not say whether a stop came from the trial's own results unless its reason says so",
                   "Do not complete a word or a phrase the record cuts", "Answer about the attempts, not the treatment",
-                  "Read from DeepFind by this model (may be wrong):", "Begin the answer with \"From DeepFind:\" and put nothing before it",
+                  "Read from DeepFind by this model (may be wrong):", "begin the answer with \"From DeepFind:\" and put nothing before it", "its answer first under \"Answer:\"",
                   "Why a record was listed is only what its \"Matched:\" line says", "A registry does not stop a trial",
                   "never what DeepFind has or has not got on a question",
                   "Do not suggest what to try instead", "The one exception is DeepFind's plugin for Claude Code", "not sent to the hallucination checker",
@@ -457,3 +457,44 @@ def test_a_records_own_words_on_size_are_not_refused():
     d = {"record": {"status": "active", "outcome": {"description": "due most likely to the small sample and the short treatment"}}}
     kinds = lambda t: [x["kind"] for x in checker.check("From DeepFind:\n" + t + " (DF000000053157).", lambda i: d)["problems"]]
     assert kinds("It says \"most likely to the small sample and the short treatment\"") == [] and kinds("The small trial ended") == ["size_not_in_the_records"]
+
+
+def test_every_question_about_a_method_reaches_the_methods_list(monkeypatch):
+    """27 Dec 2026: asked "is the keep trying models until one wins thing a documented problem", a chat went to the papers alone;
+    DF000000043457 is that problem. Its tags are not the words people use, and "one" listed cancer trials"""
+    monkeypatch.setattr(MCP, "known", lambda: {})
+    ask = lambda q: MCP.call_tool("deepfind_search", {"names": q})
+    for q in ("trying models until one wins", "logistic regression", "data leakage", "APOE genotype", "model selection"):
+        r = ask(q)
+        assert MCP.METHOD_HINT in r["content"][0]["text"] and r["structuredContent"]["method_hint"], q
+    assert not ask("trying models until one wins")["structuredContent"]["listed"]
+    assert MCP.METHOD_HINT not in ask("solanezumab")["content"][0]["text"]
+    t = ask("Alzheimer's disease cerebrospinal fluid biomarker")["content"][0]["text"]
+    assert MCP.FIELD_HINT in t
+    for w in ("one casual sentence", "documented", "training or choosing models", "software-and-methods"): assert w in MCP.INSTRUCTIONS, w
+
+
+def test_the_methods_list_holds_every_active_record_that_is_not_a_trial():
+    import pytest
+    f = ROOT / "public" / "fields" / "software-and-methods.txt"
+    if not f.is_file():
+        pytest.skip("no built site here")
+    rows = {x.split(" | ")[0]: x for x in f.read_text(encoding="utf-8").split("\n") if x.startswith("DF")}
+    want = {i for i, a in SEARCH.ATTEMPTS.items() if a.get("source") not in (None, "ClinicalTrials.gov")} or {x["id"] for x in SEARCH.READER if x["source"] != "ClinicalTrials.gov"}
+    assert set(rows) == want and "DF000000043457" in rows and "DF000000043263" not in rows      # the second is withdrawn
+    alz = (ROOT / "public" / "fields" / "alzheimers-disease.txt").read_text(encoding="utf-8").split("\n")
+    tests = [x for x in alz if "[imaging test, not a treatment]" in x]
+    assert tests and all("SPECT" in x or "PET" in x for x in tests)
+
+
+def test_the_persons_own_answer_may_come_first_and_their_words_are_not_outside_knowledge(monkeypatch):
+    """27 Dec 2026: the result of a run stood under the records, and "APOE", a word of the question, was refused in the reading"""
+    rec = {"record": {"id": "DF000000002135", "status": "active", "summary": "A phase 3 trial of ancrod was terminated."}}
+    monkeypatch.setattr(MCP, "get_record", lambda rid: rec)
+    kinds = lambda a, **k: [p["kind"] for p in MCP.call_tool("deepfind_check_answer", {"answer": a, **k})["structuredContent"]["problems"]]
+    body = "From DeepFind:\n- A phase 3 trial of ancrod was terminated (DF000000002135).\n\nRead from DeepFind by this model (may be wrong):\n- It does not bear on APOE."
+    assert kinds(body) == ["outside_term_in_reading"] and kinds(body, question="does APOE help?") == []
+    q = {"question": "does APOE help?"}
+    assert kinds("**Answer:** No, in these 333 people.\n\n" + body, **q) == []
+    assert kinds("No, in these 333 people.\n\n" + body, **q) == ["text_before_from_deepfind"]
+    assert kinds("Answer: No (DF000000002135).\n\n" + body, **q) == ["text_before_from_deepfind"]

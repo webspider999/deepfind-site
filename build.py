@@ -773,7 +773,7 @@ def build(store: Path, out: Path) -> dict:
     # /fields/<name>.txt: every record of one field, a line each (24 Dec 2026)
     (out / "fields").mkdir()
     for f, name in FIELDS.items():
-        (out / "fields" / f"{f}.txt").write_text(field_list(records, name), encoding="utf-8")
+        (out / "fields" / f"{f}.txt").write_text((methods_list if f == "software-and-methods" else field_list)(records, name), encoding="utf-8")
 
     # /corrections and /withdrawn: how a record is corrected, and the withdrawn records (the design's, 10 Dec 2026)
     corrected = sorted(i for i, h in render.HISTORY.items() if len(h) > 1)
@@ -1272,6 +1272,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 - [Every record, one per line]({site}/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
 - [Every record naming Alzheimer's disease]({site}/fields/alzheimers-disease.txt): {FIELD_WHAT}
+- [Every record on software, data analysis and machine learning]({site}/fields/software-and-methods.txt): {METHODS_WHAT}
 - [The sitemap]({site}/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 
 ## For people and for AI assistants
@@ -1336,6 +1337,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
             '<div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, '
             f"<code>application/jsonl</code>), the same data as each record's own address: {n:,} records, {size / 1e6:.1f} MB.</dd></div>"
             f'<div><dt><a href="/fields/alzheimers-disease.txt"><code>/fields/alzheimers-disease.txt</code></a></dt><dd>{esc(FIELD_WHAT)}</dd></div>'
+            f'<div><dt><a href="/fields/software-and-methods.txt"><code>/fields/software-and-methods.txt</code></a></dt><dd>{esc(METHODS_WHAT)}</dd></div>'
             f'<div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>{digest[:16]}…</code></dd></div>'
             '<div><dt><code>/sitemap.xml</code></dt><dd>The pages DeepFind offers to search engines (<code>/robots.txt</code> says whether crawlers may come in at all): the site\'s pages and each record\'s current page, except records listed in <code>/known-problems.json</code> until they are clean; earlier versions are left out.</dd></div>'
             '<div><dt><code>/llms.txt</code></dt><dd>This page in short, for language models.</dd></div>'
@@ -1373,7 +1375,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
                                        aipage.body(ex, n, size / 1e6, llms_cc,
                                                    guide.sentence_with(verdicts(records), "known-problems.json").replace("`", ""),
                                                    COVERAGE, dict(SEARCH.rules())["ids"],
-                                                   {"with_notes": WITH_NOTES, "field": FIELD_WHAT, "claim": CLAIM_LINE.replace("`", ""),
+                                                   {"with_notes": WITH_NOTES, "field": FIELD_WHAT, "methods": METHODS_WHAT, "claim": CLAIM_LINE.replace("`", ""),
                                                     "tiers": tier_line(records).replace("`", ""),
                                                     "version": VERSION_LINE.replace("`", "")}),
                                        "/ai", canonical=site + "/ai", css=aipage.CSS), encoding="utf-8")
@@ -1489,7 +1491,14 @@ def front_facts(records: list) -> dict:
 
 FIELD_WHAT = ("Every record naming Alzheimer's disease, one line each, as plain text: its ID, what was tested, whether it "
               "counts against its claim and its first line. One read for an AI starting work in that field.")
-FIELDS = {"alzheimers-disease": "Alzheimer's disease"}      # api/mcp.py's FIELDS names the same (tests/test_mcp.py)
+# 27 Dec 2026: asked whether "keep trying models until one wins" is a documented problem, a chat never found DF000000043457:
+# the words people use for a method are not its tags. The records that are not trials are few, so they are one list too
+METHODS_WHAT = ("Every record on software, data analysis and machine learning, one line each, as plain text: its ID, its tags, "
+                "whether it counts against its claim and its first line. One read for an AI asked about a method.")
+FIELDS = {"alzheimers-disease": "Alzheimer's disease",       # api/mcp.py's FIELDS names the same (tests/test_mcp.py)
+          "software-and-methods": "software, data analysis and machine learning"}
+# what a tracer's name opens with when it is given to take a picture, not to treat
+IMAGING = re.compile(r"^\[?(?:123|124)-?I\b|^\[?(?:18F|11C|99mTc|68Ga|89Zr|64Cu)\b")
 
 
 def field_records(records: list) -> list:
@@ -1517,15 +1526,31 @@ def field_list(records: list, name: str) -> str:
     head = [f"# DeepFind: every record naming {name}",
             f"{len(rows):,} records of trials from ClinicalTrials.gov that name it among their conditions or in their title: {said}. "
             "It is what DeepFind has issued so far, not every attempt ever made: a drug missing here may have been tried.",
-            "Each line: ID | what was tested [the kind of drug, where the record says it] | does it count against the claim it "
+            "Each line: ID | what was tested [the kind of drug, where the record says it, or that it is an imaging test] | does it count against the claim it "
             "tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a "
             "finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. Some trials enrolled people without the disease: each record says who. Open a record "
             "before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by "
             "its ID and link.", ""]
     for phrase, r in rows:
         known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""
-        kinds = type_tags(r)
+        kinds = (["imaging test, not a treatment"] if IMAGING.match(phrase) else []) + type_tags(r)
         head.append(f"{r['id']} | {phrase}{' [' + ', '.join(kinds) + ']' if kinds else ''} | {side[r['id']]}{known} | {r['summary']}")
+    return "\n".join(head) + "\n"
+
+
+def methods_list(records: list, name: str) -> str:
+    """/fields/software-and-methods.txt: the active records that are not trials, by their tags"""
+    rows = [r for r in records if r.get("status", "active") == "active" and r["source"]["name"] != "ClinicalTrials.gov"]
+    sides = front_facts(records)["recs"]
+    head = [f"# DeepFind: every record on {name}",
+            f"{len(rows):,} records from the Null Registry, a public log of failed approaches: each is its author's own entry, checked by "
+            "nobody else. It is what DeepFind has issued so far: a method or a trap missing here may be well known all the same.",
+            "Each line: ID | tags | does it count against the claim it tested | what happened. The words you use for a method may "
+            "not be its tags, so read every line. A record holds for the setup its author describes. Open a record before relying "
+            "on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.", ""]
+    for r in rows:
+        known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""
+        head.append(f"{r['id']} | {', '.join(t.replace('-', ' ') for t in r['tags'])} | {sides[r['id']][4]}{known} | {r['summary']}")
     return "\n".join(head) + "\n"
 
 

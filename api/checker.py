@@ -5,7 +5,7 @@ DeepFind checks it by code against the records it cites. No model is called: eve
 own server, so a check costs nothing beyond the request. It catches what code can see:
   - an ID that is a draft (DF9…) or not an issued, active record;
   - a quotation in the "From DeepFind" part that is not in any record it cites, character for character;
-  - a missing "From DeepFind:" part, or text before it;
+  - a missing "From DeepFind:" part, or text before it that is not the person's answer under "Answer:";
   - "DeepFind has / has no record …" (say what a search listed instead), "the registry stopped …";
   - a size, number or adjective of size ("small", "large") in the "From DeepFind" part that no cited record gives;
   - a suggested route ("promising", "worth trying", "you could try") where no cited record gives advice.
@@ -20,6 +20,7 @@ PARTS = {"from": re.compile(r"(?i)(?<![A-Za-z] )(?<!not )(?<![A-Za-z])\**from de
          "read": re.compile(r"(?i)\**read from deepfind by this model[^\n:]*:\**"),
          "not": re.compile(r"(?i)\**not from deepfind\**\s*:\**")}
 ID = re.compile(r"\bDF\d{12}\b")
+OWN = re.compile(r"(?i)\s*\**answer\**\s*:")       # 27 Dec 2026: a run's own result was buried under the records
 QUOTED = re.compile(r"“([^”\n]{12,400}?)”|(?:(?<=^)|(?<=[\s(\[:—–-]))\"([^\"\n]{12,400}?)\"(?=[\s.,;:)\]!?—–-]|$)", re.M)
 HOLDINGS = re.compile(r"(?i)\bDeepFind (?:has|holds|contains|lists)(?: no| not| nothing| only)?\b[^.\n]{0,60}"
                       r"|\bDeepFind (?:doesn't|does not|didn't|did not) (?:have|hold|list|contain)\b[^.\n]{0,60}"
@@ -55,7 +56,7 @@ def parts(answer: str) -> dict:
     return out
 
 
-def check(answer: str, get_record) -> dict:
+def check(answer: str, get_record, question: str = "") -> dict:
     """{"problems": [{"kind", "quote", "fix"}], "records_read": [...], "limits": "..."}; get_record(id) -> with-notes doc or
     raises. Records are read once each."""
     problems, docs, bad_ids = [], {}, []
@@ -83,9 +84,10 @@ def check(answer: str, get_record) -> dict:
         problems.append({"kind": "no_from_deepfind_part", "quote": "",
                          "fix": "Begin the answer with \"From DeepFind:\" and put under it only what the records state, "
                                 "each statement with its record's ID."})
-    elif p["before"].strip():
+    elif p["before"].strip() and (not OWN.match(p["before"]) or ID.search(p["before"])):
         problems.append({"kind": "text_before_from_deepfind", "quote": p["before"].strip()[:160],
-                         "fix": "Put nothing before \"From DeepFind:\"; move this under the part where it belongs."})
+                         "fix": "Put nothing before \"From DeepFind:\" but your own answer to the person, under \"Answer:\" and with no "
+                                "record in it; move the rest under the part where it belongs."})
     hay = _flat(" ".join(json.dumps(d, ensure_ascii=False) for d in docs.values()))
     for q in (a or b for a, b in QUOTED.findall(p["from"] or answer)):
         pieces = [x for x in re.split(r"\s*(?:…|\.\.\.)\s*", q) if len(x.split()) >= 3]
@@ -97,7 +99,7 @@ def check(answer: str, get_record) -> dict:
     seen = set()
     for m in TERM.finditer(p["read"]):
         t = m.group(0)
-        if t.upper() in TERM_OK or ID.fullmatch(t) or t.lower() in seen or _flat(t) in hay:
+        if t.upper() in TERM_OK or ID.fullmatch(t) or t.lower() in seen or _flat(t) in hay or _flat(t) in _flat(question or ""):
             continue
         seen.add(t.lower())
         problems.append({"kind": "outside_term_in_reading", "quote": t,

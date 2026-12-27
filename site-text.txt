@@ -793,6 +793,14 @@ main{overflow-wrap:anywhere}
 </p>
 </div>
 </li>
+<li>
+<div class="ad"><a href="/fields/software-and-methods.txt"><code>/fields/software-and-methods.txt</code></a>
+</div>
+<div class="what">
+<p>Every record on software, data analysis and machine learning, one line each, as plain text: its ID, its tags, whether it counts against its claim and its first line. One read for an AI asked about a method.
+</p>
+</div>
+</li>
 </ul>
 </section>
 <section id="use">
@@ -1499,6 +1507,14 @@ table.reasons td.sts{padding-top:.2rem}
 </div>
 <div class="what">
 <p>Every record naming Alzheimer&#x27;s disease, one line each, as plain text: its ID, what was tested, whether it counts against its claim and its first line. One read for an AI starting work in that field.
+</p>
+</div>
+</li>
+<li>
+<div class="ad"><a href="/fields/software-and-methods.txt"><code>/fields/software-and-methods.txt</code></a>
+</div>
+<div class="what">
+<p>Every record on software, data analysis and machine learning, one line each, as plain text: its ID, its tags, whether it counts against its claim and its first line. One read for an AI asked about a method.
 </p>
 </div>
 </li>
@@ -8035,6 +8051,7 @@ What it answers, run on this build:
 - [Every record, one per line](https://deepfind.com/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256](https://deepfind.com/bulk/deepfind-records.jsonl.sha256)
 - [Every record naming Alzheimer's disease](https://deepfind.com/fields/alzheimers-disease.txt): Every record naming Alzheimer's disease, one line each, as plain text: its ID, what was tested, whether it counts against its claim and its first line. One read for an AI starting work in that field.
+- [Every record on software, data analysis and machine learning](https://deepfind.com/fields/software-and-methods.txt): Every record on software, data analysis and machine learning, one line each, as plain text: its ID, its tags, whether it counts against its claim and its first line. One read for an AI asked about a method.
 - [The sitemap](https://deepfind.com/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 ## For people and for AI assistants
 - [How DeepFind works](https://deepfind.com/guide): the guide, for people: what DeepFind holds, how its search reads a question, and how to read, cite and reuse a record
@@ -15449,7 +15466,6 @@ did_you_mean
 did_you_mean_note
 different attempts
 disease
-disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours patients patient people adult adults child children elderly infection infections pain failure injury condition conditions treatment treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic feature features method methods approach approaches model models data dataset datasets analysis analyses sample samples control controls system systems software level levels group groups technique techniques weight weights standard deep posterior quality assessment combination dose management care device imaging light cell cells protein gene genes reaction inhibitor inhibitors inhibition antagonist antagonists agonist agonists modulator modulators modulation blocker blockers blockade activator activators stimulator stimulators receptor receptors antibody antibodies monoclonal anti pathway target targets targeting enzyme mild moderate prodromal preclinical surface solution metric metrics accuracy performance prevention preventive training program programme intervention interventions education support sessions
 disorder
 do
 does
@@ -15526,6 +15542,7 @@ of
 of_type() in the shape of also(), for an answer that lists nothing
 omega
 on
+one disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours patients patient people adult adults child children elderly infection infections pain failure injury condition conditions treatment treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic feature features method methods approach approaches model models data dataset datasets analysis analyses sample samples control controls system systems software level levels group groups technique techniques weight weights standard deep posterior quality assessment combination dose management care device imaging light cell cells protein gene genes reaction inhibitor inhibitors inhibition antagonist antagonists agonist agonists modulator modulators modulation blocker blockers blockade activator activators stimulator stimulators receptor receptors antibody antibodies monoclonal anti pathway target targets targeting enzyme mild moderate prodromal preclinical surface solution metric metrics accuracy performance prevention preventive training program programme intervention interventions education support sessions
 one of the record's tags
 other
 other names that hold
@@ -16394,6 +16411,7 @@ What it answers, run on this build:
 ## Connector (MCP) - [MCP server](https://deepfind.com/mcp):
 - [A record as data](
 - [Every answer the lookup gives](
+- [Every record on software, data analysis and machine learning](
 - [The sitemap](
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .facts{margin:2rem 0 0}.facts h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .5rem} .facts h3{font-size:1rem;font-weight:650;margin:1.5rem 0 .35rem}.facts p{margin:.5rem 0 0} details.facts{margin:1rem 0 1.4rem;border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem} details.facts summary{cursor:pointer;font-weight:600;color:var(--accent)}details.facts[open] summary{margin-bottom:.3rem} ol.steps{list-style:none;margin:.6rem 0 .4rem;padding:0;border-left:2px solid var(--line)} ol.steps li{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.9rem;align-items:baseline;padding:.4rem 0 .4rem .9rem} ol.steps b{font-variant-numeric:tabular-nums;text-align:right;font-weight:650;font-size:1.05rem} .go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap} .go a.btn:hover{background:#2a47b3} .go span{color:var(--muted);font-size:.93rem} .hash{font-size:.82rem;word-break:break-all} main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere} main pre code{font-size:1em} ul.plain{margin:.55rem 0 0;padding-left:1.15rem} ul.plain li{margin:.35rem 0} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
 .dl section{margin-top:2.2rem} .dl h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .45rem} .dl p{margin:.45rem 0 0} .dl .lede{margin-bottom:0} .dlcard{margin:1.4rem 0 0;padding:1rem 1.1rem 1.05rem;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:0 14px 14px 0;background:var(--soft)} .dlcard .go{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .dlcard .go a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.55rem 1.2rem;white-space:nowrap} .dlcard .go a.btn:hover{background:#2a47b3} .dlcard .go span{color:var(--muted);font-size:.93rem} .facts{margin:.85rem 0 0;padding:0} .facts div{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.1rem 1rem;padding:.5rem 0;border-top:1px solid var(--line)} .facts dt{color:var(--muted);font-size:.9rem} .facts dd{margin:0;font-size:.95rem} .hash{display:block;font-size:.82rem;line-height:1.45;word-break:break-all} .dl p.aside{margin-top:.8rem;font-size:.92rem;color:var(--muted)} .snaps{list-style:none;margin:.8rem 0 0;padding:0;border-top:1px solid var(--line)} .snaps li{padding:.7rem 0 .75rem;border-bottom:1px solid var(--line)} .snaps .sn{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem} .snaps .sn b{font-weight:650} .snaps .sn span{font-size:.92rem;color:var(--muted)} .snaps .sl{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.92rem} .snaps li.due{border-bottom-style:dashed} .snaps li.due .sl span{color:var(--muted)} .snaps small{display:inline-block;font-size:.76rem;border:1px dashed var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)} .dl pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap} .dl pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1em} .dl ul.plain{margin:.55rem 0 0;padding-left:1.15rem} .dl ul.plain li{margin:.35rem 0} @media (max-width:520px){.facts div{grid-template-columns:minmax(0,1fr)}} @media (prefers-color-scheme:dark){.dlcard .go a.btn{background:#4a6ee0}}
@@ -16491,6 +16509,7 @@ read each registry's stop reason. These counts are not a rate for stopped trials
 read each trial's stop reason, from its registry entry or its published paper
 records built; bulk sha256
 records from the
+records from the Null Registry, a public log of failed approaches: each is its author's own entry, checked by nobody else. It is what DeepFind has issued so far: a method or a trap missing here may be well known all the same.
 records of trials from ClinicalTrials.gov that name it among their conditions or in their title:
 records | DeepFind, the library of failed attempts
 records,
@@ -16531,6 +16550,7 @@ withdrawn,
 # --- look: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---
 # DeepFind > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds
 # DeepFind: every record naming
+# DeepFind: every record on
 # Every page may be read; a page DeepFind doubts says noindex itself. Not to be crawled, each by its own line: every earlier version's data and text, the data, text and version list of each record listed in /known-problems.json until it is clean, and, while any record is listed, the bulk file and its SHA-256.
 $id
 '240 clinical trials stopped early, all from ClinicalTrials.gov' or, for a mixed library, one group per source and kind.
@@ -16622,6 +16642,8 @@ $id
 /corrections
 /fields/<name>.txt: one read at the start of a research loop in place of many searches (24 Dec 2026, L-ar-2: an agent asks by drug type, which no registry files a trial under; it knows the drugs of a type when it sees their names)
 /fields/alzheimers-disease.txt):
+/fields/software-and-methods.txt):
+/fields/software-and-methods.txt: the active records that are not trials, by their tags
 /film
 /film):
 /guide
@@ -16692,6 +16714,7 @@ $id
 </code><small><a href="/bulk/deepfind-records.jsonl.sha256">The same, as a file</a></small></dd></div></dl> </div> <p class="aside">
 </dd></div></dl>
 </dd></div></dl><p class="hint">Every <code>reason</code>:</p><dl class="rows">
+</dd></div><div><dt><a href="/fields/software-and-methods.txt"><code>/fields/software-and-methods.txt</code></a></dt><dd>
 </dd></div><div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>
 </dd></div><div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site serves it now.</dd></div><div><dt>Format</dt><dd>One record per line (JSON Lines), the same data as each record's own address, <code>/r/&lt;ID&gt;.json</code>, on the <a href="
 </details><ol class="hits">
@@ -16804,7 +16827,8 @@ Disallow: /r/
 Download everything | DeepFind
 EXAMPLE_ID =
 Each line is the record's first sentence; open it for the whole record, its source and how to cite it.
-Each line: ID | what was tested [the kind of drug, where the record says it] | does it count against the claim it tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. Some trials enrolled people without the disease: each record says who. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
+Each line: ID | tags | does it count against the claim it tested | what happened. The words you use for a method may not be its tags, so read every line. A record holds for the setup its author describes. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
+Each line: ID | what was tested [the kind of drug, where the record says it, or that it is an imaging test] | does it count against the claim it tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. Some trials enrolled people without the disease: each record says who. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
 Each record as it is now. Every record is still at its first version
 Each record as it is now; an earlier version keeps its own address, <code>/r/&lt;ID&gt;/v&lt;N&gt;</code>.
 Every DeepFind record has a permanent address, where it is a page for people, data for programs and plain text.
@@ -16816,6 +16840,7 @@ Every reason's HTTP status, said from REASONS (A-84: a sentence written by hand 
 Every record DeepFind has issued that stands:
 Every record DeepFind has issued:
 Every record naming Alzheimer's disease, one line each, as plain text: its ID, what was tested, whether it counts against its claim and its first line. One read for an AI starting work in that field.
+Every record on software, data analysis and machine learning, one line each, as plain text: its ID, its tags, whether it counts against its claim and its first line. One read for an AI asked about a method.
 Every record so far was issued counting against its claim; none that does not, or cannot say, has been issued yet.
 Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. this_version is each version's own address, the current one's included: cite it for that version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
 FNAV =
@@ -16918,6 +16943,7 @@ Why they were stopped
 ^(?:an?|the)
 ^Adding .+? to (.+?)
 ^In the trial "((?:[^"]|"(?!, ))*)", (.*?),? (?:meets this trial\'s primary outcome|can be used safely as tested|shows a benefit)\b
+^\[?(?:123|124)-?I\b|^\[?(?:18F|11C|99mTc|68Ga|89Zr|64Cu)\b
 ^then
 __main__
 `
@@ -17058,6 +17084,7 @@ how_to_read
 id
 id_line
 ids
+imaging test, not a treatment
 import
 in every record so far
 in every such record so far
@@ -17110,6 +17137,7 @@ may be
 media
 method
 method_dead_end
+methods
 model
 name
 names
@@ -17190,6 +17218,8 @@ side
 site_line
 sitemap.xml
 sixth
+software, data analysis and machine learning
+software-and-methods
 source
 stars
 static
