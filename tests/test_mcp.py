@@ -445,3 +445,15 @@ def test_a_second_record_gives_the_rules_in_short_and_loses_nothing_of_the_recor
     assert MCP.ANSWERING in full and full == said(rules_given="yes") and MCP.ANSWERING not in short
     assert short.endswith(MCP.RECORD_SHORT) and full.startswith(short[:-len(MCP.RECORD_SHORT)]) and "Cite me." in short
     assert "A problem." in short and "A note." in short and len(MCP.RECORD_SHORT) < len(full) / 4
+
+
+def test_a_records_own_words_on_size_are_not_refused():
+    """27 Dec 2026, a live run of the plugin: "the small sample", quoted from DF000000053157, was refused"""
+    import os
+    import importlib.util as iu
+    spec = iu.spec_from_file_location("checker_alone", os.path.join(os.path.dirname(MCP.__file__), "checker.py"))
+    checker = iu.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    d = {"record": {"status": "active", "outcome": {"description": "due most likely to the small sample and the short treatment"}}}
+    kinds = lambda t: [x["kind"] for x in checker.check("From DeepFind:\n" + t + " (DF000000053157).", lambda i: d)["problems"]]
+    assert kinds("It says \"most likely to the small sample and the short treatment\"") == [] and kinds("The small trial ended") == ["size_not_in_the_records"]

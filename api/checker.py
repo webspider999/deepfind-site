@@ -113,7 +113,8 @@ def check(answer: str, get_record) -> dict:
             problems.append({"kind": kind, "quote": m.group(0).strip()[:160], "fix": fix})
     for m in SIZE.finditer(p["from"]):
         num = re.search(r"\d[\d,]*", m.group(0))
-        if not (num and num.group(0).replace(",", "") in hay.replace(",", "")):
+        # 27 Dec 2026: "the small sample", a record's own words, was refused in a live run
+        if _flat(m.group(0)) not in hay and not (num and num.group(0).replace(",", "") in hay.replace(",", "")):
             problems.append({"kind": "size_not_in_the_records", "quote": m.group(0).strip(),
                              "fix": "No record you cite gives this size. Take it out, or move it under \"Not from "
                                     "DeepFind:\"."})
