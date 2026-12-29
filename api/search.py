@@ -984,19 +984,41 @@ def _drug_names(d: dict) -> list:
     return [d["name"], *d["same"], *d["brands"]]
 
 
+@lru_cache(maxsize=1)
+def _table() -> tuple:
+    """((the names of one drug as words, the same joined, the drug): read once, not for each record, which made the
+    first question after a rest wait 0.8 s (29 Dec 2026)"""
+    out = []
+    for d in DRUGS:
+        names = [_norm(x) for x in _drug_names(d)]
+        out.append((names, [_join(x) for x in names], d))
+    return tuple(out)
+
+
+@lru_cache(maxsize=1)
+def _by_name() -> dict:
+    out = {}
+    for _, joined, d in _table():
+        for j in joined:
+            out.setdefault(j, d)
+    return out
+
+
 def _bind(treat: list) -> tuple:
     """({a drug's name, joined: (kind, the name the record writes)}, [(kind of drug, the name the record writes)]) for the
     drugs of DRUGS that a record tested or gave: a kind of drug is read only from what was tested"""
     alias, kinds, own = {}, [], list(treat)
-    for d in DRUGS:
-        names = [_norm(x) for x in _drug_names(d)]
-        held = [(t, k, w) for t, k, w in treat if any(_has(t, x) or _join(t) == _join(x) for x in names)]
+    words, whole = {w for t, _, _ in treat for w in t}, {_join(t) for t, _, _ in treat}
+    for names, joined, d in _table():
+        if not any(x and x[0] in words or j in whole for x, j in zip(names, joined)):
+            continue                    # no name of it can stand in what this record tested or gave
+        held = [(t, k, w) for t, k, w in treat if any(_has(t, x) or _join(t) == j for x, j in zip(names, joined))]
         if not held:
             continue
         rank = {"tested": 0, "registry": 2}
         _, k, w = min(held, key=lambda h: rank.get(h[1], 1))
-        for x in names:
-            alias.setdefault(_join(x), (k, w))
+        for j in joined:
+            alias.setdefault(j, (k, w))
         if k == "tested":
             kinds += [(kind, w) for kind in d["kinds"]]
             # "lumateperone" is the registry's other name for ITI-007, which was tested: not "a comparison" (attack read, 28 Dec)
@@ -1006,8 +1028,7 @@ def _bind(treat: list) -> tuple:
 
 def drug_of(span: list) -> dict | None:
     """the drug of DRUGS that a stretch of words names, whole"""
-    j = _join(span)
-    return next((d for d in DRUGS if any(_join(_norm(x)) == j for x in _drug_names(d))), None)
+    return _by_name().get(_join(span))
 
 
 def name_note(typed: str, span: list) -> str | None:

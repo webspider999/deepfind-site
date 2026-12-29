@@ -15299,6 +15299,7 @@ words were not read, it tries each of them against the words of the names: for a
 '
 's
 '‘’ʼ′´`
+((the names of one drug as words, the same joined, the drug): read once, not for each record, which made the first question after a rest wait 0.8 s (29 Dec 2026)
 ()[]{}
 ()[]{},.;:'"‘’“”?!
 (?![^\W_])
