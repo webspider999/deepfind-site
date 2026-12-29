@@ -460,6 +460,28 @@ def test_the_third_read_of_29_dec():
                 assert not [i for i in ids if re.search(rf"\b{w}\b", text[i])], (kind, w)
 
 
+def test_two_kinds_side_by_side_are_each_read_whole():
+    """the gate read of 29 Dec 2026: "BACE inhibitor, anti-amyloid antibody" was read as "inhibitor, anti-amyloid" """
+    n = {k: SEARCH.kind_answer(k)["of_kind"] for k in
+         ("BACE inhibitor", "gamma-secretase inhibitor", "anti-amyloid antibody", "anti-tau antibody", "cholinesterase inhibitor", "NMDA receptor antagonist",
+          "5-HT6 antagonist", "statin", "atypical antipsychotic", "SSRI", "PPAR gamma agonist", "RAGE inhibitor", "OGA inhibitor", "TREM2 agonist")}
+    for a in n:
+        for b in n:
+            for q in (f"{a}, {b}", f"{a} {b}", f"{a} and {b} in Alzheimer's disease"):
+                if a != b:
+                    assert dict(SEARCH.kind_answer(q)["kinds"]) == {a: n[a], b: n[b]}, q
+    # a target no record holds is not swapped for the held one after it
+    for x in ("caspase", "mTOR", "PDE4", "CDK5", "HDAC6"):
+        for y in ("amyloid", "tau", "BACE1", "NMDA"):
+            for q in (f"{x} inhibitor {y}", f"{x} antibody {y} Alzheimer's"):
+                assert all(k.split()[0].lower() not in SEARCH.TYPE_WORDS for k, _ in (SEARCH.kind_answer(q) or {"kinds": []})["kinds"]), q
+    for q in ("beta-2 agonist", "beta2 agonist asthma", "alpha-4 agonist", "transporter inhibitor", "alpha agonist", "partial agonist"):
+        assert SEARCH.kind_answer(q) is None, q
+    assert SEARCH.kind_answer("quetiapine atypical antipsychotic")["kinds"][0][0] == "atypical antipsychotic"
+    assert "therapeutic vaccine" in SEARCH.kind_answer("AN1792 therapeutic vaccine Alzheimer's")["kinds"][0][0]
+    assert "Not looked for" not in ask("bevacizumab stage III/IV melanoma")[1]
+
+
 def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
     """24 Dec 2026 (L-ar-2): an agent asks by drug type; "BACE inhibitor" listed trials of other inhibitors. Records whose text
     merely holds the words are not given: that listing was cut on 7 Dec (L-search-54), built again and cut again on 24 Dec"""

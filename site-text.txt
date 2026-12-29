@@ -15310,6 +15310,7 @@ words were not read, it tries each of them against the words of the names: for a
 (? <=[^\W\d_])[
 (? <=\w{4})s$
 (?i)(? <![a-z])df(?:[ \u00a0\u2000-\u200a\u202f\u205f\u3000\-\u2010-\u2014]?[0-9]){10,}|(? <![a-z])nct[0-9]{8}(?![0-9])
+(?i)\b(?:stage|grade|type|class|factor)s?\b
 (?i)\b(positive|negative)\b
 (?i)\bphase[ -]?(?:[1-4][ab]?|I{1,3}V?[ab]?|IV|one|two|three|four)(?:\s?(?:/|-|\band\b|\bor\b)\s?(?:[1-4][ab]?|I{1,3}[ab]?)(?![\w]))?(?![\w])
 (?i)\bprogressive supranuclear palsy\b
@@ -15409,7 +15410,7 @@ It lists attempts when the question is one of those names, or one name of what a
 It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
 Ketamine Adverse Reaction
 Listed: the
-Listed: the records of the treatment named, which are not marked here as that kind.
+Listed: the records that tested the treatment named, which are not marked here as that kind.
 Location
 MCI
 NFKC

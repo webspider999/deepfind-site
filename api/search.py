@@ -1093,7 +1093,7 @@ SHORT_NAMES = {"AD": "Alzheimer's disease", "MCI": "mild cognitive impairment", 
 
 def expand(q: str) -> tuple:
     """(the question with abbreviations of a condition written out, and doses, phases and a drip taken out, [what was taken out])"""
-    if re.search(r"(?i)antibod|mab\b|\banti-", q):                    # an antibody's IV is a drip, but for "stage IV"
+    if re.search(r"(?i)antibod|mab\b|\banti-", q) and not re.search(r"(?i)\b(?:stage|grade|type|class|factor)s?\b", q):                    # an antibody's IV is a drip, but for "stage IV"
         q = re.sub(r"(?<!stage )(?<!Stage )(?<!type )(?<!grade )(?<!class )(?<!phase )(?<!Phase )(?<!factor )\bIV\b(?=$|[ ,;?)])", "IV infusion", q)
     doses = [m.group(0).strip() for x in (DOSE, PHASE, ROUTE) for m in x.finditer(q)]
     q = PHASE.sub(" ", DOSE.sub(" ", re.sub(r"  infusion\b", " ", ROUTE.sub(" ", q))))
@@ -1277,6 +1277,15 @@ def _held(w: str, tag: tuple) -> bool:
     return w in tag or (len(w) > 2 and w[-1].isalpha() and any(w + d in tag for d in "123456789"))
 
 
+def _in_order(want: tuple, tag: tuple) -> bool:
+    at = 0
+    for w in want:
+        at = next((k + 1 for k in range(at, len(tag)) if _held(w, (tag[k],))), 0)
+        if not at:
+            return False
+    return True
+
+
 _kind_words = None
 SUBSTANCES = {"glycine", "estrogen", "histamine", "melatonin", "serotonin", "glycogen"}
 GREEK_WORDS = ("alpha", "beta", "gamma", "delta")
@@ -1287,9 +1296,15 @@ GREEK_PART = re.compile(r"(?:alpha|beta|gamma|delta)\d*")
 def _of_kind(words: tuple) -> dict:
     """{record ID: why} for the records tagged with the kind of drug these words name, or whose tested drug is of it"""
     global _kind_words
+    # A closed rule (gate read, 29 Dec 2026), in place of guesses at where a kind begins: the words stand in a held kind, in its
+    # order; a word for an action ("inhibitor") only at the end; and one word at least says of what. "inhibitor, anti-amyloid" and
+    # "beta-2 agonist" are none, "atypical antipsychotic" is one wherever it stands
     want = type_words(" ".join(words))
-    if not (any(w in KIND_ALONE or w not in READER_GENERIC and w not in TYPE_WORDS and w not in KIND_PART for w in want)
-            or len(want) > 1 and want[-1] in TYPE_WORDS and any(w not in READER_GENERIC or w == "monoclonal" for w in want)):
+    ends = bool(want) and want[-1] in TYPE_WORDS
+    if not want or any(w in TYPE_WORDS and w not in KIND_ALONE for w in want[:-1]) or not (
+            want == ("monoclonal", "antibody") or any(
+                w in KIND_ALONE or ends and w in SUBSTANCES
+                or w not in READER_GENERIC and w not in TYPE_WORDS and w not in KIND_PART and not GREEK_PART.fullmatch(w) for w in want)):
         return {}
     if _kind_words is None:             # every word of every kind held, so that other words cost nothing
         ws = {w for r in _reader_index() for t in [*r["types"], *(k for k, _ in r["_kinds"])] for w in type_words(t)}
@@ -1298,9 +1313,9 @@ def _of_kind(words: tuple) -> dict:
         return {}
     out = {}
     for r in _reader_index():
-        if tag := next((t for t in r["types"] if all(_held(w, type_words(t)) for w in want)), None):
+        if tag := next((t for t in r["types"] if _in_order(want, type_words(t))), None):
             out[r["id"]] = f"its tag says \u201c{tag}\u201d"
-        elif kind := next(((t, w) for t, w in r["_kinds"] if all(_held(x, type_words(t)) for x in want)), None):
+        elif kind := next(((t, w) for t, w in r["_kinds"] if _in_order(want, type_words(t))), None):
             out[r["id"]] = (f"DeepFind's list of drug names, not a tag of the record, says \u201c{kind[1]}\u201d is this kind of drug: "
                             f"\u201c{kind[0]}\u201d")
     return out
@@ -1322,11 +1337,7 @@ def _kind_spans(ws: list, low: list, filler) -> list:
                     continue
                 # a qualifier cut off from its name makes another kind: "PPAR alpha agonist" is not an "alpha agonist", nor
                 # "beta-secretase inhibitor" a "secretase inhibitor" (which gave the gamma-secretase trials, 29 Dec 2026)
-                if i and GREEK_PART.fullmatch(low[i - 1]) or j < len(ws) and low[j] in GREEK_WORDS:
-                    continue
-                if (i and not filler(i - 1) and (low[i] in KIND_PART - SUBSTANCES or low[i] in READER_GENERIC) and low[i - 1] not in READER_GENERIC
-                        and not any(w not in KIND_PART and w not in READER_GENERIC and w not in TYPE_WORDS and SAME_WORD.get(w, w) not in TYPE_WORDS
-                                    and len(w) > 2 for w in low[i:j])):
+                if i and GREEK_PART.fullmatch(low[i - 1]) or j < len(ws) and low[j] in GREEK_WORDS and SAME_WORD.get(low[j - 1], low[j - 1]) not in TYPE_WORDS and low[j - 1] not in KIND_ALONE:
                     continue
                 if hits := _of_kind(tuple(ws[i:j])):
                     best = (i, j, hits)
@@ -1441,7 +1452,7 @@ def kind_sentence(k: dict) -> str:
         out.append(("Of these, " if k["of_kind"] > 1 else "Of it, ") + "; ".join(said) + ".")
         got, held = len(k["attempts"]), [n for n, f, s, _ in k["each"] if f + s]
         if k["others"]:
-            out.append("Listed: the records of the treatment named, which are not marked here as that kind.")
+            out.append("Listed: the records that tested the treatment named, which are not marked here as that kind.")
         elif not got:
             out.append("None is listed. Search each name alone: a record that names it may be of this kind without being marked so.")
         elif got < k["of_kind"] or len(held) > 1 and not k["every"]:
