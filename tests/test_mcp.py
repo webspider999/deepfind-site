@@ -1,6 +1,7 @@
 """api/mcp.py, the connector for AI apps (Day 19, 19 Dec 2026), and the search wording it carries."""
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -415,12 +416,12 @@ def test_the_second_attack_read_of_29_dec():
     # a kind that no record here is marked as, beside a name that is held: the name's own records or how many, and what the list covers
     for q in ("statin sepsis", "monoclonal antibody breast cancer", "BACE1 Parkinson"):
         got, t = both(q)
-        assert not got and "of any treatment name" in t and "so this is not a full count" in t, q
+        assert not got and "not marked as that kind do" in t and "so this is not a full count" in t, q
     for q, x in (("BCG vaccine malaria", {"000874"}), ("haloperidol antipsychotic", {"019692"}), ("TAK-559 PPAR agonist", {"007470", "007567", "007664", "007761"})):
         assert both(q)[0] == x, q
     # one word no such record holds does not empty the answer, and is said
     got, t = both("We plan a phase 2 trial of an oral BACE1 inhibitor in prodromal AD, has it been tried?")
-    assert len(got) == 11 and "none names \u201coral\u201d, 11 name \u201cAlzheimer's disease\u201d" in t and "\u201cphase 2\u201d" in t
+    assert len(got) == 11 and "none names \u201coral\u201d in its names, title or summary" in t and "11 name \u201cAlzheimer's disease\u201d" in t and "\u201cphase 2\u201d" in t
     assert both("AD and PSP tau antibody")[0] == {"017849", "046949", "047046", "047143", "052284"}
     # two kinds in one question are both read
     assert len(both("BACE1 inhibitor vs gamma-secretase inhibitor")[0]) == 13 and "Not read" not in both("anti-amyloid and anti-tau antibodies")[1]
@@ -432,6 +433,31 @@ def test_the_second_attack_read_of_29_dec():
         assert len(both(q)[0]) == x, (q, len(both(q)[0]))
     assert "19 records name \u201cleukemia\u201d" in both("ALL leukemia")[1]
     assert "MCI-186" in both("MCI-186")[1] and not both("MCI-186")[0] and "056164" not in both("dasatinib ALL")[0]
+
+
+def test_the_third_read_of_29_dec():
+    """a third reader's 320 questions: "none names liver" was said of BACE1 trials stopped over liver tests, and "elenbecestat
+    beta-secretase inhibitor" listed two gamma-secretase trials"""
+    def both(q):
+        sc, t = ask(q)
+        return {a["id"][-6:] for m in (sc, sc["apart"] or {}) for a in m.get("attempts") or []}, t
+    for q, x in (("BACE inhibitor liver toxicity", {"055873", "056358", "056552"}), ("nicotinic agonist MCI", {"051993"}),
+                 ("orexin antagonist agitation AD", {"054612"}), ("anti-tau antibody MCI", {"047046", "052284"}),
+                 ("5-HT6 antagonist Parkinson's disease dementia", {"052381"}), ("elenbecestat beta-secretase inhibitor AD", {"046755"}),
+                 ("MCI beta-secretase inhibitor", {"055873", "056067"}), ("BI 425809 glycine transporter inhibitor", {"052187"}),
+                 ("SSRI treatment AD", {"047531", "055388"}), ("nicotine mild cognitive impairment", {"051993"}), ("seltorexant agitation", {"054612"})):
+        assert both(q)[0] == x, (q, both(q)[0])
+    assert "in the title or summary" in both("BACE inhibitor liver toxicity")[1] and "Listed: the 3 that name" in both("BACE inhibitor liver toxicity")[1]
+    assert "3 records not marked as that kind do" in both("statin sepsis AD")[1]
+    for q in ("anti-tau antibody IV", "anti-amyloid antibodies IV in AD"):
+        assert "Not looked for: \u201cIV\u201d" in both(q)[1], q
+    # whatever a kind's answer says none of its records names is in none of their names, titles or summaries
+    text = {r["id"][-6:]: " ".join([r["title"], r["summary"], *(t for t, _ in r["treat"]), *r["cond"]]).casefold() for r in SEARCH.READER}
+    for kind in ("BACE1 inhibitor", "anti-amyloid antibody", "5-HT6 antagonist", "anti-tau antibody", "statin", "NMDA antagonist"):
+        ids = both(kind)[0]
+        for w in ("liver", "agitation", "aggression", "memory", "sleep", "sepsis", "dementia", "psychosis", "stroke", "pain", "impairment"):
+            if f"none names \u201c{w}\u201d" in both(f"{kind} {w}")[1]:
+                assert not [i for i in ids if re.search(rf"\b{w}\b", text[i])], (kind, w)
 
 
 def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
@@ -456,7 +482,7 @@ def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
     # a kind inside a longer question: its records are counted and pointed to, and the other name's are not listed in their place
     for q, kind, n in (("OGA inhibitor Parkinson disease", "OGA inhibitor", 1), ("BACE1 inhibition slows cognitive decline", "BACE1 inhibition", 11)):
         sc, t = ask(q)
-        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"\u201c{kind}\u201d, {n} record" in t and "search each name alone to read those" in t, q
+        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"\u201c{kind}\u201d, {n} record" in t and "Search each name alone" in t, q
     assert "Counts against the claim it tested: unclear." in ask("bapineuzumab")[1]
 
 

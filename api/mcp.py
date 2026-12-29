@@ -346,7 +346,7 @@ def reader_data(r: dict, strict: dict) -> dict:
         heads.append(f"{n} record{'s' if n != 1 else ''} name{'' if n != 1 else 's'} every name read (one that has a name only "
                      "in its title or text, or writes it another way, may not be here, so this may not be all):")
     elif len(r["read"]) > 1 and not set.intersection(*(set(v) for v in r["each_ids"].values())):
-        why_none = (" ".join(heads) + " No record names all of them together; records naming each: "
+        why_none = (" ".join(heads) + " No record is filed under all of them together; records filed under each: "
                     + "; ".join(f"\u201c{k}\u201d {v}" for k, v in r["each"].items())
                     + ". Search each name alone to read those records.")
     elif r["read"]:

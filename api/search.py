@@ -1026,7 +1026,7 @@ def _reader_index():
         for r in READER:
             alias, kinds, own = _bind([(_norm(t), k, t) for t, k in r["treat"]])
             rows.append({**r, "_treat": [(t, k) for t, k, _ in own], "_alias": alias, "_kinds": kinds, "_cond": [_norm(c) for c in r["cond"]],
-                         "_title": _norm(r["title"]), "_tags": [_norm(t) for t in r["tags"]]})
+                         "_title": _norm(r["title"]), "_text": _norm(r["title"] + " . " + r["summary"]), "_tags": [_norm(t) for t in r["tags"]]})
         _reader = rows
     return _reader
 
@@ -1093,8 +1093,10 @@ SHORT_NAMES = {"AD": "Alzheimer's disease", "MCI": "mild cognitive impairment", 
 
 def expand(q: str) -> tuple:
     """(the question with abbreviations of a condition written out, and doses, phases and a drip taken out, [what was taken out])"""
+    if re.search(r"(?i)antibod|mab\b|\banti-", q):                    # an antibody's IV is a drip, but for "stage IV"
+        q = re.sub(r"(?<!stage )(?<!Stage )(?<!type )(?<!grade )(?<!class )(?<!phase )(?<!Phase )(?<!factor )\bIV\b(?=$|[ ,;?)])", "IV infusion", q)
     doses = [m.group(0).strip() for x in (DOSE, PHASE, ROUTE) for m in x.finditer(q)]
-    q = PHASE.sub(" ", DOSE.sub(" ", ROUTE.sub(" ", q)))
+    q = PHASE.sub(" ", DOSE.sub(" ", re.sub(r"  infusion\b", " ", ROUTE.sub(" ", q))))
     q = re.sub(r"\b([A-Z]{3,})s\b", r"\1", q)                     # SSRIs, NSAIDs
     q = re.sub(r"(?i)\bprogressive supranuclear palsy\b", "supranuclear palsy", q)
     for a, b in SHORT_NAMES.items():                                # not AD-4833 (pioglitazone), MCI-186 (edaravone), non-AD
@@ -1206,9 +1208,17 @@ def reader_answer(question: str) -> dict:
                 if not (len(tail) == 1 and tail[0] in READER_GENERIC) and any(_has(c, tail) for c in r["_cond"]):
                     broader[rid] = (" ".join(span), " ".join(tail))
                     break
-    for rid in sorted(ids | set(broader)):
+    in_text = {}
+    if not ids and not broader and len(spans) > 1:
+        # "nicotine mild cognitive impairment": the trial of nicotine says so in its title only (third read, 29 Dec 2026)
+        for rid in {x for _, h in spans for x, v in h.items() if v.startswith(READER_KIND["tested"])}:
+            miss = [sp for sp, h in spans if rid not in h]
+            if all(_has(by_id[rid]["_text"], sp) for sp in miss):
+                in_text[rid] = miss
+    for rid in sorted(ids | set(broader) | set(in_text)):
         r = by_id[rid]
         how = [f"“{shown[' '.join(sp)]}” as {h[rid]}" for sp, h in spans if rid in h]
+        how += [f"“{shown[' '.join(sp)]}” only in its title or summary" for sp in in_text.get(rid, [])]
         if rid in broader:
             how.append(f"“{shown[broader[rid][0]]}” matched only by its shorter, broader name “{broader[rid][1]}”, "
                        "which the record's registry entry lists")
@@ -1232,7 +1242,7 @@ KIND_PART = {"positive", "negative", "allosteric", "partial", "inverse", "select
              "agonistic", "therapeutic", "coa", "map",
              # a substance is not the drug that acts where it does: melatonin is not a melatonin receptor agonist
              "glycine", "estrogen", "histamine", "melatonin", "serotonin", "glycogen"}
-KIND_ALONE = {"vaccine", "statin", "antipsychotic", "antiviral", "immunotherapy"}         # a kind in one word
+KIND_ALONE = {"ssri", "vaccine", "statin", "antipsychotic", "antiviral", "immunotherapy"}         # a kind in one word
 SAME_WORD = {"inhibition": "inhibitor", "antagonism": "antagonist", "agonism": "agonist", "modulation": "modulator",
              "blockade": "blocker", "antibodie": "antibody", "mab": "antibody", "agonistic": "agonist"}
 TYPE_NOTE = ("Each record says how its kind is known: by its own tag, or by DeepFind's list of drug names, which covers only the drugs in "
@@ -1268,6 +1278,9 @@ def _held(w: str, tag: tuple) -> bool:
 
 
 _kind_words = None
+SUBSTANCES = {"glycine", "estrogen", "histamine", "melatonin", "serotonin", "glycogen"}
+GREEK_WORDS = ("alpha", "beta", "gamma", "delta")
+GREEK_PART = re.compile(r"(?:alpha|beta|gamma|delta)\d*")
 
 
 @lru_cache(maxsize=2048)
@@ -1305,12 +1318,15 @@ def _kind_spans(ws: list, low: list, filler) -> list:
             for j in range(min(b, i + 8), i, -1):
                 if best and j - i <= best[1] - best[0]:
                     break
-                if any(filler(k) or _alz_span(low, k) for k in range(i, j)):
+                if low[j - 1] == "anti" or any(filler(k) or _alz_span(low, k) for k in range(i, j)):
                     continue
-                # "PPAR alpha agonist" is not an "alpha agonist", nor "PPAR": a qualifier cut off from its name makes another kind
-                if i and not filler(i - 1) and (low[i] in KIND_PART or low[i] in READER_GENERIC) and low[i - 1] not in READER_GENERIC:
+                # a qualifier cut off from its name makes another kind: "PPAR alpha agonist" is not an "alpha agonist", nor
+                # "beta-secretase inhibitor" a "secretase inhibitor" (which gave the gamma-secretase trials, 29 Dec 2026)
+                if i and GREEK_PART.fullmatch(low[i - 1]) or j < len(ws) and low[j] in GREEK_WORDS:
                     continue
-                if j < len(ws) and low[j] in ("alpha", "beta", "gamma", "delta"):
+                if (i and not filler(i - 1) and (low[i] in KIND_PART - SUBSTANCES or low[i] in READER_GENERIC) and low[i - 1] not in READER_GENERIC
+                        and not any(w not in KIND_PART and w not in READER_GENERIC and w not in TYPE_WORDS and SAME_WORD.get(w, w) not in TYPE_WORDS
+                                    and len(w) > 2 for w in low[i:j])):
                     continue
                 if hits := _of_kind(tuple(ws[i:j])):
                     best = (i, j, hits)
@@ -1356,24 +1372,36 @@ def kind_answer(question: str) -> dict | None:
     for _, _, h in spans:
         for x, why in h.items():
             hits.setdefault(x, why)
-    each = [(n, {x for x in ids if x in hits}, set(ids)) for n, ids in rest["each_ids"].items()]
-    named = [mine for _, mine, _ in each if mine]
-    ids = [x for x in hits if all(x in mine for mine in named)] or [x for x in hits if any(x in mine for mine in named)]
-    if each and not named:
-        ids = []
-    where = {}
-    for n, mine, _ in each:
-        for x in mine:
-            where.setdefault(x, []).append(n)
+    # a name is looked for among the names a record is filed under and in its title and summary: "none names liver" was said of
+    # three BACE1 trials stopped over liver tests (third read, 29 Dec 2026). Only the kind's own records are read so, never all
+    # records by their text, which was cut twice (L-search-54)
     by = {r["id"]: r for r in _reader_index()}
+    each = []
+    for n, ids in rest["each_ids"].items():
+        filed = {x for x in ids if x in hits}
+        text = {x for x in hits if x not in filed and _has(by[x]["_text"], _norm(n))}
+        each.append((n, filed, text, len(set(ids) - set(hits))))
+    named = [f | s for _, f, s, _ in each if f or s]
+    ids = [x for x in hits if all(x in mine for mine in named)]
+    every = bool(ids)
+    if not ids:
+        ids = [x for x in hits if any(x in mine for mine in named)]
+    if not named:
+        ids = [] if each else list(hits)
+    where = {}
+    for n, f, s, _ in each:
+        for x in f:
+            where.setdefault(x, []).append(f"\u201c{n}\u201d")
+        for x in s:
+            where.setdefault(x, []).append(f"\u201c{n}\u201d (in its title or summary)")
     def typed(i, j):
         m = re.search(r"[\W_]{0,3}".join(map(re.escape, ws[i:j])), q)
         return m.group(0) if m else " ".join(ws[i:j])
     row = lambda x, m: {"id": x, "url": f"https://deepfind.com/r/{x}", "source": by[x]["source"], "tested": by[x]["tested"],
                         "conditions": by[x]["conditions"], "summary": by[x]["summary"], "side": by[x]["side"], "matched": m,
                         "known_problem": bool(ATTEMPTS.get(x, {}).get("known"))}
-    also_names = lambda x: f"it also names {_and(where[x])}" if x in where else ""
-    return {"kinds": [(typed(i, j), len(h)) for i, j, h in spans], "of_kind": len(hits), "each": [(n, len(a), len(b)) for n, a, b in each],
+    also_names = lambda x: "it also names " + _list(where[x]) if x in where else ""
+    return {"kinds": [(typed(i, j), len(h)) for i, j, h in spans], "of_kind": len(hits), "each": [(n, len(f), len(s), more) for n, f, s, more in each], "every": every,
             "read": rest["read"], "ignored": rest["ignored"], "general": rest["general"],
             "names": [x for x in rest["names"] if not x.startswith("Not looked for")] + left_out(doses),
             "attempts": [row(x, "; ".join(y for y in (hits[x], also_names(x)) if y)) for x in ids],
@@ -1381,7 +1409,10 @@ def kind_answer(question: str) -> dict | None:
 
 
 def _and(xs: list) -> str:
-    q = [f"\u201c{x}\u201d" for x in xs]
+    return _list([f"\u201c{x}\u201d" for x in xs])
+
+
+def _list(q: list) -> str:
     return " and ".join(q) if len(q) < 3 else ", ".join(q[:-1]) + " and " + q[-1]
 
 
@@ -1396,10 +1427,27 @@ def kind_sentence(k: dict) -> str:
     many = lambda n: f"{n} record{'' if n == 1 else 's'}"
     out = ["Read as a kind of drug, or what one acts on: " + "; ".join(f"\u201c{n}\u201d, {many(c)} marked here as that kind" for n, c in k["kinds"]) + "."]
     if k["each"]:
-        out.append(("Of these, " if k["of_kind"] > 1 else "Of it, ") + ", ".join(f"{a or 'none'} name{'s' if a < 2 else ''} \u201c{n}\u201d" for n, a, _ in k["each"]) + ".")
-        if not k["attempts"]:
-            out.append("; ".join(f"{many(b)} of any treatment name{'s' if b == 1 else ''} \u201c{n}\u201d" for n, _, b in k["each"])
-                       + (": those of the treatment named are listed." if k["others"] else ": search each name alone to read those, since one may be of this kind without being marked so."))
+        said = []
+        for n, f, s, more in k["each"]:
+            a = f + s
+            x = f"{a or 'none'} name{'s' if a < 2 else ''} \u201c{n}\u201d"
+            if s:
+                x += " (in its title or summary)" if a == 1 else " (in the title or summary)" if not f else f" ({s} of them only in the title or summary)"
+            if not a:
+                x += " in its names, title or summary"
+            if not a and more:
+                x += f" ({many(more)} not marked as that kind {'does' if more == 1 else 'do'})"
+            said.append(x)
+        out.append(("Of these, " if k["of_kind"] > 1 else "Of it, ") + "; ".join(said) + ".")
+        got, held = len(k["attempts"]), [n for n, f, s, _ in k["each"] if f + s]
+        if k["others"]:
+            out.append("Listed: the records of the treatment named, which are not marked here as that kind.")
+        elif not got:
+            out.append("None is listed. Search each name alone: a record that names it may be of this kind without being marked so.")
+        elif got < k["of_kind"] or len(held) > 1 and not k["every"]:
+            out.append(f"Listed: the {'one' if got == 1 else got} that name{'s' if got == 1 else ''} "
+                       + (_and(held) if len(held) == 1 else ("both " if len(held) == 2 else "all of ") + _and(held) if k["every"] else "any of " + _and(held))
+                       + f". Search the kind alone for all {k['of_kind']}.")
     if k["ignored"]:
         out.append(f"Not read: {_and(k['ignored'])}.")
     if k["general"]:

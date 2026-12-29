@@ -15236,9 +15236,13 @@ zero
 <main> <h1 class="big">Has this been tried? </h1> <form class="ask" action="/search" method="get" role="search"> <input name="q" type="search" aria-label="Search DeepFind" placeholder="A treatment or a condition" autocomplete="off" value="
 <style>
 <title>
+infusion\b
 (
 (?:
+(in its title or summary)
+(in the title or summary)
 (the record writes “
+.
 11 beta hsd1
 11beta hsd1
 They are below, after these. </p>
@@ -15262,12 +15266,14 @@ characters were read. </p>
 end a word. So does any of
 every word typed:
 in all
+in its names, title or summary
 just before a condition.
 marked here as that kind
 more
 name
 nearest of each word's spellings, and offers each question that then lists attempts (or, when the words so spelled are only part of names, the pairs or the names that hold them all) under “Did you mean”, at most
-of any treatment name
+not marked as that kind
+of them only in the title or summary)
 or
 or “
 p38 map kinase
@@ -15277,6 +15283,7 @@ record
 studied
 tested
 tested a treatment
+that name
 to see its attempts.
 under
 with”
@@ -15295,15 +15302,18 @@ words were not read, it tries each of them against the words of the names: for a
 ()[]{}
 ()[]{},.;:'"‘’“”?!
 (?![^\W_])
+(?:alpha|beta|gamma|delta)\d*
 (? <![\w.,-])\d+(?:[.,]\d+)?\s?(?:mg|MG|Mg|mcg|MCG|\u00b5g|\u03bcg|ug|g|ml|mL|ML|iu|IU)(?:/(?i:kg|day|d|week|ml|m2|h))?(?![\w-])|(?i:\b(?:once|twice|three times) (?:a day|daily|weekly)\b)
 (? <![^\W_])
 (? <!non-)(? <!non )(? <!NON-)\b
+(? <!stage )(? <!Stage )(? <!type )(? <!grade )(? <!class )(? <!phase )(? <!Phase )(? <!factor )\bIV\b(?=$|[ ,;?)])
 (? <=[^\W\d_])[
 (? <=\w{4})s$
 (?i)(? <![a-z])df(?:[ \u00a0\u2000-\u200a\u202f\u205f\u3000\-\u2010-\u2014]?[0-9]){10,}|(? <![a-z])nct[0-9]{8}(?![0-9])
 (?i)\b(positive|negative)\b
 (?i)\bphase[ -]?(?:[1-4][ab]?|I{1,3}V?[ab]?|IV|one|two|three|four)(?:\s?(?:/|-|\band\b|\bor\b)\s?(?:[1-4][ab]?|I{1,3}[ab]?)(?![\w]))?(?![\w])
 (?i)\bprogressive supranuclear palsy\b
+(?i)antibod|mab\b|\banti-
 (rule id, sentence): what the search does, written from the constants above.
 (the question with abbreviations of a condition written out, and doses, phases and a drip taken out, [what was taken out])
 (word as read, word as typed): letters and digits run together; each other sign is a word of its own unless rules() "signs" says otherwise.
@@ -15327,14 +15337,13 @@ words were not read, it tries each of them against the words of the names: for a
 . Did you mean
 . Did you mean one of these?
 . It is not what was typed: search it to see its attempts.
+. Search the kind alone for all
 . The search reads names, not doses, phases or routes.
 .json
 /lookup?id=
 123456789
 :
-: search each name alone to read those, since one may be of this kind without being marked so.
 : the same one.
-: those of the treatment named are listed.
 ;
 ; and
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15393,11 +15402,14 @@ DeepFind's search: /search and /search.json (Day 11, the exact-name design, 7 De
 Each record says how its kind is known: by its own tag, or by DeepFind's list of drug names, which covers only the drugs in its Alzheimer's records. A drug of this kind that neither names is not here, so this is not a full count.
 Each says why it is here. A record that writes the name another way is not here, so this may not be all.
 Every name the search reads is listed at /names, and as data at /names.json and /names.txt.
+IV infusion
 If the question holds any other word, it lists no attempt. It then names the words typed that are in no name and not in the list above; if there are none, it says that the question is not read as one name, nor as one pair of names of the same attempt.
 It lists as attempts the records of clinical trials (from ClinicalTrials.gov) only, so far: a record from any other source is found by its tags, among the records given apart (below), in the library, in the bulk file and at its own address.
 It lists attempts when the question is one of those names, or one name of what an attempt tested and one condition of the same attempt, in either order.
 It never answers Yes or No. When it lists nothing, that says nothing about whether something was tried, only that the question was not read as one name or one pair of names.
 Ketamine Adverse Reaction
+Listed: the
+Listed: the records of the treatment named, which are not marked here as that kind.
 Location
 MCI
 NFKC
@@ -15405,6 +15417,7 @@ NFKD
 No attempt is listed.
 No name here is spelled
 No name holds every word typed. These questions pair a name of what was tested with a condition of the same attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.
+None is listed. Search each name alone: a record that names it may be of this kind without being marked so.
 Not looked for
 Not looked for:
 Not read:
@@ -15450,6 +15463,7 @@ _alias
 _cond
 _kinds
 _tags
+_text
 _title
 _treat
 a
@@ -15472,6 +15486,7 @@ aggregation
 agonism
 agonist
 agonistic
+all of
 allosteric
 alpha
 alpha4
@@ -15493,6 +15508,7 @@ antibody
 antipsychotic
 antiviral
 any
+any of
 anybody
 anyone
 anything
@@ -15511,6 +15527,7 @@ beta
 beta2
 blockade
 blocker
+both
 brands
 by
 by_type
@@ -15546,6 +15563,7 @@ edema
 epsilon
 estrogen
 ever
+every
 every name asked, by one of its names
 every name of one record, whole
 every_name
@@ -15638,6 +15656,7 @@ of_kind
 of_type() in the shape of also(), for an answer that lists nothing
 omega
 on
+one
 one disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours patients patient people adult adults child children elderly infection infections pain failure injury condition conditions treatment treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic feature features method methods approach approaches model models data dataset datasets analysis analyses sample samples control controls system systems software level levels group groups technique techniques weight weights standard deep posterior quality assessment combination dose management care device imaging light cell cells protein gene genes reaction inhibitor inhibitors inhibition antagonist antagonists agonist agonists modulator modulators modulation blocker blockers blockade activator activators stimulator stimulators receptor receptors antibody antibodies monoclonal anti pathway target targets targeting enzyme mild moderate prodromal preclinical surface solution metric metrics accuracy performance prevention preventive training program programme intervention interventions education support sessions alpha beta gamma delta kappa sigma omega mg ug mcg ml iu kg oil channel calcium oxidative stress active passive immunization patch patches capsule capsules tablet tablets infusion injection phase
 one of the record's tags
 or
@@ -15694,6 +15713,7 @@ sources
 spelled
 spelling
 ss
+ssri
 statin
 stimulator
 studied
@@ -15786,11 +15806,13 @@ year
 ω
 “
 ”
+” (in its title or summary)
 ” It lists nothing for the question as typed.
 ” as
 ” is
 ” is this kind of drug: “
 ” matched only by its shorter, broader name “
+” only in its title or summary
 ” with “
 ”,
 ”, as the claim says; and the conditions its trial's registry entry lists, which the answers call what it studied.
