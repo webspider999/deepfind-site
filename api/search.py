@@ -1277,7 +1277,17 @@ def _held(w: str, tag: tuple) -> bool:
     return w in tag or (len(w) > 2 and w[-1].isalpha() and any(w + d in tag for d in "123456789"))
 
 
+# a word of a held kind that the question may not leave out: without it the kind is the opposite, or another enzyme ("H3 agonist"
+# gave an H3 inverse agonist, "glycogen synthase inhibitor" lithium; gate read, 29 Dec 2026)
+MUST_SAY = {"inverse", "negative", "kinase"}
+# how a drug is given or made, not which: beside a kind it neither empties the list nor stands for a treatment
+MANNER = {"oral", "intravenous", "subcutaneous", "intranasal", "transdermal", "humanized", "humanised", "human"}
+
+
 def _in_order(want: tuple, tag: tuple) -> bool:
+    bare = lambda ws: {w.rstrip("0123456789") for w in ws}         # "kinase-3" is one word, kinase3
+    if (bare(tag) & MUST_SAY) - bare(want):
+        return False
     at = 0
     for w in want:
         at = next((k + 1 for k in range(at, len(tag)) if _held(w, (tag[k],))), 0)
@@ -1303,7 +1313,7 @@ def _of_kind(words: tuple) -> dict:
     ends = bool(want) and want[-1] in TYPE_WORDS
     if not want or any(w in TYPE_WORDS and w not in KIND_ALONE for w in want[:-1]) or not (
             want == ("monoclonal", "antibody") or any(
-                w in KIND_ALONE or ends and w in SUBSTANCES
+                w in KIND_ALONE or ends and (w in SUBSTANCES or w == "alpha7")
                 or w not in READER_GENERIC and w not in TYPE_WORDS and w not in KIND_PART and not GREEK_PART.fullmatch(w) for w in want)):
         return {}
     if _kind_words is None:             # every word of every kind held, so that other words cost nothing
@@ -1398,7 +1408,7 @@ def kind_answer(question: str) -> dict | None:
     if not ids:
         ids = [x for x in hits if any(x in mine for mine in named)]
     if not named:
-        ids = [] if each else list(hits)
+        ids = [] if any(n.lower() not in MANNER for n, *_ in each) else list(hits)
     where = {}
     for n, f, s, _ in each:
         for x in f:
@@ -1416,7 +1426,7 @@ def kind_answer(question: str) -> dict | None:
             "read": rest["read"], "ignored": rest["ignored"], "general": rest["general"],
             "names": [x for x in rest["names"] if not x.startswith("Not looked for")] + left_out(doses),
             "attempts": [row(x, "; ".join(y for y in (hits[x], also_names(x)) if y)) for x in ids],
-            "others": [a for a in rest["attempts"] if READER_KIND["tested"] in a["matched"]] if not ids and rest["treatment"] else []}
+            "others": [a for a in rest["attempts"] if READER_KIND["tested"] in a["matched"]] if not ids and rest["treatment"] and not any(n.lower() in MANNER for n, *_ in each) else []}
 
 
 def _and(xs: list) -> str:

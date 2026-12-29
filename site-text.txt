@@ -15342,6 +15342,7 @@ words were not read, it tries each of them against the words of the names: for a
 . The search reads names, not doses, phases or routes.
 .json
 /lookup?id=
+0123456789
 123456789
 :
 : the same one.
@@ -15594,6 +15595,9 @@ https://deepfind.com/names.json
 https://deepfind.com/r/
 https://deepfind.com/search.json?q=
 https://deepfind.com/search?q=
+human
+humanised
+humanized
 hz
 id
 ids
@@ -15605,6 +15609,8 @@ infection
 inhibition
 inhibitor
 injury
+intranasal
+intravenous
 inverse
 is
 it also names
@@ -15614,6 +15620,7 @@ its tag says “
 iu
 kappa
 kg
+kinase
 kind
 kinds
 known
@@ -15661,6 +15668,7 @@ one
 one disease diseases disorder disorders syndrome syndromes cancer cancers tumor tumors tumour tumours patients patient people adult adults child children elderly infection infections pain failure injury condition conditions treatment treatments therapy therapies drug drugs agent agents chronic acute advanced severe primary secondary metastatic feature features method methods approach approaches model models data dataset datasets analysis analyses sample samples control controls system systems software level levels group groups technique techniques weight weights standard deep posterior quality assessment combination dose management care device imaging light cell cells protein gene genes reaction inhibitor inhibitors inhibition antagonist antagonists agonist agonists modulator modulators modulation blocker blockers blockade activator activators stimulator stimulators receptor receptors antibody antibodies monoclonal anti pathway target targets targeting enzyme mild moderate prodromal preclinical surface solution metric metrics accuracy performance prevention preventive training program programme intervention interventions education support sessions alpha beta gamma delta kappa sigma omega mg ug mcg ml iu kg oil channel calcium oxidative stress active passive immunization patch patches capsule capsules tablet tablets infusion injection phase
 one of the record's tags
 or
+oral
 other
 other names that hold
 other names that hold the typed words (rules(), "near"); A-110 cut the names-read runs and the attempts' other names: they showed names that hold no typed word
@@ -15720,6 +15728,7 @@ stimulator
 studied
 studies
 study
+subcutaneous
 subjects
 subtype
 summary
@@ -15754,6 +15763,7 @@ they are
 time
 title
 to
+transdermal
 transporter
 treat
 treatment

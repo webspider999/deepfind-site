@@ -477,6 +477,14 @@ def test_two_kinds_side_by_side_are_each_read_whole():
                 assert all(k.split()[0].lower() not in SEARCH.TYPE_WORDS for k, _ in (SEARCH.kind_answer(q) or {"kinds": []})["kinds"]), q
     for q in ("beta-2 agonist", "beta2 agonist asthma", "alpha-4 agonist", "transporter inhibitor", "alpha agonist", "partial agonist"):
         assert SEARCH.kind_answer(q) is None, q
+    # a drug's opposite, or another enzyme, is never told as the kind asked for: every held kind that says so, asked without the word
+    for k in {k for r in SEARCH._reader_index() for k in [*r["types"], *(x for x, _ in r["_kinds"])]}:
+        for w in ("inverse ", "negative ", "kinase "):
+            if w in k:
+                got = SEARCH.kind_answer(k.replace(w, ""))
+                assert not got or all(w.strip() not in a["matched"].split("; it also")[0] for a in got["attempts"]), k
+    assert SEARCH.kind_answer("alpha-7 agonist")["of_kind"] == 1 and SEARCH.kind_answer("H3 agonist") is None and SEARCH.kind_answer("glycogen synthase inhibitor") is None
+    assert len(SEARCH.kind_answer("oral BACE inhibitors")["attempts"]) == 11
     assert SEARCH.kind_answer("quetiapine atypical antipsychotic")["kinds"][0][0] == "atypical antipsychotic"
     assert "therapeutic vaccine" in SEARCH.kind_answer("AN1792 therapeutic vaccine Alzheimer's")["kinds"][0][0]
     assert "Not looked for" not in ask("bevacizumab stage III/IV melanoma")[1]
