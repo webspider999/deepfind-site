@@ -29,7 +29,7 @@ SITE = os.environ.get("DEEPFIND_SITE", "https://deepfind.com")       # where iss
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")               # MCP revisions this answers, newest first
 UI_URI = "ui://deepfind/card-2.html"         # a new address for a new card: apps keep the card they read under an address
 UI_OLD = "ui://deepfind/card.html"            # tool lists read before 22 Dec 2026 name it; it is answered with the same card
-PLUGIN = "0.2.12"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
+PLUGIN = "0.2.13"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
 UI_MIME = "text/html;profile=mcp-app"
 ID = re.compile(r"(?i)^\s*(df\d{12})\s*$")
 MAX_BODY = 64_000
@@ -434,14 +434,15 @@ def search_data(q: str) -> dict:
             head = " ".join(x for x in (head, S.kind_sentence(k), S.TYPE_NOTE) if x)
         if more or kinds:
             m = {"kind": "named" if more else "type", "attempts": more + kinds, "head": head}
-    elif k and not (r["listed"] and not r["ignored"] and not set(S._norm(k["kind"])) & set(S._norm(" ".join(r["general"])))):
-        # the kind answers it, not the records of one name in it ("BACE1 Parkinson" listed trials of Parkinson alone)
+    elif k and not (r["listed"] and not r["ignored"] and not {w for n, _ in k["kinds"] for w in S._norm(n)} & set(S._norm(" ".join(r["general"])))):
+        # the kind answers it, not the records of one name in it ("BACE1 Parkinson" listed trials of Parkinson alone); a treatment
+        # named beside a kind it is not marked as is still listed ("BCG vaccine", second attack read, 29 Dec 2026)
         d = reader_data({**r, "attempts": [], "listed": False}, d)
-        d.update(why_none=S.kind_sentence(k), read=[k["kind"], *k["read"]], not_read=k["ignored"])
-        if k["attempts"]:
-            m = {"kind": "type", "attempts": k["attempts"], "head": S.TYPE_NOTE}
+        d.update(why_none=S.kind_sentence(k), read=[n for n, _ in k["kinds"]] + k["read"], not_read=k["ignored"])
+        if x := k["attempts"] or k["others"]:
+            m = {"kind": "type" if k["attempts"] else "named", "attempts": x, "head": S.TYPE_NOTE}
         else:
-            d["why_none"] += f" Search {_q([k['kind']])} alone to read {'them' if k['of_kind'] != 1 else 'it'}."
+            d["why_none"] += " " + S.TYPE_NOTE
     else:
         d = reader_data(r, d)
         kinds = [a for a in k["attempts"] if a["id"] not in {x["id"] for x in r["attempts"]}] if k else []

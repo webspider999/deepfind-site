@@ -407,6 +407,33 @@ def test_the_attack_read_of_28_dec():
     assert len(every("chronic heart failure")) == 4
 
 
+def test_the_second_attack_read_of_29_dec():
+    """a second reader's 715 questions: "none of them also name sepsis" was said while a statin trial in sepsis is held"""
+    def both(q):
+        sc, t = ask(q)
+        return {a["id"][-6:] for m in (sc, sc["apart"] or {}) for a in m.get("attempts") or []}, t
+    # a kind that no record here is marked as, beside a name that is held: the name's own records or how many, and what the list covers
+    for q in ("statin sepsis", "monoclonal antibody breast cancer", "BACE1 Parkinson"):
+        got, t = both(q)
+        assert not got and "of any treatment name" in t and "so this is not a full count" in t, q
+    for q, x in (("BCG vaccine malaria", {"000874"}), ("haloperidol antipsychotic", {"019692"}), ("TAK-559 PPAR agonist", {"007470", "007567", "007664", "007761"})):
+        assert both(q)[0] == x, q
+    # one word no such record holds does not empty the answer, and is said
+    got, t = both("We plan a phase 2 trial of an oral BACE1 inhibitor in prodromal AD, has it been tried?")
+    assert len(got) == 11 and "none names \u201coral\u201d, 11 name \u201cAlzheimer's disease\u201d" in t and "\u201cphase 2\u201d" in t
+    assert both("AD and PSP tau antibody")[0] == {"017849", "046949", "047046", "047143", "052284"}
+    # two kinds in one question are both read
+    assert len(both("BACE1 inhibitor vs gamma-secretase inhibitor")[0]) == 13 and "Not read" not in both("anti-amyloid and anti-tau antibodies")[1]
+    # what was left out is said
+    assert "so left out: \u201ccancer\u201d" in both("gamma secretase inhibitors in cancer")[1]
+    # short names beside a code, doses in capitals, a drip, a cell type
+    for q, x in (("BACE1 AD", 11), ("CNP520 AD", 2), ("BIIB092 PSP", 1), ("AGB101 MCI", 1), ("donepezil 10 MG", 12), ("bapineuzumab IV", 2),
+                 ("venetoclax T-cell lymphoma", 1), ("phase 1b/2a crenezumab", 3), ("stage IV melanoma", 4)):
+        assert len(both(q)[0]) == x, (q, len(both(q)[0]))
+    assert "19 records name \u201cleukemia\u201d" in both("ALL leukemia")[1]
+    assert "MCI-186" in both("MCI-186")[1] and not both("MCI-186")[0] and "056164" not in both("dasatinib ALL")[0]
+
+
 def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
     """24 Dec 2026 (L-ar-2): an agent asks by drug type; "BACE inhibitor" listed trials of other inhibitors. Records whose text
     merely holds the words are not given: that listing was cut on 7 Dec (L-search-54), built again and cut again on 24 Dec"""
@@ -429,7 +456,7 @@ def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
     # a kind inside a longer question: its records are counted and pointed to, and the other name's are not listed in their place
     for q, kind, n in (("OGA inhibitor Parkinson disease", "OGA inhibitor", 1), ("BACE1 inhibition slows cognitive decline", "BACE1 inhibition", 11)):
         sc, t = ask(q)
-        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"\u201c{kind}\u201d. {n} record" in t and f"Search \u201c{kind}\u201d alone to read" in t, q
+        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"\u201c{kind}\u201d, {n} record" in t and "search each name alone to read those" in t, q
     assert "Counts against the claim it tested: unclear." in ask("bapineuzumab")[1]
 
 
