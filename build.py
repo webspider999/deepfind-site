@@ -1645,6 +1645,12 @@ def other_names(store: Path) -> dict:
     return json.loads(f.read_text(encoding="utf-8"))["records"] if f.exists() else {}
 
 
+def drug_names() -> list:
+    """static/drug-names.json: the names of one drug, for api/search.py (28 Dec 2026, L-search-82)"""
+    return [{k: d[k] for k in ("name", "same", "brands", "kinds")}
+            for d in json.loads((HERE / "static" / "drug-names.json").read_text(encoding="utf-8"))["drugs"]]
+
+
 SEARCH_START = "# --- look and index: written by build.py --function from render.py, build.py and the store; check_site.py checks it ---"
 SEARCH_END = "# --- end of look and index ---"
 
@@ -1706,6 +1712,7 @@ def search_block(store: Path) -> str:
                       f"NAMES = {json.dumps(names, ensure_ascii=False)}",
                       f"READER = {json.dumps(reader, ensure_ascii=False)}",
                       f"OTHER_WORDS = {json.dumps(other_words(names))}",
+                      f"DRUGS = {json.dumps(drug_names(), ensure_ascii=False)}",
                       SEARCH_END])
 
 

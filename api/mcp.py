@@ -328,6 +328,7 @@ def reader_data(r: dict, strict: dict) -> dict:
     heads = []
     if r["read"]:
         heads.append("Read as names DeepFind holds: " + _q(r["read"]) + ".")
+    heads += r.get("names") or []
     if r["ignored"]:
         heads.append("Not read: " + _q(r["ignored"]) + " (not a treatment or condition name "
                      "here, nor a software record's tag); any record below is listed for the other "
@@ -428,7 +429,9 @@ def search_data(q: str) -> dict:
         more = [a for a in r["attempts"] if a["id"] not in have] if not r["ignored"] and not r["general"] else []
         if more:
             m = {"kind": "named", "attempts": more, "head": f"{len(more)} more record{'s' if len(more) != 1 else ''} "
-                 f"name{'' if len(more) != 1 else 's'} {_q(r['read'])} in other words; there may be more:"}
+                 f"name{'' if len(more) != 1 else 's'} {_q(r['read'])} in other words or by another name of the same drug; there may be more:"}
+        elif x := [a for a in S.of_type(q) if a["id"] not in have]:
+            m = {"kind": "type", "attempts": x, "head": f"{len(x)} more record{'s' if len(x) != 1 else ''} tested a drug of that kind. " + S.TYPE_NOTE}
     else:
         x = S.of_type(q)
         if x:
@@ -439,13 +442,13 @@ def search_data(q: str) -> dict:
             r = {**r, "attempts": [], "listed": False}
         d = reader_data(r, d)
         if inside:
-            d["why_none"] += (f" {inside[1]} record{'s are' if inside[1] != 1 else ' is'} tagged “{inside[0]}” or the same kind "
+            d["why_none"] += (f" {inside[1]} record{'s' if inside[1] != 1 else ''} tested a “{inside[0]}” or the same kind "
                               "in other words, and none was matched to the rest of the question: search the kind alone to read "
                               + ("them." if inside[1] != 1 else "it."))
         if x:
             n = len(x)
             m = {"kind": "type", "attempts": x, "head": f"No attempt is listed under those words as a name. {n} record"
-                 f"{'s are' if n != 1 else ' is'} tagged with that kind of drug. " + S.TYPE_NOTE}
+                 f"{'s' if n != 1 else ''} tested a drug of that kind. " + S.TYPE_NOTE}
     # a record's own answer, unclear where a known problem may change it, as the library sorts it
     side = {x["id"]: x["side"] for x in S.READER}
     for a in d["attempts"]:

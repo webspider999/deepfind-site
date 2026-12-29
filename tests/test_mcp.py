@@ -350,26 +350,51 @@ def test_one_condition_however_it_is_spelled():
         assert SEARCH.key(a) != SEARCH.key(b)
 
 
+def test_every_name_of_a_drug_finds_its_records():
+    """28 Dec 2026 (L-search-82): "Aricept" and "Avandia Alzheimer's" listed nothing on the live connector while 12 records of
+    donepezil and 3 of rosiglitazone are held, and intepirdine did not find the trial filed as SB-742457"""
+    every = lambda q: {a["id"] for m in (ask(q)[0], ask(q)[0]["apart"] or {}) for a in m.get("attempts") or []}
+    for a, b, n in (("Aricept", "donepezil", 12), ("Avandia Alzheimer's", "rosiglitazone Alzheimer's", 3), ("intepirdine", "SB-742457", 3),
+                    ("CNP520", "umibecestat", 2), ("LY-2886721", "LY2886721", 1), ("BIIB 092", "gosuranemab", 2), ("Zoloft", "sertraline", 1)):
+        assert every(a) >= every(b) and every(b) >= every(a) and len(every(a)) >= n, (a, b)
+    sc, t = ask("Aricept")
+    assert "\u201cAricept\u201d is a brand name of donepezil." in t and "which the record calls \u201cdonepezil\u201d" in t
+    # the background drug is never told as the treatment tested
+    assert "\u201cAricept\u201d as what the tested treatment was added to" in t
+    # one drug's name never brings another's records: names that look or sound alike, and a code two drugs share
+    for q in ("Aricin", "Actonel", "Namzarin", "Zolft", "AL101", "2,4-dinitrophenol", "Leqembi", "Kisunla"):
+        assert not ask(q)[0]["attempts"], q
+    # a drug's opposite, a lone qualifier, a substance and another number are none of them (own checks, 28 Dec 2026)
+    kind = lambda q: {a["id"] for a in ((ask(q)[0]["apart"] or {}).get("attempts") or [])}
+    assert "DF000000054806" not in kind("NMDA receptor negative allosteric modulator") and "DF000000054806" in kind("NMDA receptor positive allosteric modulator")
+    for q in ("positive", "melatonin", "serotonin", "interleukin 17", "XL 999", "GSK3 Parkinson"):
+        assert not kind(q) - {a["id"] for a in SEARCH.reader_answer(q)["attempts"]} and "DF000000033951" not in every(q), q
+    assert "\u201cmemantine\u201d" not in ask("mementine")[1].split("Not read, but close")[0]
+
+
 def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
     """24 Dec 2026 (L-ar-2): an agent asks by drug type; "BACE inhibitor" listed trials of other inhibitors. Records whose text
     merely holds the words are not given: that listing was cut on 7 Dec (L-search-54), built again and cut again on 24 Dec"""
     got = lambda q: {a["id"] for a in ((ask(q)[0]["apart"] or {}).get("attempts") or [])}
-    bace = {"DF000000055873", "DF000000055970", "DF000000056067", "DF000000056358", "DF000000056455", "DF000000056552"}
+    bace = {"DF000000055873", "DF000000055970", "DF000000056067", "DF000000056358", "DF000000056455", "DF000000056552",
+            # no tag of their own, found by the drug they tested (L-search-82): lanabecestat, LY3202626, elenbecestat, CNP520
+            "DF000000045882", "DF000000046464", "DF000000046561", "DF000000046755", "DF000000046852"}
     for q in ("BACE inhibitor", "BACE-1 inhibitor", "BACE1 inhibition", "beta-secretase inhibitor", "BACE inhibitor early Alzheimer's disease"):
         assert got(q) == bace, q
     assert got("gamma secretase inhibitor") == got("\u03b3-secretase inhibitor") == {"DF000000048307", "DF000000048792"}
-    assert got("anti-tau antibody Alzheimer's disease") == {"DF000000052284"}      # not the six others whose text holds the words
+    # semorinemab, BIIB092, posdinemab and tilavonemab: by tag or by the drug, never by the record's text (L-search-54)
+    assert got("anti-tau antibody Alzheimer's disease") == {"DF000000046949", "DF000000047046", "DF000000047143", "DF000000052284"}
     sc, t = ask("5-HT6 antagonist Alzheimer's disease")
-    assert not sc["listed"] and not sc["attempts"] and sc["not_read"] == ["5-HT6"] and len(sc["apart"]["attempts"]) == 4
-    assert "its tag says \u201c5-HT6 receptor antagonist\u201d" in t and "in other words, or not at all, is not here" in t
+    assert not sc["listed"] and not sc["attempts"] and sc["not_read"] == ["5-HT6"] and len(sc["apart"]["attempts"]) == 9
+    assert "its tag says \u201c5-HT6 receptor antagonist\u201d" in t and "neither gives the kind of is not here" in t
     assert "the search listed no record for these words" not in t
     for q in ("BACE inhibitor Parkinson disease", "tau PET", "liver safety", "inhibitor", "features",
               "inoperable cervical cancer", "stage III sepsis", "EGFR inhibitor lung cancer"):
         assert not got(q) or ask(q)[0]["apart"]["kind"] == "named", q
     # a kind inside a longer question: its records are counted and pointed to, and the other name's are not listed in their place
-    for q, kind, n in (("OGA inhibitor Parkinson disease", "OGA inhibitor", 1), ("BACE1 inhibition slows cognitive decline", "BACE1 inhibition", 6)):
+    for q, kind, n in (("OGA inhibitor Parkinson disease", "OGA inhibitor", 1), ("BACE1 inhibition slows cognitive decline", "BACE1 inhibition", 11)):
         sc, t = ask(q)
-        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"tagged \u201c{kind}\u201d" in t and "search the kind alone" in t, q
+        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"tested a \u201c{kind}\u201d" in t and "search the kind alone" in t, q
     assert "Counts against the claim it tested: unclear." in ask("bapineuzumab")[1]
 
 

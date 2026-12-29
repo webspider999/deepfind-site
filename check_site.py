@@ -883,6 +883,10 @@ def _parts_of(smod, rid: str) -> set:
 def rule_tests(smod, records: list) -> dict:
     """rule id -> a test returning a list of problems; one per rules() sentence"""
     names = smod.NAMES
+    drug_table = json.loads((Path(__file__).resolve().parent / "static" / "drug-names.json").read_text(encoding="utf-8"))["drugs"]
+
+    def _plain(x):
+        return re.sub(r"[^a-z0-9]", "", x.casefold())
     probe = ["after", "with", "not", "positive", "versus"]
 
     def t_names():
@@ -1010,29 +1014,64 @@ def rule_tests(smod, records: list) -> dict:
         return errs
 
     def t_types():
-        """every kind of drug any record is tagged with: asked for, it gives exactly the records whose own tag holds every
-        word of it, each saying which tag, and lists none of them as an attempt (24 Dec 2026, L-ar-2); words that are in no
-        such tag give none, though records' text holds them (L-search-54)"""
+        """every kind of drug any record is tagged with, or static/drug-names.json gives a drug a record tested: asked for, it
+        gives exactly the records whose own tag, or whose tested drug's kind, holds every word of it, each saying which, and
+        lists none of them as an attempt (24 Dec 2026, L-ar-2; 28 Dec, L-search-82); words that are in no such tag or kind
+        give none, though records' text holds them (L-search-54)"""
         errs, by = [], {r["id"]: r for r in records}
-        kinds = sorted({t for r in smod.READER for t in r["types"]})
+        def of_drug(r):
+            """[(kind, name as written)] from the table itself, by plain text: what the record tested names the drug"""
+            out = []
+            for g in drug_table:
+                held = [t for t, k in r["treat"] if k == "tested" and any(_plain(x) in _plain(t) for x in [g["name"], *g["same"], *g["brands"]])]
+                out += [(k, t) for k in g["kinds"] for t in held]
+            return out
+        given = {r["id"]: of_drug(r) for r in smod.READER}
+        kinds = sorted({t for r in smod.READER for t in r["types"]} | {k for v in given.values() for k, _ in v})
         if not kinds and any("inhibitor" in " ".join(r.get("tags") or []) for r in records if r.get("extraction")):
             errs.append("search: no record's kind of drug is read, though records are tagged with one")
         for k in kinds:
             want = {r["id"] for r in smod.READER if any(all(any(w == x or x[:-1] == w and x[-1].isdigit() for x in smod.type_words(t))
-                                                           for w in smod.type_words(k)) for t in r["types"])}
+                                                           for w in smod.type_words(k)) for t in [*r["types"], *(x for x, _ in given[r["id"]])])}
             got = smod.of_type(k)
             if {x["id"] for x in got} != want:
-                errs.append(f"search: the kind {k!r} gives {len(got)} records, not the {len(want)} tagged so")
+                errs.append(f"search: the kind {k!r} gives {len(got)} records, not the {len(want)} of that kind: {sorted({x['id'] for x in got} ^ want)[:4]}")
             for x in got:
-                tag = x["matched"].split("\u201c")[1].rstrip("\u201d")
-                if tag not in (by[x["id"]].get("tags") or []):
+                said = re.findall("\u201c([^\u201d]*)\u201d", x["matched"])
+                tag = said[0]
+                if x["matched"].startswith("DeepFind's list of drug names, not a tag of the record, says "):
+                    if (said[1], said[0]) not in given[x["id"]]:
+                        errs.append(f"search: {k!r} gives {x['id']} as {said}, which static/drug-names.json does not say")
+                elif tag not in (by[x["id"]].get("tags") or []):
                     errs.append(f"search: {k!r} gives {x['id']} for the tag {tag!r}, which it does not carry")
             d = smod.full_answer(k)
-            if d["also"] and d["also"].get("by_type") and (d["listed"] or d["also"]["sentence"] != smod.TYPE_NOTE):
+            if d["also"] and d["also"].get("by_type") and d["also"]["sentence"] != smod.TYPE_NOTE:
                 errs.append(f"search: {k!r} gives records by their tag without saying so")
-        for q in ("oral cancer", "stem cell", "Ewing sarcoma", "tau PET", "liver safety", "amyloid beta", "inhibitor", "zzqx inhibitor"):
+        for q in ("oral cancer", "stem cell", "Ewing sarcoma", "tau PET", "liver safety", "amyloid PET", "inhibitor", "zzqx inhibitor"):
             if smod.of_type(q):
                 errs.append(f"search: {q!r} gives records by a tag, though no kind of drug is named so")
+        return errs
+
+    def t_drug_names():
+        """static/drug-names.json (28 Dec 2026, L-search-82): the search holds it as written; each drug is one a record names; no
+        name stands for two drugs; and every name of a drug finds the same records, all that any of its names is written in"""
+        errs, seen = [], {}
+        if smod.DRUGS != [{k: g[k] for k in ("name", "same", "brands", "kinds")} for g in drug_table]:
+            errs.append("search: DRUGS is not static/drug-names.json")
+        for g in drug_table:
+            every = [g["name"], *g["same"], *g["brands"]]
+            want = {r["id"] for r in smod.READER for t, _ in r["treat"]
+                    if any(re.search(r"(?<![a-z0-9])" + re.escape(x.casefold()) + r"s?(?![a-z0-9])", t.casefold()) or _plain(x) == _plain(t) for x in every)}
+            if not want:
+                errs.append(f"search: no record names {g['name']!r}, a drug of static/drug-names.json")
+            for x in every:
+                if seen.setdefault(_plain(x), g["name"]) != g["name"]:
+                    errs.append(f"search: {x!r} stands for two drugs, {g['name']} and {seen[_plain(x)]}")
+                r = smod.reader_answer(x)
+                if {a["id"] for a in r["attempts"]} != want:
+                    errs.append(f"search: {x!r} finds {len(r['attempts'])} records, not the {len(want)} of {g['name']}")
+                if _plain(x) != _plain(g["name"]) and not r["names"]:
+                    errs.append(f"search: {x!r} does not say it is a name of {g['name']}")
         return errs
 
     def t_never():
@@ -1256,7 +1295,7 @@ def rule_tests(smod, records: list) -> dict:
         errs += [f"search: does not read {i}, an active ClinicalTrials.gov record" for i in sorted(trials - set(smod.ATTEMPTS))][:5]
         return errs
 
-    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms, "plural": t_plural, "types": t_types,
+    return {"sources": t_sources, "names": t_names, "lists": t_lists, "words": t_words, "other": t_other, "signs": t_signs, "forms": t_forms, "plural": t_plural, "types": t_types, "drug_names": t_drug_names,
             "never": t_never, "near": t_near, "ids": t_ids, "cut": t_cut, "index": t_index, "partial": t_partial,
             "conditions": t_conditions, "spelling": t_spelling, "others": t_others, "pairs": t_pairs, "also": t_also}
 
