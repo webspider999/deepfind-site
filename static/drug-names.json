@@ -1,6 +1,6 @@
 {
  "what": "Names of one drug that DeepFind's records write in different ways, its brand names, and the kind of drug it is. Read by the search only: no record is changed by it.",
- "source": "Open Targets Platform, release 26.12 (CC0 1.0), https://platform.opentargets.org, by the ChEMBL IDs given: only its curated names, never the ones it collects from trial entries (those call donepezil \"galantamine\"). A name it does not hold comes from the registry entry or the text of a DeepFind record. Read one by one, 28 December 2026.",
+ "source": "Open Targets Platform, release 26.12 (CC0 1.0), https://platform.opentargets.org, by the ChEMBL IDs given: only its curated names, never the ones it collects from trial entries (those call donepezil \"galantamine\"). A name it does not hold comes from the registry entry or the text of a DeepFind record, or, for a few, from PubMed's index of names, Alzforum or a published paper. Read one by one, 28 December 2026; checked by a second reader on 29 December, who confirmed 45 of 79 from a source, in full or in part, and found none wrong.",
  "left_out": {
   "MP-101": "in Open Targets this is 2,4-dinitrophenol, another drug",
   "AL101": "the code of GSK4527226 and of osugacestat",
