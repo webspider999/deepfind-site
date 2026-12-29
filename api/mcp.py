@@ -29,7 +29,7 @@ SITE = os.environ.get("DEEPFIND_SITE", "https://deepfind.com")       # where iss
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")               # MCP revisions this answers, newest first
 UI_URI = "ui://deepfind/card-2.html"         # a new address for a new card: apps keep the card they read under an address
 UI_OLD = "ui://deepfind/card.html"            # tool lists read before 22 Dec 2026 name it; it is answered with the same card
-PLUGIN = "0.2.8"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
+PLUGIN = "0.2.12"                              # the current version of DeepFind's plugin for Claude Code (Web, 22 Dec 2026)
 UI_MIME = "text/html;profile=mcp-app"
 ID = re.compile(r"(?i)^\s*(df\d{12})\s*$")
 MAX_BODY = 64_000
@@ -422,33 +422,31 @@ def search_data(q: str) -> dict:
     S = search()
     d = S.answer_data(q)
     r = S.reader_answer(q)
-    m = None
+    k, m = S.kind_answer(q), None
     if d["listed"]:
         have = {a["id"] for a in d["attempts"]}
         # the site shows these below its list; the connector never said they were there (24 Dec 2026)
         more = [a for a in r["attempts"] if a["id"] not in have] if not r["ignored"] and not r["general"] else []
-        if more:
-            m = {"kind": "named", "attempts": more, "head": f"{len(more)} more record{'s' if len(more) != 1 else ''} "
-                 f"name{'' if len(more) != 1 else 's'} {_q(r['read'])} in other words or by another name of the same drug; there may be more:"}
-        elif x := [a for a in S.of_type(q) if a["id"] not in have]:
-            m = {"kind": "type", "attempts": x, "head": f"{len(x)} more record{'s' if len(x) != 1 else ''} tested a drug of that kind. " + S.TYPE_NOTE}
+        head = (" ".join([*r["names"], f"{len(more)} more record{'s' if len(more) != 1 else ''} name{'' if len(more) != 1 else 's'} "
+                          f"{_q(r['read'])}, some in other words or under another name; there may be more:"]) if more else "")
+        kinds = [a for a in k["attempts"] if a["id"] not in have | {a["id"] for a in more}] if k else []
+        if kinds:
+            head = " ".join(x for x in (head, S.kind_sentence(k), S.TYPE_NOTE) if x)
+        if more or kinds:
+            m = {"kind": "named" if more else "type", "attempts": more + kinds, "head": head}
+    elif k and not (r["listed"] and not r["ignored"] and not set(S._norm(k["kind"])) & set(S._norm(" ".join(r["general"])))):
+        # the kind answers it, not the records of one name in it ("BACE1 Parkinson" listed trials of Parkinson alone)
+        d = reader_data({**r, "attempts": [], "listed": False}, d)
+        d.update(why_none=S.kind_sentence(k), read=[k["kind"], *k["read"]], not_read=k["ignored"])
+        if k["attempts"]:
+            m = {"kind": "type", "attempts": k["attempts"], "head": S.TYPE_NOTE}
+        else:
+            d["why_none"] += f" Search {_q([k['kind']])} alone to read {'them' if k['of_kind'] != 1 else 'it'}."
     else:
-        x = S.of_type(q)
-        if x:
-            r = {**r, "attempts": [], "listed": False}        # records of that kind of drug answer it, not those of one name in it
-        # BACE1 with a condition listed trials of the condition alone and said nothing of the BACE1 records (blind read)
-        inside = None if x or not (r["ignored"] or r["general"]) else S.type_inside(q)
-        if inside:
-            r = {**r, "attempts": [], "listed": False}
         d = reader_data(r, d)
-        if inside:
-            d["why_none"] += (f" {inside[1]} record{'s' if inside[1] != 1 else ''} tested a “{inside[0]}” or the same kind "
-                              "in other words, and none was matched to the rest of the question: search the kind alone to read "
-                              + ("them." if inside[1] != 1 else "it."))
-        if x:
-            n = len(x)
-            m = {"kind": "type", "attempts": x, "head": f"No attempt is listed under those words as a name. {n} record"
-                 f"{'s' if n != 1 else ''} tested a drug of that kind. " + S.TYPE_NOTE}
+        kinds = [a for a in k["attempts"] if a["id"] not in {x["id"] for x in r["attempts"]}] if k else []
+        if kinds:                       # "vaccine" is a word of names here and a kind of drug: both are given
+            m = {"kind": "type", "attempts": kinds, "head": S.kind_sentence(k) + " " + S.TYPE_NOTE}
     # a record's own answer, unclear where a known problem may change it, as the library sorts it
     side = {x["id"]: x["side"] for x in S.READER}
     for a in d["attempts"]:

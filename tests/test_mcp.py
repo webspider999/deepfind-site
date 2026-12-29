@@ -358,7 +358,7 @@ def test_every_name_of_a_drug_finds_its_records():
                     ("CNP520", "umibecestat", 2), ("LY-2886721", "LY2886721", 1), ("BIIB 092", "gosuranemab", 2), ("Zoloft", "sertraline", 1)):
         assert every(a) >= every(b) and every(b) >= every(a) and len(every(a)) >= n, (a, b)
     sc, t = ask("Aricept")
-    assert "\u201cAricept\u201d is a brand name of donepezil." in t and "which the record calls \u201cdonepezil\u201d" in t
+    assert "\u201cAricept\u201d is a brand name of donepezil." in t and "the record writes \u201cdonepezil\u201d: the same drug" in t
     # the background drug is never told as the treatment tested
     assert "\u201cAricept\u201d as what the tested treatment was added to" in t
     # one drug's name never brings another's records: names that look or sound alike, and a code two drugs share
@@ -370,6 +370,41 @@ def test_every_name_of_a_drug_finds_its_records():
     for q in ("positive", "melatonin", "serotonin", "interleukin 17", "XL 999", "GSK3 Parkinson"):
         assert not kind(q) - {a["id"] for a in SEARCH.reader_answer(q)["attempts"]} and "DF000000033951" not in every(q), q
     assert "\u201cmemantine\u201d" not in ask("mementine")[1].split("Not read, but close")[0]
+
+
+def test_the_attack_read_of_28_dec():
+    """a separate reader's 683 questions (28 Dec 2026): each line is one of its faults, by what an agent now gets"""
+    def every(q):
+        sc = ask(q)[0]
+        return {a["id"][-6:] for m in (sc, sc["apart"] or {}) for a in m.get("attempts") or []}
+    # a kind of drug beside any condition or drug, in a plural or a full sentence
+    for q, want in (("tau antibody PSP", {"017849"}), ("statin COPD", {"030362"}), ("antipsychotics for agitation in dementia", {"034436", "050053"}),
+                    ("BACE1 inhibitor MCI", {"055873", "056067"}), ("SSRIs", {"047531", "055388"}), ("SSRI depression", {"047531"}),
+                    ("list all failed gamma-secretase inhibitors", {"048307", "048792"}),
+                    ("is there any evidence that statins prevent Alzheimer's disease?", {"048113", "055776"}),
+                    ("p38 MAPK", {"052866"}), ("TREM2 agonist", {"054030"}), ("GSK3 beta inhibitor", {"050829"}),
+                    # a dose beside a drug, and short names of a condition
+                    ("azeliragon 5 mg", {"045785", "046658"}), ("gantenerumab vs solanezumab", {"054127"})):
+        assert every(q) == want, (q, every(q))
+    full = lambda q: {a["id"] for a in SEARCH.reader_answer(q)["attempts"]}       # an answer lists at most 40
+    assert full("AD") == full("Alzheimer's disease") and len(every("drugs targeting BACE1")) == 11
+    assert {"050053", "054709"} <= every("agitation in Alzheimer's disease")
+    assert {"049471", "049568", "056940"} <= every("cholinesterase") and "049374" in every("vaccine")
+    assert len(every("monoclonal antibody")) == 19 and len(every("monoclonal antibody Alzheimer's")) == 18
+    # near-infrared light is not bright light therapy
+    assert every("light therapy") == {"053642", "055679"} and "another name of" not in ask("light therapy")[1]
+    # a word cut from its name is not a name or a kind
+    for q in ("beta blocker", "vitamin B3", "PPAR alpha agonist", "BACE1 Parkinson", "tau PET", "amyloid PET", "BACE1 expression"):
+        assert not every(q), q
+    # the drug tested, asked for by a name only the registry gives, is told as the drug tested
+    for q in ("lumateperone", "umibecestat", "MK-0249"):
+        assert "not named as the treatment tested" not in ask(q)[1], q
+    # what was left out of the question is said
+    for q, x in (("phase II sorafenib", "phase II"), ("azeliragon 5 mg", "5 mg"), ("ketamine 100mg/ml", "100mg/ml"), ("BACE1 inhibitor phase 3", "phase 3")):
+        assert every(q) and f"Not looked for: \u201c{x}\u201d" in ask(q)[1], q
+    # and words that end a name stay in it: "failure" and "negative" (the battery, the same night)
+    assert every("heart failure") >= {a["id"][-6:] for a in SEARCH.answer_data("heart failure")["attempts"]} and len(every("heart failure")) == 4
+    assert len(every("chronic heart failure")) == 4
 
 
 def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
@@ -385,8 +420,8 @@ def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
     # semorinemab, BIIB092, posdinemab and tilavonemab: by tag or by the drug, never by the record's text (L-search-54)
     assert got("anti-tau antibody Alzheimer's disease") == {"DF000000046949", "DF000000047046", "DF000000047143", "DF000000052284"}
     sc, t = ask("5-HT6 antagonist Alzheimer's disease")
-    assert not sc["listed"] and not sc["attempts"] and sc["not_read"] == ["5-HT6"] and len(sc["apart"]["attempts"]) == 9
-    assert "its tag says \u201c5-HT6 receptor antagonist\u201d" in t and "neither gives the kind of is not here" in t
+    assert not sc["listed"] and not sc["attempts"] and sc["not_read"] == [] and len(sc["apart"]["attempts"]) == 9
+    assert "its tag says \u201c5-HT6 receptor antagonist\u201d" in t and "so this is not a full count" in t
     assert "the search listed no record for these words" not in t
     for q in ("BACE inhibitor Parkinson disease", "tau PET", "liver safety", "inhibitor", "features",
               "inoperable cervical cancer", "stage III sepsis", "EGFR inhibitor lung cancer"):
@@ -394,7 +429,7 @@ def test_a_kind_of_drug_gives_the_records_tagged_with_it_and_no_other():
     # a kind inside a longer question: its records are counted and pointed to, and the other name's are not listed in their place
     for q, kind, n in (("OGA inhibitor Parkinson disease", "OGA inhibitor", 1), ("BACE1 inhibition slows cognitive decline", "BACE1 inhibition", 11)):
         sc, t = ask(q)
-        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"tested a \u201c{kind}\u201d" in t and "search the kind alone" in t, q
+        assert not sc["attempts"] and not sc["apart"] and f"{n} record" in t and f"\u201c{kind}\u201d. {n} record" in t and f"Search \u201c{kind}\u201d alone to read" in t, q
     assert "Counts against the claim it tested: unclear." in ask("bapineuzumab")[1]
 
 
