@@ -16327,7 +16327,6 @@ application/json
 artifact_driven
 as data
 as the AI model that wrote this record judged the source's result
-as the AI model that wrote this record put it
 as the depositor judges it
 as the depositor reports it
 as the source judges it
