@@ -420,10 +420,9 @@ def given_by_text(by: str) -> str:
 def limits_label(r: dict) -> str:
     """what introduces transferability.does_not_apply_when, and whose words it is in (24 Dec 2026: a written record's limits
     are the model's words, and say what the result covers as well as what it does not)"""
-    if r.get("extraction") and r["origin"] == "import":
+    if r.get("extraction"):                      # 1 Jan 2027: a paper's record too, whose origin is "mined"
         return "Limits of this result, in the words of the AI model that wrote the record"
-    # 1 Jan 2027: 121 live trial records an AI model wrote said "in the source's words" over the model's own
-    return "Where it does not apply, " + ("as the AI model that wrote this record put it" if r.get("extraction") else WHOSE[r["origin"]])
+    return f"Where it does not apply, {WHOSE[r['origin']]}"
 
 
 def model_name(model: str) -> str:
