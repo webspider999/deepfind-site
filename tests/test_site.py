@@ -1516,7 +1516,9 @@ def test_a_library_of_two_sources_says_each_issue_from_its_own_source():
     line = build.verdicts(records)
     assert "known-problems.json" in line and "checked by none of them" in line
     for src in sources:
-        assert f"the {src} mapper" in line
+        # 1 Jan 2027: the studies have no mapper: an AI model wrote each from its paper, and the line says so
+        mapped = any(not r.get("extraction") for r in records if r["source"]["name"] == src)
+        assert (f"the {src} mapper" if mapped else f"papers on {src}") in line
     tiers = build.tier_line(records)
     assert "So far the records are" not in tiers and " are `registry`" in tiers
     assert "(each one an entry by its own author, checked by nobody else)" in tiers      # why a registry's are deposited
