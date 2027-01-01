@@ -1154,7 +1154,7 @@ def test_the_check_catches_damage_to_the_machine_files(site, tmp_path, damage, e
     elif damage == "llms_no_summary":
         llms.write_text(re.sub(r"(?m)^> ", "", llms.read_text(), count=1))
     elif damage == "llms_kind_not_held":
-        llms.write_text(llms.read_text() + "\nIt also holds replications that failed.\n")
+        llms.write_text(llms.read_text() + "\nIt also holds reproductions that failed.\n")
     elif damage == "llms_source_not_held":
         llms.write_text(llms.read_text() + "\nRecords also come from PubMed.\n")
     elif damage == "llms_count_wrong":

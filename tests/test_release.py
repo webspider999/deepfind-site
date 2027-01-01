@@ -733,3 +733,18 @@ def test_the_film_is_offered_with_its_note_and_opens_over_the_page(site, tmp_pat
     f = out / "guide.html"
     f.write_text(f.read_text(encoding="utf-8").replace(film.NOTE[0], ""), encoding="utf-8")
     assert any("without its note" in e for e in check_site.check_film(out))
+
+
+def test_a_run_on_github_counts_for_this_tree_only_when_it_tested_this_tree_and_every_part_passed():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fulltest_github", ROOT / "tools" / "fulltest_github.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    run = {"path": m.FLOW, "head_branch": "main", "display_title": "site tests on tree abc", "status": "completed", "conclusion": "success"}
+    jobs = [{"name": f"part ({k})", "conclusion": "success"} for k in range(m.PARTS)]
+    assert m.refusal(run, jobs, "abc") is None
+    assert "another tree" in m.refusal(run, jobs, "abd")
+    for k, v in (("path", ".github/workflows/test.yml"), ("head_branch", "x"), ("status", "in_progress"), ("conclusion", "failure")):
+        assert m.refusal({**run, k: v}, jobs, "abc")
+    assert "[3]" in m.refusal(run, [j if j["name"] != "part (3)" else {**j, "conclusion": "failure"} for j in jobs], "abc")
+    assert m.refusal(run, jobs[:-1], "abc") and m.refusal(run, jobs + jobs[:1], "abc")
