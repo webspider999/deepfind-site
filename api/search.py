@@ -196,6 +196,7 @@ def conditions_read(conditions: list) -> list:
             and not (re.search(r"(?i)\b(positive|negative)\b", c) and opposite(c) in low)]
 
 
+@lru_cache(maxsize=16384)
 def key(s: str) -> tuple:
     return tuple(fold(t) for t, _ in tokens(s))
 
@@ -440,10 +441,17 @@ PAIR_NOTE = ("No name holds every word typed. These questions pair a name of wha
              "attempts, from the names that hold the words typed: they are other questions, which may not be what was meant.")
 
 
+@lru_cache(maxsize=16384)
+def _letters(w: str) -> frozenset:
+    return frozenset(w)
+
+
 @lru_cache(maxsize=262144)
 def _osa(a: str, b: str, limit: int) -> int:
     """letters left out, added, changed or two neighbours swapped (optimal string alignment); limit + 1 if more"""
     if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    if len(_letters(a) ^ _letters(b)) > 2 * limit:      # one slip changes which letters a word holds by two at most (1 Jan 2027)
         return limit + 1
     prev2, prev = None, list(range(len(b) + 1))
     for i in range(1, len(a) + 1):
