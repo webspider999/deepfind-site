@@ -595,3 +595,17 @@ def test_a_known_problem_note_says_the_answer_as_its_class_does_and_names_the_ne
     monkeypatch.setattr(render, "KNOWN", {r["id"]: [{"says": "So if the stop rests on such evidence the record's answer is "
                                                              "unclear, not yes.", "answer_if_confirmed": "unclear"}]})
     assert render.answer_verb(render.KNOWN[r["id"]]) == "may be"
+
+
+# 1 Jan 2027: 121 live trial records an AI model wrote said "in the source's words" over the model's own limits; a cohort study
+# read as "the trial ran to a result". Made-up record.
+def test_limits_a_model_wrote_are_not_called_the_sources_words_and_a_paper_is_a_study():
+    r = copy.deepcopy(TRIAL)
+    for k in ("stop_reasons", "stop_reasons_by"):
+        r.pop(k, None)
+    r["counts_against_claim"], r["failure_type"] = "unclear", "null_result"
+    r["extraction"] = {"model": "claude-opus-5-6", "prompt_version": "x"}
+    assert render.counts_text(r)[1].startswith("the trial ran")
+    r["source"]["name"] = "PubMed Central"
+    assert render.counts_text(r)[1].startswith("the study ran")
+    assert render.model_name("claude-opus-5-6 and claude-opus-5") == "Claude Opus 5.6 and Claude Opus 5"

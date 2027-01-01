@@ -47,7 +47,7 @@ def rules() -> list[tuple[str, str]]:
     return [
         # 20 Dec 2026 (L-site-null-1, -3): the first records outside medicine are not in the search's index
         ("sources", "It lists as attempts the records of clinical trials (from ClinicalTrials.gov) only, so far: a record "
-                    "from any other source is found by its tags, among the records given apart (below), in the library, in "
+                    "from any other source, a published study for one, is found by its tags and the names it lists, among the records given apart (below), in the library, in "
                     "the bulk file and at its own address."),
         ("names", "The search reads names only as DeepFind's records write them: what an attempt tested, as its claim names "
                   "it (not the further interventions a claim counts as \u201cand N more\u201d); what that was "
@@ -755,14 +755,20 @@ def none_title(d: dict) -> str:
     return "No attempt is listed."
 
 
+ALSO_SHOWN = 100
+
+
 def _also_rows(m: dict) -> str:
     """the records of also(), each with why it is here"""
     rows = {r["id"]: r.get("row") for r in READER if r.get("row")}
-    out = []
-    for a in m["attempts"]:
+    out, rest = [], len(m["attempts"]) - ALSO_SHOWN
+    for a in m["attempts"][:ALSO_SHOWN if rest > 0 else None]:
         row = ATTEMPTS[a["id"]]["row"] if a["id"] in ATTEMPTS else rows[a["id"]]
         out.append(row[:-len("</li>")] + f'<p class="meta"><span>Why it is here: {_e(a["matched"])}</span></p></li>')
-    return f'<ul class="hits">{"".join(out)}</ul>'
+    # 1 Jan 2027: with published studies "Alzheimer's disease" gave 565 rows, a page of half a megabyte
+    more = ("" if rest <= 0 else f'<p class="hint">{rest:,} more are not shown here. Add a name to narrow the search, or read '
+            'them all in <a href="/r">the library</a>.</p>')
+    return f'<ul class="hits">{"".join(out)}</ul>{more}'
 
 
 def _others_p(d: dict) -> str:
@@ -967,6 +973,7 @@ def _has(hay: list, needle: list) -> bool:
 
 
 READER_KIND = {"tested": "the treatment tested",
+               "named": "a drug the record of a published study names (not always the one under test)",
                "registry": ("a name the registry gives one of the trial's interventions, not named as the treatment "
                             "tested (it may be a comparison or a drug given to everyone)")}
 _reader = None
@@ -1079,7 +1086,9 @@ def _where(rows, span):
             hits[r["id"]] = "a condition named in its trial's title"
         # 21 Dec 2026: one word matches a tag only when it is the whole tag ("words" listed a record tagged
         # "word-splitting"); a phrase may match inside a tag
-        elif any((t == span) if len(span) == 1 else _has(t, span) for t in r["_tags"]):
+        # 1 Jan 2027: papers carry the disease as a tag ("Alzheimer's disease"), which one word never matched whole
+        elif any((t == span or span == [ALZ] and ALZ in t and not set(t) - {ALZ} - ALZ_WITH) if len(span) == 1 else _has(t, span)
+                 for t in r["_tags"]):
             hits[r["id"]] = "one of the record's tags"
     return hits
 
@@ -1388,6 +1397,9 @@ def kind_answer(question: str) -> dict | None:
     q, doses = expand(question[:MAX_CHARS])
     ws = _words(q)
     low = [_one(w) for w in ws]
+    # 1 Jan 2027: "amyloid PET" is a test, a tag of its own in published studies, and was read as drugs that act on amyloid
+    if len(low) > 1 and not is_type(q) and any(low in r["_tags"] for r in _reader_index() if r["source"] != "ClinicalTrials.gov"):
+        return None
     filler = lambda i: low[i] in READER_STOP and len(low[i]) > 1 and not (low[i] == "negative" and low[i + 1:i + 2] == ["allosteric"])
     spans = _kind_spans(ws, low, filler)
     def leftover():

@@ -422,11 +422,16 @@ def limits_label(r: dict) -> str:
     are the model's words, and say what the result covers as well as what it does not)"""
     if r.get("extraction") and r["origin"] == "import":
         return "Limits of this result, in the words of the AI model that wrote the record"
-    return f"Where it does not apply, {WHOSE[r['origin']]}"
+    # 1 Jan 2027: 121 live trial records an AI model wrote said "in the source's words" over the model's own
+    return "Where it does not apply, " + ("as the AI model that wrote this record put it" if r.get("extraction") else WHOSE[r["origin"]])
 
 
 def model_name(model: str) -> str:
     """"Claude Opus 5.6" from the name an extraction gives ("claude-opus-5-6")"""
+    if " and " in (model or ""):                 # 1 Jan 2027: a draft one model wrote and another corrected
+        return " and ".join(model_name(x) for x in model.split(" and "))
+    if model == "claude-opus (version not recorded)":
+        return "Claude Opus (version not recorded)"
     m = re.fullmatch(r"claude-([a-z]+)-(\d+)(?:-(\d+))?", model or "")
     return f"Claude {m[1].capitalize()} {m[2]}" + (f".{m[3]}" if m[3] else "") if m else model
 
@@ -453,7 +458,7 @@ def counts_text(r: dict) -> tuple[str, str, str]:
     elif value == "unclear" and reasons:
         meaning = "the source does not say enough, or does not agree with itself, so this one does not settle it"
     elif value == "unclear" and r.get("extraction"):       # 24 Dec 2026: "the source does not say enough to tell" was
-        meaning = "the trial ran to a result, but does not settle it: its limits say why"     # untrue of a small trial
+        meaning = f"the {'study' if r['source']['name'] == 'PubMed Central' else 'trial'} ran to a result, but does not settle it: its limits say why"     # untrue of a small trial
     if value == "yes" and reasons:
         neg, safe = "Negative" in reasons, "Safety and Side Effects" in reasons
         if neg and safe:

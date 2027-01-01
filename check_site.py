@@ -89,7 +89,7 @@ KIND_WORDS = {
     "stopped_early": r"stopped early|were stopped|terminated",
 }
 SOURCE_WORDS = {"ClinicalTrials.gov": r"ClinicalTrials\.gov", "FReD": r"\bFReD\b", "FLoRA": r"\bFLoRA\b", "FORRT": r"\bFORRT\b",
-                "Null Registry": r"Null Registry", "PubMed": r"PubMed", "OSF": r"\bOSF\b", "arXiv": r"arXiv", "bioRxiv": r"bioRxiv",
+                "Null Registry": r"Null Registry", "PubMed": r"PubMed(?! Central)", "PubMed Central": r"PubMed Central", "OSF": r"\bOSF\b", "arXiv": r"arXiv", "bioRxiv": r"bioRxiv",
                 "medRxiv": r"medRxiv", "Zenodo": r"Zenodo", "EU CTR": r"EU (?:CTR|Clinical Trials Register)|EudraCT",
                 "ISRCTN": r"ISRCTN", "Cochrane": r"Cochrane", "WHO ICTRP": r"ICTRP", "PMC": r"\b(?:Europe )?PMC\b",
                 "OpenAlex": r"OpenAlex", "Semantic Scholar": r"Semantic Scholar", "Retraction Watch": r"Retraction Watch",
@@ -479,7 +479,7 @@ def shown_meaning(r: dict, render) -> str:
         return ("the stop rests on evidence from another trial, so this one does not settle it" if "Another Study" in reasons
                 else "the source does not say enough, or does not agree with itself, so this one does not settle it")
     if v == "unclear" and r.get("extraction"):
-        return "the trial ran to a result, but does not settle it: its limits say why"
+        return f"the {'study' if r['source']['name'] == 'PubMed Central' else 'trial'} ran to a result, but does not settle it: its limits say why"
     if v != "yes":
         return render.COUNTS[v][1]
     # the check's own words, not render's (A-92: a change to render's wording could only be seen by the text approval)
@@ -1329,6 +1329,8 @@ def check_search(store: Path, out: Path, smod=None) -> list[str]:
                 errs.append(f"api/search.py: {n['name']!r} is listed for {rid}, whose claim and conditions do not write it")
     # every condition with a word of harm is classified: not read (HARM_CONDITIONS) or read (HARM_READ), reviewed
     for r in records:
+        if r["source"]["name"] != "ClinicalTrials.gov":
+            continue
         for c in r["tested_on"]["description"].split(": ", 1)[-1].split("; "):
             c = re.sub(r"\s*\(planned enrolment [^)]*\)", "", c).strip()
             if re.search(HARM_WORDS, c) and c not in smod.HARM_CONDITIONS and c not in HARM_READ:
@@ -1564,6 +1566,10 @@ def check_dates(out: Path) -> list[str]:
     errs = []
     for f in sorted(out.rglob("*.html")):
         for dt, shown in re.findall(r'<time datetime="([^"]+)">([^<]*)</time>', f.read_text(encoding="utf-8")):
+            if re.fullmatch(r"\d{4}", dt):            # a paper that gives its year alone (1 Jan 2027)
+                if shown != dt:
+                    errs.append(f"{f.relative_to(out)}: shows the date {shown!r} for {dt}")
+                continue
             m = re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", dt)
             want = (m and (f"{int(m.group(3))} " if m.group(3) else "") + f"{MONTHS[int(m.group(2)) - 1]} {m.group(1)}")
             if shown != want:
@@ -1659,7 +1665,8 @@ def check_rows(r: dict, h: str, t: str, known: list, earlier: bool = False) -> l
     if r.get("tags") and (not kw or [html.unescape(x) for x in re.findall(r"<li>(.*?)</li>", kw.group(1))] != r["tags"]):
         errs.append(f"{rid}: its page's keywords are not its data's")
     shown_ents = [(text_of(n), text_of(i)) for n, i in re.findall(r"<div><dt>(?:Condition|Drug|Device|Method|Biological|"
-                  r"Gene|Organism|Other|Behaviour|Procedure)</dt><dd>(.*?)(?:<small>(.*?)</small>)?</dd></div>", h, re.S)]
+                  r"Gene|Organism|Other|Behaviour|Procedure|Protein|Model|Dataset|Material|Software)</dt><dd>(.*?)(?:<small>(.*?)</small>)?</dd></div>",
+                  (re.search(r"<h2>Subject</h2>.*?(?=<h2>)", h, re.S) or [""])[0], re.S)]      # "Model" also heads the writer's row
     if shown_ents != [(e["name"], e.get("id") or "") for e in r.get("entities", [])]:
         errs.append(f"{rid}: its page's entities are not its data's")
     if src.get("url") and f'<dt>Link</dt><dd><a href="{html.escape(src["url"])}">' not in h:

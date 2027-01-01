@@ -309,8 +309,9 @@ def row(r: dict) -> str:
 
 # What the library holds, said from the records themselves and nothing else (audit of 3 Dec: the home page listed kinds of
 # record the store did not hold). The unit is what a source's records are; the kind is the record's failure_type.
-UNIT = {"ClinicalTrials.gov": ("clinical trial", "clinical trials")}
-KIND = {"stopped_early": "stopped early", "null_result": "that did not find the effect they tested for", "opposite_result": "that had the opposite effect or did harm",
+PAPERS = "PubMed Central"            # 1 Jan 2027: records written from open-licence papers, the third source
+UNIT = {"ClinicalTrials.gov": ("clinical trial", "clinical trials"), PAPERS: ("published study", "published studies")}
+KIND = {"published": "that did not bear out what they tested, or could not settle it", "stopped_early": "stopped early", "null_result": "that did not find the effect they tested for", "opposite_result": "that had the opposite effect or did harm",
         "failed_replication": "that did not replicate", "failed_reproduction": "that did not reproduce",
         "method_dead_end": "that hit a dead end", "abandoned": "dropped before a real test"}
 
@@ -326,7 +327,8 @@ def holdings(records: list) -> str:
     after = f"; {gone:,} more {'was' if gone == 1 else 'were'} withdrawn" if gone else ""
     groups = {}
     for r in records:
-        k = (r["source"]["name"], r["failure_type"])
+        # published studies in one group: with four kinds of failure each, the sentence named one source four times
+        k = (r["source"]["name"], "published" if r["source"]["name"] == PAPERS else r["failure_type"])
         groups[k] = groups.get(k, 0) + 1
     parts = []
     for (src, kind), c in sorted(groups.items(), key=lambda x: -x[1]):
@@ -362,10 +364,11 @@ def holdings_blocks(records: list) -> list:
 
     def chosen_steps(about: dict) -> list:
         src = about.get("source") or records[0]["source"]["name"]
-        unit = "trials" if src == "ClinicalTrials.gov" else "entries"
+        unit = RUN_UNIT.get(src, "entries")
         mapper, writer = about["mapper"].rsplit(" ", 1)[-1], written_run(about)
         if writer:
-            steps = [(about["trials_read"], f"{unit.capitalize()} whose whole entry on {src} an AI model ({writer}) read, posted results included")]
+            steps = [(about["trials_read"], f"Papers on {src} whose full text an AI model ({writer}) read")] if src == PAPERS else [
+                (about["trials_read"], f"{unit.capitalize()} whose whole entry on {src} an AI model ({writer}) read, posted results included")]
             return steps + [(s["records"], re.sub(r"^then ", "", s["step"])[0].upper() + re.sub(r"^then ", "", s["step"])[1:])
                             for s in about["selection"] if s["step"] != "issued"]
         steps = [(about["trials_read"], f"{unit.capitalize()} read by one run of DeepFind's {src} mapper ({mapper})"),
@@ -445,8 +448,8 @@ def blocks_html(blocks: list, h: str = "h2") -> str:
 
 def written_run(about: dict) -> str | None:
     """the model that wrote a run's records one by one (24 Dec 2026, the fifth issue), or None for a mapper's run"""
-    m = re.match(r"written by (\S+) for DeepFind", about.get("mapper") or "")
-    return render.model_name(m.group(1)) if m else None
+    m = re.match(r"written by (.+?) for DeepFind", about.get("mapper") or "")
+    return " and ".join(render.model_name(x) for x in re.split(r" and |, ", m.group(1))) if m else None
 
 
 def answers(records: list) -> str:
@@ -463,7 +466,7 @@ def answers(records: list) -> str:
                                           if len(said) == 2 else "") + said[-1] + "."
 
 
-RUN_UNIT = {"ClinicalTrials.gov": "trials"}  # what a run of each source reads; any other source reads "entries"
+RUN_UNIT = {"ClinicalTrials.gov": "trials", "PubMed Central": "papers"}  # what a run of each source reads; any other source reads "entries"
 
 
 def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
@@ -520,12 +523,13 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
             # step 3 (20 Dec 2026, L-site-null-1, -3): every class is a check on a trial record; said after the unclear
             # ones, so "of them" there still means the listed trials
             out += ("; the classes are checks on ClinicalTrials.gov records, so the "
-                    + " and the ".join(f"{n:,} records from the {src}" for src, n in sorted(others.items()))
+                    + " and the ".join(f"{n:,} records from {THE.get(src, '')}{src}" for src, n in sorted(others.items()))
                     + " are checked by none of them, and their not being listed says nothing about them")
     return out
 
 
-ORDINAL = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth")
+ORDINAL = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth",
+           "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth")
 
 
 def day(iso: str) -> str:
@@ -773,7 +777,7 @@ def build(store: Path, out: Path) -> dict:
     # /fields/<name>.txt: every record of one field, a line each (24 Dec 2026)
     (out / "fields").mkdir()
     for f, name in FIELDS.items():
-        (out / "fields" / f"{f}.txt").write_text((methods_list if f == "software-and-methods" else field_list)(records, name), encoding="utf-8")
+        (out / "fields" / f"{f}.txt").write_text({"software-and-methods": methods_list, "alzheimers-papers": papers_list}.get(f, field_list)(records, name), encoding="utf-8")
 
     # /corrections and /withdrawn: how a record is corrected, and the withdrawn records (the design's, 10 Dec 2026)
     corrected = sorted(i for i, h in render.HISTORY.items() if len(h) > 1)
@@ -881,7 +885,7 @@ def judge_line(records: list) -> str:
     # step 3 (20 Dec 2026): with records of another source the trial part is said of the trials, and the rest in a line
     rest = [r for r in records if r["failure_type"] != "stopped_early"]
     mixed = bool(trials) and len(stopped) == len(trials) and all(
-        r["source"]["name"] == "Null Registry" or r["source"]["name"] == "ClinicalTrials.gov" and r.get("extraction")
+        r["source"]["name"] == "Null Registry" or r["source"]["name"] in ("ClinicalTrials.gov", PAPERS) and r.get("extraction")
         for r in rest)
     if records and ((len(stopped) == len(records) and {r["failure_type"] for r in records} == {"stopped_early"}) or mixed):
         kinds = {r["stop_reasons_by"].split(":")[0] for r in stopped}
@@ -898,6 +902,12 @@ def judge_line(records: list) -> str:
                 f"record ({judges}, named in `extraction`) judged the answer from that result, `yes` when the trial did not "
                 "bear out its claim and `unclear` when the trial does not settle it (a pilot, or too small, say), and each "
                 "passed the same check and blind read.")
+        papers = [r for r in rest if r["source"]["name"] == PAPERS]
+        tail += ("" if not papers else
+                 f" The {len(papers):,} records of published studies have no `stop_reasons` either: the AI model that wrote each from "
+                 "its paper's full text (named in `extraction`) judged the answer, `yes` when the study tested its claim and it did "
+                 "not hold, and `unclear` when the paper calls its own result inconclusive, a null result rests on fewer than ten in "
+                 "a group, or the results go both ways; each passed another model's check against the paper.")
         tail += ("" if not any(r["source"]["name"] == "Null Registry" for r in rest) else
                 " A Null Registry record counts against its claim because its signed entry records the approach as "
                 "failed; it has no `stop_reasons`.")
@@ -1496,7 +1506,8 @@ FIELD_WHAT = ("Every record naming Alzheimer's disease, one line each, as plain 
 METHODS_WHAT = ("Every record on software, data analysis and machine learning, one line each, as plain text: its ID, its tags, "
                 "whether it counts against its claim and its first line. One read for an AI asked about a method.")
 FIELDS = {"alzheimers-disease": "Alzheimer's disease",       # api/mcp.py's FIELDS names the same (tests/test_mcp.py)
-          "software-and-methods": "software, data analysis and machine learning"}
+          "software-and-methods": "software, data analysis and machine learning",
+          "alzheimers-papers": "published studies on Alzheimer's disease"}
 # what a tracer's name opens with when it is given to take a picture, not to treat
 IMAGING = re.compile(r"^\[?(?:123|124)-?I\b|^\[?(?:18F|11C|99mTc|68Ga|89Zr|64Cu)\b")
 
@@ -1540,7 +1551,7 @@ def field_list(records: list, name: str) -> str:
 
 def methods_list(records: list, name: str) -> str:
     """/fields/software-and-methods.txt: the active records that are not trials, by their tags"""
-    rows = [r for r in records if r.get("status", "active") == "active" and r["source"]["name"] != "ClinicalTrials.gov"]
+    rows = [r for r in records if r.get("status", "active") == "active" and r["source"]["name"] == "Null Registry"]
     sides = front_facts(records)["recs"]
     head = [f"# DeepFind: every record on {name}",
             f"{len(rows):,} records from the Null Registry, a public log of failed approaches: each is its author's own entry, checked by "
@@ -1551,6 +1562,22 @@ def methods_list(records: list, name: str) -> str:
     for r in rows:
         known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""
         head.append(f"{r['id']} | {', '.join(t.replace('-', ' ') for t in r['tags'])} | {sides[r['id']][4]}{known} | {r['summary']}")
+    return "\n".join(head) + "\n"
+
+
+def papers_list(records: list, name: str) -> str:
+    """/fields/alzheimers-papers.txt: the published studies, apart from the trials, whose list an agent reads whole"""
+    rows = [r for r in records if r.get("status", "active") == "active" and r["source"]["name"] == PAPERS]
+    sides = front_facts(records)["recs"]
+    head = [f"# DeepFind: {name}",
+            f"{len(rows):,} records of studies published in open-access papers, each written by an AI model from the paper's full text. "
+            "It is what DeepFind has issued so far, not every such study.",
+            "Each line: ID | does it count against the claim it tested | what happened. A record is one study, as done: many are in "
+            "mice or cells and say nothing of people. Open a record before relying on it: https://deepfind.com/r/<ID>, or "
+            "deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.", ""]
+    for r in sorted(rows, key=lambda r: ((r.get("tags") or [""])[0].casefold(), r["id"])):
+        known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""
+        head.append(f"{r['id']} | {sides[r['id']][4]}{known} | {r['summary']}")
     return "\n".join(head) + "\n"
 
 
@@ -1633,8 +1660,14 @@ def reader_index(records: list, other: dict) -> list:
                          "side": sides[r["id"]][4], "types": type_tags(r)})
         else:
             tags = [t.replace("-", " ") for t in r.get("tags") or []]
-            rows.append({"id": r["id"], "source": src, "treat": [], "cond": [], "title": "", "tags": tags,
-                         "tested": "an approach its author logged as failed", "conditions": tags, "summary": r["summary"],
+            if src == PAPERS:            # what the record names as tested or studied, each once; never a word of its prose
+                have = {SEARCH.key(t) for t in tags}
+                tags += [e["name"] for e in r.get("entities") or [] if SEARCH.key(e["name"]) not in have and not have.add(SEARCH.key(e["name"]))]
+            known = {SEARCH.key(x) for d in drug_names() for x in [d["name"], *d["same"], *d["brands"]]} if src == PAPERS else set()
+            typed = {SEARCH.key(e["name"]) for e in r.get("entities") or [] if e["type"] == "drug"}
+            drugs = [[t, "named"] for t in tags if SEARCH.key(t) in known | typed] if src == PAPERS else []
+            rows.append({"id": r["id"], "source": src, "treat": drugs, "cond": [], "title": "", "tags": tags,
+                         "tested": "a published study" if src == PAPERS else "an approach its author logged as failed", "conditions": tags, "summary": r["summary"],
                          "row": row(r), "side": sides[r["id"]][4], "types": []})
     return rows
 

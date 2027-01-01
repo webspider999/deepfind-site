@@ -41,7 +41,7 @@ LICENCE = ("Records are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
            "credit breaks the licence. Content taken from a source stays under that source's terms.")
 # 20 Dec 2026 (L-site-null-3): the store now also holds Null Registry records, which the search does not read yet
 WHAT = ("So far DeepFind's records are clinical trials registered on ClinicalTrials.gov, most of them stopped early, "
-        "each with the reason given, and some that ran to a result and did not find the effect they tested for, or did harm; and a few software and machine-learning dead ends from the Null "
+        "each with the reason given, and some that ran to a result and did not find the effect they tested for, or did harm; published studies on Alzheimer's disease, in people, animals and cells, that did not bear out what they tested, each written from the paper's full text; and a few software and machine-learning dead ends from the Null "
         "Registry, a public log of failed approaches.")
 # 20 Dec 2026 (release gate A2): asked about DeepFind, a model said "a drug that worked would never show up there".
 # A trial is stopped for many reasons; the model may say what records state, never what DeepFind would or would not hold.
@@ -135,6 +135,10 @@ READING_SOURCE = {
                            "result speaks only for the dose, time and people it tested, and some do not settle their claim: read "
                            "whether it counts against it. "
                            + WHY_STOPPED),
+    "PubMed Central": ("A record of a published study was written by an AI model from the paper's full text and checked by another: it "
+                       "speaks for that study's animals, cells or people, as tested. Say which: a result in mice or cells says "
+                       "nothing of patients. Many papers report several results; the record is of one of them, so open the paper "
+                       "before saying what the paper as a whole found."),
     "Null Registry": ("A Null Registry record is its author's own signed entry, checked by nobody else: it says the "
                       "approach failed in the setup the author describes, and how far the author judges it to hold."),
 }
@@ -166,10 +170,12 @@ MOST_LISTED = 40        # and never more than this in one answer: the rest are c
 UNREAD_LISTED = 10      # when a word was not read, more records than this for the other names are counted, not listed
 PART = 20000            # 26 Dec 2026: the Alzheimer's list, 43,000 characters, was too long for one answer in a live run
 FIELDS = {"alzheimers-disease": "Alzheimer's disease",
-          "software-and-methods": "software, data analysis and machine learning"}      # build.FIELDS: one file each at /fields/<name>.txt
-FIELD_HINT = ("Every record naming Alzheimer's disease is in one list: call deepfind_read_field with "
+          "software-and-methods": "software, data analysis and machine learning",
+          "alzheimers-papers": "published studies on Alzheimer's disease"}      # build.FIELDS: one file each at /fields/<name>.txt
+FIELD_HINT = ("Every trial record naming Alzheimer's disease is in one list: call deepfind_read_field with "
               "\"alzheimers-disease\", read every part it says there is, once, and look there for the drugs of a kind you know; many records do not say "
-              "the kind.")
+              "the kind. Published studies are found by search, by the protein, gene, model or method; \"alzheimers-papers\" lists "
+              "them all, a long list, for when a search does not settle it.")
 # words of the field that name no treatment or condition: with one, a search that lists nothing points to the field's list (27 Dec
 # 2026: "amyloid PET", "tau PET", "SPECT" and "APOE" listed nothing and said nothing of the list that holds two tracer trials)
 ALZ_WORDS = set("alzheimer alzheimers dementia amyloid abeta tau ptau apoe tangles plaques florbetapir florbetaben flutemetamol flortaucipir pib "
@@ -183,7 +189,7 @@ INSTRUCTIONS = ("DeepFind is a library of failed attempts: what was tried, on wh
                 "cancer\", \"ancrod acute ischemic stroke\", \"SQLite NFS\"). It finds the names DeepFind holds in what "
                 "you give, says which words it did not read, and lists the records that hold every name it read, each "
                 "with how it matched. For work on Alzheimer's disease, call deepfind_read_field at the start, every part once: it lists "
-                "every record in that field, a line each. For a question about data analysis, machine learning or software, call it "
+                "every trial record in that field, a line each; search by name for published studies (\"alzheimers-papers\" lists them all). For a question about data analysis, machine learning or software, call it "
                 "with \"software-and-methods\": a short list. Say an attempt exists only when a search lists it with its ID, "
                 "and open it with deepfind_get_record before you rely on it. " + HOLDS_ONLY + " " + ANSWERING + " "
                 + CHECK + " "
@@ -269,7 +275,8 @@ TOOLS = [
                      "before proposing experiments: it needs no search words, so a drug filed under a name you did not "
                      "think of is still there. Fields so far: alzheimers-disease, and software-and-methods "
                      "(every record on software, data analysis and machine learning: read it when someone asks whether a way of analysing "
-                     "data or training or choosing a model is a known problem). It holds what DeepFind has issued, not "
+                     "data or training or choosing a model is a known problem), and alzheimers-papers (published studies on Alzheimer's "
+                     "disease: a long list, for when a search by name does not settle it). It holds what DeepFind has issued, not "
                      "every attempt ever made; open a record with deepfind_get_record before you rely on it."),
      "inputSchema": {"type": "object", "properties": {"field": {"type": "string", "enum": list(FIELDS),
                      "description": "The field"},
