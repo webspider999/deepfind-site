@@ -10,9 +10,13 @@ concurrency:
   group: site-tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # Vercel's Deployment Check requires this job, by this name, before a production deployment takes deepfind.com
-  # (Web, 6 Dec 2026: the tests left Vercel's build). Renaming it means updating the check in Vercel's settings.
-  site-tests:
+  # 1 Jan 2027: one run took 4 h 50 min at 569 records, GitHub stops a job at 6 h, and the store doubled. Every test runs once,
+  # in one of ten parts (tests/conftest.py, in_part: every tenth test), each part after the same build and check_site
+  part:
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
@@ -23,4 +27,14 @@ jobs:
       # passed on the spaced file and failed the deploy), so the build, check_site and the tests see what Vercel serves
       - run: python3 -c "import json; v = json.load(open('vercel.json')); open('vercel.json', 'w').write(json.dumps(v, separators=(',', ':')) + '\n')"
       # the build and check_site, as Vercel runs them, then the suite once
-      - run: RUN_TESTS=1 sh build.sh
+      - run: TEST_PART=${{ matrix.part }}/10 RUN_TESTS=1 sh build.sh
+
+  # Vercel's Deployment Check requires this job, by this name, before a production deployment takes deepfind.com
+  # (Web, 6 Dec 2026: the tests left Vercel's build). Renaming it means updating the check in Vercel's settings.
+  # It passes only when every part passed: a part that failed, was cancelled or was skipped fails it.
+  site-tests:
+    needs: part
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.part.result }}" = "success"

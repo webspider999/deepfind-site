@@ -339,7 +339,7 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
                  "vague_count": "<p>1,000+ records.</p>"}[damage]
         f.write_text(f.read_text().replace("</main>", extra + "</main>", 1))
     elif damage == "record_footer":
-        page.write_text(page.read_text().replace("</footer>", "<p>Also failed replications.</p></footer>", 1))
+        page.write_text(page.read_text().replace("</footer>", "<p>Also failed reproductions.</p></footer>", 1))
     elif damage == "txt_last_line":
         t = copy / "r" / f"{rid}.txt"
         t.write_text(t.read_text().rstrip() + "\nRecords from PubMed.\n")
@@ -349,7 +349,7 @@ def test_the_check_catches_damage(site, tmp_path, damage, expect):
     # a kind the store comes to hold is no longer false; the sentence still waits for approval (seventh check)
     kind = {"kind_not_held": "failed_replication", "kind_on_404": "failed_replication", "kind_in_title": "failed_replication",
             "kind_synonym": "null_result", "kind_split_by_markup": "method_dead_end", "kind_across_blocks": "method_dead_end",
-            "kind_synonym_2": "null_result", "record_footer": "failed_replication"}.get(damage)
+            "kind_synonym_2": "null_result", "record_footer": "failed_reproduction"}.get(damage)
     held = {json.loads(p.read_text())["failure_type"] for p in (STORE / "records").rglob("*.json")}
     if kind in held:
         expect = "differs from site-text.txt" if damage != "record_footer" else expect
@@ -725,6 +725,15 @@ def test_the_tests_run_once_in_ci_check_site_on_every_build_and_the_function_lea
     ci = (ROOT / ".github" / "workflows" / "test.yml").read_text()
     assert "\n  site-tests:\n" in ci and ci.count("RUN_TESTS=1 sh build.sh") == 1 and "pytest" not in ci
     assert ci.index("separators=(',', ':')") < ci.index("RUN_TESTS=1 sh build.sh")   # on vercel.json as Vercel sees it
+    # 1 Jan 2027: in parts, each test in exactly one, and site-tests passes only when every part did
+    n = int(re.search(r"TEST_PART=\$\{\{ matrix\.part \}\}/(\d+) RUN_TESTS=1", ci)[1])
+    assert json.loads(re.search(r"\n        part: (\[.*?\])\n", ci)[1]) == list(range(n))
+    import conftest
+    every = list(range(1003))
+    assert sorted(x for k in range(n) for x in conftest.in_part(every, f"{k}/{n}")) == every
+    last = ci[ci.index("\n  site-tests:\n"):]
+    assert "needs: part" in last and "if: ${{ always() }}" in last and \
+        'test "${{ needs.part.result }}" = "success"' in last and "continue-on-error" not in ci
     assert "/tests/" not in (ROOT / ".vercelignore").read_text()
     v = json.loads((ROOT / "vercel.json").read_text())
     assert "public" in v["functions"]["api/lookup.py"]["excludeFiles"]
