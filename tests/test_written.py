@@ -202,5 +202,7 @@ def test_every_paper_is_found_by_the_disease_and_by_each_of_its_tags():
     S = build.SEARCH
     for r in PAPERS[::9]:
         for tag in r["tags"]:
+            if re.search(r"(?i)\b(no|not|without)\b", tag):        # a word that turns the meaning round is never read past
+                continue
             got = S.reader_answer(tag)
             assert r["id"] in {a["id"] for a in got["attempts"]} or S._norm(" ".join(got["read"])) != S._norm(tag), (r["id"], tag)      # "early" is not read

@@ -1692,7 +1692,7 @@ table.reasons td.sts{padding-top:.2rem}
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time; one trial was left out, because its posted results show more deaths on placebo than on the drug, 25; then left out: 2 that are not about Alzheimer&#x27;s disease on its own (one studied people with schizophrenia, one tested a swallowing sensor in people with several conditions), 23; then passed another language model&#x27;s check (Claude Opus 5.5) of each record, as issued, against its registry entry, 23; then read as ok, as issued, by a separate AI reviewer; its first reading had four known-bad records mixed in that it had to catch (it caught all four), 23; issued, 23. Then the sixth issued 76 on 24 December 2026, written one by one by an AI model (Claude Opus 5.6) from
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time, 78; then kept only the trials whose results are posted in the registry; the others, whose results are only in a published paper, wait, 78; then held back 2 whose published paper has a correction DeepFind has not read yet, 76; then passed another language model&#x27;s check (Claude Opus 5.5) of each record, as issued, against its registry entry and paper abstract, 76; then read as ok, as issued, by separate AI reviewers, with known-bad records mixed in that they had to catch (they caught all of them), 76; issued, 76. Then the seventh issued 22 on 24 December 2026, written one by one by an AI model (Claude Opus 5.6) from
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time, 139; then kept only the trials whose results are posted in the registry; the others, whose results are only in a published paper, wait, 23; then held back 1 whose published paper has a correction DeepFind has not read yet, 22; then passed another language model&#x27;s check (Claude Opus 5.5) of each record, as issued, against its registry entry and paper abstract, 22; then read as ok, as issued, by separate AI reviewers, with known-bad records mixed in that they had to catch (they caught all of them), 22; issued, 22. Since then
-<N> have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov and Null Registry mappers that passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
+<N> have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov and Null Registry mappers, and passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
 <N> records, 1,760 of them counting against their claim); then 18 by the ClinicalTrials.gov mapper 0.13.3 in a later run (which read
 <N> trials and made
@@ -2160,7 +2160,7 @@ main{overflow-wrap:anywhere}
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time; one trial was left out, because its posted results show more deaths on placebo than on the drug, 25; then left out: 2 that are not about Alzheimer&#x27;s disease on its own (one studied people with schizophrenia, one tested a swallowing sensor in people with several conditions), 23; then passed another language model&#x27;s check (Claude Opus 5.5) of each record, as issued, against its registry entry, 23; then read as ok, as issued, by a separate AI reviewer; its first reading had four known-bad records mixed in that it had to catch (it caught all four), 23; issued, 23. Then the sixth issued 76 on 24 December 2026, written one by one by an AI model (Claude Opus 5.6) from
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time, 78; then kept only the trials whose results are posted in the registry; the others, whose results are only in a published paper, wait, 78; then held back 2 whose published paper has a correction DeepFind has not read yet, 76; then passed another language model&#x27;s check (Claude Opus 5.5) of each record, as issued, against its registry entry and paper abstract, 76; then read as ok, as issued, by separate AI reviewers, with known-bad records mixed in that they had to catch (they caught all of them), 76; issued, 76. Then the seventh issued 22 on 24 December 2026, written one by one by an AI model (Claude Opus 5.6) from
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time, 139; then kept only the trials whose results are posted in the registry; the others, whose results are only in a published paper, wait, 23; then held back 1 whose published paper has a correction DeepFind has not read yet, 22; then passed another language model&#x27;s check (Claude Opus 5.5) of each record, as issued, against its registry entry and paper abstract, 22; then read as ok, as issued, by separate AI reviewers, with known-bad records mixed in that they had to catch (they caught all of them), 22; issued, 22. Since then
-<N> have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov and Null Registry mappers that passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
+<N> have been corrected, each to a new version made by DeepFind&#x27;s ClinicalTrials.gov and Null Registry mappers, and passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
 <N> records, 1,760 of them counting against their claim); then 18 by the ClinicalTrials.gov mapper 0.13.3 in a later run (which read
 <N> trials and made
@@ -7953,6 +7953,8 @@ html:not(.js) :is(#water,#brand,#sitenav,#view,#chat,#page,#sheet,#load){display
 # DeepFind
 > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds
 <HOLDINGS>.
+Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). In every trial stopped early so far (the 458 from ClinicalTrials.gov), the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every such record so far, a model, named with its version, which can misread a stop reason. In 35 of them that is the AI model that wrote the record (Claude Opus 5.6, named in `extraction`); in the others it is a classifier, and for a `yes` (423) DeepFind's fixed rules on the registry's own words also had to agree with it. Before its ID was issued each such record passed another model's check against the registry and a blind read. The trial registry's own words are kept in `source.original_labels.whyStopped`, but for 4 whose registry entry leaves that place empty: their `outcome` says where the reason comes from. The names in `stop_reasons` are the Open Targets classifier's categories: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more; `No Context`, `Interim Analysis` and `Another Study` leave the answer unclear. The other
+<N> trials ran to a result and have no `stop_reasons`: the AI model that wrote the record (Claude Opus 5.6, named in `extraction`) judged the answer from that result, `yes` when the trial did not bear out its claim and `unclear` when the trial does not settle it (a pilot, or too small, say), and each passed the same check and blind read. A Null Registry record counts against its claim because its signed entry records the approach as failed; it has no `stop_reasons`. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question. A record's `claim` is the statement its attempt tested, not something DeepFind asserts: `yes` in `counts_against_claim` means the attempt counts against that statement. `confidence_tier` says who stands behind a record and how far others have checked it, not how strong its evidence is or whether it is true: `deposited` (1 of 5: one identified person or agent reports it; nobody else has checked), `co_signed` (2 of 5: a second identified researcher puts their name to it), `registry` (3 of 5: on file in an official registry or a curated database), `published` (4 of 5: written up in a peer-reviewed paper), `reproduced` (5 of 5: the same failure was found again by an independent team). So far 24 are `deposited` (each one an entry by its own author, checked by nobody else) and 467 are `registry` and 77 are `published`. 1 more was withdrawn, with its reason, at /withdrawn. No person has checked the records written by an AI model against their sources; each names what did.
 These are the records DeepFind has issued so far, each after passing every check DeepFind had when it was issued, not every failed attempt there is: no record of something does not mean it was never tried. Of the 569, 541 count against the claim they tested, and 28 say unclear: the attempt does not settle it, so none of them is evidence that what was tried does not work. The field is `counts_against_claim`. They come from 7 issues, each from one run of one of DeepFind's mappers or written by an AI model: the first issued 240 on 4 December 2026, from a run of the ClinicalTrials.gov mapper 0.12, which read
 <N> trials and made
 <N> records, 1,764 of them counting against their claim; how these were chosen from those, with the number left after each step: passed a language model's check (Claude Opus 5.5) of each record against its registry entry, 752; then no automatic scan found a problem in them and no open finding named their trial, 322; then each was read by a separate AI reviewer that had not seen it: 10 read as not ok, and the scans written from what that reading found took out 72 more, 240; issued, 240. Then the second issued 183 on 19 December 2026, from a run of the ClinicalTrials.gov mapper 0.13.4, which read
@@ -7967,7 +7969,7 @@ These are the records DeepFind has issued so far, each after passing every check
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time; one trial was left out, because its posted results show more deaths on placebo than on the drug, 25; then left out: 2 that are not about Alzheimer's disease on its own (one studied people with schizophrenia, one tested a swallowing sensor in people with several conditions), 23; then passed another language model's check (Claude Opus 5.5) of each record, as issued, against its registry entry, 23; then read as ok, as issued, by a separate AI reviewer; its first reading had four known-bad records mixed in that it had to catch (it caught all four), 23; issued, 23. Then the sixth issued 76 on 24 December 2026, written one by one by an AI model (Claude Opus 5.6) from
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time, 78; then kept only the trials whose results are posted in the registry; the others, whose results are only in a published paper, wait, 78; then held back 2 whose published paper has a correction DeepFind has not read yet, 76; then passed another language model's check (Claude Opus 5.5) of each record, as issued, against its registry entry and paper abstract, 76; then read as ok, as issued, by separate AI reviewers, with known-bad records mixed in that they had to catch (they caught all of them), 76; issued, 76. Then the seventh issued 22 on 24 December 2026, written one by one by an AI model (Claude Opus 5.6) from
 <N> trials on ClinicalTrials.gov, read whole; how they were chosen, with the number left after each step: records it wrote from them, one at a time, 139; then kept only the trials whose results are posted in the registry; the others, whose results are only in a published paper, wait, 23; then held back 1 whose published paper has a correction DeepFind has not read yet, 22; then passed another language model's check (Claude Opus 5.5) of each record, as issued, against its registry entry and paper abstract, 22; then read as ok, as issued, by separate AI reviewers, with known-bad records mixed in that they had to catch (they caught all of them), 22; issued, 22. Since then
-<N> have been corrected, each to a new version made by DeepFind's ClinicalTrials.gov and Null Registry mappers that passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
+<N> have been corrected, each to a new version made by DeepFind's ClinicalTrials.gov and Null Registry mappers, and passed the same checks: 66 by the ClinicalTrials.gov mapper 0.13.1 in a later run (which read
 <N> trials and made
 <N> records, 1,760 of them counting against their claim); then 18 by the ClinicalTrials.gov mapper 0.13.3 in a later run (which read
 <N> trials and made
@@ -7977,8 +7979,6 @@ These are the records DeepFind has issued so far, each after passing every check
 <N> records from the Null Registry are checked by none of them, and their not being listed says nothing about them. Of the
 <N> trials from ClinicalTrials.gov that were stopped early,
 <N> were stopped for lack of efficacy or futility, 146 stopped for safety or side effects, 5 stopped for evidence from another trial, 3 stopped for a reason that does not say enough to judge, 1 stopped for evidence from another trial and a business or administrative reason, 1 stopped for the result of an interim look, 1 stopped for lack of efficacy or futility and the result of an interim look, 1 stopped for lack of efficacy or futility and safety or side effects and 1 stopped for safety or side effects and the result of an interim look, as a model read each trial's stop reason, from its registry entry or its published paper. These counts are not a rate for stopped trials in general.
-Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). In every trial stopped early so far (the 458 from ClinicalTrials.gov), the answer is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`: in every such record so far, a model, named with its version, which can misread a stop reason. In 35 of them that is the AI model that wrote the record (Claude Opus 5.6, named in `extraction`); in the others it is a classifier, and for a `yes` (423) DeepFind's fixed rules on the registry's own words also had to agree with it. Before its ID was issued each such record passed another model's check against the registry and a blind read. The trial registry's own words are kept in `source.original_labels.whyStopped`, but for 4 whose registry entry leaves that place empty: their `outcome` says where the reason comes from. The names in `stop_reasons` are the Open Targets classifier's categories: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more; `No Context`, `Interim Analysis` and `Another Study` leave the answer unclear. The other
-<N> trials ran to a result and have no `stop_reasons`: the AI model that wrote the record (Claude Opus 5.6, named in `extraction`) judged the answer from that result, `yes` when the trial did not bear out its claim and `unclear` when the trial does not settle it (a pilot, or too small, say), and each passed the same check and blind read. A Null Registry record counts against its claim because its signed entry records the approach as failed; it has no `stop_reasons`. Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question. A record's `claim` is the statement its attempt tested, not something DeepFind asserts: `yes` in `counts_against_claim` means the attempt counts against that statement. `confidence_tier` says who stands behind a record and how far others have checked it, not how strong its evidence is or whether it is true: `deposited` (1 of 5: one identified person or agent reports it; nobody else has checked), `co_signed` (2 of 5: a second identified researcher puts their name to it), `registry` (3 of 5: on file in an official registry or a curated database), `published` (4 of 5: written up in a peer-reviewed paper), `reproduced` (5 of 5: the same failure was found again by an independent team). So far 24 are `deposited` (each one an entry by its own author, checked by nobody else) and 467 are `registry` and 77 are `published`. 1 more was withdrawn, with its reason, at /withdrawn.
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
 <ID>, the example used here, is an issued record: running number 3, check digits 89. The check digits catch every single wrong digit and every swap of two neighbouring digits. An ID that passes the check is only well formed: only the lookup says whether a record has it. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. The full reference on each record's page names its version and gives that version's own address, `/r/
 <ID>/v
@@ -15881,6 +15881,7 @@ Its answer
 Known problem, listed at
 and
 and not yet reviewed by a person. Its ID starts with DF9: draft IDs are never issued, so this address will never be live.
+and |,
 at version
 class="earlier"
 covers what DeepFind adds (summary sentence, classifications, structure). Content from
@@ -16352,7 +16353,7 @@ claude-opus (version not recorded)
 co_signed
 code
 code, for every quoted phrase and number; a different AI model, against the source; and a separate AI reviewer. No person has checked it against the source.
-code, for the quoted passage, and a different AI model, against the whole paper. A sample of the records written from papers was also read by separate AI reviewers. No person has checked it against the paper.
+code, for the numbers and the quoted passage; and a different AI model, against the whole paper. A sample of the records written from papers was also read by separate AI reviewers. No person has checked it against the paper.
 confidence_tier
 contentUrl
 content_hash
@@ -16561,6 +16562,7 @@ the stop rests on evidence from another trial, so this one does not settle it
 the subject
 the tags
 the version and its own address (design request 40): a citation leads to what was read, as arXiv and Zenodo do
+this record does not say; the registry entry gives both dates
 this sample, population or dataset
 transferability
 trial
@@ -16588,12 +16590,12 @@ why
 withdrawal_reason
 withdrawn
 worked out from the stop reason
+written by (.+?)(?: for DeepFind.*)?$
 written up in a peer-reviewed paper
 yes
 
 ## build.py's words
 ## Search - [Search as data](
-Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`).
 Records are CC BY 4.0: reuse them, including for training AI models, and credit each by its ID and address, for example "DeepFind record
 Sitemap:
 What it answers, run on this build:
@@ -16601,6 +16603,7 @@ What it answers, run on this build:
 ## Connector (MCP) - [MCP server](https://deepfind.com/mcp):
 - [A record as data](
 - [Every answer the lookup gives](
+- [Every record of a published study on Alzheimer's disease](
 - [Every record on software, data analysis and machine learning](
 - [The sitemap](
 .big{font-size:2rem;line-height:1.2;margin:2.4rem 0 .6rem;letter-spacing:-.01em} .lede{color:var(--muted);font-size:1.02rem;margin:0 0 .2rem} .ask{display:flex;gap:.5rem;margin:1.2rem 0 0} .ask input{flex:1;min-width:0;font:inherit;font-size:1.04rem;color:var(--fg);background:var(--bg);border:1px solid #c9ccd3;border-radius:999px;padding:.68rem 1.15rem} .ask input:focus{outline:2px solid #3558d6;outline-offset:1px;border-color:#3558d6} .ask button{font:inherit;font-weight:600;font-size:.98rem;color:#fff;background:#3558d6;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;white-space:nowrap} .ask button:hover{background:#2a47b3} .asklabel{display:block;margin:1.8rem 0 0;font-weight:650;font-size:1.1rem} .asklabel+.ask{margin-top:.55rem} .hint{margin:.6rem 0 0;font-size:.92rem;color:var(--muted)} .answer{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--soft)} .answer b{display:block;font-size:1.05rem} .doors{list-style:none;padding:0;margin:2.2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .doors a{display:block;height:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem .9rem;text-decoration:none;color:var(--fg)} .doors a:hover{border-color:#3558d6} .doors b{display:block;font-weight:650;color:var(--accent)} .doors span{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin-top:.15rem} .hits{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)} .hits li{padding:.8rem 0 .85rem;border-bottom:1px solid var(--line)} .hits a.s{color:var(--fg);text-decoration:none;font-weight:500;line-height:1.5} .hits a.s:hover{text-decoration:underline;text-decoration-color:#3558d6;text-underline-offset:.18em} .meta{margin:.35rem 0 0;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center} .meta .k{color:var(--fg);font-weight:600} .go{margin:1.4rem 0 .4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem} .facts{margin:2rem 0 0}.facts h2{font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:650;margin:0 0 .5rem} .facts h3{font-size:1rem;font-weight:650;margin:1.5rem 0 .35rem}.facts p{margin:.5rem 0 0} details.facts{margin:1rem 0 1.4rem;border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem} details.facts summary{cursor:pointer;font-weight:600;color:var(--accent)}details.facts[open] summary{margin-bottom:.3rem} ol.steps{list-style:none;margin:.6rem 0 .4rem;padding:0;border-left:2px solid var(--line)} ol.steps li{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.9rem;align-items:baseline;padding:.4rem 0 .4rem .9rem} ol.steps b{font-variant-numeric:tabular-nums;text-align:right;font-weight:650;font-size:1.05rem} .go a.btn{display:inline-block;background:#3558d6;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:.6rem 1.3rem;white-space:nowrap} .go a.btn:hover{background:#2a47b3} .go span{color:var(--muted);font-size:.93rem} .hash{font-size:.82rem;word-break:break-all} main pre{margin:.6rem 0 0;padding:.7rem .85rem;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere} main pre code{font-size:1em} ul.plain{margin:.55rem 0 0;padding-left:1.15rem} ul.plain li{margin:.35rem 0} .meta .t{display:inline-flex;align-items:center;gap:.3rem} .meta code{font-size:.8rem} .stars{display:inline-flex;gap:1px} .stars i{width:.66rem;height:.66rem;background:var(--star);clip-path:polygon(50% 2%,61.8% 36.5%,98% 36.5%,68.7% 58%,79.4% 93%,50% 71.5%,20.6% 93%,31.3% 58%,2% 36.5%,38.2% 36.5%)} .stars i.on{background:var(--fg)} main{overflow-wrap:anywhere} @media (max-width:560px){.big{font-size:1.65rem;margin-top:1.8rem}.doors{grid-template-columns:minmax(0,1fr)}.ask input{font-size:1rem;padding:.62rem .95rem}.ask button{padding-left:1rem;padding-right:1rem}} @media (prefers-color-scheme:dark){.ask input{border-color:#4a4d55}.ask button,.go a.btn{background:#4a6ee0}.ask button:hover,.go a.btn:hover{background:#5b7ce6}}
@@ -16630,6 +16633,7 @@ Each was issued counting against the claim it tested.
 For
 MB,
 MB.</dd></div><div><dt><a href="/fields/alzheimers-disease.txt"><code>/fields/alzheimers-disease.txt</code></a></dt><dd>
+No person has checked the records written by an AI model against their sources; each names what did.
 The
 The field is `counts_against_claim`.
 The other
@@ -16695,6 +16699,7 @@ of them the answer to “Does it count against the claim?”
 on
 or
 or an AI model
+or by an AI model
 or written by an AI model:
 own words are kept in `source.original_labels.whyStopped`. The categories in `stop_reasons` are the classifier's: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more.
 read by one run of DeepFind's
@@ -16704,7 +16709,7 @@ read each trial's stop reason, from its registry entry or its published paper
 records built; bulk sha256
 records from
 records from the Null Registry, a public log of failed approaches: each is its author's own entry, checked by nobody else. It is what DeepFind has issued so far: a method or a trap missing here may be well known all the same.
-records of published studies have no `stop_reasons` either: the AI model that wrote each from its paper's full text (named in `extraction`) judged the answer, `yes` when the study tested its claim and it did not hold, and `unclear` when the paper calls its own result inconclusive, a null result rests on fewer than ten in a group, or the results go both ways; each passed another model's check against the paper.
+records of published studies have no `stop_reasons` either: the AI model that wrote each from its paper's full text (named in `extraction`) judged the answer, `yes` when the study tested its claim and it did not hold, and `unclear` when the paper calls its own result inconclusive, a null result rests on fewer than ten in a group, or the results go both ways; each passed another model's check against the paper, and a sample of them a blind read.
 records of studies published in open-access papers, each written by an AI model from the paper's full text. It is what DeepFind has issued so far, not every such study.
 records of trials from ClinicalTrials.gov that name it among their conditions or in their title:
 records | DeepFind, the library of failed attempts
@@ -16715,7 +16720,6 @@ running numbers between
 say unclear: the attempt does not settle it, so
 so far, each line its first sentence.</span></a></li><li><a href="/names"><b>Every name the search reads</b><span>What attempts tested, the other treatments their claims name beside it, and the conditions they studied, as the records write them.</span></a></li><li><a href="/bulk"><b>Download everything</b><span>Every issued record in one file, for a study, a program or an AI model.</span></a></li><li><a href="/api"><b>For programs and AI models</b><span>Every address a program uses, and every answer the ID lookup gives.</span></a></li></ul>
 so far.
-that passed the same checks:
 to
 trials ran to a result and have no `stop_reasons`: the AI model that wrote the record (
 unclear, not yes
@@ -16778,6 +16782,7 @@ $id
 , all from
 , and
 , and none has been withdrawn.
+, and passed the same checks:
 , as
 , at /withdrawn.
 , but for
@@ -16805,7 +16810,7 @@ $id
 --out
 --records
 .
-.
+. Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`).
 .
 . Each one's page says so, and every one is listed, with what a reader may get wrong, in known-problems.json.
 . For
@@ -16844,6 +16849,7 @@ $id
 /corrections
 /fields/<name>.txt: one read at the start of a research loop in place of many searches (24 Dec 2026, L-ar-2: an agent asks by drug type, which no registry files a trial under; it knows the drugs of a type when it sees their names)
 /fields/alzheimers-disease.txt):
+/fields/alzheimers-papers.txt):
 /fields/alzheimers-papers.txt: the published studies, apart from the trials, whose list an agent reads whole
 /fields/software-and-methods.txt):
 /fields/software-and-methods.txt: the active records that are not trials, by their tags
@@ -17031,7 +17037,7 @@ Disallow: /r/
 Download everything | DeepFind
 EXAMPLE_ID =
 Each line is the record's first sentence; open it for the whole record, its source and how to cite it.
-Each line: ID | does it count against the claim it tested | what happened. A record is one study, as done: many are in mice or cells and say nothing of people. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
+Each line: ID | does it count against the claim it tested | what happened. A record is one study, as done: many are in mice or cells and say nothing of people. yes: the study tested its claim and it did not hold, or what was tested did harm; the claim itself is in the record. unclear: the study does not settle it, so it is no evidence that what was tried does not work. No person has checked these records against their papers. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
 Each line: ID | tags | does it count against the claim it tested | what happened. The words you use for a method may not be its tags, so read every line. A record holds for the setup its author describes. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
 Each line: ID | what was tested [the kind of drug, where the record says it, or that it is an imaging test] | does it count against the claim it tested | what happened. The claim may be about safety, not effect: a yes for a trial stopped for side effects is not a finding that the drug has no effect. A record is one attempt, as tested, not a verdict on a drug. Some trials enrolled people without the disease: each record says who. Open a record before relying on it: https://deepfind.com/r/<ID>, or deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.
 Each record as it is now. Every record is still at its first version
@@ -17047,6 +17053,7 @@ Every record DeepFind has issued:
 Every record naming Alzheimer's disease, one line each, as plain text: its ID, what was tested, whether it counts against its claim and its first line. One read for an AI starting work in that field.
 Every record on software, data analysis and machine learning, one line each, as plain text: its ID, its tags, whether it counts against its claim and its first line. One read for an AI asked about a method.
 Every record so far was issued counting against its claim; none that does not, or cannot say, has been issued yet.
+Every record written from a published study, one line each, as plain text: its ID, whether it counts against its claim and what happened. The search finds these by name, apart from the attempts it lists.
 Every version of this DeepFind record, newest last. An earlier version keeps its own address, /r/<ID>/v<N>, with its data exactly as issued; the plain address is always the current version. this_version is each version's own address, the current one's included: cite it for that version. made_by names the step that made each version; why says why it differs from the one before; changed lists the record's fields that differ, but for version, content_hash and dates, which change with every version; material is true when any of them is a field a reader concludes from (the claim, an answer, what happened, the method, what it was tested on, the confidence or the advice).
 FNAV =
 FOOTER =

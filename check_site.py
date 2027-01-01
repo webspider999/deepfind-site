@@ -61,6 +61,7 @@ SHOWN_LICENCE = {"CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/"}
 SHOWN_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 SHOWN_PERFORMED_BY = {"humans": "People", "ai_agent": "An AI agent", "mixed": "People and AI agents", "unknown": "Not stated"}
 SHOWN_REGISTERED_UNKNOWN = "the registry's dates cannot tell whether it was submitted before the study started"
+SHOWN_REGISTERED_UNSAID = "this record does not say; the registry entry gives both dates"
 
 
 def shown_date(d: str) -> str:
@@ -1516,8 +1517,9 @@ def check_shown(stored: dict, out: Path) -> list[str]:
         pre = (r.get("method") or {}).get("preregistered")
         reg = dd("Registered in advance")
         if pre is None and r["source"]["name"] == "ClinicalTrials.gov":
-            if reg != f"not known<small>{SHOWN_REGISTERED_UNKNOWN}</small>" or \
-                    f"Registered in advance: not known ({SHOWN_REGISTERED_UNKNOWN})" not in t.splitlines():
+            unknown = SHOWN_REGISTERED_UNKNOWN if "preregistered" in (r.get("method") or {}) else SHOWN_REGISTERED_UNSAID
+            if html.unescape(reg or "") != f"not known<small>{unknown}</small>" or \
+                    f"Registered in advance: not known ({unknown})" not in t.splitlines():
                 errs.append(f"{rid}: its page or text does not say 'Registered in advance' is not known (A-90)")
         elif pre is None:
             if reg is not None:
@@ -1636,7 +1638,7 @@ def check_rows(r: dict, h: str, t: str, known: list, earlier: bool = False) -> l
     if r["content_hash"] not in rows.get("Content hash", ""):
         errs.append(f"{rid}: its page does not give its content hash")
     cite = re.search(r'<p class="cite">(.*?)</p>', h, re.S)
-    own = (f"DeepFind ({r['dates']['added'][:4]}). Record {rid}, version {r['version']}"
+    own = (f"DeepFind ({max(r['dates']['added'], r['dates'].get('updated') or '')[:4]}). Record {rid}, version {r['version']}"
            + (" (withdrawn)" if r.get("status") == "withdrawn" else "") + f": {r['summary']} {r['url']}/v{r['version']}")
     if not cite or text_of(cite.group(1)) != re.sub(r"\s+", " ", own):
         errs.append(f"{rid}: its page's citation is not the record's own (ID, version, summary, address)")

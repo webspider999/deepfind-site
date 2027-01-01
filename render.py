@@ -113,7 +113,7 @@ TIERS = [
 ]
 WRITTEN_CHECKS = ("code, for every quoted phrase and number; a different AI model, against the source; and a separate AI "
                   "reviewer. No person has checked it against the source.")
-PAPER_CHECKS = ("code, for the quoted passage, and a different AI model, against the whole paper. A sample of the records written from "
+PAPER_CHECKS = ("code, for the numbers and the quoted passage; and a different AI model, against the whole paper. A sample of the records written from "
                 "papers was also read by separate AI reviewers. No person has checked it against the paper.")
 ORIGIN = {
     "import": "Imported from a structured source",
@@ -219,6 +219,13 @@ def esc(v) -> str:
 
 
 REGISTERED_UNKNOWN = "the registry's dates cannot tell whether it was submitted before the study started"
+# 1 Jan 2027, a page read: NCT entries submitted months after the study began said "cannot tell", for a record that had never
+# worked it out (30 of them: 18 live, 12 to come). Left out is not the same as looked at and not known (null)
+REGISTERED_UNSAID = "this record does not say; the registry entry gives both dates"
+
+
+def registered_unknown(r: dict) -> str:
+    return REGISTERED_UNKNOWN if "preregistered" in (r.get("method") or {}) else REGISTERED_UNSAID
 
 
 def registered_basis(r: dict) -> str:
@@ -528,7 +535,8 @@ WITHDRAWN_BELOW = ("Everything below is kept as it was issued, so that a copy ma
 
 def citation(r: dict) -> str:
     """the version and its own address (design request 40): a citation leads to what was read, as arXiv and Zenodo do"""
-    year = r["dates"]["added"][:4]
+    # the year of the version cited (1 Jan 2027: a version made in 2027 was cited as 2026)
+    year = max(r["dates"]["added"], r["dates"].get("updated") or "")[:4]
     gone = " (withdrawn)" if r.get("status") == "withdrawn" else ""
     return f"DeepFind ({year}). Record {r['id']}, version {r['version']}{gone}: {r['summary']} {version_url(r)}"
 
@@ -584,6 +592,10 @@ def changed_words(e: dict, old: dict | None, new: dict | None) -> str:
 
 def made_by(e: dict) -> str:
     m = e.get("mapper")
+    w = re.match(r"written by (.+?)(?: for DeepFind.*)?$", m or "")     # 1 Jan 2027: "made by written by claude-opus-5-6"
+    if w:
+        names = [model_name(x) for x in re.split(r" and |, ", w[1])]
+        return ("an AI model, " if len(names) == 1 else "AI models, ") + " and ".join(names)
     return f"DeepFind's {m[len('DeepFind '):]}" if m and m.startswith("DeepFind ") else (m or "DeepFind")
 
 
@@ -846,7 +858,7 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
         basis = registered_basis(r)
         method.append(("Registered in advance", num(m["preregistered"]) + (f"<small>{esc(basis)}</small>" if basis else "")))
     elif r["source"]["name"] == "ClinicalTrials.gov":   # said, not left out (A-90: 38 records left the row out silently)
-        method.append(("Registered in advance", f"not known<small>{esc(REGISTERED_UNKNOWN)}</small>"))
+        method.append(("Registered in advance", f"not known<small>{esc(registered_unknown(r))}</small>"))
     if method:
         parts.append("<h2>Method</h2>" + rows(method))
 
@@ -1064,7 +1076,7 @@ def render_txt(r: dict, example: bool = False, draft: bool = False, current: dic
         basis = registered_basis(r)
         L.append(f"Registered in advance: {num(m['preregistered'])}" + (f" ({basis})" if basis else ""))
     elif r["source"]["name"] == "ClinicalTrials.gov":
-        L.append(f"Registered in advance: not known ({REGISTERED_UNKNOWN})")
+        L.append(f"Registered in advance: not known ({registered_unknown(r)})")
     L.append(f"What happened: {o['description']}")
     if o.get("effect"):
         L.append(f"Effect: {effect_text(o['effect'])}")

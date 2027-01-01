@@ -505,7 +505,8 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
         # one record corrected twice is counted once (11 Dec 2026: the first versions 3)
         out += (f"{lead(LEDGER['corrected_records'])}, each to a new version made by "
                 f"DeepFind's {' and '.join(sorted({f.get('source') or next(iter(sources)) for _, _, f in fixes}))} "
-                + ("mappers" if len({f.get("source") for _, _, f in fixes}) > 1 else "mapper") + " that passed the same checks: "
+                + ("mappers" if len({f.get("source") for _, _, f in fixes}) > 1 else "mapper")
+                + (" or by an AI model" if any(written_run(f) for _, _, f in fixes) else "") + ", and passed the same checks: "
                 + "; then ".join(f"{n:,} by {made(run, n, fix)}"
                                  + (f", {LEDGER['again'][run]:,} of them a second time" if LEDGER["again"][run] else "")
                                  for run, n, fix in fixes)
@@ -915,7 +916,7 @@ def judge_line(records: list) -> str:
                  f" The {len(papers):,} records of published studies have no `stop_reasons` either: the AI model that wrote each from "
                  "its paper's full text (named in `extraction`) judged the answer, `yes` when the study tested its claim and it did "
                  "not hold, and `unclear` when the paper calls its own result inconclusive, a null result rests on fewer than ten in "
-                 "a group, or the results go both ways; each passed another model's check against the paper.")
+                 "a group, or the results go both ways; each passed another model's check against the paper, and a sample of them a blind read.")
         tail += ("" if not any(r["source"]["name"] == "Null Registry" for r in rest) else
                 " A Null Registry record counts against its claim because its signed entry records the approach as "
                 "failed; it has no `stop_reasons`.")
@@ -1261,9 +1262,9 @@ def machine_files(out: Path, records: list, held: str, n: int, size: int, digest
 
 > DeepFind is the library of failed attempts. Each record reports one attempt: what was tried, what happened, and where the source records it, with a permanent ID, a page for people and the same record as data. So far it holds {held}.
 
-{COVERAGE} {verdicts(records)}
+Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). {judge_line(records)} Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question. {CLAIM_LINE} {tier_line(records)}{' No person has checked the records written by an AI model against their sources; each names what did.' if any(r.get('extraction') for r in records) else ''}
 
-Read the whole record, not only its first line. `counts_against_claim` says whether the record counts against its claim (`yes`), does not (`no`) or cannot say (`unclear`). {judge_line(records)} Whether a record counts against its claim is about that one attempt alone, not a verdict on the claim; one failed attempt does not settle a question. {CLAIM_LINE} {tier_line(records)}
+{COVERAGE} {verdicts(records)}
 
 {id_line(ex)} Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued. {VERSION_LINE}
 
@@ -1290,7 +1291,7 @@ Records are CC BY 4.0: reuse them, including for training AI models, and credit 
 - [Every record, one per line]({site}/bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address
 - [Its SHA-256]({site}/bulk/deepfind-records.jsonl.sha256)
 - [Every record naming Alzheimer's disease]({site}/fields/alzheimers-disease.txt): {FIELD_WHAT}
-- [Every record on software, data analysis and machine learning]({site}/fields/software-and-methods.txt): {METHODS_WHAT}
+- [Every record on software, data analysis and machine learning]({site}/fields/software-and-methods.txt): {METHODS_WHAT}{papers_line(records, site)}
 - [The sitemap]({site}/sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out
 
 ## For people and for AI assistants
@@ -1513,6 +1514,15 @@ FIELD_WHAT = ("Every record naming Alzheimer's disease, one line each, as plain 
 # the words people use for a method are not its tags. The records that are not trials are few, so they are one list too
 METHODS_WHAT = ("Every record on software, data analysis and machine learning, one line each, as plain text: its ID, its tags, "
                 "whether it counts against its claim and its first line. One read for an AI asked about a method.")
+PAPERS_WHAT = ("Every record written from a published study, one line each, as plain text: its ID, whether it counts against its "
+               "claim and what happened. The search finds these by name, apart from the attempts it lists.")
+
+
+def papers_line(records: list, site: str) -> str:
+    return (f"\n- [Every record of a published study on Alzheimer's disease]({site}/fields/alzheimers-papers.txt): {PAPERS_WHAT}"
+            if any(r["source"]["name"] == PAPERS for r in records) else "")
+
+
 FIELDS = {"alzheimers-disease": "Alzheimer's disease",       # api/mcp.py's FIELDS names the same (tests/test_mcp.py)
           "software-and-methods": "software, data analysis and machine learning",
           "alzheimers-papers": "published studies on Alzheimer's disease"}
@@ -1587,7 +1597,9 @@ def papers_list(records: list, name: str) -> str:
             f"{len(rows):,} records of studies published in open-access papers, each written by an AI model from the paper's full text. "
             "It is what DeepFind has issued so far, not every such study.",
             "Each line: ID | does it count against the claim it tested | what happened. A record is one study, as done: many are in "
-            "mice or cells and say nothing of people. Open a record before relying on it: https://deepfind.com/r/<ID>, or "
+            "mice or cells and say nothing of people. yes: the study tested its claim and it did not hold, or what was tested did harm; the "
+            "claim itself is in the record. unclear: the study does not settle it, so it is no evidence that what was tried does not "
+            "work. No person has checked these records against their papers. Open a record before relying on it: https://deepfind.com/r/<ID>, or "
             "deepfind_get_record. Records are CC BY 4.0: credit each by its ID and link.", ""]
     for r in sorted(rows, key=lambda r: ((r.get("tags") or [""])[0].casefold(), r["id"])):
         known = " (has a known problem: read the record)" if render.KNOWN.get(r["id"]) else ""

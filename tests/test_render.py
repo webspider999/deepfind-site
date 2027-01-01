@@ -565,12 +565,26 @@ def test_a_record_without_a_known_problem_has_no_note(out):
 # A-90: 38 ClinicalTrials.gov records left "Registered in advance" out silently, which read as "not registered".
 def test_registered_in_advance_says_not_known_when_the_registry_cannot_tell(tmp_path):
     r = copy.deepcopy(TRIAL)
-    del r["method"]["preregistered"]
+    r["method"]["preregistered"] = None
     rehash(r)
     files = render.render(r, tmp_path)
     page, txt = (files[k].read_text(encoding="utf-8") for k in ("html", "txt"))
     assert re.search(r"<dt>Registered in advance</dt><dd>not known<small>the registry&#x27;s dates cannot tell", page)
     assert "Registered in advance: not known (the registry's dates cannot tell whether it was submitted before the study started)" in txt
+    # 1 Jan 2027: left out is not the same: 30 written trials had never worked it out, and the dates could tell for 18 live ones
+    del r["method"]["preregistered"]
+    rehash(r)
+    txt = render.render(r, tmp_path)["txt"].read_text(encoding="utf-8")
+    assert "Registered in advance: not known (this record does not say; the registry entry gives both dates)" in txt
+
+
+def test_a_version_written_by_a_model_says_so_and_is_cited_by_its_own_year():
+    # 1 Jan 2027, a page read: "made by written by claude-opus-5-6", and "DeepFind (2026)" for a version made in 2027
+    assert render.made_by({"mapper": "written by claude-opus-5-6"}) == "an AI model, Claude Opus 5.6"
+    assert render.made_by({"mapper": "DeepFind ctgov mapper 0.13"}) == "DeepFind's ctgov mapper 0.13"
+    r = copy.deepcopy(TRIAL)
+    r["dates"].update(added="2026-12-04", updated="2027-01-01")
+    assert render.citation(r).startswith("DeepFind (2027)")
 
 
 # A-90: every page said "index" in its robots tag while every response's header said noindex, nofollow.
