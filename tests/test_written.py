@@ -13,7 +13,8 @@ import build  # noqa: E402
 import render  # noqa: E402
 
 STORE = ROOT / "_records"
-WRITTEN = [r for r in (json.loads(p.read_text()) for p in sorted((STORE / "records").rglob("*.json"))) if r.get("extraction")] \
+WRITTEN = [r for r in (json.loads(p.read_text()) for p in sorted((STORE / "records").rglob("*.json"))) if r.get("extraction")
+           and r["source"]["name"] == "ClinicalTrials.gov"] \
     if (STORE / "records").is_dir() else []
 needs = pytest.mark.skipif(not WRITTEN, reason="the pinned store has no written record")
 
@@ -133,7 +134,7 @@ def test_the_pages_never_say_the_registry_gave_a_reason_it_did_not():
     line = build.judge_line([r for _, r in build.load_records(STORE)])
     assert not empty or f"but for {len(empty):,} whose registry entry leaves that place empty" in line
     for r in empty:
-        assert re.match(r"Terminated\. The entry (gives no reason|says:)", r["outcome"]["description"]), r["id"]
+        assert re.match(r"Terminated\. The entry (gives no reason|says:|says that )", r["outcome"]["description"]), r["id"]
 
 
 def test_a_run_of_single_characters_is_no_shared_word():
@@ -176,3 +177,30 @@ def test_nothing_says_the_library_holds_only_stopped_trials():
         t = (root / f).read_text(encoding="utf-8")
         assert "that were stopped or ended early" not in t and "(stopped trials, and dead ends" not in t and \
             "trials that were stopped early, and is built" not in t, f
+
+
+PAPERS = [r for r in (json.loads(p.read_text()) for p in sorted((STORE / "records").rglob("*.json"))) if r["source"]["name"] == "PubMed Central"] \
+    if (STORE / "records").is_dir() else []
+
+
+@pytest.mark.skipif(not PAPERS, reason="the pinned store has no record written from a paper")
+def test_a_record_written_from_a_paper_says_who_wrote_it_and_that_only_a_sample_was_read_again(site):
+    # 1 Jan 2027: the paper's page said "in the source's words" over the model's own, "the trial" of a cohort study, and would have
+    # said that a separate reviewer read each
+    for r in PAPERS:
+        t = (site / "r" / f"{r['id']}.txt").read_text(encoding="utf-8")
+        h = (site / "r" / f"{r['id']}.html").read_text(encoding="utf-8")
+        assert re.search(r"^Written by: (an AI model|AI models), Claude Opus", t, re.M) and "How it was written" in h, r["id"]
+        assert "Limits of this result, in the words of the AI model that wrote the record" in t
+        assert "A sample of the records written from papers was also read" in t
+        for wrong in ("in the source's words: ", "the trial ran to a result", "and a separate AI reviewer. No person"):
+            assert wrong not in t, (r["id"], wrong)
+
+
+@pytest.mark.skipif(not PAPERS, reason="the pinned store has no record written from a paper")
+def test_every_paper_is_found_by_the_disease_and_by_each_of_its_tags():
+    S = build.SEARCH
+    for r in PAPERS[::9]:
+        for tag in r["tags"]:
+            got = S.reader_answer(tag)
+            assert r["id"] in {a["id"] for a in got["attempts"]} or S._norm(" ".join(got["read"])) != S._norm(tag), (r["id"], tag)      # "early" is not read

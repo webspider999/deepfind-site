@@ -113,9 +113,11 @@ TIERS = [
 ]
 WRITTEN_CHECKS = ("code, for every quoted phrase and number; a different AI model, against the source; and a separate AI "
                   "reviewer. No person has checked it against the source.")
+PAPER_CHECKS = ("code, for the quoted passage, and a different AI model, against the whole paper. A sample of the records written from "
+                "papers was also read by separate AI reviewers. No person has checked it against the paper.")
 ORIGIN = {
     "import": "Imported from a structured source",
-    "mined": "Pulled out of a paper by a model",
+    "mined": "Written from a published paper by an AI model",
     "deposit": "Entered by a person",
     "agent_log": "Logged by an AI agent",
 }
@@ -415,6 +417,12 @@ def given_by_text(by: str) -> str:
     if by.startswith("rules:"):
         return f"DeepFind's fixed rules, {model_text(by)}"
     return f"a model, {model_text(by)}"
+
+
+def writer(ex: dict, named: bool = False) -> str:
+    """who wrote a record: "an AI model, Claude Opus 5.6", with the model's own name in brackets when `named`"""
+    m, n = ex["model"], model_name(ex["model"])
+    return ("AI models, " if " and " in m else "an AI model, ") + n + (f" ({m})" if named and "(" not in m else "")
 
 
 def limits_label(r: dict) -> str:
@@ -753,8 +761,8 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
         f'<div><dt>Confidence</dt><dd>{esc(t_label)}<span class="scale" aria-hidden="true">{scale}</span>'
         f'<small>tier {t_no} of 5: {esc(t_meaning)}</small></dd></div>'
         f"<div><dt>Source</dt><dd>{source_bits}<small>{esc(src['licence'])}</small>"
-        + (f"<small>written from it by an AI model, {esc(model_name(r['extraction']['model']))}</small>"
-           if r.get("extraction") and r["origin"] == "import" else "") + "</dd></div>"
+        + (f"<small>written from it by {esc(writer(r['extraction']))}</small>"
+           if r.get("extraction") else "") + "</dd></div>"
         f"<div><dt>Added</dt><dd>{time_tag(r['dates']['added'])}"
         + (f"<small>updated {time_tag(r['dates']['updated'])}</small>" if r["dates"].get("updated") else "")
         + "</dd></div>"
@@ -914,18 +922,18 @@ def render_html(r: dict, example: bool = False, draft: bool = False, current: di
 
     ex = r.get("extraction")
     if ex:
-        xrows = [("Model", esc(ex["model"])), ("Prompt version", esc(ex["prompt_version"])),
-                 ("Where in the paper", esc(ex["evidence_location"]))]
+        xrows = [("Written by", esc(writer(ex, True))), ("Its instructions", esc(ex["prompt_version"])),
+                 ("Where in the source", esc(ex["evidence_location"]))]
         if ex.get("evidence_quote"):
             xrows.append(("Passage", f"<blockquote>{esc(ex['evidence_quote'])}</blockquote>"))
+        xrows.append(("Checked by", esc(PAPER_CHECKS)))
         if r["origin"] == "import":            # 24 Dec 2026: written from a registry entry, not pulled out of a paper
-            xrows = [("Written by", esc(f"an AI model, {model_name(ex['model'])} ({ex['model']})")),
+            xrows = [("Written by", esc(writer(ex, True))),
                      ("Its instructions", esc(ex["prompt_version"])),
                      ("Written from", maybe_link(ex["evidence_location"]) if "://" not in ex["evidence_location"] else
                       esc(ex["evidence_location"])),
                      ("Checked by", esc(WRITTEN_CHECKS))]
-        parts.append(("<h2>How it was written</h2>" if r["origin"] == "import" else
-                      "<h2>How it was pulled out of the paper</h2>") + rows(xrows))
+        parts.append("<h2>How it was written</h2>" + rows(xrows))
 
     if r.get("related"):
         rel = [(RELATION[x["relation"]], a(f"{SITE}/r/{x['id']}", x["id"])) for x in r["related"]]
@@ -1119,11 +1127,11 @@ def render_txt(r: dict, example: bool = False, draft: bool = False, current: dic
     ex = r.get("extraction")
     if ex:
         if r["origin"] == "import":
-            L += [f"Written by: an AI model, {model_name(ex['model'])} ({ex['model']}), instructions {ex['prompt_version']}",
+            L += [f"Written by: {writer(ex, True)}, instructions {ex['prompt_version']}",
                   f"Written from: {ex['evidence_location']}", f"Checked by: {WRITTEN_CHECKS}"]
         else:
-            L += [f"Extraction model: {ex['model']}", f"Prompt version: {ex['prompt_version']}",
-                  f"Where in the paper: {ex['evidence_location']}"]
+            L += [f"Written by: {writer(ex, True)}, instructions {ex['prompt_version']}",
+                  f"Where in the source: {ex['evidence_location']}", f"Checked by: {PAPER_CHECKS}"]
         if ex.get("evidence_quote") and r["origin"] != "import":
             L.append(f"Passage: {ex['evidence_quote']}")
     for x in r.get("related") or []:

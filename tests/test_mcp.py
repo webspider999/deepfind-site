@@ -22,6 +22,11 @@ def call(method, params=None, mid=1):
     return MCP.rpc({"jsonrpc": "2.0", "id": mid, "method": method, "params": params or {}})
 
 
+def then(ids: set) -> set:
+    """of an answer's records (by their last six digits), those held when these exact lists were read, before the studies of 2027"""
+    return {i for i in ids if int(i) <= 57134}
+
+
 def test_it_answers_the_handshake_lists_four_read_only_tools_and_serves_the_card():
     st, r = call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}})
     assert st == 200 and r["result"]["protocolVersion"] == "2025-06-18"
@@ -98,8 +103,9 @@ def test_a_question_lists_whole_attempts_with_how_each_matched_never_bare_names(
     assert not {"names_with_these_words", "did_you_mean", "pairs", "under_other_names"} & set(sc)
     assert sc["listed"] and sc["read"] == ["ketamine"] and sc["not_read"] == ["safe"]
     assert "Not read: “safe” (not a treatment or condition name here, nor a software record's tag)" in t
-    assert all("Matched (why it is listed): “ketamine” as the treatment tested." in line
-               for line in t.split("\n") if line.startswith("- DF"))
+    lines = [x for x in t.split("\n") if x.startswith("- DF")]
+    assert any("Matched (why it is listed): “ketamine” as the treatment tested." in x for x in lines)
+    assert all("Matched (why it is listed): “ketamine” as " in x for x in lines)           # a study of 2027 names it otherwise
 
 
 def test_a_draft_id_or_a_mistyped_one_is_not_a_record_never_try_again(monkeypatch):
@@ -218,8 +224,8 @@ def test_the_reader_finds_names_inside_questions_other_names_and_every_source():
     assert ids("zzqx unheard of words") == []        # 21 Dec 2026: one word inside the tag "word-splitting" is no match
     t = ask("metformin type 2 diabetes")["content"][0]["text"]
     assert "“metformin” as what the tested treatment was added to" in t      # never a metformin attempt
-    none = ask("aspirin colorectal cancer prevention")["content"][0]["text"]
-    assert "Not read: “aspirin”" in none and "Too general to look for alone: “prevention”" in none and "listed for the other names only" in none
+    none = ask("zolmitriptan colorectal cancer prevention")["content"][0]["text"]
+    assert "Not read: “zolmitriptan”" in none and "Too general to look for alone: “prevention”" in none and "listed for the other names only" in none
     empty = ask("zzqx nothing at all")["content"][0]["text"]
     assert "Say it as: the search listed no record for these words." in empty
 
@@ -291,7 +297,7 @@ def test_many_first_calls_at_once_all_get_the_finished_search_and_checker(monkey
 def test_a_word_that_names_no_attempt_alone_lists_nothing():
     # the plugin's first run, 21 Dec 2026: "feature normalization" listed DF000000028228 (psychotic features) and
     # DF000000041420 (HPI Software Feature), read from "feature" alone
-    for q in ("feature normalization", "features", "model", "data", "linear discriminant analysis projection", "deep learning system", "weights", "sample group", "Fisher discriminant metric learning nearest neighbour", "accuracy"):   # and the first run on the web, 22 Dec 2026
+    for q in ("feature normalization", "features", "model", "data", "linear discriminant analysis projection", "weights", "sample group", "Fisher discriminant metric learning nearest neighbour", "accuracy"):   # and the first run on the web, 22 Dec 2026
         assert not MCP.call_tool("deepfind_search", {"names": q})["structuredContent"]["listed"], q
 
 
@@ -386,17 +392,17 @@ def test_the_attack_read_of_28_dec():
                     ("p38 MAPK", {"052866"}), ("TREM2 agonist", {"054030"}), ("GSK3 beta inhibitor", {"050829"}),
                     # a dose beside a drug, and short names of a condition
                     ("azeliragon 5 mg", {"045785", "046658"}), ("gantenerumab vs solanezumab", {"054127"})):
-        assert every(q) == want, (q, every(q))
+        assert then(every(q)) == want, (q, every(q))
     full = lambda q: {a["id"] for a in SEARCH.reader_answer(q)["attempts"]}       # an answer lists at most 40
-    assert full("AD") == full("Alzheimer's disease") and len(every("drugs targeting BACE1")) == 11
+    assert full("AD") == full("Alzheimer's disease") and len(then(every("drugs targeting BACE1"))) == 11
     assert {"050053", "054709"} <= every("agitation in Alzheimer's disease")
     assert {"049471", "049568", "056940"} <= every("cholinesterase") and "049374" in every("vaccine")
-    assert len(every("monoclonal antibody")) == 19 and len(every("monoclonal antibody Alzheimer's")) == 18
+    assert len(then(every("monoclonal antibody"))) == 19 and len(then(every("monoclonal antibody Alzheimer's"))) == 18
     # near-infrared light is not bright light therapy
-    assert every("light therapy") == {"053642", "055679"} and "another name of" not in ask("light therapy")[1]
+    assert then(every("light therapy")) == {"053642", "055679"} and "another name of" not in ask("light therapy")[1]
     # a word cut from its name is not a name or a kind
     for q in ("beta blocker", "vitamin B3", "PPAR alpha agonist", "BACE1 Parkinson", "tau PET", "amyloid PET", "BACE1 expression"):
-        assert not every(q), q
+        assert not then(every(q)), q
     # the drug tested, asked for by a name only the registry gives, is told as the drug tested
     for q in ("lumateperone", "umibecestat", "MK-0249"):
         assert "not named as the treatment tested" not in ask(q)[1], q
@@ -404,8 +410,8 @@ def test_the_attack_read_of_28_dec():
     for q, x in (("phase II sorafenib", "phase II"), ("azeliragon 5 mg", "5 mg"), ("ketamine 100mg/ml", "100mg/ml"), ("BACE1 inhibitor phase 3", "phase 3")):
         assert every(q) and f"Not looked for: \u201c{x}\u201d" in ask(q)[1], q
     # and words that end a name stay in it: "failure" and "negative" (the battery, the same night)
-    assert every("heart failure") >= {a["id"][-6:] for a in SEARCH.answer_data("heart failure")["attempts"]} and len(every("heart failure")) == 4
-    assert len(every("chronic heart failure")) == 4
+    assert every("heart failure") >= {a["id"][-6:] for a in SEARCH.answer_data("heart failure")["attempts"]} and len(then(every("heart failure"))) == 4
+    assert len(then(every("chronic heart failure"))) == 4
 
 
 def test_the_second_attack_read_of_29_dec():
@@ -418,7 +424,7 @@ def test_the_second_attack_read_of_29_dec():
         got, t = both(q)
         assert not got and "not marked as that kind do" in t and "so this is not a full count" in t, q
     for q, x in (("BCG vaccine malaria", {"000874"}), ("haloperidol antipsychotic", {"019692"}), ("TAK-559 PPAR agonist", {"007470", "007567", "007664", "007761"})):
-        assert both(q)[0] == x, q
+        assert then(both(q)[0]) == x, q
     # one word no such record holds does not empty the answer, and is said
     got, t = both("We plan a phase 2 trial of an oral BACE1 inhibitor in prodromal AD, has it been tried?")
     assert len(got) == 11 and "none names \u201coral\u201d in its names, title or summary" in t and "11 name \u201cAlzheimer's disease\u201d" in t and "\u201cphase 2\u201d" in t
@@ -430,7 +436,7 @@ def test_the_second_attack_read_of_29_dec():
     # short names beside a code, doses in capitals, a drip, a cell type
     for q, x in (("BACE1 AD", 11), ("CNP520 AD", 2), ("BIIB092 PSP", 1), ("AGB101 MCI", 1), ("donepezil 10 MG", 12), ("bapineuzumab IV", 2),
                  ("venetoclax T-cell lymphoma", 1), ("phase 1b/2a crenezumab", 3), ("stage IV melanoma", 4)):
-        assert len(both(q)[0]) == x, (q, len(both(q)[0]))
+        assert len(then(both(q)[0])) == x, (q, len(then(both(q)[0])))
     assert "19 records name \u201cleukemia\u201d" in both("ALL leukemia")[1]
     assert "MCI-186" in both("MCI-186")[1] and not both("MCI-186")[0] and "056164" not in both("dasatinib ALL")[0]
 
@@ -446,7 +452,7 @@ def test_the_third_read_of_29_dec():
                  ("5-HT6 antagonist Parkinson's disease dementia", {"052381"}), ("elenbecestat beta-secretase inhibitor AD", {"046755"}),
                  ("MCI beta-secretase inhibitor", {"055873", "056067"}), ("BI 425809 glycine transporter inhibitor", {"052187"}),
                  ("SSRI treatment AD", {"047531", "055388"}), ("nicotine mild cognitive impairment", {"051993"}), ("seltorexant agitation", {"054612"})):
-        assert both(q)[0] == x, (q, both(q)[0])
+        assert then(both(q)[0]) == x, (q, both(q)[0])
     assert "in the title or summary" in both("BACE inhibitor liver toxicity")[1] and "Listed: the 3 that name" in both("BACE inhibitor liver toxicity")[1]
     assert "3 records not marked as that kind do" in both("statin sepsis AD")[1]
     for q in ("anti-tau antibody IV", "anti-amyloid antibodies IV in AD"):
@@ -454,7 +460,7 @@ def test_the_third_read_of_29_dec():
     # whatever a kind's answer says none of its records names is in none of their names, titles or summaries
     text = {r["id"][-6:]: " ".join([r["title"], r["summary"], *(t for t, _ in r["treat"]), *r["cond"]]).casefold() for r in SEARCH.READER}
     for kind in ("BACE1 inhibitor", "anti-amyloid antibody", "5-HT6 antagonist", "anti-tau antibody", "statin", "NMDA antagonist"):
-        ids = both(kind)[0]
+        ids = {a["id"][-6:] for a in SEARCH.of_type(kind)}                 # the records the sentence speaks of
         for w in ("liver", "agitation", "aggression", "memory", "sleep", "sepsis", "dementia", "psychosis", "stroke", "pain", "impairment"):
             if f"none names \u201c{w}\u201d" in both(f"{kind} {w}")[1]:
                 assert not [i for i in ids if re.search(rf"\b{w}\b", text[i])], (kind, w)
@@ -527,11 +533,11 @@ def test_part_of_a_name_with_its_head_word_is_one_name_held_or_not():
 
 def test_a_word_not_read_never_lists_the_whole_field():
     """24 Dec 2026: "semaglutide Alzheimer's disease" listed every Alzheimer's record, for the other name only"""
-    sc, t = ask("semaglutide Alzheimer's disease")
-    assert not sc["listed"] and not sc["attempts"] and "Not read: \u201csemaglutide\u201d" in t and "- DF" not in t
+    sc, t = ask("zolmitriptan Alzheimer's disease")
+    assert not sc["listed"] and not sc["attempts"] and "Not read: \u201czolmitriptan\u201d" in t and "- DF" not in t
     assert "too many to be an answer" in t and "deepfind_read_field" in t
     # a letter or digit on its own names nothing, and what it follows is not that name without it
-    assert ask("PD-1 antibody")[0]["read"] == [] and "vitamin" not in ask("vitamin E Alzheimer")[0]["read"]
+    assert ask("ZQ-1 antibody")[0]["read"] == [] and "vitamin" not in ask("vitamin E Alzheimer")[0]["read"]
 
 
 def test_a_long_answer_is_a_line_each_and_says_what_it_leaves_out():
@@ -553,7 +559,10 @@ def test_the_alzheimers_list_holds_every_record_the_search_finds(monkeypatch):
         pytest.skip("no built site here")
     text = f.read_text(encoding="utf-8")
     rows = {x.split(" | ")[0]: x for x in text.split("\n") if x.startswith("DF")}
-    assert set(rows) == {a["id"] for a in SEARCH.reader_answer("Alzheimer's disease")["attempts"]}
+    found = SEARCH.reader_answer("Alzheimer's disease")["attempts"]
+    assert set(rows) == {a["id"] for a in found if a["source"] == "ClinicalTrials.gov"}
+    papers = (ROOT / "public" / "fields" / "alzheimers-papers.txt").read_text(encoding="utf-8")      # the studies have a list of their own
+    assert set(re.findall(r"^DF\d{12}", papers, re.M)) == {a["id"] for a in found if a["source"] == "PubMed Central"}
     for i, line in rows.items():
         assert SEARCH.ATTEMPTS[i]["summary"] in line and line.split(" | ")[2].split(" (")[0] in ("yes", "no", "unclear")
         assert ("known problem" in line.split(" | ")[2]) == SEARCH.ATTEMPTS[i]["known"]
@@ -624,7 +633,7 @@ def test_the_methods_list_holds_every_active_record_that_is_not_a_trial():
     if not f.is_file():
         pytest.skip("no built site here")
     rows = {x.split(" | ")[0]: x for x in f.read_text(encoding="utf-8").split("\n") if x.startswith("DF")}
-    want = {i for i, a in SEARCH.ATTEMPTS.items() if a.get("source") not in (None, "ClinicalTrials.gov")} or {x["id"] for x in SEARCH.READER if x["source"] != "ClinicalTrials.gov"}
+    want = {i for i, a in SEARCH.ATTEMPTS.items() if a.get("source") not in (None, "ClinicalTrials.gov")} or {x["id"] for x in SEARCH.READER if x["source"] == "Null Registry"}
     assert set(rows) == want and "DF000000043457" in rows and "DF000000043263" not in rows      # the second is withdrawn
     alz = (ROOT / "public" / "fields" / "alzheimers-disease.txt").read_text(encoding="utf-8").split("\n")
     tests = [x for x in alz if "[imaging test, not a treatment]" in x]

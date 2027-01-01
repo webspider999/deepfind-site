@@ -18,6 +18,14 @@ import guide  # noqa: E402
 STORE = ROOT / "_records"
 
 
+
+def unclear_ones(verb: str) -> list:
+    """listed records still at their first answer whose page says it "is" or "may be" unclear: read from the store, for a record
+    named here leaves the list with its next version (1 Jan 2027: four did, L-page-19)"""
+    known = build.known_by_record(ROOT / "_records")
+    return sorted(i for i, k in known.items() if any(x.get("answer_if_confirmed") for x in k) and build.render.answer_verb(k) == verb)
+
+
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
     if not (STORE / "records").is_dir():
@@ -195,7 +203,7 @@ def test_the_sheets_show_lists_a_record_a_known_problem_may_change_with_the_uncl
     facts = build.front_facts(recs)["recs"]
     kp = _json.loads((store / "known-problems.json").read_text(encoding="utf-8"))
     may = {i for c in kp["classes"].values() if c.get("answer_if_confirmed") for i in c["ids"]}
-    assert {"DF000000001747", "DF000000014842"} <= may
+    assert may
     for i in may:
         assert facts[i][4] == "unclear" and facts[i][5] == "review", i
     for r in recs:
@@ -232,7 +240,7 @@ def test_the_holdings_say_what_the_record_pages_say(site):
     assert _re.search(r"for \d+ of them the answer is or may be `unclear`, not the `yes` they carry, for the reason their "
                       r"class gives: it is for \d+ and may be for \d+", t)
     assert "their stop may rest on such evidence" not in t
-    for i in ("DF000000001747", "DF000000014842"):
+    for i in unclear_ones("is"):
         assert 'count against the claim?&quot; is &quot;Unclear&quot;' in (site / "r" / f"{i}.html").read_text(encoding="utf-8")
 
 
@@ -476,9 +484,10 @@ def test_a_listed_record_is_readable_with_its_notes(site):
     # A122-2: robots.txt kept all three models from /r/DF000000016491.json; with-notes.json is not kept, and carries the note
     import json as _j
     robots = (site / "robots.txt").read_text(encoding="utf-8")
-    assert "Disallow: /r/DF000000016491.json" in robots and "with-notes" not in robots
-    w = _j.loads((site / "r" / "DF000000016491" / "with-notes.json").read_text(encoding="utf-8"))
-    assert w["record"]["counts_against_claim"] == "yes" and "`unclear`" in w["answer_note"] and len(w["known_problems"]) == 2
+    may = unclear_ones("may be")[0]
+    assert f"Disallow: /r/{may}.json" in robots and "with-notes" not in robots
+    w = _j.loads((site / "r" / may / "with-notes.json").read_text(encoding="utf-8"))
+    assert w["record"]["counts_against_claim"] == "yes" and "`unclear`" in w["answer_note"] and w["known_problems"]
     clean = _j.loads((site / "r" / "DF000000000389" / "with-notes.json").read_text(encoding="utf-8"))
     assert clean["known_problems"] == [] and clean["answer_note"] is None
     assert "/r/<ID>/with-notes.json" in (site / "llms.txt").read_text(encoding="utf-8")
@@ -513,9 +522,9 @@ def test_pair_offers_say_how_many_attempts_they_hold_in_all():
 def test_with_notes_says_is_or_may_be_and_who_found_it(site):
     # A123-4, A123-5: the answer note's verb is the record page's; each problem says who found it; the version's address
     import json as _j
-    w = _j.loads((site / "r" / "DF000000016491" / "with-notes.json").read_text(encoding="utf-8"))
+    w = _j.loads((site / "r" / unclear_ones("may be")[0] / "with-notes.json").read_text(encoding="utf-8"))
     assert "answer may be `unclear`" in w["answer_note"] and all(k["found_by"] for k in w["known_problems"])
-    assert "answer is `unclear`" in _j.loads((site / "r" / "DF000000001747" / "with-notes.json").read_text(encoding="utf-8"))["answer_note"]
+    assert "answer is `unclear`" in _j.loads((site / "r" / unclear_ones("is")[0] / "with-notes.json").read_text(encoding="utf-8"))["answer_note"]
     v = _j.loads((site / "r" / "DF000000001068" / "with-notes.json").read_text(encoding="utf-8"))
     assert v["cite_this_version"] == "DeepFind record DF000000001068, version 2, https://deepfind.com/r/DF000000001068/v2"
     assert "or read each record at /r/<ID>/with-notes.json" in (site / "llms.txt").read_text(encoding="utf-8")   # A123-6

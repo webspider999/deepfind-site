@@ -388,9 +388,10 @@ def holdings_blocks(records: list) -> list:
         # one part per issue, in order (Day 19, L-day19-1)
         for k, run in enumerate(issues):
             m = LEDGER["issued_in"][run]
-            out += [("h", f"How the {ORDINAL[k]} {m:,} were chosen ({day(LEDGER['issued_on'][run])})"),
+            be = "was" if m == 1 else "were"
+            out += [("h", f"How the {ORDINAL[k]} {m:,} {be} chosen ({day(LEDGER['issued_on'][run])})"),
                     ("steps", chosen_steps(LEDGER["about"][run])),
-                    ("p", f"Those {m:,} were issued, each with a permanent ID.")]
+                    ("p", f"Those {m:,} were issued, each with a permanent ID." if m > 1 else "It was issued, with a permanent ID.")]
     since = []
     runs = [(run, k, LEDGER["about"].get(run) or {}) for run, k in sorted(LEDGER["corrected"].items())]
     runs = [x for x in runs if x[2]]
@@ -402,11 +403,12 @@ def holdings_blocks(records: list) -> list:
                          "each earlier version stays at its own address.")
         else:
             # one record corrected twice is counted once (11 Dec 2026: 7 of the 18 corrected that day were among the 66)
-            parts = [f"{k:,} by mapper {fix['mapper'].rsplit(' ', 1)[-1]}"
+            parts = [(f"{k:,} written by an AI model ({written_run(fix)})" if written_run(fix) else
+                      f"{k:,} by mapper {fix['mapper'].rsplit(' ', 1)[-1]}")
                      + (f" ({LEDGER['again'][run]:,} of them a second time)" if LEDGER["again"][run] else "")
                      for run, k, fix in runs]
             since.append(f"{LEDGER['corrected_records']:,} have been corrected. Each correction is a new version, made by "
-                         f"DeepFind's {src} mapper in a later run, which passed the same checks: " + ", then ".join(parts)
+                         f"DeepFind's {src} mapper" + (" or an AI model" if any(written_run(f) for _, _, f in runs) else "") + " in a later run, which passed the same checks: " + ", then ".join(parts)
                          + "; each earlier version stays at its own address.")
     if LEDGER["known"]:
         s = (f"Reviews since have found a problem in {LEDGER['known']:,} of the {n:,}. Each one's page says so, and every "
@@ -449,7 +451,10 @@ def blocks_html(blocks: list, h: str = "h2") -> str:
 def written_run(about: dict) -> str | None:
     """the model that wrote a run's records one by one (24 Dec 2026, the fifth issue), or None for a mapper's run"""
     m = re.match(r"written by (.+?) for DeepFind", about.get("mapper") or "")
-    return " and ".join(render.model_name(x) for x in re.split(r" and |, ", m.group(1))) if m else None
+    if not m:
+        return None
+    names = [render.model_name(x) for x in re.split(r" and |, ", m.group(1))]
+    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
 
 
 def answers(records: list) -> str:
@@ -479,6 +484,9 @@ def since_issued(sources: set, unit: str, which: str, n_records: int) -> str:
         u = RUN_UNIT.get(fix.get("source"), "entries") if len(sources) > 1 else unit   # the fix's own source (step 3)
         # 21 Dec 2026: with fixes from two sources, each says whose mapper made it
         who = f"the {fix.get('source')} " if len({f.get("source") for _, _, f in fixes}) > 1 and fix.get("source") else ""
+        if written_run(fix):
+            return (f"an AI model ({written_run(fix)}) that read each {u[:-1]} whole ({fix['records']:,} records, "
+                    f"{fix['counts_against_claim']['yes']:,} of them counting against their claim)")
         return (f"{who}mapper {fix['mapper'].rsplit(' ', 1)[-1]} in a later run (which read {fix['trials_read']:,} {u} "
                 f"and made {fix['records']:,} records, {fix['counts_against_claim']['yes']:,} of them counting "
                 "against their claim)")
@@ -1512,6 +1520,12 @@ FIELDS = {"alzheimers-disease": "Alzheimer's disease",       # api/mcp.py's FIEL
 IMAGING = re.compile(r"^\[?(?:123|124)-?I\b|^\[?(?:18F|11C|99mTc|68Ga|89Zr|64Cu)\b")
 
 
+def trial_title(r: dict) -> str:
+    """a written trial record's title, as its source labels give it (one of 26 Dec 2026 gives none)"""
+    x = r["source"]["original_labels"]
+    return x.get("briefTitle") or x.get("officialTitle") or ""
+
+
 def field_records(records: list) -> list:
     """the active trial records that name Alzheimer in a condition or in the trial's title: what the search gives for it"""
     out = []
@@ -1519,7 +1533,7 @@ def field_records(records: list) -> list:
         if r.get("status", "active") != "active" or r["source"]["name"] != "ClinicalTrials.gov":
             continue
         p = search_parts(r)
-        title = r["source"]["original_labels"]["briefTitle"] if r.get("extraction") else CLAIM_PARTS.match(r["claim"]).group(1)
+        title = trial_title(r) if r.get("extraction") else CLAIM_PARTS.match(r["claim"]).group(1)
         if any(SEARCH.ALZ in SEARCH._norm(x) for x in [title, *p["conditions"]]):
             out.append((p["phrase"], r))
     return sorted(out, key=lambda x: (x[0].casefold(), x[1]["id"]))
@@ -1620,7 +1634,8 @@ def type_tags(r: dict) -> list:
         return []
     p = search_parts(r)
     have = {x.casefold() for x in [*p["conditions"], *p["tested"], *(a for _, a in p["along"])]}
-    return [t for t in r.get("tags") or [] if t.casefold() not in have and SEARCH.is_type(t)]
+    return [t for t in r.get("tags") or [] if t.casefold() not in have and SEARCH.is_type(t)
+            and not t.casefold().startswith("add-on")]        # "add-on to cholinesterase inhibitor" says how it was given
 
 
 def reader_index(records: list, other: dict) -> list:
@@ -1652,7 +1667,7 @@ def reader_index(records: list, other: dict) -> list:
                 return "registry"
             treat += [[alias, kind_of(iv["intervention"])] for iv in o.get("interventions", []) for alias in iv["other_names"]]
             treat += [[m["term"], kind_of(m["term"])] for m in o.get("intervention_mesh", [])]
-            title = (r["source"]["original_labels"]["briefTitle"] if r.get("extraction") else
+            title = (trial_title(r) if r.get("extraction") else
                      CLAIM_PARTS.match(r["claim"]).group(1))
             rows.append({"id": r["id"], "source": src, "treat": [list(x) for x in dict.fromkeys(map(tuple, treat))],
                          "cond": p["conditions"], "title": title, "tags": [],
@@ -1663,6 +1678,11 @@ def reader_index(records: list, other: dict) -> list:
             if src == PAPERS:            # what the record names as tested or studied, each once; never a word of its prose
                 have = {SEARCH.key(t) for t in tags}
                 tags += [e["name"] for e in r.get("entities") or [] if SEARCH.key(e["name"]) not in have and not have.add(SEARCH.key(e["name"]))]
+                # a longer name that holds the disease ("prodromal Alzheimer's disease") was read in place of it, and took nine
+                # of eleven trials from an answer: the disease is read by its own name, and the word before it as one of its own
+                full = [t for t in tags if SEARCH.ALZ in SEARCH._norm(t)]
+                stage = [m[1] for t in full for m in [re.match(r"(?i)([a-z][a-z-]{3,}(?: onset)?) alzheimer", t)] if m and SEARCH._norm(m[1])[-1] not in ("dementia", "disease")]
+                tags = list(dict.fromkeys([t for t in tags if t not in full] + ["Alzheimer's disease"] + stage))
             known = {SEARCH.key(x) for d in drug_names() for x in [d["name"], *d["same"], *d["brands"]]} if src == PAPERS else set()
             typed = {SEARCH.key(e["name"]) for e in r.get("entities") or [] if e["type"] == "drug"}
             drugs = [[t, "named"] for t in tags if SEARCH.key(t) in known | typed] if src == PAPERS else []

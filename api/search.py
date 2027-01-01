@@ -560,6 +560,8 @@ def also(d: dict) -> dict | None:
     if not d["question"].strip():
         return m
     k = kind_answer(d["question"])
+    if k and not k["attempts"] and m and k["others"]:
+        k = {**k, "attempts": k["others"]}        # a study tagged with both words hid the trial of the drug itself (1 Jan 2027)
     if k and k["attempts"]:
         # a name here can also be a kind of drug ("cholinesterase inhibitor", "vaccine"): its records are given with the others
         have = {a["id"] for a in d["attempts"]} | {a["id"] for a in (m or {}).get("attempts", [])}
@@ -1070,9 +1072,11 @@ def _where(rows, span):
     hits = {}
     cond_word = any(_has(c, span) for r in rows for c in r["_cond"])
     joined = _join(span)
-    treat_word = any(joined in x["_alias"] or any(_has(t, span) for t, _ in x["_treat"]) for x in rows)
+    # a trial of "memory care for Alzheimer's" names the disease in its treatment: it is a condition all the same (1 Jan 2027)
+    treat_word = span != [ALZ] and any(joined in x["_alias"] or any(_has(t, span) for t, k in x["_treat"] if k != "named") for x in rows
+                     if x["source"] == "ClinicalTrials.gov")
     for r in rows:
-        kinds = [k for t, k in r["_treat"] if _has(t, span)]
+        kinds = [k for t, k in r["_treat"] if _has(t, span) and (k != "named" or len(span) == 1 or t == span or len(span[0]) > 1)]
         if kinds and not (span == [ALZ] and any(_has(c, span) for c in r["_cond"])):
             k = "tested" if "tested" in kinds else next((x for x in kinds if x != "registry"), "registry")
             hits[r["id"]] = READER_KIND.get(k, f"what the tested treatment was {k}")
@@ -1087,7 +1091,8 @@ def _where(rows, span):
         # 21 Dec 2026: one word matches a tag only when it is the whole tag ("words" listed a record tagged
         # "word-splitting"); a phrase may match inside a tag
         # 1 Jan 2027: papers carry the disease as a tag ("Alzheimer's disease"), which one word never matched whole
-        elif any((t == span or span == [ALZ] and ALZ in t and not set(t) - {ALZ} - ALZ_WITH) if len(span) == 1 else _has(t, span)
+        elif any((t == span or span == [ALZ] and ALZ in t and not set(t) - {ALZ} - ALZ_WITH) if len(span) == 1 else
+                 t == span or len(span[0]) > 1 and _has(t, span)          # "ZQ-1 antibody" is not "anti-PD-1 antibody" (1 Jan 2027)
                  for t in r["_tags"]):
             hits[r["id"]] = "one of the record's tags"
     return hits
@@ -1312,6 +1317,8 @@ def _held(w: str, tag: tuple) -> bool:
 MUST_SAY = {"inverse", "negative", "kinase"}
 # how a drug is given or made, not which: beside a kind it neither empties the list nor stands for a treatment
 MANNER = {"oral", "intravenous", "subcutaneous", "intranasal", "transdermal", "humanized", "humanised", "human"}
+# a stage or form of the disease never narrows an answer on a kind of drug: two of eleven BACE1 trials write "prodromal" (1 Jan 2027)
+STAGES = {"prodromal", "preclinical", "familial", "sporadic", "early", "late", "mild", "moderate", "severe", "early onset", "late onset", "early-onset", "late-onset"}
 
 
 def _in_order(want: tuple, tag: tuple) -> bool:
@@ -1435,13 +1442,13 @@ def kind_answer(question: str) -> dict | None:
         filed = {x for x in ids if x in hits}
         text = {x for x in hits if x not in filed and _has(by[x]["_text"], _norm(n))}
         each.append((n, filed, text, len(set(ids) - set(hits))))
-    named = [f | s for _, f, s, _ in each if f or s]
+    named = [f | s for n, f, s, _ in each if (f or s) and n.lower() not in STAGES]
     ids = [x for x in hits if all(x in mine for mine in named)]
     every = bool(ids)
     if not ids:
         ids = [x for x in hits if any(x in mine for mine in named)]
     if not named:
-        ids = [] if any(n.lower() not in MANNER for n, *_ in each) else list(hits)
+        ids = [] if any(n.lower() not in MANNER | STAGES for n, *_ in each) else list(hits)
     where = {}
     for n, f, s, _ in each:
         for x in f:

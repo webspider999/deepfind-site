@@ -817,7 +817,8 @@ def check_bar(out: Path, mod=None, smod=None) -> list[str]:
             if not h.startswith("//") and not served(out, h):
                 errs.append(f"{name}: links to {h}, which this site does not serve")
         for rx, what in PROTOTYPE_ONLY:
-            if re.search(rx, re.sub(r"<(style|svg)\b.*?</\1>", " ", s, flags=re.S)):
+            # a record may say of its people that they were "able to come to the clinic" (1 Jan 2027): only the page's own words count
+            if re.search(rx, re.sub(r"\b(?:able|unable|had|asked|invited|willing) to come\b", " ", re.sub(r"<(style|svg)\b.*?</\1>", " ", s, flags=re.S))):
                 errs.append(f"{name}: carries {what}, which only the prototypes have")
     return errs
 
@@ -1199,6 +1200,9 @@ def rule_tests(smod, records: list) -> dict:
                     errs.append(f"search: {q!r} gives another spelling's records without saying so")
                 for x in a["attempts"]:
                     held = smod._norm(text[x["id"]] + " " + json.dumps(rows[x["id"]], ensure_ascii=False))
+                    # a drug's other names stand for it (SB-742457 is intepirdine: 1 Jan 2027, the first word sampled from one)
+                    held += [t for g in smod.DRUGS for n in [[g["name"], *g["same"], *g["brands"]]]
+                             if any(smod._has(held, smod._norm(y)) for y in n) for y in n for t in smod._norm(y)]
                     if not x["matched"] or not all(t in held for t in smod._norm(a["question"]) if t not in smod.READER_STOP):
                         errs.append(f"search: {q!r} gives {x['id']}, which does not hold {a['question']!r}")
         return errs
@@ -1558,6 +1562,12 @@ HISTORY_LINES: dict = {}   # each record's ledger lines, version 1 first; filled
 
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def plain_change(words: str) -> str:
+    """a changed field's words without the from and to an answer's change gives (the first corrections that change an answer,
+    1 Jan 2027: every one failed here)"""
+    return re.sub(r" \(from [^()]+ to [^()]+\)$", "", words)
 
 
 def check_dates(out: Path) -> list[str]:
@@ -2020,7 +2030,7 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
                 nm = re.search(r'<p class="note corrected"><strong>Corrected on <time datetime="([^"]+)">[^<]*</time>\.'
                                r'</strong> This is version (\d+)\. Changed: (.*?)\. <a ', page, re.S)
                 if not nm or nm.group(1) != e["date"] or int(nm.group(2)) != r["version"] \
-                        or set(html.unescape(nm.group(3)).split("; ")) != words:
+                        or {plain_change(x) for x in html.unescape(nm.group(3)).split("; ")} != words:
                     errs.append(f"{rid}: its correction note does not give the ledger's date, its version and every field "
                                 "changed")
             # the Versions section's versions and dates are the ledger's, newest first (A-97: a date changed passed)
@@ -2037,7 +2047,7 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             words = [FIELD_WORDS_CHECK.get(f, f.replace("_", " ")) for f in e.get("changed") or []]
             def changed_in(x):
                 m = re.match(r"Corrected on [^:]+: this is version \d+\. Changed: (.*?)\. Why: ", x)
-                return set(m.group(1).split("; ")) if m else set()
+                return {plain_change(y) for y in m.group(1).split("; ")} if m else set()
             if e.get("material") and not any(
                     x.startswith(f"Corrected on {e['date']}: this is version {r['version']}. Changed: ")
                     and x.endswith(f"Why: {e.get('why') or ''}") and changed_in(x) == set(words) for x in txt.splitlines()):
@@ -2072,8 +2082,8 @@ def check_versions(stored: dict, out: Path, store: Path, ledger: list) -> list[s
             # and no other (A-97: "the claim tested" added where it had not changed passed)
             shown_t = re.search(r"Changed since: (.*?)\.$", note)
             shown_h = re.search(r"Changed since: (.*?)\.</p>", h, re.S)
-            if not shown_t or set(shown_t.group(1).split("; ")) != set(since) or not shown_h \
-                    or set(html.unescape(shown_h.group(1)).split("; ")) != set(since):
+            if not shown_t or {plain_change(x) for x in shown_t.group(1).split("; ")} != set(since) or not shown_h \
+                    or {plain_change(x) for x in html.unescape(shown_h.group(1)).split("; ")} != set(since):
                 errs.append(f"{rid}/v{k}: names a field as changed since that its ledger does not")
             # which version is current, on the page and in the text (A-96: "version 2 is the current one" edited passed)
             cur_h = (f'It has been corrected: version {r["version"]} is the current one, at <a href="{SITE}/r/{rid}">'
@@ -2368,7 +2378,7 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
             errs.append(f"{r['id']}: stop_reasons_by is not the field just before counts_against_claim, as the pages say")
             break
         if "whyStopped" in line and r.get("stop_reasons") and "whyStopped" not in r["source"].get("original_labels", {}) \
-                and not re.search(r"^Terminated\. The entry (gives no reason|says:)", r["outcome"]["description"]):
+                and not re.search(r"^Terminated\. The entry (gives no reason|says:|says that )", r["outcome"]["description"]):
             errs.append(f"{r['id']}: has no source.original_labels.whyStopped, which the pages say keeps the registry's words")
             break
     for f in ("llms.txt", "api.html", "bulk/index.html"):

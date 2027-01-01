@@ -452,7 +452,8 @@ def search_data(q: str) -> dict:
             d["why_none"] += " " + S.TYPE_NOTE
     else:
         d = reader_data(r, d)
-        kinds = [a for a in k["attempts"] if a["id"] not in {x["id"] for x in r["attempts"]}] if k else []
+        # 1 Jan 2027: a study tagged with both words ("haloperidol", "antipsychotic") hid the trial that tested haloperidol
+        kinds = [a for a in k["attempts"] or k["others"] if a["id"] not in {x["id"] for x in r["attempts"]}] if k else []
         if kinds:                       # "vaccine" is a word of names here and a kind of drug: both are given
             m = {"kind": "type", "attempts": kinds, "head": S.kind_sentence(k) + " " + S.TYPE_NOTE}
     # a record's own answer, unclear where a known problem may change it, as the library sorts it
@@ -460,7 +461,8 @@ def search_data(q: str) -> dict:
     for a in d["attempts"]:
         a["side"] = side.get(a["id"])
     field = {a["id"] for a in S.reader_answer("Alzheimer's disease")["attempts"]}
-    d["field_hint"] = FIELD_HINT if S.ALZ in S._norm(q) or not d["listed"] and ALZ_WORDS & set(re.findall(r"[a-z]+", q.lower())) or any(a["id"] in field for a in (m["attempts"] if m else [])) else None
+    d["field_hint"] = FIELD_HINT if S.ALZ in S._norm(q) or not d["listed"] and ALZ_WORDS & set(re.findall(r"[a-z]+", q.lower())) or any(a["id"] in field for a in (m["attempts"] if m else [])) \
+        or ALZ_WORDS & set(re.findall(r"[a-z]+", q.lower())) and any(a.get("source") == "PubMed Central" for a in d["attempts"]) else None
     if not d["listed"] and not m or any(a.get("source") not in (None, "ClinicalTrials.gov") for a in d["attempts"]):
         d["method_hint"] = METHOD_HINT
     d["not_shown"] = max(0, len(d["attempts"]) - MOST_LISTED)

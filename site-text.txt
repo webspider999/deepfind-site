@@ -15570,6 +15570,9 @@ due
 each
 each word changed is plainly a slip or the start of the other: letters only, the same first letter, and five letters or more unless it is the start (the question battery, 23 Dec 2026: EGFR is not VEGFR, nor amoxapine loxapine)
 each_ids
+early
+early onset
+early-onset
 edema
 epsilon
 estrogen
@@ -15579,6 +15582,7 @@ every name asked, by one of its names
 every name of one record, whole
 every_name
 failure
+familial
 family
 for
 for the connector: [{"typed", "close": [words of DeepFind's names]}] for each word not read that is a letter or two from one. Words only, never records: a close spelling can be a different treatment (afatinib, apatinib)
@@ -15636,6 +15640,9 @@ known
 known_problem
 known_problems
 lambda
+late
+late onset
+late-onset
 letters left out, added, changed or two neighbours swapped (optimal string alignment); limit + 1 if more
 leukaemia
 leukemia
@@ -15648,8 +15655,10 @@ matched
 mcg
 melatonin
 mg
+mild
 mild cognitive impairment
 ml
+moderate
 modulation
 modulator
 monoclonal
@@ -15699,6 +15708,8 @@ plural
 plus
 positive
 potentiator
+preclinical
+prodromal
 proliferator
 public, max-age=0, must-revalidate
 q
@@ -15721,6 +15732,7 @@ senile
 sentence
 serotonin
 set the index (build.py calls this with the store's names to make the docs' examples and /names)
+severe
 side
 sigma
 signs
@@ -15731,6 +15743,7 @@ source
 sources
 spelled
 spelling
+sporadic
 ss
 ssri
 statin
@@ -15901,11 +15914,11 @@ version
 "is" when a class lists the answer as settled ("so the record's answer is unclear"), "may be" when only if something is so ("if the stop rests on such evidence the record's answer is unclear"); A-96
 % interval
 'model:name@version' (or 'rules:name@version') as words. The full name and version stay, so rule 1 holds.
+(
 (?<=[.:;])\s+
 ([/_@])
 (label, note) for dates.result: for ClinicalTrials.gov it is the registry's completion date (format SPEC).
 )
-), instructions
 ).
 ). Record
 ):
@@ -15918,6 +15931,7 @@ version
 , by the registry's dates
 , from the source's text
 , imported from
+, instructions
 , made by
 , since corrected:
 , the current version, corrected on
@@ -16021,7 +16035,6 @@ version
 <h2 id="versions">Versions</h2><ol class="versions" reversed>
 <h2>Advice from
 <h2>Cite this record</h2><p class="cite">
-<h2>How it was pulled out of the paper</h2>
 <h2>How it was written</h2>
 <h2>Links</h2>
 <h2>Method</h2>
@@ -16066,7 +16079,7 @@ version
 <small>assigned by:
 <small>judged by:
 <small>updated
-<small>written from it by an AI model,
+<small>written from it by
 <span class="scale" aria-hidden="true">
 <span class="vh">]</span></del>
 <span class="vh">]</span></ins>
@@ -16081,6 +16094,7 @@ version
 @type
 A draft: no person has reviewed this record and its ID will never be issued. It is not released for reuse or for training AI models; its record_licence applies only once a reviewed version is issued.
 AI agent
+AI models,
 Added:
 Address
 Address:
@@ -16151,7 +16165,6 @@ Every version, as data:
 Everything below is kept as it was issued, so that a copy made before it was withdrawn can be put right; do not rely on any part of it.
 Example record: this ID is an example and has not been issued.
 Expected to
-Extraction model:
 Field
 Field:
 Format
@@ -16189,7 +16202,6 @@ Mathematics
 Medium: ignoring it lets work drift
 Method dead end
 Method:
-Model
 Narrow the claim
 Negative
 Negative Result Record
@@ -16216,11 +16228,8 @@ People
 People and AI agents
 Person
 Plain text
-Prompt version
-Prompt version:
 PubMed Central
 Published
-Pulled out of a paper by a model
 RFC 5829's links between versions
 Recommended
 Recommended instead
@@ -16273,9 +16282,8 @@ What happened first, with why it stopped where that bears on the claim, then the
 What happened:
 What it set out to do, in the source's words
 What reviews since the record was issued found, in the store's own words, and the answer the format's rule gives.
-Where in the paper
-Where in the paper:
 Where in the source
+Where in the source:
 Where it does not apply,
 Where the claim came from
 Where this result is written up
@@ -16288,8 +16296,9 @@ Work done by:
 Would it fail elsewhere too:
 Would it fail elsewhere too?
 Written by
-Written by: an AI model,
+Written by:
 Written from
+Written from a published paper by an AI model
 Written from:
 Yes
 [pP] ?[=<>\u2264] ?(0?\.\d+)
@@ -16343,6 +16352,7 @@ claude-opus (version not recorded)
 co_signed
 code
 code, for every quoted phrase and number; a different AI model, against the source; and a separate AI reviewer. No person has checked it against the source.
+code, for the quoted passage, and a different AI model, against the whole paper. A sample of the records written from papers was also read by separate AI reviewers. No person has checked it against the paper.
 confidence_tier
 contentUrl
 content_hash
@@ -16573,6 +16583,7 @@ whether it counts against the claim
 whether it would fail elsewhere
 who judged how bad
 who read the stop reasons
+who wrote a record: "an AI model, Claude Opus 5.6", with the model's own name in brackets when `named`
 why
 withdrawal_reason
 withdrawn
@@ -16645,6 +16656,7 @@ are checked by none of them, and their not being listed says nothing about them
 attempt
 by
 by mapper
+chosen (
 count against the claim they tested
 do not count against it
 each
@@ -16656,6 +16668,7 @@ have been corrected
 have been corrected. Each correction is a new version, made by DeepFind's
 have since been corrected
 in a later run (which read
+in a later run, which passed the same checks:
 in a later run, which passed the same checks; each earlier version stays at its own address.
 is not under
 is worked out from the record's `stop_reasons`. Who assigned those from the registry's stop reason is named in `stop_reasons_by`, the field just before `counts_against_claim`:
@@ -16664,7 +16677,6 @@ issues, each from one run of
 mapper
 mapper
 mapper (
-mapper in a later run, which passed the same checks:
 more
 names of what attempts tested, of the other treatments their claims name beside it, and of the conditions they studied.
 names, as DeepFind's records write them. Each opens its attempts. As data: <a href="/names.json">/names.json</a> and <a href="/names.txt">/names.txt</a>.</p>
@@ -16682,6 +16694,7 @@ of them the answer
 of them the answer to “Does it count against the claim?”
 on
 or
+or an AI model
 or written by an AI model:
 own words are kept in `source.original_labels.whyStopped`. The categories in `stop_reasons` are the classifier's: `Negative` means the trial was stopped for lack of efficacy or futility, nothing more.
 read by one run of DeepFind's
@@ -16707,13 +16720,14 @@ to
 trials ran to a result and have no `stop_reasons`: the AI model that wrote the record (
 unclear, not yes
 were chosen
-were chosen (
 were issued, each with a permanent ID.
+whole (
 whose full text an AI model (
 whose registry entry leaves that place empty:
 whose whole entry on
 withdrawn
 withdrawn,
+written by an AI model (
 |
 | DeepFind, the library of failed attempts
 |\b(?:added to|on top of) (.+?),?
@@ -16742,6 +16756,7 @@ $id
 'running numbers 3 to 242 (DF000000000389 to DF000000024251)': the IDs between are not all records (A-84).
 (?:improves?|slows?|delays?|reduces?|lowers?|raises?|lessens?|eases?|treats?|prevents?|keeps?|shortens?|lengthens?|increases?|decreases?|preserves?|protects?|lowering|works?|leads?|gives?|is|are|does|relieves?|helps?|changes?|maintains?|clears?|removes?|stabilis\w+|enhances?|cuts?)
 (?<=\.)\s+(?=[A-Z])
+(?i)([a-z][a-z-]{3,}(?: onset)?) alzheimer
 (?i)alzheimer|dementia|cogniti|memory|agitat|psychosis|psychotic|depress|apath|sleep|delirium|disease|disorder|syndrome|impairment|schizo|carcinoma|cancer
 (question, the search's own answer to it): run, never written by hand (Web, 7 Dec 2026, 21:18)
 )
@@ -16752,6 +16767,7 @@ $id
 ) from
 ) read
 ) read, posted results included
+) that read each
 ), which read
 ): `/r/<ID>`, for people - [The library](
 ): the spec, the JSON Schema and the validator (CC0) - [The JSON Schema](
@@ -17049,6 +17065,7 @@ ISSUED =
 In every record so far, each a trial stopped early, the answer
 In every trial stopped early so far (the
 Interim Analysis
+It was issued, with a permanent ID.
 January February March April May June July August September October November December
 LOGO =
 MENU =
@@ -17156,11 +17173,13 @@ a published study
 a reason that does not say enough to judge
 a word and what is left of it with up to n letters taken out: two words n slips apart share one
 a written record's own tags that say what kind of drug it tested ("anti-tau monoclonal antibody"); they passed the gate with the record. A registry's keywords are not read as a kind
+a written trial record's title, as its source labels give it (one of 26 Dec 2026 gives none)
 abandoned
 about
 acid
 acids
 active
+add-on
 added
 added to
 address
@@ -17171,6 +17190,7 @@ all
 along
 alzheimers-disease
 alzheimers-papers
+an AI model (
 an approach its author logged as failed
 ancrod in patients with stroke
 answer_if_confirmed
@@ -17228,8 +17248,10 @@ dates
 deepfind-records.jsonl
 deepfind-records.jsonl.sha256
 deepfind_search
+dementia
 deposited
 description
+disease
 do not count against it
 draft ID -> the ID it was issued as, from the ledger (A-86: the draft answer pointed to the ledger without naming it).
 draft_id
@@ -17359,6 +17381,7 @@ not_served
 not_trials
 null_result
 number
+officialTitle
 one of DeepFind's
 open
 open: every page may be read, and the pages DeepFind doubts (earlier versions, records listed with a known problem) say noindex themselves, which a crawler can see only if it may fetch them (A-96); the files with no such mark may not be fetched: each earlier version's data and text, each listed record's data, text and version list, and the bulk file while any record is listed (Web, 6 Dec 2026: keep all listed records out of search indexes until each is clean). Only Disallow lines, each a plain path, no Allow and no wildcard, so every reading of robots.txt agrees: the longest match of RFC 9309 and Google, the matched length of Python's parser, and the first match of the 1994 draft (A-97: Allow: /r/*/versions.json won over a listed record's own line in Python's reading). earlier: (ID, N) for each earlier version. Closed: every crawler asked to stay out.
