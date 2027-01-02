@@ -312,6 +312,9 @@ def check(store: Path, out: Path) -> list[str]:
             texts[k] = texts[k].replace(tl, " ").replace(_b2.code(tl), " ").replace(html.escape(tl.replace("`", "")), " ")
     finally:
         sys.path.remove(str(HERE))
+    # a snapshot's count is the ledger's for its own day, held to it row by row in check_docs (2 Jan 2027)
+    for k in [k for k in texts if k.endswith("bulk/index.html")]:
+        texts[k] = re.sub(r"(\d{1,2} [A-Z][a-z]+ 20\d\d(?:</b> <span>|\s+))[\d,]+ records", r"\1", texts[k])
     for where, text in texts.items():
         for kind, words in KIND_WORDS.items():
             m = re.search(words, text, re.I)
@@ -2289,23 +2292,28 @@ def check_answers(out: Path, stored: dict, ledger: list, mod, nrr, store: Path) 
         for ref in re.findall(r"(?m)^\s+ref: ([0-9a-f]{40})$", wf.read_text(encoding="utf-8")):
             if ref != lock.get("FORMAT_COMMIT"):
                 errs.append(f"store {wf.name}: checks with format {ref[:7]}; the site is built with {lock.get('FORMAT_COMMIT', '?')[:7]}")
-    # a dated promise on the page is kept or changed: the first snapshot's date (third blind read)
+    # the list of snapshots: each row's day is the one its four addresses name, and its count is the ledger's for that day
+    # (2 Jan 2027: the first was made; until then this refused a promised date that had passed)
     import datetime
     bulk = (out / "bulk" / "index.html").read_text(encoding="utf-8") if (out / "bulk" / "index.html").is_file() else ""
-    if "the first is due on 1 January 2027" in bulk and datetime.date.today() > datetime.date(2027, 1, 1):
-        errs.append("bulk/index.html: still says the first snapshot is due on 1 January 2027; list the snapshots")
-    # the list of snapshots (the design's layout, 6 Dec 2026): each row not made yet names the day and due date the
-    # sentence gives, and none stays "not made yet" once it is due
-    for day_, due_ in re.findall(r'<li class="due"><div class="sn"><b>([^<]*)</b> <span>due ([^<]*)</span> <small>not made yet</small>', bulk):
-        if f"the first is due on {due_}, holding every record issued by {day_}." not in bulk:
-            errs.append(f"bulk/index.html: its snapshot row ({day_}, due {due_}) is not the snapshot the page says is due")
+    dates = [json.loads(x)["date"] for x in (store / "ledger" / "issued.jsonl").read_text(encoding="utf-8").splitlines()
+             if x.strip() and json.loads(x)["event"] == "issued"]
+    at = "https://github.com/webspider999/deepfind-records/releases"
+    rows = re.findall(r'<li><div class="sn"><b>([^<]*)</b> <span>([\d,]+) records</span></div> <div class="sl">(.*?)</div></li>', bulk)
+    if bulk and not rows or "not made yet" in bulk or "No snapshot has been made" in bulk or bulk.count('<div class="sn">') != len(rows):
+        errs.append("bulk/index.html: its list of snapshots is missing, or has a row that is not a snapshot made")
+    for day_, count_, links in rows:
         try:
-            due_day = datetime.datetime.strptime(due_, "%d %B %Y").date()
+            iso = datetime.datetime.strptime(day_, "%d %B %Y").date().isoformat()
         except ValueError:
-            errs.append(f"bulk/index.html: its snapshot row's due date {due_!r} is not a date")
+            errs.append(f"bulk/index.html: its snapshot row's day {day_!r} is not a date")
             continue
-        if datetime.datetime.now(datetime.timezone.utc).date() > due_day:
-            errs.append(f"bulk/index.html: the snapshot of {day_} was due on {due_} and is still 'not made yet'; list it")
+        name = f"{at}/download/snapshot-{iso}/"
+        if re.findall(r'href="([^"]*)"', links)[:4] != [f"{name}deepfind-records-{iso}.jsonl", f"{name}deepfind-records-{iso}.jsonl.sha256",
+                                                        f"{name}manifest.json", f"{at}/tag/snapshot-{iso}"]:
+            errs.append(f"bulk/index.html: the snapshot row of {day_} does not lead to that day's snapshot")
+        if int(count_.replace(",", "")) != sum(d <= iso for d in dates):
+            errs.append(f"bulk/index.html: the snapshot row of {day_} says {count_} records; the ledger had issued {sum(d <= iso for d in dates):,}")
     # /where-to-publish: the day its list was last checked is shown, every entry says the same day, and it is rechecked
     # at least every six months (Web, 6 Dec 2026)
     sys.path.insert(0, str(HERE))

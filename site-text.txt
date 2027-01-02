@@ -2216,16 +2216,15 @@ main{overflow-wrap:anywhere}
 <p>On the first of each month (UTC), if anything in the record store changed since the last snapshot, it makes a snapshot named by the last day of the month before: the file of every record issued by that day, each as it stood when the snapshot was cut, its SHA-256, and a list of what it holds (counts by source, kind of failure, confidence tier, whether each counts against its claim, status and version; the records with a known problem, by class; the run they came from and how its records were chosen; and its first and last ID). From the first snapshot on, Zenodo will keep the record store as it stood at each snapshot for good, with a DOI of its own, and <code>tools/snapshot.py</code> rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which records were used.
 </p>
 <ul class="snaps">
-<li class="due">
-<div class="sn"><b>31 December 2026</b> <span>due 1 January 2027</span> <small>not made yet</small>
+<li>
+<div class="sn"><b>31 December 2026</b> <span>
+<N> records</span>
 </div>
-<div class="sl"><span>Download</span> <span>SHA-256</span> <span>What it holds</span> <span>DOI</span>
+<div class="sl"><a href="https://github.com/webspider999/deepfind-records/releases/download/snapshot-2026-12-31/deepfind-records-2026-12-31.jsonl">Download</a> <a href="https://github.com/webspider999/deepfind-records/releases/download/snapshot-2026-12-31/deepfind-records-2026-12-31.jsonl.sha256">SHA-256</a> <a href="https://github.com/webspider999/deepfind-records/releases/download/snapshot-2026-12-31/manifest.json">What it holds</a> <a href="https://github.com/webspider999/deepfind-records/releases/tag/snapshot-2026-12-31">Its own page</a> <span>DOI not listed here yet</span>
 </div>
 </li>
 </ul>
-<p><b>No snapshot has been made yet: the first is due on 1 January 2027, holding every record issued by 31 December 2026.</b>
-</p>
-<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.
+<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records; until its DOI is listed here, by the address of its own page. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.
 </p>
 </section>
 <section id="check">
@@ -2265,7 +2264,7 @@ records = [json.loads(line) for line in f]</code>
 </h2>
 <p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for training AI models, and credit each by its ID and address, for example <code>DeepFind record
 <ID>, https://deepfind.com/r/
-<ID></code>. Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.
+<ID></code>. When you use many records, cite the snapshot you used as well.
 </p>
 <p>What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>: in today's file, ClinicalTrials.gov terms and conditions, for 581; CC BY 4.0, for 292; CC BY, for 191; CC BY 2.0, for 27; CC0-1.0, for 25; CC BY 3.0, for 18; CC BY 4.0|PUBLICDOMAINZERO 1.0, for 8; CC BY 2.5, for 2; CC0 1.0, for 2; PUBLICDOMAINZERO 1.0, for 1.
 </p>
@@ -19390,6 +19389,7 @@ records of trials from ClinicalTrials.gov that name it among their conditions or
 records | DeepFind, the library of failed attempts
 records,
 records, free and with no account.
+records</span></div> <div class="sl"><a href="
 records</span></p> <dl class="facts"><div><dt>What it holds</dt><dd>
 running numbers between
 say unclear: the attempt does not settle it, so
@@ -19417,7 +19417,10 @@ written by an AI model (
 ">
 "> <meta name="robots" content="
 "><button type="submit">Look up</button></form><p class="hint">An ID is DF and 12 digits. The last two are check digits: they catch every single wrong digit and every swap of two neighbouring digits.</p>
+">DOI
+">Download</a> <a href="
 ">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;/with-notes.json</code></dt><dd>
+">Its own page</a>
 ">Negative Result Record</a> format 0.1 (CC0).</p>
 ">Negative Result Record</a> format 0.1, whose spec names every field.</dd></div><div><dt>SHA-256</dt><dd><code class="hash">
 ">Negative Result Record</a> format 0.1: exactly the file the record store holds. <a href="/r/
@@ -19467,7 +19470,6 @@ $id
 , for
 , from
 , from a run of
-, holding every record issued by
 , named in `extraction`) judged the answer from that result, `yes` when the trial did not bear out its claim and `unclear` when the trial does not settle it (a pilot, or too small, say), and each passed the same check and blind read.
 , named in `extraction`); in the others it is a classifier, and for a `yes` (
 , not open or closed
@@ -19501,13 +19503,14 @@ $id
 . Then
 . These counts are not a rate for stopped trials in general.
 .1f
-.</b></p><p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p></section> <section id="check"><h2>Check your copy</h2> <p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p></section> <section id="read"><h2>Read it</h2> <p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 .</p></section> <section id="what"><h2>What is in it, and what is not</h2> <ul class="plain"><li>Issued records only. Drafts never enter the file.</li><li>
 .json
 .json">Example</a></dd></div><div><dt><code>/r/&lt;ID&gt;.txt</code></dt><dd>The record as plain text. <a href="/r/
 .json">Example</a></dd></div><div><dt>Any other ID</dt><dd>An answer saying what is wrong: a page, or, when the ID ends in <code>.json</code> or <code>.txt</code>, data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes); two different endings in two values give the page. The text answer ends with the lines <code>reason:</code>, <code>id:</code> and <code>issued:</code>, and <code>issued_as:</code> for a reviewed draft; the page carries the same as <code>data-</code> attributes. The lookup takes the parameter <code>id</code>; <code>as=json</code> or <code>as=txt</code>, to be sent to the record's data or text when the ID carries no ending; and, to ask for a version, any of the version parameters below; <code>missing=1</code> is the site's own, set when an address under <code>/r/</code> holds no record. The data holds <code>id</code>, <code>issued</code>, <code>found</code>, <code>reason</code> and <code>message</code>, and <code>issued_as</code> for a reviewed draft.
 .json): `/lookup?id=<ID>` sends an issued ID to its record (302); add `.json` or `.txt` to the ID to be sent to the record's data or text. An ID is found anywhere in what is asked, however it is written (in a sentence, a citation, Markdown or a pasted address, any case, spaces or dashes). Any other ID gets an answer saying what is wrong: a page; when it ends in `.json`, data with `id`, `issued`, `found`, `reason` and `message`, and `issued_as` for a reviewed draft; when it ends in `.txt`, the message as plain text followed by the lines `reason:`, `id:` and `issued:`, and `issued_as:` for a reviewed draft.
 .json): `/r/<ID>.json`, the record on the Negative Result Record format 0.1, exactly as the record store holds it - [A record as plain text](
+.jsonl
+.sha256">SHA-256</a> <a href="
 .txt
 .txt">Example</a></dd></div>
 .txt): `/r/<ID>.txt` - [Every version of a record](
@@ -19518,10 +19521,11 @@ $id
 /api): the page for programs, with every `reason` and its HTTP status ## Download everything - [Download everything](
 /bulk
 /bulk): the page for the file: how to check your copy, read it and credit it - [Every record, one per line](
-/bulk, "Download everything", in the design track's layout (request 56; claude/plain-pages/download_page.py, ported 6 Dec 2026): the file and its facts in one card, the snapshot list as rows, each part a section. Every word is the approved page's; the one new line is the snapshot list's first row, the first snapshot, not made yet. It says only what the build serves and the store has made: no DOI, no link and no list of changes until each exists.
+/bulk, "Download everything", in the design track's layout (request 56; claude/plain-pages/download_page.py, ported 6 Dec 2026): the file and its facts in one card, the snapshot list as rows, each part a section. Every word is the approved page's. It says only what the build serves and the store has made: no DOI, no link and no list of changes until each exists.
 /bulk/deepfind-records.jsonl): JSON Lines, the same data as each record's own address - [Its SHA-256](
 /bulk/deepfind-records.jsonl.sha256) - [Every record naming Alzheimer's disease](
 /corrections
+/download/snapshot-
 /fields/<name>.txt: one read at the start of a research loop in place of many searches (24 Dec 2026, L-ar-2: an agent asks by drug type, which no registry files a trial under; it knows the drugs of a type when it sees their names)
 /fields/alzheimers-disease.txt):
 /fields/alzheimers-papers.txt):
@@ -19535,6 +19539,7 @@ $id
 /known-problems.json
 /lookup
 /lookup?id=
+/manifest.json">What it holds</a> <a href="
 /names
 /names, /names.json and /names.txt: every name the search reads, by kind, each a link to its answer (rules(), "index")
 /names.json): `/names.json` (and `/names.txt`, the same list in short); send a name exactly as written there. To find the names that hold a word, ask `/search.json?q=<word>`: its `names_with_these_words` lists them, and `under_other_names` counts their attempts
@@ -19552,6 +19557,7 @@ $id
 /search?q=
 /sitemap.xml
 /sitemap.xml): the pages DeepFind offers to search engines (robots.txt says whether crawlers may come in at all): the site's pages and each record's current page, except records listed in known-problems.json until they are clean; earlier versions are left out ## For people and for AI assistants - [How DeepFind works](
+/tag/snapshot-
 /v
 /versions.json
 /versions.json">Example</a></dd></div><div><dt><code>/r</code></dt><dd>The library: every issued record, its first line and its ID.</dd></div></dl><h2>Check an ID</h2><p>
@@ -19562,7 +19568,7 @@ $id
 /withdrawn
 07d
 1
-1 January 2027
+2026-12-31
 31 December 2026
 404.html
 :
@@ -19585,13 +19591,14 @@ $id
 <
 <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1">
 </
+</a>
 </a> <span class="meta">
 </a><p class="meta">
-</b> <span>due
+</b> <span>
 </b><span>
 </code>
 </code> (each record's page also gives the full reference, under Cite this record). What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>. Cite an ID exactly as it is; never shorten, renumber or invent one. IDs starting DF9 are drafts and are never issued.
-</code>. Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.</p><p>What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>: in today's file,
+</code>. When you use many records, cite the snapshot you used as well.</p><p>What a record takes from its source stays under the source's own terms, given in the record's <code>source.licence</code>: in today's file,
 </code>:
 </code></dt><dd>
 </code></span>
@@ -19602,6 +19609,7 @@ $id
 </dd></div><div><dt><code>/bulk/deepfind-records.jsonl.sha256</code></dt><dd>Its SHA-256: <code>
 </dd></div><div><dt>Up to date</dt><dd>Built with the site from the record store, so it holds every record exactly as the site serves it now.</dd></div><div><dt>Format</dt><dd>One record per line (JSON Lines), the same data as each record's own address, <code>/r/&lt;ID&gt;.json</code>, on the <a href="
 </details><ol class="hits">
+</div></li>
 </dl><h2>Download everything</h2><dl class="rows"><div><dt><a href="/bulk"><code>/bulk</code></a></dt><dd>The page for the file: how to check your copy, read it and credit it.</dd></div><div><dt><code>/bulk/deepfind-records.jsonl</code></dt><dd>Every issued record, one per line (JSON Lines, <code>application/jsonl</code>), the same data as each record's own address:
 </head>
 </lastmod></url>
@@ -19623,7 +19631,6 @@ $id
 </section>
 </small></dd></div>
 </span>
-</span> <small>not made yet</small></div> <div class="sl"><span>Download</span> <span>SHA-256</span> <span>What it holds</span> <span>DOI</span></div></li></ul>
 </span></li>
 </span></p>
 </span><span class="t">Tier
@@ -19632,6 +19639,7 @@ $id
 </ul>
 </ul><p>What it answers, run on this build:</p><ul class="plain">
 <?xml version="1.0" encoding="UTF-8"?> <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<a href="https://doi.org/
 <code>
 <div class="dl"> <h1 class="big">Download everything</h1> <p class="lede">Every issued DeepFind record in one file: free, with no account, for a study, a program or an AI model.</p> <div class="dlcard"> <p class="go"><a class="btn" href="/bulk/deepfind-records.jsonl" download>Download the file</a><span><code>deepfind-records.jsonl</code>,
 <div><dt><code>
@@ -19656,19 +19664,21 @@ $id
 <li><a href="/search?q=
 <li><b>
 <li><code>
+<li><div class="sn"><b>
 <ol class="steps">
 <p class="hint">
 <p class="hint"><a href="/search">How the search reads</a> · <a href="/names">Every name it reads</a></p>
 <p class="meta"><span>Tested:
 <p>
-<p><b>No snapshot has been made yet: the first is due on
+<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records; until its DOI is listed here, by the address of its own page. Zenodo also gives all the snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never for what you used.</p></section> <section id="check"><h2>Check your copy</h2> <p>If your file's SHA-256 matches the one above, your copy is exactly DeepFind's. With the <code>.sha256</code> file in the same folder:</p><ul class="plain"><li>On a Mac: <code>shasum -a 256 -c deepfind-records.jsonl.sha256</code></li><li>On Linux: <code>sha256sum -c deepfind-records.jsonl.sha256</code></li><li>On Windows, in PowerShell: <code>Get-FileHash deepfind-records.jsonl</code>, then compare the hash it shows with the one above (capitals do not matter).</li></ul><p>The first two print <code>OK</code> when they match.</p></section> <section id="read"><h2>Read it</h2> <p>Each line is one record. In Python:</p><pre><code>import json with open("deepfind-records.jsonl", encoding="utf-8") as f: records = [json.loads(line) for line in f]</code></pre><p>With pandas, <code>pd.read_json("deepfind-records.jsonl", lines=True)</code>; with Hugging Face's datasets, <code>load_dataset("json", data_files="deepfind-records.jsonl")</code>.</p><p>Read the whole record, not only its first line. <code>counts_against_claim</code> says whether the record counts against its claim (<code>yes</code>), does not (<code>no</code>) or cannot say (<code>unclear</code>).
 <section class="facts"><h2>What it holds</h2>
 <span class="k">
 <span class="kp">Known problem</span>
 <span class="stars" aria-hidden="true">
 <span>
+<span>DOI not listed here yet</span>
 <ul class="doors"><li><a href="/r"><b>The library</b><span>Every issued record that stands,
-<ul class="snaps"><li class="due"><div class="sn"><b>
+<ul class="snaps">
 <url><loc>
 >
 A DeepFind ID is DF and 12 digits: a running number of ten digits, then two check digits worked out from it (ISO 7064 MOD 97-10).
@@ -19883,6 +19893,7 @@ api/search.py as a module: the pages print its rules and run its code for their 
 api_lede
 are unclear
 arms
+as_of
 assets
 at /lookup
 attempt
@@ -19927,6 +19938,8 @@ current_version
 data
 date
 dates
+day
+deepfind-records-
 deepfind-records.jsonl
 deepfind-records.jsonl.sha256
 deepfind_search
@@ -19935,6 +19948,7 @@ deposited
 description
 disease
 do not count against it
+doi
 draft ID -> the ID it was issued as, from the ledger (A-86: the draft answer pointed to the ledger without naming it).
 draft_id
 dropped before a real test
@@ -19985,6 +19999,7 @@ holds
 home_lede
 how the issued records answer "does it count against the claim?", counted from them (24 Dec 2026: the first that say unclear)
 how_to_read
+https://github.com/webspider999/deepfind-records/releases
 id
 id_line
 ids

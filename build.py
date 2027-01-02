@@ -969,16 +969,27 @@ def id_line(ex: str) -> str:
             "passes the check is only well formed: only the lookup says whether a record has it.")
 
 
-# The store's first snapshot, named by the month's last day and due on the 1st (the store's snapshot tool, 2 Dec 2026). The
-# page's sentence and its list of snapshots both read it; check_site.py fails the build once the day it is due has passed
-# and the list still says "not made yet".
-FIRST_SNAPSHOT = ("31 December 2026", "1 January 2027")
+# The store's snapshots, newest first, each as its release gives it (github.com/webspider999/deepfind-records/releases): the
+# last day it holds and its records. check_site.py counts the records the ledger had issued by that day.
+# 2 Jan 2027 (UTC): the page promised the first for 1 January and refused to build once the day had passed; no row promises a
+# date any more, as the sentence above the list says when they are made. A DOI is added to a row once Zenodo's record is read.
+SNAPSHOTS = [{"day": "31 December 2026", "as_of": "2026-12-31", "records": 569, "doi": None}]
+STORE_RELEASES = "https://github.com/webspider999/deepfind-records/releases"
+
+
+def snapshot_row(s: dict) -> str:
+    files, tag = f"{STORE_RELEASES}/download/snapshot-{s['as_of']}", f"{STORE_RELEASES}/tag/snapshot-{s['as_of']}"
+    name = f"deepfind-records-{s['as_of']}.jsonl"
+    doi = f'<a href="https://doi.org/{s["doi"]}">DOI {s["doi"]}</a>' if s["doi"] else "<span>DOI not listed here yet</span>"
+    return (f'<li><div class="sn"><b>{s["day"]}</b> <span>{s["records"]:,} records</span></div> '
+            f'<div class="sl"><a href="{files}/{name}">Download</a> <a href="{files}/{name}.sha256">SHA-256</a> '
+            f'<a href="{files}/manifest.json">What it holds</a> <a href="{tag}">Its own page</a> {doi}</div></li>')
 
 
 def download_page(records: list, held: str, size: int, digest: str) -> str:
     """/bulk, "Download everything", in the design track's layout (request 56; claude/plain-pages/download_page.py, ported
     6 Dec 2026): the file and its facts in one card, the snapshot list as rows, each part a section. Every word is the
-    approved page's; the one new line is the snapshot list's first row, the first snapshot, not made yet. It says only
+    approved page's. It says only
     what the build serves and the store has made: no DOI, no link and no list of changes until each exists."""
     n, ex, site = len(records), EXAMPLE["id"], render.SITE
     lic = collections.Counter(r["source"]["licence"] for r in records)
@@ -991,12 +1002,7 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
               "before it was withdrawn can be put right. Leave withdrawn records out before you count.")
            if versions == {1} else
            "Each record as it is now; an earlier version keeps its own address, <code>/r/&lt;ID&gt;/v&lt;N&gt;</code>.")
-    day, due = FIRST_SNAPSHOT
-    # a space between the row's parts, which the flex layout does not show, so a program taking the text reads
-    # "31 December 2026 due 1 January 2027 not made yet", not the words run together
-    snapshots = ('<ul class="snaps"><li class="due"><div class="sn">'
-                 f'<b>{day}</b> <span>due {due}</span> <small>not made yet</small></div> '
-                 '<div class="sl"><span>Download</span> <span>SHA-256</span> <span>What it holds</span> <span>DOI</span></div></li></ul>')
+    snapshots = f'<ul class="snaps">{"".join(snapshot_row(x) for x in SNAPSHOTS)}</ul>'
     return (
         '<div class="dl">\n'
         '<h1 class="big">Download everything</h1>\n'
@@ -1027,9 +1033,8 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
         "rebuilds the file from that archive byte for byte, so a paper, a dataset or a model's notes can say exactly which "
         "records were used.</p>\n"
         f"{snapshots}"
-        f"<p><b>No snapshot has been made yet: the first is due on {due}, holding every record issued by "
-        f"{day}.</b></p>"
-        "<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records. Zenodo also gives all the "
+        "<p>Cite the snapshot you used by its own DOI, which always leads to exactly those records; until its DOI is listed here, "
+        "by the address of its own page. Zenodo also gives all the "
         "snapshots one DOI that always leads to the newest: use that one only to point to DeepFind's records in general, never "
         "for what you used.</p></section>\n\n"
         '<section id="check"><h2>Check your copy</h2>\n'
@@ -1053,7 +1058,7 @@ def download_page(records: list, held: str, size: int, digest: str) -> str:
         '<section id="credit"><h2>Use it, and credit it</h2>\n'
         '<p>Records are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse them, including for '
         f"training AI models, and credit each by its ID and address, for example <code>DeepFind record {ex}, {site}/r/{ex}</code>. "
-        "Once snapshots exist, when you use many records cite the snapshot you used by its DOI as well.</p>"
+        "When you use many records, cite the snapshot you used as well.</p>"
         "<p>What a record takes from its source stays under the source's own terms, given in the record's "
         f"<code>source.licence</code>: in today's file, {esc(lic_text)}.</p></section>\n\n"
         '<section id="what"><h2>What is in it, and what is not</h2>\n'
